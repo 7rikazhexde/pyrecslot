@@ -1,3 +1,18 @@
+# [v0.5.1](https://github.com/7rikazhexde/recslot/compare/v0.5.0...v0.5.1) (2026-12-19)
+
+## 🐛 Bug Fixes
+
+- 🐛 [`09e929c`](https://github.com/7rikazhexde/recslot/commit/09e929c63621aacb20161692c80df0df52adb508) Fix layout shifts of the start and stop selectors in the GUI form
+- 🐛 [`66b0bfe`](https://github.com/7rikazhexde/recslot/commit/66b0bfe1da075e1021f41b86179091b0024e0cf7) Show in the GUI when an end time falls on the next day
+- 🐛 [`918fea0`](https://github.com/7rikazhexde/recslot/commit/918fea0f1f07f7e41916083799914a9a6f1b0682) Mark a next-day end time while it is being typed
+- 🐛 [`ec08888`](https://github.com/7rikazhexde/recslot/commit/ec08888dc6d76b57399dc67fa20f39d32bad44f8) Validate the times in the GUI form while they are typed
+- 🐛 [`591e0e1`](https://github.com/7rikazhexde/recslot/commit/591e0e14e7bd02b611077ba946c378161e237bbe) Warn about short recordings and next-day end times
+
+## 🍱 Assets
+
+- 🍱 [`d8a7d22`](https://github.com/7rikazhexde/recslot/commit/d8a7d22962766abd58bb2e4be3b019df8d156cad) Update docs screenshots to 0.5.0 with the cancel button
+- 🍱 [`ede97c9`](https://github.com/7rikazhexde/recslot/commit/ede97c977ec2cdd509e5be2e6b7278120bf7ec13) Update the reservation and README videos with the cancel button
+
 # [v0.5.0](https://github.com/7rikazhexde/recslot/compare/v0.4.1...v0.5.0) (2026-12-19)
 
 ## ✨ New Features
