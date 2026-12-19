@@ -1,3 +1,27 @@
+# [v0.5.0](https://github.com/7rikazhexde/recslot/compare/v0.4.1...v0.5.0) (2026-12-19)
+
+## ✨ New Features
+
+- ✨ [`ab94023`](https://github.com/7rikazhexde/recslot/commit/ab940239a4cfa94874fd1a2a0027a1c93d2c0e58) Cancel the processing of a single video from the queue list
+
+## 📝 Documentation
+
+- 📝 [`8976622`](https://github.com/7rikazhexde/recslot/commit/897662217a94356d46c2c683b796139968a5082e) Add a quick start to the README and describe each command example
+- 📝 [`30a7874`](https://github.com/7rikazhexde/recslot/commit/30a78744a93212b624c0094ce24ec83736d057d7) Use a GitHub alert for the caution in the README
+
+## 🍱 Assets
+
+- 🍱 [`1da3474`](https://github.com/7rikazhexde/recslot/commit/1da347412482fbd6791b0e02a60ee18333fb4e53) Update docs screenshots to 0.4.1
+
+## 📈 Analytics
+
+- 📈 [`d64d712`](https://github.com/7rikazhexde/recslot/commit/d64d71226b86a33ca7aa346a5bd6cd9eb590e72d) Add consent-based Google Analytics to the docs
+
+## 🔧 Configuration
+
+- 🔧 [`11a7b16`](https://github.com/7rikazhexde/recslot/commit/11a7b163eecc8e7fe8419365bfc04ce38f8cdb7d) Run markdownlint serially in pre-commit
+- 🔧 [`37ed742`](https://github.com/7rikazhexde/recslot/commit/37ed74279f0a7bed4cc35c00c0f97728c69d60ad) Replace pre-commit with prek
+
 # [v0.4.1](https://github.com/7rikazhexde/recslot/compare/v0.4.0...v0.4.1) (2026-12-19)
 
 ## 💬 Texts
