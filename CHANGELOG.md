@@ -1,3 +1,40 @@
+# [v0.3.0](https://github.com/7rikazhexde/recslot/compare/v0.2.0...v0.3.0) (2026-12-19)
+
+## ✨ New Features
+
+- ✨ [`96f00a3`](https://github.com/7rikazhexde/recslot/commit/96f00a3f22e02d40a97babf725a0c0bde6e0bef2) Add snapshot() to the crop queue for job state and progress
+- ✨ [`3a38362`](https://github.com/7rikazhexde/recslot/commit/3a38362612fe5b5b9770ef4a05b40ffb2b75b2f6) Add a processing queue view and a collapsible log
+- ✨ [`67455ff`](https://github.com/7rikazhexde/recslot/commit/67455ffe61c8cd2222df95e7f7d3d3f565c2331b) Show the active recording in a compact queue list
+- ✨ [`52cea51`](https://github.com/7rikazhexde/recslot/commit/52cea5105b5da05d616d3093cffcba1d7a84be00) Show sizes and a file button on finished videos
+- ✨ [`5efef42`](https://github.com/7rikazhexde/recslot/commit/5efef42bf8a7280e6e6d447bae5717fa5149e1ff) Distinguish saving and stopped recordings in the list
+
+## 🐛 Bug Fixes
+
+- 🐛 [`01c7424`](https://github.com/7rikazhexde/recslot/commit/01c74249bcc87fe72ee0fcf3ea90f0753d5fefee) Send the start key on time with a large recording folder
+- 🐛 [`8ac4a34`](https://github.com/7rikazhexde/recslot/commit/8ac4a34f8edfc918e7bac631c98b6818ea48a052) Mark a recording moved by --output as recorded in the list
+- 🐛 [`e64c9f8`](https://github.com/7rikazhexde/recslot/commit/e64c9f80cfa2ce9c51be266c8265132bb73b96e9) Keep finished recordings in the list until it is cleared
+- 🐛 [`6556dd6`](https://github.com/7rikazhexde/recslot/commit/6556dd6cc6eaecfa9d21ab06fc54e26a4eb95d18) Stop the countdown when a recording is stopped manually
+
+## 💄 UI and Style
+
+- 💄 [`d77c6d8`](https://github.com/7rikazhexde/recslot/commit/d77c6d81dd2649765cc8b3d6237f6845cd0e2aa5) Keep the running job visible in a short window
+- 💄 [`412b0a2`](https://github.com/7rikazhexde/recslot/commit/412b0a2ec88b0d3d130cd7447e0ed36df849fc58) Set a minimum window width that keeps labels on one line
+
+## 📝 Documentation
+
+- 📝 [`d5acbea`](https://github.com/7rikazhexde/recslot/commit/d5acbeadf0e767f3426c91f6c233526a758173c4) Document the queue list and the collapsible log
+
+## 🍱 Assets
+
+- 🍱 [`ad59b9d`](https://github.com/7rikazhexde/recslot/commit/ad59b9d78f86a388e574fa6d2f846e6c895ae4e8) Make the corners of dialog screenshots transparent
+- 🍱 [`82ce3a0`](https://github.com/7rikazhexde/recslot/commit/82ce3a0b5253a738b3ac1ea8b87d9792ec93a431) Update docs screenshots and videos for the new window layout
+- 🍱 [`eb6aebc`](https://github.com/7rikazhexde/recslot/commit/eb6aebc97024560e9203a4f83c7f13d9b54b96d9) Update the reservation videos for the new window layout
+- 🍱 [`384f632`](https://github.com/7rikazhexde/recslot/commit/384f63221566f4fdee617543554b5927fba5a4fa) Update docs screenshots and videos for the final queue list
+
+## ✅ Tests
+
+- ✅ [`8bbfa78`](https://github.com/7rikazhexde/recslot/commit/8bbfa78e18e626a902b13e3c389cee82fa3c8620) Add characterization tests for the GUI window
+
 # [v0.2.0](https://github.com/7rikazhexde/recslot/compare/v0.1.1...v0.2.0) (2026-12-18)
 
 ## ✨ New Features
