@@ -1,3 +1,25 @@
+# [v0.4.1](https://github.com/7rikazhexde/recslot/compare/v0.4.0...v0.4.1) (2026-12-19)
+
+## 💬 Texts
+
+- 💬 [`53af36b`](https://github.com/7rikazhexde/recslot/commit/53af36b5f40f5c174367e77df80690c79dc35c9d) Break the Japanese installer message for a running recslot
+- 💬 [`da9bc46`](https://github.com/7rikazhexde/recslot/commit/da9bc46b9531b6fb2a8b164627b4269babe4db36) Reword the crop and resize descriptions in the CLI help
+- 💬 [`8340a8b`](https://github.com/7rikazhexde/recslot/commit/8340a8be3743c09ba94c56191fd0811607444873) State in the help and docs that NVIDIA App performs the recording
+- 💬 [`90bf0d4`](https://github.com/7rikazhexde/recslot/commit/90bf0d4b09aa097469dfa2522ad2a2832decf34d) Add an introductory sentence to both installer license pages
+- 💬 [`47ab679`](https://github.com/7rikazhexde/recslot/commit/47ab679dd89c156df6d9ca5b9d9fa4cc5d95a3fa) Describe recslot stop before and during a recording in the help
+
+## 🌐 Internationalization
+
+- 🌐 [`26dc9bf`](https://github.com/7rikazhexde/recslot/commit/26dc9bf041f241c34637ddccb87b663ffb95f0bb) Add a Japanese license page to the Japanese installer
+
+## 📝 Documentation
+
+- 📝 [`5db5dca`](https://github.com/7rikazhexde/recslot/commit/5db5dcae526ad8b6de9ee66fe8f216949860eeed) Use the same license statement in the READMEs and the docs
+
+## 🍱 Assets
+
+- 🍱 [`ae13b04`](https://github.com/7rikazhexde/recslot/commit/ae13b04c22c5d170b3ea7a74937fcd96cfc43700) Update docs screenshots to 0.4.0
+
 # [v0.4.0](https://github.com/7rikazhexde/recslot/compare/v0.3.0...v0.4.0) (2026-12-19)
 
 ## ✨ New Features
