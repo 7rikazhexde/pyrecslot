@@ -1,3 +1,14 @@
+# [v0.5.2](https://github.com/7rikazhexde/recslot/compare/v0.5.1...v0.5.2) (2026-12-20)
+
+## 🐛 Bug Fixes
+
+- 🐛 [`4c2e6bf`](https://github.com/7rikazhexde/recslot/commit/4c2e6bfb1fb865ac410409e5d25207082e84ca8e) Show processed file names and fit the crop selection screen
+- 🐛 [`4f94a80`](https://github.com/7rikazhexde/recslot/commit/4f94a8057aba8d2f7d5230a6b77e1c78a5aab7c0) Detect a recording that stops before its planned end
+
+## 🍱 Assets
+
+- 🍱 [`d6fc878`](https://github.com/7rikazhexde/recslot/commit/d6fc878e7dcb76220b709f0627887fd4c2f720d8) Update docs screenshots and videos to the 0.5.1 form
+
 # [v0.5.1](https://github.com/7rikazhexde/recslot/compare/v0.5.0...v0.5.1) (2026-12-19)
 
 ## 🐛 Bug Fixes
