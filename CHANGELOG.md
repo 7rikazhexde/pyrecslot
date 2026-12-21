@@ -1,3 +1,15 @@
+# [v0.6.0](https://github.com/7rikazhexde/recslot/compare/v0.5.2...v0.6.0) (2026-12-21)
+
+## ✨ New Features
+
+- ✨ [`88767ad`](https://github.com/7rikazhexde/recslot/commit/88767ad2dd94fc48afaa56897129bb48a4fd32f2) Copy file names from the list and mark deleted videos
+- ✨ [`8517aa2`](https://github.com/7rikazhexde/recslot/commit/8517aa2be841c373367daf67635b7af5c878ff8d) Add a Discord bot that answers /status with the recording state
+
+## 👷 CI
+
+- 👷 [`bfd7639`](https://github.com/7rikazhexde/recslot/commit/bfd76396bd21c4fb788f8dc2d702a74605daf7d8) Install the GUI extra in the installer workflow
+- 👷 [`11e124b`](https://github.com/7rikazhexde/recslot/commit/11e124b2b151d1c661ed77e60da6219b87b59928) Block secrets and personal data in commits
+
 # [v0.5.2](https://github.com/7rikazhexde/recslot/compare/v0.5.1...v0.5.2) (2026-12-20)
 
 ## 🐛 Bug Fixes
