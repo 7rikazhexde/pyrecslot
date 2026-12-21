@@ -1,3 +1,19 @@
+# [v0.6.1](https://github.com/7rikazhexde/recslot/compare/v0.6.0...v0.6.1) (2026-12-21)
+
+## 🐛 Bug Fixes
+
+- 🐛 [`5d3e54c`](https://github.com/7rikazhexde/recslot/commit/5d3e54c6b39d384e4ffc90b24671fb2cc42d1601) Retry notifications and find recordings in the output folder
+
+## 🍱 Assets
+
+- 🍱 [`ecc6609`](https://github.com/7rikazhexde/recslot/commit/ecc660934ee248940ad1292f98dc6aa42498cc91) Update docs screenshots and videos to 0.6.0
+
+## 👷 CI
+
+- 👷 [`dde2677`](https://github.com/7rikazhexde/recslot/commit/dde26773c46dc6aecc54a308e95bf4200c8cad2d) Set UV_LINK_MODE=copy on the runners
+- 👷 [`f5171f2`](https://github.com/7rikazhexde/recslot/commit/f5171f23f1b6efa8c23f9d0a65750f4a846b5bcc) Push release commits with a GitHub App token
+- 👷 [`874b4a3`](https://github.com/7rikazhexde/recslot/commit/874b4a3dc606be2fc8610a001fffdd2456966e64) Create the release App token from the client ID
+
 # [v0.6.0](https://github.com/7rikazhexde/recslot/compare/v0.5.2...v0.6.0) (2026-12-21)
 
 ## ✨ New Features
