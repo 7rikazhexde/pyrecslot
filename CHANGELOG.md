@@ -1,3 +1,17 @@
+# [v0.7.1](https://github.com/7rikazhexde/recslot/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+## 🐛 Bug Fixes
+
+- 🐛 [`45076bf`](https://github.com/7rikazhexde/recslot/commit/45076bfc07df388722f1379e87832f9304b08066) Retry replacing the state file while another process has it open
+
+## 💡 Source Comments
+
+- 💡 [`24e762c`](https://github.com/7rikazhexde/recslot/commit/24e762ce267ba9483161387c50b49eb19b7e4aca) Add docstrings to every test file and test
+
+## 🍱 Assets
+
+- 🍱 [`3c6a2d6`](https://github.com/7rikazhexde/recslot/commit/3c6a2d69c423c7508f8b6748bc8e9ea7aefc0932) Update docs screenshots and videos to 0.7.0
+
 # [v0.7.0](https://github.com/7rikazhexde/recslot/compare/v0.6.1...v0.7.0) (2026-12-21)
 
 ## ✨ New Features
