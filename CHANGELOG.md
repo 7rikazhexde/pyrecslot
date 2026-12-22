@@ -1,3 +1,42 @@
+# [v0.8.0](https://github.com/7rikazhexde/recslot/compare/v0.7.1...v0.8.0) (2026-12-22)
+
+## ✨ New Features
+
+- ✨ [`f5b7287`](https://github.com/7rikazhexde/recslot/commit/f5b72876583456a5388e16fb26a3c72c3fd486ac) Record a window or a display with ffmpeg
+- ✨ [`f648ad3`](https://github.com/7rikazhexde/recslot/commit/f648ad34d46ab5a6cbddff7aa5f5bce861fd21b7) Show the active recorder in the status output
+- ✨ [`bcb7217`](https://github.com/7rikazhexde/recslot/commit/bcb7217b18d41319d383042857994fd8e41843b5) Make the recording error banner dismissible
+
+## 🐛 Bug Fixes
+
+- 🐛 [`979163a`](https://github.com/7rikazhexde/recslot/commit/979163ae11f161ad7e9ae1d297dba4af460b76fe) Update the past start time message every second
+
+## 💄 UI and Style
+
+- 💄 [`afe6109`](https://github.com/7rikazhexde/recslot/commit/afe6109d26be7897b77dcd2f00455eef47dd2055) Show the audio note as a tooltip on its field
+
+## 💬 Texts
+
+- 💬 [`be0f72c`](https://github.com/7rikazhexde/recslot/commit/be0f72c915b331a5e93687d1dd936e79a9c65ce5) Add a note on per-process audio to the recorder form
+
+## 📝 Documentation
+
+- 📝 [`bd07b1d`](https://github.com/7rikazhexde/recslot/commit/bd07b1d66d6eeba46d39b5b0f67d950b1e1dd6e1) Document start times up to 60 seconds in the past
+- 📝 [`45dafbd`](https://github.com/7rikazhexde/recslot/commit/45dafbd1eb8632cc3b99aa9f4239541f863ea6ab) Add a diagram of how start and end times are resolved
+- 📝 [`ba3093d`](https://github.com/7rikazhexde/recslot/commit/ba3093df575a2050f695df515325a955b0a7e7cf) Redraw the time rule diagram on a common time axis
+- 📝 [`83c8192`](https://github.com/7rikazhexde/recslot/commit/83c8192718ef17e5e12cd41dfa4f416717096fd3) Show all start and stop combinations in the time diagram
+- 📝 [`3c71d53`](https://github.com/7rikazhexde/recslot/commit/3c71d53b02edc63c82d5ddc61c44375b6c908525) Document recording with ffmpeg
+- 📝 [`eb44ad7`](https://github.com/7rikazhexde/recslot/commit/eb44ad7749e1e090ba2bb1652c337bd92a9f68b6) Document per-process audio capture with ffmpeg
+- 📝 [`e5d3f4a`](https://github.com/7rikazhexde/recslot/commit/e5d3f4aae5605aa0ef1fc2e142f6341aecfc1156) Add per-window audio to the ffmpeg limitations
+
+## 🍱 Assets
+
+- 🍱 [`29af315`](https://github.com/7rikazhexde/recslot/commit/29af31577494609933989b4458258ba38bbf9f3e) Update the About and Versions screenshots to 0.7.1
+
+## ⬆️ Dependency Upgrades
+
+- ⬆️ [`5dec5b3`](https://github.com/7rikazhexde/recslot/commit/5dec5b31c3d1cad7d86d47a006f8d2550ed0fcef) Bump actions/upload-pages-artifact
+- ⬆️ [`0665964`](https://github.com/7rikazhexde/recslot/commit/0665964d14454875e53a3564de4546939f870a06) Bump ruff from 0.17.7 to 0.17.8 in the dependencies group
+
 # [v0.7.1](https://github.com/7rikazhexde/recslot/compare/v0.7.0...v0.7.1) (2026-12-21)
 
 ## 🐛 Bug Fixes
