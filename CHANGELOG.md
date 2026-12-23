@@ -1,3 +1,77 @@
+# [v0.9.0](https://github.com/7rikazhexde/recslot/compare/v0.8.0...v0.9.0) (2026-12-23)
+
+## ✨ New Features
+
+- ✨ [`dcae2a5`](https://github.com/7rikazhexde/recslot/commit/dcae2a57da5eceabd515f35d60b5b275bdb4739f) Add a ScreenCaptureKit recorder for macOS
+- ✨ [`f95c9cb`](https://github.com/7rikazhexde/recslot/commit/f95c9cbdffb9912352cd20d50bafaf4f2f8da8db) Add interactive window selection to recslot run --window
+- ✨ [`3a11f7f`](https://github.com/7rikazhexde/recslot/commit/3a11f7fde279346ea28440c3502a7f5bedf8be1c) Add a scrollable window picker in the terminal
+- ✨ [`4a6a9ba`](https://github.com/7rikazhexde/recslot/commit/4a6a9ba745005fdd304060f80edd176667309dba) Update window titles live in the picker
+- ✨ [`c8d33dc`](https://github.com/7rikazhexde/recslot/commit/c8d33dc3964ab4c7d94ced441177c406abd7fba4) Prevent sleep with caffeinate on macOS and add macOS-specific help
+- ✨ [`e6af770`](https://github.com/7rikazhexde/recslot/commit/e6af770c43ac4e7a256204ed67e31bcb8dbd4217) List macOS displays and windows in the GUI
+- ✨ [`3b9fc77`](https://github.com/7rikazhexde/recslot/commit/3b9fc77f74957e0d6fa5288cffdad8aedd7aaf9b) Reveal recordings in Finder on macOS
+- ✨ [`85585ec`](https://github.com/7rikazhexde/recslot/commit/85585ecf33ff73c39041b7cd427e4ec0dbb1466a) Add macOS-specific messages and accept full-width digits in times
+- ✨ [`0698f81`](https://github.com/7rikazhexde/recslot/commit/0698f8161ff713519105cf16bca87558601d0251) Use the preferred macOS language and add --lang to recslot-gui
+- ✨ [`35eb515`](https://github.com/7rikazhexde/recslot/commit/35eb515bcabe41c21fa6419fd2c90f8cddd18229) Crop and resize with VideoToolbox on macOS
+- ✨ [`69ff4ce`](https://github.com/7rikazhexde/recslot/commit/69ff4ceb15970f4b115911a56df31e64dd8e24a0) Add an option to mute the output while recording on macOS
+
+## 🐛 Bug Fixes
+
+- 🐛 [`81ae437`](https://github.com/7rikazhexde/recslot/commit/81ae437db9278434176c74d915578f6c82d035a4) Run the GUI and the tests on macOS
+- 🐛 [`0f4b4d7`](https://github.com/7rikazhexde/recslot/commit/0f4b4d7368e5f1c4da4c553aef50906ba2ef35fd) Use native macOS dialogs for folders and videos
+- 🐛 [`36601a8`](https://github.com/7rikazhexde/recslot/commit/36601a8be922c85b5be04cdcd6f10728a9d23f04) Exclude the launching terminal from window matching
+- 🐛 [`05ea592`](https://github.com/7rikazhexde/recslot/commit/05ea5927db34e58336797f85420ca3956d4fb58b) Retry deleting the state file while another process has it open
+- 🐛 [`490f9a7`](https://github.com/7rikazhexde/recslot/commit/490f9a70a05ee54e61f7f61fc37b39f76d579bff) Wrap the Japanese help text by display width
+- 🐛 [`ee7a559`](https://github.com/7rikazhexde/recslot/commit/ee7a55994a0424ed53cacad1a8b6210328366f98) Record with ScreenCaptureKit in a separate process on macOS
+- 🐛 [`4010002`](https://github.com/7rikazhexde/recslot/commit/40100023015f85f659ea1cbd0fcd075a2ab9d444) Preserve frame timestamps when cropping and resizing on macOS
+- 🐛 [`e34a326`](https://github.com/7rikazhexde/recslot/commit/e34a326ae8df9b8c85e95dca0bbf17e00b396115) Show the macOS product name and version in the Versions dialog
+- 🐛 [`d8ed482`](https://github.com/7rikazhexde/recslot/commit/d8ed482b4bdafbfe0f7d51e3680664b940b69158) Detect recordings ended by macOS and hide the home folder
+
+## 🔒 Security and Privacy
+
+- 🔒 [`dcb6c3a`](https://github.com/7rikazhexde/recslot/commit/dcb6c3a29ed244b01580fd342d69903b93a86503) Override css-select and domutils in the docs site
+- 🔒 [`205f3ce`](https://github.com/7rikazhexde/recslot/commit/205f3ce9944934712fa76fd9fd23c84f83e11b4c) Show the home folder as $HOME on macOS
+- 🔒 [`f8e44a6`](https://github.com/7rikazhexde/recslot/commit/f8e44a6a5ca009ad0544607827023875c955efcf) Store the webhook URL and the bot token in the macOS keychain
+- 🔒 [`cab8a95`](https://github.com/7rikazhexde/recslot/commit/cab8a95d7dd0f20eaf349d43444ae0338011b753) Mask the webhook URL in every notification error
+
+## 💄 UI and Style
+
+- 💄 [`f36bffb`](https://github.com/7rikazhexde/recslot/commit/f36bffb4ef3891efe610df13cbc28ff9ced761d8) Give the macOS GUI app its own name and icon
+- 💄 [`066bbfe`](https://github.com/7rikazhexde/recslot/commit/066bbfede0beaa96eec62664ca2348046d1c5fbe) Match the width of the macOS dialog screenshots to Windows
+
+## 💬 Texts
+
+- 💬 [`aa1a212`](https://github.com/7rikazhexde/recslot/commit/aa1a2124704363a24d3d8736d3df861d364722e8) State in the recorder form that macOS audio includes all sources
+- 💬 [`3e6bea0`](https://github.com/7rikazhexde/recslot/commit/3e6bea0666eec5526d653058b3844eda628848a4) Update the Japanese audio tooltip to mention all sources
+- 💬 [`c5d7812`](https://github.com/7rikazhexde/recslot/commit/c5d78129bda0100f83994ec404daa291ff2dcda4) Explain black window corners in the crop dialog on macOS
+
+## 🌐 Internationalization
+
+- 🌐 [`0a4b5e4`](https://github.com/7rikazhexde/recslot/commit/0a4b5e41f366fec905fad08db107ec67fb4b0998) Localize the native macOS dialogs
+- 🌐 [`d456959`](https://github.com/7rikazhexde/recslot/commit/d456959f5feec920622aee59bbee6c3a857f71ab) Show folder dialogs from a localized helper app on macOS
+
+## 📝 Documentation
+
+- 📝 [`98d9dc0`](https://github.com/7rikazhexde/recslot/commit/98d9dc0ce806436f0a5cf65e567777b84201eec0) Document macOS usage and add macOS to CI
+- 📝 [`9595327`](https://github.com/7rikazhexde/recslot/commit/9595327bfc5e1cda96dd0160081884dcdf98ac82) Document Windows and macOS side by side
+- 📝 [`2e722ed`](https://github.com/7rikazhexde/recslot/commit/2e722eda7104b2ebcec07792b1f0f39e44b6dd4e) Document black window corners in macOS recordings
+- 📝 [`ce72a39`](https://github.com/7rikazhexde/recslot/commit/ce72a39fa9e4af9029d0c040f88b432edad2989b) Add macOS to the platform badge and the package description
+
+## 🍱 Assets
+
+- 🍱 [`64bb5af`](https://github.com/7rikazhexde/recslot/commit/64bb5af296959c50d4ca33a245a146d54a82b770) Add macOS screenshots and videos to the docs
+
+## 🔨 Development Scripts
+
+- 🔨 [`e8d9481`](https://github.com/7rikazhexde/recslot/commit/e8d9481d11e5aa1a60652d26acbb6ed43a736b11) Add a ScreenCaptureKit recording trial script for macOS
+- 🔨 [`0c98dea`](https://github.com/7rikazhexde/recslot/commit/0c98dea603b1712cedd0746d4ac93c6d54a963e0) Add an option to hide the mouse pointer in the trial
+- 🔨 [`6846455`](https://github.com/7rikazhexde/recslot/commit/68464555d2f52c512b5c5f746e3ca3a8598ccc30) Hide the mouse pointer by default in the trial
+
+## 👷 CI
+
+- 👷 [`a4896dd`](https://github.com/7rikazhexde/recslot/commit/a4896dd0369ef146c32df9b78ab26b663fb0a3dc) Publish releases only with attached and attested files
+- 👷 [`e04704c`](https://github.com/7rikazhexde/recslot/commit/e04704c082bc1a7115f73d8c7d23a4a90bff9e21) Run the macOS CI job on Python 3.14 only
+- 👷 [`6a75902`](https://github.com/7rikazhexde/recslot/commit/6a759027103d1f9072a438404790b0a9c6c3d819) Make the macOS tests optional for merging
+
 # [v0.8.0](https://github.com/7rikazhexde/recslot/compare/v0.7.1...v0.8.0) (2026-12-22)
 
 ## ✨ New Features
