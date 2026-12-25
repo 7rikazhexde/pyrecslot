@@ -1,3 +1,37 @@
+# [v0.10.0](https://github.com/7rikazhexde/recslot/compare/v0.9.0...v0.10.0) (2026-12-25)
+
+## ✨ New Features
+
+- ✨ [`ced2cac`](https://github.com/7rikazhexde/recslot/commit/ced2cace6fd12a1ef9148d174ebb187fba07f583) Warn when free disk space is too low for the recording
+- ✨ [`edd190a`](https://github.com/7rikazhexde/recslot/commit/edd190aafb8b1debc6d9c98e25824a4297ae588c) Make the crop frame adjustable and warn about black areas
+
+## 🐛 Bug Fixes
+
+- 🐛 [`930cee5`](https://github.com/7rikazhexde/recslot/commit/930cee5ddec48f77e9fe432f3f993ad5621538b7) Exit with an error when several windows match and stdin is NUL
+
+## 📝 Documentation
+
+- 📝 [`f7e38a8`](https://github.com/7rikazhexde/recslot/commit/f7e38a86bb542edd6336d3ab8d63b70e112577ac) Update the docs for 0.9.0 and describe its behavior changes
+- 📝 [`454b32a`](https://github.com/7rikazhexde/recslot/commit/454b32ad66cda3ce9ddcded1101dce726302b9f5) Add a network connections diagram to the privacy page
+- 📝 [`55c4837`](https://github.com/7rikazhexde/recslot/commit/55c483755f47cb23e6f78b2f8a8a74b8897bdb59) Label inside and outside in the connections diagram title
+- 📝 [`65920b3`](https://github.com/7rikazhexde/recslot/commit/65920b35f2eeb05243dd530871ac611fd34f019e) Rename the privacy page to Privacy Policy and add a contact
+- 📝 [`7fd654b`](https://github.com/7rikazhexde/recslot/commit/7fd654bff78ce711ca60a11a4203a8aa0f93421a) Move the policy to /privacy-policy and add the X account
+- 📝 [`1bb9401`](https://github.com/7rikazhexde/recslot/commit/1bb940145231662078f7cc0356c87ecd4a64a221) Accept policy questions by direct message on X
+- 📝 [`0c6ff42`](https://github.com/7rikazhexde/recslot/commit/0c6ff423acfe6964f706463b473a1330bdf225f6) Accept project inquiries by direct message on X
+- 📝 [`c4eef60`](https://github.com/7rikazhexde/recslot/commit/c4eef605a4b684a01273b3b92d9d0e235623dd1e) Request direct messages in the contact section
+- 📝 [`1cc1d87`](https://github.com/7rikazhexde/recslot/commit/1cc1d87ecad5908bffc4fb8e0d2ccf8b1465e553) Link the Privacy Policy in the README
+- 📝 [`07d9943`](https://github.com/7rikazhexde/recslot/commit/07d9943041680042fdb243e75c58568def92d003) Summarize the Privacy Policy in the README with its diagram title
+- 📝 [`00fb981`](https://github.com/7rikazhexde/recslot/commit/00fb981bf6f0b94503149f7465eb6f814e86272d) Document why the macOS CI job runs on Intel
+
+## ✅ Tests
+
+- ✅ [`3be981c`](https://github.com/7rikazhexde/recslot/commit/3be981cc006c0b8e868d19a3de963e687389cf35) Wait for the recording to start before the tests stop it
+
+## 👷 CI
+
+- 👷 [`7d31acf`](https://github.com/7rikazhexde/recslot/commit/7d31acf9e7afe73b7d0384e4530f73128c3eda67) Publish to PyPI from GitHub Actions with Trusted Publishing
+- 👷 [`91b2609`](https://github.com/7rikazhexde/recslot/commit/91b260962ebb4eb16e617241763d50b64fb73fbd) Run the macOS CI job on Intel runners
+
 # [v0.9.0](https://github.com/7rikazhexde/recslot/compare/v0.8.0...v0.9.0) (2026-12-23)
 
 ## ⚠️ Changed behavior on Windows
