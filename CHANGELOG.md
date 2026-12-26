@@ -1,3 +1,22 @@
+# [v0.11.0](https://github.com/7rikazhexde/recslot/compare/v0.10.0...v0.11.0) (2026-12-26)
+
+## ✨ New Features
+
+- ✨ [`13c29cc`](https://github.com/7rikazhexde/recslot/commit/13c29cc02914e708c3874d2e7cbe7503db4ac25b) Add recording on Linux with X11 and Wayland
+- ✨ [`2fcbc0b`](https://github.com/7rikazhexde/recslot/commit/2fcbc0ba27610bd7ad2eeff2a147dbb8c3455024) Link finished videos in the terminal output and add recslot show
+
+## 🔒 Security and Privacy
+
+- 🔒 [`a53f6bf`](https://github.com/7rikazhexde/recslot/commit/a53f6bf75930549e054f00c90d40346478ea3567) Store the Discord secrets in Credential Manager on Windows
+
+## 📝 Documentation
+
+- 📝 [`ec5e02d`](https://github.com/7rikazhexde/recslot/commit/ec5e02d05d096486293bb72df2684efb7b7d6b90) Add 0.10.0 release notes and remove the upload script
+
+## ✅ Tests
+
+- ✅ [`22603c8`](https://github.com/7rikazhexde/recslot/commit/22603c802e12f69865db95a4affb73121123038b) Remove timing dependencies from the tests
+
 # [v0.10.0](https://github.com/7rikazhexde/recslot/compare/v0.9.0...v0.10.0) (2026-12-25)
 
 ## Highlights
