@@ -1,3 +1,13 @@
+# [v0.11.2](https://github.com/7rikazhexde/recslot/compare/v0.11.1...v0.11.2) (2026-12-27)
+
+## 🐛 Bug Fixes
+
+- 🐛 [`7333512`](https://github.com/7rikazhexde/recslot/commit/7333512f801d01f8bc42b6f2b28faefa8c123424) Label dry runs as "Tried without recording"
+
+## 📝 Documentation
+
+- 📝 [`998985e`](https://github.com/7rikazhexde/recslot/commit/998985ef31966d006a9b86428884a3334e9a2a50) Define one meaning per emoji in the release notes
+
 # [v0.11.1](https://github.com/7rikazhexde/recslot/compare/v0.11.0...v0.11.1) (2026-12-27)
 
 ## ⚠️ Before the update (macOS)
