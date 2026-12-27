@@ -69,6 +69,18 @@ def test_stop_request_while_waiting(self, harness: Harness) -> None:
 docstring は英語で書きます。
 コミット時の hook と CI で `scripts/check_test_docstrings.py` が動き、docstring のないファイルとテストを止めます。
 
+## コードの構成図
+
+[ARCHITECTURE.ja.md](https://github.com/7rikazhexde/recslot/blob/main/ARCHITECTURE.ja.md) に、フォルダの関係図と、役割を添えたファイルツリーがあります。
+どちらも、コミット時の hook で動く `scripts/update_architecture.py` が、コードから作ります。
+
+図やファイルツリーが変わる場合は、hook がファイルを更新してコミットを止めます。
+更新されたファイルを追加してもう一度コミットし、コードと図の変更を同じ pull request に含めてください。
+コードと合っていないと、CI が失敗します。
+
+ファイルを追加したら、その役割を `scripts/architecture.toml` に書いてください。役割のないファイルがあると、コミットが止まります。
+`src/recslot` に新しいフォルダを作る場合は、スクリプトの先頭に、図での位置と説明も追加してください。
+
 ## CI での macOS のテスト
 
 :::note[Mac の割り当て不足による一時的な対応です]

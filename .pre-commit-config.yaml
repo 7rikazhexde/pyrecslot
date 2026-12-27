@@ -40,6 +40,17 @@ repos:
         files: ^(tests/.*\.py|scripts/check_test_docstrings\.py)$
         pass_filenames: false
 
+  # The picture and the file trees in ARCHITECTURE.md follow the code. See scripts/update_architecture.py.
+  # Always run: a commit that only deletes files passes no file names.
+  - repo: local
+    hooks:
+      - id: update-architecture
+        name: picture and file trees in ARCHITECTURE.md
+        entry: uv run --no-sync python scripts/update_architecture.py
+        language: system
+        always_run: true
+        pass_filenames: false
+
   # Ruff runs through uv so the hook uses the version pinned in uv.lock.
   - repo: local
     hooks:

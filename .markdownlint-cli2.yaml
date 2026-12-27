@@ -9,7 +9,8 @@ config:
     siblings_only: true
   # The READMEs open with HTML: a <picture> banner that follows the dark/light
   # theme, and a centred row of badges. The docs site embeds short videos,
-  # and wraps a light and a dark diagram in a <div> each. Allow only those elements.
+  # and wraps a light and a dark diagram in a <div> each. ARCHITECTURE.md folds its
+  # file trees, which are <pre> because a code block cannot hold links. Allow only those elements.
   MD033:
     allowed_elements:
       - picture
@@ -20,6 +21,11 @@ config:
       - br
       - video
       - div
+      - details
+      - summary
+      - b
+      - code
+      - pre
 
 ignores:
   # Written by semantic-release: one "#" heading per release.

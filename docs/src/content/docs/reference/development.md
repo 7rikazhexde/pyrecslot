@@ -68,6 +68,19 @@ def test_stop_request_while_waiting(self, harness: Harness) -> None:
 A commit hook and CI run `scripts/check_test_docstrings.py`, which stops a file or a test without
 them.
 
+## Diagrams of the code
+
+[ARCHITECTURE.md](https://github.com/7rikazhexde/recslot/blob/main/ARCHITECTURE.md) shows the folders,
+which one uses which, and what each file is for.
+A commit hook runs `scripts/update_architecture.py`, which makes the picture and the file trees from the code.
+
+If they change, the hook updates the files and stops the commit.
+Add these files and commit again, so that the code and the diagrams are in the same pull request.
+CI fails if they do not match the code.
+
+For a new file, write what it is for in `scripts/architecture.toml`. A file without a description stops the commit.
+For a new folder in `src/recslot`, also add its place in the picture and its description at the top of the script.
+
 ## Tests on macOS in CI
 
 :::note[A temporary measure, as GitHub is short of Macs]
