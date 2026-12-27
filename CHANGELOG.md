@@ -1,5 +1,13 @@
 # [v0.11.2](https://github.com/7rikazhexde/recslot/compare/v0.11.1...v0.11.2) (2026-12-27)
 
+## ⚠️ Before the update (macOS, from 0.11.0 or earlier)
+
+Update recslot only while no reservation is waiting. A reservation that an earlier version has started cannot find the program that records after the update.
+
+## 🌟 Highlights
+
+- **Try without recording:** at the end, the window now says "Tried without recording". Before, it said "Recording finished", although no video was made.
+
 ## 🐛 Bug Fixes
 
 - 🐛 [`7333512`](https://github.com/7rikazhexde/recslot/commit/7333512f801d01f8bc42b6f2b28faefa8c123424) Label dry runs as "Tried without recording"
