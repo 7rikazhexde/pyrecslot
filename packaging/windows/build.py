@@ -37,9 +37,9 @@ PYTHON_SHA256 = "516a66eb4ac3e0ae7d3ec16ae637f7857b4e7e50bfd7655a66a3c483cfbc8c4
 
 # The client must match the flet package in uv.lock. The digest is on the release page:
 # gh api repos/flet-dev/flet/releases/tags/v<version>
-FLET_VERSION = "1.1.4"
+FLET_VERSION = "1.2.1"
 FLET_URL = f"https://github.com/flet-dev/flet/releases/download/v{FLET_VERSION}/flet-windows.zip"
-FLET_SHA256 = "f0bfde08366ba8995b3a5048a29c7af5703bb17e0ef99ee8537be799adc62448"
+FLET_SHA256 = "ce3994236b2ae19a59241533a3860b0d3da5ae722ff1aa7bd26fa2e946d0c531"
 
 
 def run(*command: str | Path) -> str:
