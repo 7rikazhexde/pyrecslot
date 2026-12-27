@@ -4,7 +4,11 @@ name: CI
 # - lint: the prek hooks (ruff format, ruff check, markdownlint, file checks)
 # - test: pytest for each OS and Python version in
 #   .github/json2vars-setter/matrix.json (read by json2vars-setter),
-#   and once on macOS.
+#   and the single combinations under "include" there: macOS with one version only.
+#   macos-26-intel is an Intel Mac on purpose: macos-latest is Apple silicon, which
+#   GitHub is short of since November 2026. A job that gets no runner is cancelled after
+#   15 minutes and fails the run, also with continue-on-error. The tests fake what
+#   differs between the two.
 # The tests need no ffmpeg, GPU, NVIDIA App or permission to record: they use fakes for
 # all of them.
 
@@ -55,6 +59,7 @@ jobs:
     outputs:
       os: ${{ steps.json2vars.outputs.os }}
       versions_python: ${{ steps.json2vars.outputs.versions_python }}
+      include: ${{ steps.include.outputs.include }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,6 +72,10 @@ jobs:
         with:
           json-file: .github/json2vars-setter/matrix.json
 
+      - name: Read the single combinations from the same JSON
+        id: include
+        run: echo "include=$(jq -ce .include .github/json2vars-setter/matrix.json)" >> "${GITHUB_OUTPUT}"
+
   test:
     needs: set_variables
     runs-on: ${{ matrix.os }}
@@ -75,6 +84,7 @@ jobs:
       matrix:
         os: ${{ fromJson(needs.set_variables.outputs.os) }}
         python-version: ${{ fromJson(needs.set_variables.outputs.versions_python) }}
+        include: ${{ fromJson(needs.set_variables.outputs.include) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,32 +96,6 @@ jobs:
         with:
           enable-cache: true
           python-version: ${{ matrix.python-version }}
-
-      - name: Install dependencies
-        # The gui extra: without Flet the tests of the window would be skipped.
-        run: uv sync --frozen --extra gui
-
-      - name: Run tests
-        run: uv run pytest -q
-
-  # An Intel Mac on purpose: macos-latest is Apple silicon, which GitHub is short of since
-  # November 2026. A job that gets no runner is cancelled after 15 minutes and fails the
-  # whole run, also with continue-on-error. The tests fake what differs between the two.
-  # Not part of ci-ok, and one version only, as a runner can still be long in coming.
-  # Look at the result before a release.
-  test-macos:
-    runs-on: macos-26-intel
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: true
-          python-version: "3.14"
 
       - name: Install dependencies
         # The gui extra: without Flet the tests of the window would be skipped.

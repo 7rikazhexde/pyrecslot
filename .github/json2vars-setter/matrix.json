@@ -3,6 +3,12 @@
         "windows-latest",
         "ubuntu-latest"
     ],
+    "include": [
+        {
+            "os": "macos-26-intel",
+            "python-version": "3.14"
+        }
+    ],
     "versions": {
         "python": [
             "3.12",
