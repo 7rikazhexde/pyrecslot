@@ -6,8 +6,6 @@ from collections.abc import Callable
 import flet as ft
 
 from recslot import config as config_module
-from recslot import x11
-from recslot.captureerror import CaptureError
 from recslot.config import (
     FFMPEG,
     NVIDIA,
@@ -19,9 +17,11 @@ from recslot.config import (
 from recslot.gui.session import FormError, FormValues
 from recslot.home import hide_home
 from recslot.i18n import t
-from recslot.portal import TokenStore, on_wayland
-from recslot.sckrecord import check_allowed, mac_screen
-from recslot.screens import (
+from recslot.recording import x11
+from recslot.recording.captureerror import CaptureError
+from recslot.recording.portal import TokenStore, on_wayland
+from recslot.recording.sckrecord import check_allowed, mac_screen
+from recslot.recording.screens import (
     Display,
     Displays,
     Window,

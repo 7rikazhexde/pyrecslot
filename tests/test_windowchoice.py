@@ -11,14 +11,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot import cli
-from recslot.captureerror import CaptureError
-from recslot.cli import UsageError, build_parser, choose_window, cmd_run, resolve_recorder
+from recslot.cli import app as cli
+from recslot.cli.app import UsageError, build_parser, choose_window, cmd_run, resolve_recorder
 from recslot.config import Config
-from recslot.ffrecord import CaptureOptions
 from recslot.i18n import current_language, set_language
-from recslot.screens import Window, WindowTarget
-from recslot.windowchoice import matching, renew, table
+from recslot.recording.captureerror import CaptureError
+from recslot.recording.ffrecord import CaptureOptions
+from recslot.recording.screens import Window, WindowTarget
+from recslot.recording.windowchoice import matching, renew, table
 from tests.test_sckrecord import FakeScreen, make
 
 VIDEO = Window(1, "demo - video", "Safari", 100, 1470, 858)

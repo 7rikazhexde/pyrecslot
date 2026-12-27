@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from recslot import cli
+from recslot.cli import app as cli
 from recslot.config import Config
 from recslot.gui import session
 from recslot.state import StateStore

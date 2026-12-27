@@ -1,6 +1,6 @@
 """The crop selection dialog: draw a rectangle on a frame of the video and adjust it.
 
-The geometry and the frame extraction live in recslot.cropselect; this module
+The geometry and the frame extraction live in recslot.cropping.cropselect; this module
 only builds the Flet controls and wires them together.
 """
 
@@ -12,9 +12,9 @@ import flet as ft
 
 from recslot import config as config_file
 from recslot.config import Config
-from recslot.crop import CropError, CropRect, check_preset_name, parse_crop
-from recslot.cropdetect import CropDetector, DetectError
-from recslot.cropselect import (
+from recslot.cropping.crop import CropError, CropRect, check_preset_name, parse_crop
+from recslot.cropping.cropdetect import CropDetector, DetectError
+from recslot.cropping.cropselect import (
     WHOLE,
     FrameSource,
     Grip,

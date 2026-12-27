@@ -9,13 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from recslot.detect import Detection
-from recslot.hotkey import Hotkey
-from recslot.notify import Notification
-from recslot.prompt import Answer
-from recslot.runner import ALREADY_RECORDING_WARNING, Outcome
-from recslot.schedule import Schedule
-from recslot.sender import HotkeyBlockedError
+from recslot.console.prompt import Answer
+from recslot.discord.notify import Notification
+from recslot.reservation.detect import Detection
+from recslot.reservation.hotkey import Hotkey
+from recslot.reservation.runner import ALREADY_RECORDING_WARNING, Outcome
+from recslot.reservation.schedule import Schedule
+from recslot.reservation.sender import HotkeyBlockedError
 from recslot.state import AlreadyRunningError, RunState, Status
 from tests.conftest import T0, Harness
 
@@ -62,7 +62,7 @@ class TestNormalFlow:
             listed_at.append(harness.clock.now())
             return set()
 
-        monkeypatch.setattr("recslot.runner.list_videos", slow_listing)
+        monkeypatch.setattr("recslot.reservation.runner.list_videos", slow_listing)
         harness.runner(
             schedule(), watch_dir=tmp_path, output_dir=tmp_path / "out", dry_run=True
         ).run()

@@ -6,8 +6,8 @@ import sys
 
 import pytest
 
-from recslot.hotkey import parse_hotkey
-from recslot.sender import (
+from recslot.reservation.hotkey import parse_hotkey
+from recslot.reservation.sender import (
     KEYEVENTF_KEYUP,
     HotkeyBlockedError,
     SendInputSender,
@@ -133,7 +133,7 @@ class TestForegroundBlocker:
         """
         import ctypes
 
-        from recslot.foreground import _integrity_level
+        from recslot.reservation.foreground import _integrity_level
 
         level = _integrity_level(ctypes.windll.kernel32.GetCurrentProcess())
         assert level is not None and level >= 0x1000
@@ -143,7 +143,7 @@ class TestForegroundBlocker:
         Expected: None, or the name of an .exe that blocks input.
         Notes: Windows only; the result depends on the window in front.
         """
-        from recslot.foreground import make_foreground_blocker
+        from recslot.reservation.foreground import make_foreground_blocker
 
         result = make_foreground_blocker()()
         assert result is None or result.endswith(".exe")

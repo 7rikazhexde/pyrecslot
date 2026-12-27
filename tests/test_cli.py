@@ -12,13 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli import UsageError, build_parser, cmd_run, cmd_status, cmd_stop, main
+from recslot.cli.app import UsageError, build_parser, cmd_run, cmd_status, cmd_stop, main
 from recslot.config import Config
-from recslot.detect import Detection
-from recslot.hotkey import Hotkey
+from recslot.console.prompt import Answer, ConsolePrompter, interpret
 from recslot.i18n import set_language
-from recslot.prompt import Answer, ConsolePrompter, interpret
-from recslot.sender import HotkeyBlockedError
+from recslot.reservation.detect import Detection
+from recslot.reservation.hotkey import Hotkey
+from recslot.reservation.sender import HotkeyBlockedError
 from recslot.state import RunState, StateStore, Status
 from tests.conftest import PATIENCE, T0, TEST_HOME, FakeClock
 
@@ -444,7 +444,7 @@ def _env(tmp_path: Path) -> dict[str, str]:
 # recslot, but `stop` waits as long as the tests do for the run to end, not only 5 seconds.
 PATIENT = f"""
 import sys
-from recslot import cli
+from recslot.cli import app as cli
 cli.cmd_stop.__kwdefaults__["timeout"] = {PATIENCE}
 sys.exit(cli.main())
 """

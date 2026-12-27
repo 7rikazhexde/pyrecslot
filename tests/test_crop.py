@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot import cli
+from recslot.cli import app as cli
 from recslot.config import ConfigError, parse_config
-from recslot.crop import (
+from recslot.cropping.crop import (
     CropError,
     CropJob,
     Cropper,
@@ -374,7 +374,7 @@ def test_cropper_needs_ffmpeg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     Expected: CropError "ffmpeg not found".
     Notes: checked in English.
     """
-    monkeypatch.setattr("recslot.crop.shutil.which", lambda name: None)
+    monkeypatch.setattr("recslot.cropping.crop.shutil.which", lambda name: None)
     with pytest.raises(CropError, match="ffmpeg not found"):
         Cropper().run(make_job(output=tmp_path / "o.mp4"))
 

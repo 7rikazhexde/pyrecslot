@@ -13,21 +13,21 @@ from typing import Any
 
 import pytest
 
-from recslot import portal, waylandrecord, x11, x11record
-from recslot.captureerror import CaptureError
-from recslot.childjob import tied
-from recslot.cli import build_parser, choose_window, cmd_windows, main, resolve_recorder
+from recslot.cli.app import build_parser, choose_window, cmd_windows, main, resolve_recorder
 from recslot.config import Config, RecorderConfig, recorders, videos_folder
-from recslot.crop import CropJob, Cropper, CropRect, VideoInfo
-from recslot.ffrecord import CaptureOptions
+from recslot.cropping.crop import CropJob, Cropper, CropRect, VideoInfo
 from recslot.gui import session
 from recslot.gui.linuxpicker import LinuxPicker
 from recslot.gui.session import open_folder_command, reveal_command, start_file_manager
 from recslot.i18n import set_language, t
-from recslot.portal import SCREEN, WINDOW, Cast, TokenStore, on_wayland, open_cast
-from recslot.screens import Display, Window, WindowTarget
-from recslot.waylandrecord import Area, WaylandRecorder, filled, window_area
-from recslot.x11record import X11Recorder
+from recslot.recording import portal, waylandrecord, x11, x11record
+from recslot.recording.captureerror import CaptureError
+from recslot.recording.childjob import tied
+from recslot.recording.ffrecord import CaptureOptions
+from recslot.recording.portal import SCREEN, WINDOW, Cast, TokenStore, on_wayland, open_cast
+from recslot.recording.screens import Display, Window, WindowTarget
+from recslot.recording.waylandrecord import Area, WaylandRecorder, filled, window_area
+from recslot.recording.x11record import X11Recorder
 
 PLAYER = Window(10, "demo.mp4 - Player", "player", 100, 1281, 721)
 MAIN = Display(1, 1920, 1080, True)
@@ -564,8 +564,8 @@ class TestCommands:
         """Checks: the list of windows and displays on X11.
         Expected: both, as X11 tells them.
         """
-        monkeypatch.setattr("recslot.x11.list_windows", lambda: [PLAYER])
-        monkeypatch.setattr("recslot.x11.list_displays", lambda: [MAIN, SIDE])
+        monkeypatch.setattr("recslot.recording.x11.list_windows", lambda: [PLAYER])
+        monkeypatch.setattr("recslot.recording.x11.list_displays", lambda: [MAIN, SIDE])
         assert cmd_windows() == 0
         out = capsys.readouterr().out
         assert "demo.mp4 - Player" in out and "1920x1080" in out and "1280x1024" in out

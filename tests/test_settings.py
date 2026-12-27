@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from recslot.config import ConfigError, load_config
-from recslot.notify import ENV_WEBHOOK_URL, DiscordConfig
+from recslot.discord.notify import ENV_WEBHOOK_URL, DiscordConfig
 from recslot.settings import (
     SettingsForm,
     UserEnvironment,

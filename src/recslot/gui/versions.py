@@ -8,7 +8,7 @@ from collections.abc import Callable
 from importlib import metadata
 
 from recslot import __version__
-from recslot.crop import BACKGROUND_FLAGS
+from recslot.cropping.crop import BACKGROUND_FLAGS
 
 FFMPEG_TIMEOUT = 5.0
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum, auto
 
-from recslot.schedule import (
+from recslot.reservation.schedule import (
     ScheduleError,
     parse_duration,
     parse_time_of_day,

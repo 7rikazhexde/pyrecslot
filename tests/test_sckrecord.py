@@ -10,14 +10,14 @@ from typing import Any
 
 import pytest
 
-from recslot.captureerror import CaptureError
-from recslot.cli import build_parser, build_runner, resolve_recorder
+from recslot.cli.app import build_parser, build_runner, resolve_recorder
 from recslot.config import Config, ConfigError, parse_config
-from recslot.crop import CropRect
-from recslot.ffrecord import CaptureOptions
+from recslot.cropping.crop import CropRect
 from recslot.gui.session import FormValues
-from recslot.sckrecord import ASK_AGAIN, Picture, ScreenCaptureKitRecorder, ask_again
-from recslot.screens import Display, Window, WindowTarget
+from recslot.recording.captureerror import CaptureError
+from recslot.recording.ffrecord import CaptureOptions
+from recslot.recording.sckrecord import ASK_AGAIN, Picture, ScreenCaptureKitRecorder, ask_again
+from recslot.recording.screens import Display, Window, WindowTarget
 from recslot.state import StateStore
 from tests.conftest import T0, FakeClock
 
@@ -517,7 +517,7 @@ class TestFramework:
         Expected: both are listed at once, with one main display. The titles need a permission,
             so there may be no window.
         """
-        from recslot import sck
+        from recslot.recording import sck
 
         def lost() -> None:
             raise AssertionError("ScreenCaptureKit was asked")
@@ -534,7 +534,7 @@ class TestFramework:
         import Foundation  # pyright: ignore[reportMissingImports]
         import ScreenCaptureKit as SCK  # pyright: ignore[reportMissingImports]
 
-        from recslot.sck import StreamWatcher
+        from recslot.recording.sck import StreamWatcher
 
         for code, failed in (
             (SCK.SCStreamErrorNoCaptureSource, False),
@@ -554,7 +554,7 @@ class TestFramework:
         Expected: the recording has ended, without a problem; ``stop`` still stops the stream and
         says that the file is complete.
         """
-        from recslot.sck import MacStream, StreamWatcher
+        from recslot.recording.sck import MacStream, StreamWatcher
 
         class Stream:
             stops = 0

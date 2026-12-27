@@ -1,5 +1,7 @@
-"""The license pages that the Windows installer shows."""
+"""The license pages of the Windows installer, and the modules that recslot starts by name."""
 
+import re
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -17,3 +19,17 @@ def test_the_license_page_ends_with_the_license_itself(language: str) -> None:
     assert page.startswith(b"\xef\xbb\xbf")  # without the BOM, Inno Setup shows garbled text
     original = (ROOT / "LICENSE").read_text(encoding="utf-8").strip()
     assert page.decode("utf-8-sig").replace("\r\n", "\n").strip().endswith(original)
+
+
+def test_modules_started_by_name_exist() -> None:
+    """Checks: every "-m", "recslot..." in the sources, which starts a process of its own.
+    Expected: the ScreenCaptureKit helper and the one that mutes a Mac, and both modules exist.
+    Notes: the other tests start stand-ins, so they do not notice a module that was moved.
+    """
+    names = {
+        name
+        for path in (ROOT / "src" / "recslot").rglob("*.py")
+        for name in re.findall(r'"-m", "(recslot[a-z.]*)"', path.read_text(encoding="utf-8"))
+    }
+    assert names == {"recslot.recording.macmute", "recslot.recording.sckhelper"}
+    assert all(find_spec(name) for name in names)

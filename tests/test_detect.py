@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot.detect import (
+from recslot.reservation.detect import (
     NVIDIA_RECORDER,
     Detection,
     Recorder,
     detect_recording,
     is_recslot_output,
 )
-from recslot.holders import file_holders
+from recslot.reservation.holders import file_holders
 
 INTERVAL = 0.3
 

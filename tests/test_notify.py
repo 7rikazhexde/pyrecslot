@@ -11,10 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli import build_parser, cmd_notify, cmd_run, cmd_status, describe_notifications
+from recslot.cli.app import build_parser, cmd_notify, cmd_run, cmd_status, describe_notifications
 from recslot.config import Config, ConfigError, parse_config
-from recslot.detect import Detection
-from recslot.notify import (
+from recslot.discord.notify import (
     ENV_WEBHOOK_URL,
     DiscordConfig,
     DiscordNotifier,
@@ -27,8 +26,9 @@ from recslot.notify import (
     resolve_settings,
     validate_webhook_url,
 )
-from recslot.runner import Outcome, format_length
-from recslot.schedule import Schedule
+from recslot.reservation.detect import Detection
+from recslot.reservation.runner import Outcome, format_length
+from recslot.reservation.schedule import Schedule
 from recslot.state import StateStore
 from tests.conftest import T0, FakeClock, Harness
 

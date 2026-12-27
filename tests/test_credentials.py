@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from recslot import credentials
 from recslot.config import ConfigError
-from recslot.notify import ENV_WEBHOOK_URL
+from recslot.discord import credentials
+from recslot.discord.notify import ENV_WEBHOOK_URL
 from recslot.settings import UserEnvironment
 from tests.test_settings import REAL_FORGET, REAL_LEFT_OVER, REAL_READ, REAL_WRITE
 
@@ -68,8 +68,8 @@ class FakeAdvapi32:
 @pytest.fixture
 def windows(monkeypatch: pytest.MonkeyPatch) -> FakeAdvapi32:
     fake = FakeAdvapi32()
-    monkeypatch.setattr("recslot.credentials._advapi32", lambda: fake)
-    monkeypatch.setattr("recslot.credentials._last_error", lambda: fake.last)
+    monkeypatch.setattr("recslot.discord.credentials._advapi32", lambda: fake)
+    monkeypatch.setattr("recslot.discord.credentials._last_error", lambda: fake.last)
     return fake
 
 
@@ -134,7 +134,7 @@ def test_with_the_real_windows(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     import winreg
 
-    monkeypatch.setattr("recslot.credentials._advapi32", REAL_ADVAPI32)
+    monkeypatch.setattr("recslot.discord.credentials._advapi32", REAL_ADVAPI32)
     name, store = f"RECSLOT_TEST_{uuid.uuid4().hex}", UserEnvironment()
     monkeypatch.setattr(UserEnvironment, "left_over", REAL_LEFT_OVER)
     try:

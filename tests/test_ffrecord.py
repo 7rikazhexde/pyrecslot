@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from recslot.blackpart import COLUMNS, ROWS, Cells
-from recslot.captureerror import CaptureError
-from recslot.crop import CropRect
-from recslot.ffrecord import (
+from recslot.cropping.crop import CropRect
+from recslot.recording.blackpart import COLUMNS, ROWS, Cells
+from recslot.recording.captureerror import CaptureError
+from recslot.recording.ffrecord import (
     SOUND_PART,
     VIDEO_PART,
     CaptureOptions,
@@ -22,8 +22,8 @@ from recslot.ffrecord import (
     SoundTrack,
     check_tools,
 )
-from recslot.loopback import FRAME_BYTES, RATE
-from recslot.screens import Display, Window, WindowTarget
+from recslot.recording.loopback import FRAME_BYTES, RATE
+from recslot.recording.screens import Display, Window, WindowTarget
 from tests.conftest import PATIENCE, T0
 
 PLAYER = Window(10, "demo.mp4 - Player", "player.exe", 100, 1280, 720)
@@ -241,7 +241,7 @@ def fake_ffmpeg(monkeypatch: pytest.MonkeyPatch) -> object:
             code = FAKE_FFMPEG.format(lines=lines, wait=wait)
             return real([sys.executable, "-c", code], **kwargs)  # type: ignore[call-overload]
 
-        monkeypatch.setattr("recslot.ffrecord.subprocess.Popen", popen)
+        monkeypatch.setattr("recslot.recording.ffrecord.subprocess.Popen", popen)
         return commands
 
     return use
@@ -257,8 +257,8 @@ def looks(monkeypatch: pytest.MonkeyPatch, *pictures: Cells | None) -> list[obje
         return left.pop(0)
 
     monkeypatch.setattr(FfmpegRecorder, "_look", look)
-    monkeypatch.setattr("recslot.ffrecord.PART_PAUSE", 0)
-    monkeypatch.setattr("recslot.ffrecord.PART_INTERVAL", 0.01)
+    monkeypatch.setattr("recslot.recording.ffrecord.PART_PAUSE", 0)
+    monkeypatch.setattr("recslot.recording.ffrecord.PART_INTERVAL", 0.01)
     return asked
 
 
@@ -324,7 +324,7 @@ class TestBlackPart:
             commands.append(command)
             return real([sys.executable, "-c", code], **kwargs)  # type: ignore[call-overload]
 
-        monkeypatch.setattr("recslot.ffrecord.subprocess.Popen", popen)
+        monkeypatch.setattr("recslot.recording.ffrecord.subprocess.Popen", popen)
         options = CaptureOptions(WindowTarget("demo"), region=CropRect(640, 360, 10, 20))
         made = recorder(tmp_path, options)
         size = COLUMNS * ROWS * 4
@@ -338,7 +338,7 @@ class TestBlackPart:
         code = write.format(size // 2)
         assert made._look(made._source()) is None
         code = "import time; time.sleep(30)"
-        monkeypatch.setattr("recslot.ffrecord.PART_TIMEOUT", 0.2)
+        monkeypatch.setattr("recslot.recording.ffrecord.PART_TIMEOUT", 0.2)
         assert made._look(made._source()) is None
         assert "crop=640:360:10:20," in commands[0][commands[0].index("-filter_complex") + 1]
 
@@ -360,7 +360,7 @@ class TestCheck:
         """Checks: only black pictures.
         Expected: an error, and no file.
         """
-        monkeypatch.setattr("recslot.ffrecord.BLACK_SECONDS", 0.3)
+        monkeypatch.setattr("recslot.recording.ffrecord.BLACK_SECONDS", 0.3)
         fake_ffmpeg(["lavfi.signalstats.YMAX=16"])
         with pytest.raises(CaptureError) as error:
             recorder(tmp_path, CaptureOptions()).check()
@@ -446,7 +446,7 @@ class TestJoin:
             Path(command[-1]).write_bytes(b"mp4")
             return subprocess.CompletedProcess(command, 0, "", "")
 
-        monkeypatch.setattr("recslot.ffrecord._run", run)
+        monkeypatch.setattr("recslot.recording.ffrecord._run", run)
         made = recorder(tmp_path, CaptureOptions(sound=False))
         made._stem = "demo"
         made._pictures.extend(pictures)
@@ -462,7 +462,7 @@ class TestTools:
         """Checks: no ffmpeg on the PC.
         Expected: an error that names the version to install.
         """
-        monkeypatch.setattr("recslot.ffrecord.shutil.which", lambda name: None)
+        monkeypatch.setattr("recslot.recording.ffrecord.shutil.which", lambda name: None)
         with pytest.raises(CaptureError) as error:
             check_tools(None)
         assert "8.1" in error.value.reason()
@@ -471,7 +471,7 @@ class TestTools:
         """Checks: an ffmpeg without gfxcapture.
         Expected: an error that says so.
         """
-        monkeypatch.setattr("recslot.ffrecord._output", lambda command: "crop scale")
+        monkeypatch.setattr("recslot.recording.ffrecord._output", lambda command: "crop scale")
         with pytest.raises(CaptureError) as error:
             check_tools("ffmpeg")
         assert error.value.key == "no_gfxcapture"

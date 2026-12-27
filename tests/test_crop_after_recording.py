@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli import build_parser, build_runner, cmd_run, resolve_crop_plan
+from recslot.cli.app import build_parser, build_runner, cmd_run, resolve_crop_plan
 from recslot.config import ConfigError, parse_config
-from recslot.crop import (
+from recslot.cropping.crop import (
     CropJob,
     Cropper,
     CropPlan,
@@ -20,6 +20,7 @@ from recslot.crop import (
     CropResult,
     DetectedCrop,
 )
+from recslot.discord.notify import Notification
 from recslot.gui.session import (
     FormError,
     FormValues,
@@ -28,10 +29,9 @@ from recslot.gui.session import (
     checked_resize_width,
     plan_video_jobs,
 )
-from recslot.hotkey import Hotkey
-from recslot.notify import Notification
-from recslot.runner import Outcome
-from recslot.schedule import Schedule
+from recslot.reservation.hotkey import Hotkey
+from recslot.reservation.runner import Outcome
+from recslot.reservation.schedule import Schedule
 from recslot.settings import SettingsForm, apply_form, form_from_raw
 from recslot.state import StateStore
 from tests.conftest import T0, FakeClock, Harness
@@ -467,7 +467,7 @@ class TestCliCrop:
                 waited.append(True)
                 return True
 
-        monkeypatch.setattr("recslot.cli.CropQueue", Pending)
+        monkeypatch.setattr("recslot.cli.app.CropQueue", Pending)
         out = io.StringIO()
         args = build_parser().parse_args(
             ["run", "--now", "--duration", "1s", "--crop", "ip", "--dry-run"]

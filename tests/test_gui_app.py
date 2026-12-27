@@ -18,7 +18,7 @@ pytest.importorskip("flet")
 import flet as ft
 
 from recslot.config import Config, parse_config
-from recslot.crop import (
+from recslot.cropping.crop import (
     CropJob,
     Cropper,
     CropQueue,
@@ -27,7 +27,8 @@ from recslot.crop import (
     JobStatus,
     Printer,
 )
-from recslot.discord_bot import ENV_BOT_TOKEN, BotSettings, BotState
+from recslot.discord.discord_bot import ENV_BOT_TOKEN, BotSettings, BotState
+from recslot.discord.notify import ENV_WEBHOOK_URL
 from recslot.gui.app import SELECTOR_WIDTH, RecslotApp
 from recslot.gui.queue_view import (
     BAR_HEIGHT,
@@ -41,8 +42,7 @@ from recslot.gui.queue_view import (
 from recslot.gui.session import ConfirmRequest, FormError, FormValues, Progress
 from recslot.home import hide_home
 from recslot.i18n import t
-from recslot.notify import ENV_WEBHOOK_URL
-from recslot.runner import Outcome
+from recslot.reservation.runner import Outcome
 from recslot.state import Status
 
 CONFIG = parse_config(
@@ -1705,7 +1705,7 @@ class TestRecordingFolderLink:
         gui = app.app
         opened: list[str] = []
         monkeypatch.setattr(gui, "_open_folder", opened.append)
-        monkeypatch.setattr("recslot.capture.read_gallery_dir", lambda: tmp_path)
+        monkeypatch.setattr("recslot.reservation.capture.read_gallery_dir", lambda: tmp_path)
         gui._refresh_watch_dir()
         assert gui.watch_dir_text.tooltip == t("gui.watch_dir.change_hint")
         (link,) = gui.watch_dir_text.spans or []
@@ -1720,7 +1720,7 @@ class TestRecordingFolderLink:
         Expected: plain text that says it is unknown.
         """
         gui = app.app
-        monkeypatch.setattr("recslot.capture.read_gallery_dir", lambda: None)
+        monkeypatch.setattr("recslot.reservation.capture.read_gallery_dir", lambda: None)
         gui._refresh_watch_dir()
         assert gui.watch_dir_text.spans == []
         assert gui.watch_dir_text.value == t("gui.watch_dir.unknown")

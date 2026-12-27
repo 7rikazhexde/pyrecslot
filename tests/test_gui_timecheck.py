@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from recslot.gui.timecheck import Mark, check_duration, check_end, check_start
-from recslot.schedule import ScheduleError, parse_time_of_day, resolve_schedule
+from recslot.reservation.schedule import ScheduleError, parse_time_of_day, resolve_schedule
 
 NOW = datetime(2026, 12, 19, 22, 20, 30, tzinfo=timezone(timedelta(hours=9)))
 BAD_TIMES = [

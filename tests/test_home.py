@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 from recslot.config import parse_config
+from recslot.console.log import EventLogger
+from recslot.discord.notify import DiscordSettings, Notification, build_payload
 from recslot.home import WINDOWS_VARIABLE, expand, hide_home, home_dir
-from recslot.log import EventLogger
-from recslot.notify import DiscordSettings, Notification, build_payload
 from tests.conftest import TEST_HOME, FakeClock
 
 HOME = "C:\\Users\\someone"

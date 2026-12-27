@@ -4,9 +4,9 @@ import re
 
 import pytest
 
-from recslot.cli import main
-from recslot.helptext import wrap
-from recslot.windowchoice import width_of
+from recslot.cli.app import main
+from recslot.cli.helptext import wrap
+from recslot.recording.windowchoice import width_of
 
 
 class TestWrap:

@@ -2,8 +2,8 @@
 
 import pytest
 
-from recslot.hotkey import HotkeyError, parse_hotkey
-from recslot.sender import (
+from recslot.reservation.hotkey import HotkeyError, parse_hotkey
+from recslot.reservation.sender import (
     KEYEVENTF_EXTENDEDKEY,
     KEYEVENTF_KEYUP,
     KEYEVENTF_SCANCODE,

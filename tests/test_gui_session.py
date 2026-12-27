@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from recslot.config import Config, parse_config
-from recslot.detect import Detection
+from recslot.console.prompt import Answer
 from recslot.gui.session import (
     ConfirmRequest,
     FormError,
@@ -34,13 +34,13 @@ from recslot.gui.session import (
     split_link,
     typed_path,
 )
-from recslot.hotkey import Hotkey
 from recslot.i18n import t
-from recslot.prompt import Answer
-from recslot.runner import Outcome
-from recslot.sender import DryRunSender, HotkeyBlockedError
+from recslot.reservation.detect import Detection
+from recslot.reservation.hotkey import Hotkey
+from recslot.reservation.runner import Outcome
+from recslot.reservation.sender import DryRunSender, HotkeyBlockedError
+from recslot.reservation.watch import Watched
 from recslot.state import RunState, StateStore, Status
-from recslot.watch import Watched
 from tests.conftest import T0, FakeClock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -527,11 +527,11 @@ def _state(pid: int) -> RunState:
 
 
 def test_cli_does_not_import_the_gui_package() -> None:
-    """Checks: importing recslot.cli in a new process.
+    """Checks: importing recslot.cli.app in a new process.
     Expected: neither flet nor recslot.gui is loaded.
     Notes: the CLI must work without the GUI's packages.
     """
-    code = "import sys, recslot.cli; print('flet' in sys.modules, 'recslot.gui' in sys.modules)"
+    code = "import sys, recslot.cli.app; print('flet' in sys.modules, 'recslot.gui' in sys.modules)"
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, cwd=PROJECT_ROOT
     )
@@ -611,9 +611,12 @@ class TestRecordingFile:
         video = tmp_path / self.NAME
         # No key is sent in this test: the "recorder" makes the file.
         monkeypatch.setattr(
-            "recslot.sender.SendInputSender.send", lambda self, hotkey: video.write_bytes(b"x")
+            "recslot.reservation.sender.SendInputSender.send",
+            lambda self, hotkey: video.write_bytes(b"x"),
         )
-        monkeypatch.setattr("recslot.cli.detect_recording", lambda *a, **k: Detection.NOT_DETECTED)
+        monkeypatch.setattr(
+            "recslot.cli.app.detect_recording", lambda *a, **k: Detection.NOT_DETECTED
+        )
         session, _ = TestRunSession().make(tmp_path, watch_dir=tmp_path)
         session.start(FormValues(duration="1h"))
         deadline = time.monotonic() + 60
@@ -638,9 +641,11 @@ class TestRecordingFile:
             sent.append(hotkey.text)
             (tmp_path / TestRecordingFile.NAME).write_bytes(b"x")  # and closed at once
 
-        monkeypatch.setattr("recslot.sender.SendInputSender.send", send)
-        monkeypatch.setattr("recslot.cli.detect_recording", lambda *a, **k: Detection.NOT_DETECTED)
-        monkeypatch.setattr("recslot.watch.file_holders", lambda path: [])
+        monkeypatch.setattr("recslot.reservation.sender.SendInputSender.send", send)
+        monkeypatch.setattr(
+            "recslot.cli.app.detect_recording", lambda *a, **k: Detection.NOT_DETECTED
+        )
+        monkeypatch.setattr("recslot.reservation.watch.file_holders", lambda path: [])
         session, finished = TestRunSession().make(tmp_path, watch_dir=tmp_path)
         session.start(FormValues(duration="2s"))
         session.wait(60)
@@ -662,11 +667,16 @@ class TestRecordingFile:
         watch.mkdir()
         video = watch / self.NAME
         monkeypatch.setattr(
-            "recslot.sender.SendInputSender.send", lambda self, hotkey: video.write_bytes(b"x")
+            "recslot.reservation.sender.SendInputSender.send",
+            lambda self, hotkey: video.write_bytes(b"x"),
         )
-        monkeypatch.setattr("recslot.cli.detect_recording", lambda *a, **k: Detection.NOT_DETECTED)
+        monkeypatch.setattr(
+            "recslot.cli.app.detect_recording", lambda *a, **k: Detection.NOT_DETECTED
+        )
         # Nothing has the "recording" open, which would look like one that stopped by itself.
-        monkeypatch.setattr("recslot.watch.RecordingWatch.check", lambda self: Watched.ONGOING)
+        monkeypatch.setattr(
+            "recslot.reservation.watch.RecordingWatch.check", lambda self: Watched.ONGOING
+        )
         session, _ = TestRunSession().make(tmp_path, watch_dir=watch)
         session.start(FormValues(duration="1h", output_dir=str(output)))
         deadline = time.monotonic() + 60

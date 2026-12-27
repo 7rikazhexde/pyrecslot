@@ -13,17 +13,17 @@ from collections.abc import Iterable, Mapping, MutableMapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from recslot import credentials, keychain
 from recslot.config import Config, ConfigError, parse_config
-from recslot.discord_bot import ENV_BOT_TOKEN, check_bot_token, check_user_id
-from recslot.i18n import t
-from recslot.notify import (
+from recslot.discord import credentials, keychain
+from recslot.discord.discord_bot import ENV_BOT_TOKEN, check_bot_token, check_user_id
+from recslot.discord.notify import (
     DEFAULT_EVENTS,
     ENV_WEBHOOK_URL,
     EVENT_KINDS,
     mask_webhook_url,
     validate_webhook_url,
 )
+from recslot.i18n import t
 
 HEADER = "# recslot settings (written by the recslot GUI; comments are not kept)\n"
 

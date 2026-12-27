@@ -5,9 +5,9 @@ import re
 from pathlib import Path
 
 import recslot
-from recslot import discord_bot
+from recslot.discord import discord_bot
+from recslot.discord.notify import ALLOWED_HOSTS
 from recslot.gui import update
-from recslot.notify import ALLOWED_HOSTS
 
 SOURCE = Path(recslot.__file__).parent
 
@@ -19,7 +19,7 @@ NETWORK = {
 }  # fmt: skip
 
 # The Privacy Policy (docs/src/content/docs/**/privacy-policy.md) has a row for each of these.
-CONNECTING = {"discord_bot.py", "gui/update.py", "notify.py"}
+CONNECTING = {"discord/discord_bot.py", "discord/notify.py", "gui/update.py"}
 
 
 def imported(path: Path) -> set[str]:

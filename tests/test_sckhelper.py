@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot.captureerror import CaptureError
-from recslot.sckhelper import Helper, HelperScreen, serve
+from recslot.recording.captureerror import CaptureError
+from recslot.recording.sckhelper import Helper, HelperScreen, serve
 from tests.test_sckrecord import BROWSER, FakeScreen
 
 # A helper in a real process, whose screen is made up. "hang" never answers.
 PROGRAM = """
 import sys, time
-from recslot.sckhelper import serve
+from recslot.recording.sckhelper import serve
 from tests.test_sckrecord import FakeScreen
 if sys.argv[1] == "hang":
     time.sleep(60)

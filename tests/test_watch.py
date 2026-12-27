@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from recslot.detect import ANY_RECORDER
-from recslot.notify import Notification
-from recslot.runner import Outcome
-from recslot.schedule import Schedule
+from recslot.discord.notify import Notification
+from recslot.reservation.detect import ANY_RECORDER
+from recslot.reservation.runner import Outcome
+from recslot.reservation.schedule import Schedule
+from recslot.reservation.watch import RecordingWatch, Watched
 from recslot.state import Status
-from recslot.watch import RecordingWatch, Watched
 from tests.conftest import Harness
 
 NAME = "Desktop 2026.12.20 - 06.48.35.03.mp4"
@@ -364,6 +364,8 @@ class TestRun:
             assert state is not None
             seen.append(state.status)
 
-        monkeypatch.setattr("recslot.runner.Runner._after_stop", lambda self: after_stop())
+        monkeypatch.setattr(
+            "recslot.reservation.runner.Runner._after_stop", lambda self: after_stop()
+        )
         self.run(harness, recorder, stops=timedelta(minutes=20))
         assert seen == [Status.STOPPING]

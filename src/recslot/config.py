@@ -8,13 +8,18 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
 
-from recslot.crop import CropError, CropRect, check_preset_name, parse_crop
-from recslot.detect import NVIDIA_NAME_PATTERN, NVIDIA_PROCESSES, Recorder
-from recslot.discord_bot import BotConfig, check_bot_token, check_user_id
+from recslot.cropping.crop import CropError, CropRect, check_preset_name, parse_crop
+from recslot.discord.discord_bot import BotConfig, check_bot_token, check_user_id
+from recslot.discord.notify import (
+    DEFAULT_USERNAME,
+    EVENT_KINDS,
+    DiscordConfig,
+    validate_webhook_url,
+)
 from recslot.home import expand
 from recslot.i18n import LanguageError, check_language, t
-from recslot.notify import DEFAULT_USERNAME, EVENT_KINDS, DiscordConfig, validate_webhook_url
-from recslot.schedule import ScheduleError, parse_margin
+from recslot.reservation.detect import NVIDIA_NAME_PATTERN, NVIDIA_PROCESSES, Recorder
+from recslot.reservation.schedule import ScheduleError, parse_margin
 
 DEFAULT_HOTKEY = "alt+f9"
 DEFAULT_LEAD = 10

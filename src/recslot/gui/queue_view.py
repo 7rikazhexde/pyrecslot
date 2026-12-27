@@ -8,10 +8,10 @@ from pathlib import Path
 
 import flet as ft
 
-from recslot.crop import JobState, JobStatus, format_duration
+from recslot.cropping.crop import JobState, JobStatus, format_duration
 from recslot.home import hide_home
 from recslot.i18n import t
-from recslot.runner import format_size
+from recslot.reservation.runner import format_size
 
 _ICONS = {
     JobState.WAITING: (ft.Icons.HOURGLASS_EMPTY, ft.Colors.ON_SURFACE_VARIANT),

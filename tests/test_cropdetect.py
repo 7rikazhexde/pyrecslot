@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from recslot.crop import CropRect
-from recslot.cropdetect import (
+from recslot.cropping.crop import CropRect
+from recslot.cropping.cropdetect import (
     CropDetector,
     DetectError,
     Mask,

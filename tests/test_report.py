@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from recslot.crop import CropJob, CropRect, JobState, JobStatus
-from recslot.detect import NVIDIA_RECORDER, Detection
+from recslot.cropping.crop import CropJob, CropRect, JobState, JobStatus
+from recslot.discord.report import Report, build_report, recording_file_state
 from recslot.i18n import t
-from recslot.report import Report, build_report, recording_file_state
+from recslot.reservation.detect import NVIDIA_RECORDER, Detection
 from recslot.state import RunState, Status
 from tests.conftest import T0
 

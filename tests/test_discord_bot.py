@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from recslot import discord_bot
 from recslot.config import ConfigError, parse_config
-from recslot.discord_bot import (
+from recslot.discord import discord_bot
+from recslot.discord.discord_bot import (
     ENV_BOT_TOKEN,
     MAX_WAIT,
     OFFLINE_MAX_WAIT,
@@ -23,7 +23,7 @@ from recslot.discord_bot import (
     DiscordBot,
     resolve_bot_settings,
 )
-from recslot.report import Report
+from recslot.discord.report import Report
 
 TOKEN = "AAAA.bbbb.cccc-dddd_secret"
 OWNER = "123456789012345678"

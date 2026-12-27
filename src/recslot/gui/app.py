@@ -13,7 +13,7 @@ from typing import Any
 
 import flet as ft
 
-from recslot import __version__, capture
+from recslot import __version__
 from recslot import config as config_module
 from recslot.config import (
     DEFAULT_HOTKEY,
@@ -24,13 +24,24 @@ from recslot.config import (
     load_config,
     parse_config,
 )
-from recslot.crop import AUTO_CROP, JobStatus, preset_label
-from recslot.discord_bot import (
+from recslot.cropping.crop import AUTO_CROP, JobStatus, preset_label
+from recslot.discord.discord_bot import (
     ENV_BOT_TOKEN,
     BotError,
     BotState,
     DiscordBot,
     resolve_bot_settings,
+)
+from recslot.discord.notify import (
+    DEFAULT_USERNAME,
+    ENV_WEBHOOK_URL,
+    EVENT_KINDS,
+    DiscordNotifier,
+    DiscordSettings,
+    Notification,
+    NotifyError,
+    mask_webhook_url,
+    resolve_settings,
 )
 from recslot.gui import macapp, taskbar
 from recslot.gui.cropselect_view import CropSelectDialog
@@ -79,18 +90,8 @@ from recslot.i18n import (
     system_language,
     t,
 )
-from recslot.notify import (
-    DEFAULT_USERNAME,
-    ENV_WEBHOOK_URL,
-    EVENT_KINDS,
-    DiscordNotifier,
-    DiscordSettings,
-    Notification,
-    NotifyError,
-    mask_webhook_url,
-    resolve_settings,
-)
-from recslot.runner import Outcome
+from recslot.reservation import capture
+from recslot.reservation.runner import Outcome
 from recslot.settings import (
     SettingsForm,
     UserEnvironment,

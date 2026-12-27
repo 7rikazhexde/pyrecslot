@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 from recslot import i18n
-from recslot.cli import main
+from recslot.cli.app import main
 from recslot.config import ConfigError, parse_config
-from recslot.crop import CropPlan, CropRect, preset_label
+from recslot.cropping.crop import CropPlan, CropRect, preset_label
 from recslot.gui import main as gui_main
 from recslot.i18n import (
     LANGUAGES,
@@ -254,9 +254,9 @@ def test_value_check_errors_follow_the_language() -> None:
     """
     # Issue #12: the errors of config.toml, times, hotkeys and crop values.
     from recslot.config import ConfigError, parse_config
-    from recslot.crop import CropError, parse_crop
-    from recslot.hotkey import HotkeyError, parse_hotkey
-    from recslot.schedule import ScheduleError, parse_duration
+    from recslot.cropping.crop import CropError, parse_crop
+    from recslot.reservation.hotkey import HotkeyError, parse_hotkey
+    from recslot.reservation.schedule import ScheduleError, parse_duration
 
     with pytest.raises(ConfigError, match="不明なキーがあります: colour"):
         parse_config({"colour": "red"}, "config.toml")
@@ -273,7 +273,7 @@ def test_value_check_errors_in_english() -> None:
     """Checks: a duration error in English.
     Expected: the English message with the forms that are accepted.
     """
-    from recslot.schedule import ScheduleError, parse_duration
+    from recslot.reservation.schedule import ScheduleError, parse_duration
 
     with pytest.raises(ScheduleError, match="expected forms like 90m"):
         parse_duration("soon")

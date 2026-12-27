@@ -16,9 +16,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from recslot import capture
 from recslot import config as config_module
-from recslot.cli import (
+from recslot.cli.app import (
     USER_ERRORS,
     GalleryReader,
     build_parser,
@@ -28,7 +27,8 @@ from recslot.cli import (
 )
 from recslot.clock import Clock, SystemClock
 from recslot.config import DEFAULT_HOTKEY, DEFAULT_LEAD, NVIDIA, Config, default_recorder
-from recslot.crop import (
+from recslot.console.prompt import Answer
+from recslot.cropping.crop import (
     BATCH_FOLDER,
     RESIZE_FOLDER,
     CropJob,
@@ -38,14 +38,19 @@ from recslot.crop import (
     plan_outputs,
     preset_label,
 )
-from recslot.detect import NVIDIA_RECORDER, VIDEO_EXTENSIONS, Recorder, is_recslot_output
+from recslot.discord.notify import Notification, Notifier
+from recslot.discord.report import Report, build_report
 from recslot.home import expand, hide_home
 from recslot.i18n import t
-from recslot.notify import Notification, Notifier
-from recslot.prompt import Answer
-from recslot.report import Report, build_report
-from recslot.runner import NOTIFY_FLUSH_TIMEOUT, Outcome, Runner, format_size
-from recslot.screens import WindowTarget
+from recslot.recording.screens import WindowTarget
+from recslot.reservation import capture
+from recslot.reservation.detect import (
+    NVIDIA_RECORDER,
+    VIDEO_EXTENSIONS,
+    Recorder,
+    is_recslot_output,
+)
+from recslot.reservation.runner import NOTIFY_FLUSH_TIMEOUT, Outcome, Runner, format_size
 from recslot.state import AlreadyRunningError, RunState, StateStore, Status, is_process_alive
 
 # How often, and how many times, the file of a recording is looked for.

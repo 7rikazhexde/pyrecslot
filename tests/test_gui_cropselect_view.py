@@ -8,8 +8,8 @@ import flet as ft
 import pytest
 
 from recslot.config import Config
-from recslot.crop import CropRect
-from recslot.cropselect import WHOLE, Grip, Scale, VideoFacts
+from recslot.cropping.crop import CropRect
+from recslot.cropping.cropselect import WHOLE, Grip, Scale, VideoFacts
 from recslot.gui.app import MIN_WIDTH
 from recslot.gui.cropselect_view import (
     DISPLAY_HEIGHT,

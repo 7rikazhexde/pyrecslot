@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli import UsageError, build_parser, build_runner, resolve_recorder
+from recslot.cli.app import UsageError, build_parser, build_runner, resolve_recorder
 from recslot.config import Config, RecorderConfig, parse_config
-from recslot.ffrecord import FfmpegRecorder
 from recslot.gui.session import FormError, FormValues
 from recslot.i18n import t
-from recslot.screens import Display, Window, WindowTarget
+from recslot.recording.ffrecord import FfmpegRecorder
+from recslot.recording.screens import Display, Window, WindowTarget
 from recslot.state import StateStore
 from tests.conftest import FakeClock
 

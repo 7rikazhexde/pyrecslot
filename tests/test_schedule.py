@@ -7,7 +7,7 @@ from datetime import datetime, time, timedelta
 
 import pytest
 
-from recslot.schedule import (
+from recslot.reservation.schedule import (
     ScheduleError,
     format_timedelta,
     parse_duration,

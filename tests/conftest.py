@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from recslot.detect import Detection
-from recslot.hotkey import Hotkey, parse_hotkey
+from recslot.console.log import EventLogger
+from recslot.console.prompt import Answer
 from recslot.i18n import ENV_LANGUAGE, set_language
-from recslot.log import EventLogger
-from recslot.prompt import Answer
-from recslot.runner import Runner, RunOptions
-from recslot.schedule import Schedule
+from recslot.reservation.detect import Detection
+from recslot.reservation.hotkey import Hotkey, parse_hotkey
+from recslot.reservation.runner import Runner, RunOptions
+from recslot.reservation.schedule import Schedule
 from recslot.state import StateStore
 
 JST = timezone(timedelta(hours=9))
@@ -45,12 +45,12 @@ def _patience(monkeypatch: pytest.MonkeyPatch) -> None:
     A test about giving up sets a short limit itself.
     """
     for limit in (
-        "macmute.ANSWER_SECONDS",
-        "ffrecord.FIRST_PICTURE_TIMEOUT",
-        "ffrecord.PART_TIMEOUT",
-        "sckhelper.PICTURE_LIMIT",
-        "sckhelper.START_LIMIT",
-        "sckhelper.ASK_LIMIT",
+        "recording.macmute.ANSWER_SECONDS",
+        "recording.ffrecord.FIRST_PICTURE_TIMEOUT",
+        "recording.ffrecord.PART_TIMEOUT",
+        "recording.sckhelper.PICTURE_LIMIT",
+        "recording.sckhelper.START_LIMIT",
+        "recording.sckhelper.ASK_LIMIT",
     ):
         monkeypatch.setattr(f"recslot.{limit}", PATIENCE)
 
@@ -202,7 +202,7 @@ def not_on_a_mac(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture(autouse=True)
 def _large_disk(monkeypatch: pytest.MonkeyPatch) -> None:
     """Room for every recording, however full the disk of the machine running the tests is."""
-    monkeypatch.setattr("recslot.space.free_space", lambda folder: 10**15)
+    monkeypatch.setattr("recslot.reservation.space.free_space", lambda folder: 10**15)
 
 
 @pytest.fixture
@@ -229,13 +229,13 @@ def linux(not_on_linux: None, monkeypatch: pytest.MonkeyPatch) -> None:
 def wayland(linux: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """The same with Wayland, and with no screen chosen before."""
     monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
-    monkeypatch.setattr("recslot.portal.default_state_dir", lambda: tmp_path / "portal")
+    monkeypatch.setattr("recslot.recording.portal.default_state_dir", lambda: tmp_path / "portal")
 
 
 @pytest.fixture(autouse=True)
 def no_nvidia_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep tests independent of the NVIDIA App settings of the machine running them."""
-    monkeypatch.setattr("recslot.capture.read_gallery_dir", lambda: None)
+    monkeypatch.setattr("recslot.reservation.capture.read_gallery_dir", lambda: None)
 
 
 @pytest.fixture(autouse=True)
@@ -250,16 +250,16 @@ def no_discord_webhook(monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse_bot(*args: object) -> None:
         raise AssertionError("tests must not connect to the real Discord")
 
-    monkeypatch.setattr("recslot.discord_bot.connect_gateway", refuse_bot)
-    monkeypatch.setattr("recslot.discord_bot.urllib_request", refuse_bot)
-    monkeypatch.setattr("recslot.notify.urllib_post", refuse)
-    monkeypatch.setattr("recslot.cli.urllib_post", refuse)
+    monkeypatch.setattr("recslot.discord.discord_bot.connect_gateway", refuse_bot)
+    monkeypatch.setattr("recslot.discord.discord_bot.urllib_request", refuse_bot)
+    monkeypatch.setattr("recslot.discord.notify.urllib_post", refuse)
+    monkeypatch.setattr("recslot.cli.app.urllib_post", refuse)
 
     def refuse_keychain(*args: object, **kwargs: object) -> None:
         raise AssertionError("tests must not use the real keychain")
 
-    monkeypatch.setattr("recslot.keychain._security", refuse_keychain)
-    monkeypatch.setattr("recslot.credentials._advapi32", refuse_keychain)
+    monkeypatch.setattr("recslot.discord.keychain._security", refuse_keychain)
+    monkeypatch.setattr("recslot.discord.credentials._advapi32", refuse_keychain)
 
     # Nor read or change what is saved for the user on this PC (HKCU\Environment too).
     saved: dict[str, str] = {}

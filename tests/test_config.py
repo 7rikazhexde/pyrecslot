@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli import resolve_hotkeys
+from recslot.cli.app import resolve_hotkeys
 from recslot.config import Config, ConfigError, load_config, parse_config
-from recslot.detect import NVIDIA_RECORDER
+from recslot.reservation.detect import NVIDIA_RECORDER
 
 
 def write(tmp_path: Path, text: str) -> Path:

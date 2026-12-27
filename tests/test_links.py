@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot import links
-from recslot.links import folder_uri, numbered_uri, with_link
-from recslot.log import EventLogger
+from recslot.console import links
+from recslot.console.links import folder_uri, numbered_uri, with_link
+from recslot.console.log import EventLogger
 from tests.conftest import FakeClock
 
 
@@ -196,7 +196,7 @@ def test_in_a_terminal(tmp_path: Path, term: str, linked: bool) -> None:
     import pty
 
     code = (
-        "import sys; from pathlib import Path; from recslot.links import with_link;"
+        "import sys; from pathlib import Path; from recslot.console.links import with_link;"
         "print(with_link(sys.argv[1], Path(sys.argv[1]), sys.stdout), 'end')"
     )
     ours, theirs = pty.openpty()

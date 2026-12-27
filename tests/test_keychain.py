@@ -8,10 +8,10 @@ import sys
 
 import pytest
 
-from recslot import keychain
-from recslot.cli import describe_notifications
+from recslot.cli.app import describe_notifications
 from recslot.config import Config, ConfigError
-from recslot.notify import ENV_WEBHOOK_URL
+from recslot.discord import keychain
+from recslot.discord.notify import ENV_WEBHOOK_URL
 from recslot.settings import UserEnvironment, with_saved
 from tests.test_settings import REAL_READ, REAL_WRITE
 
@@ -46,7 +46,7 @@ class FakeSecurity:
 @pytest.fixture
 def security(monkeypatch: pytest.MonkeyPatch) -> FakeSecurity:
     fake = FakeSecurity()
-    monkeypatch.setattr("recslot.keychain._security", fake)
+    monkeypatch.setattr("recslot.discord.keychain._security", fake)
     return fake
 
 
@@ -79,7 +79,7 @@ def test_errors_do_not_show_the_secret(
     def hang(*args: str, commands: str | None = None) -> None:
         raise subprocess.TimeoutExpired([commands or ""], 1)
 
-    monkeypatch.setattr("recslot.keychain._security", hang)
+    monkeypatch.setattr("recslot.discord.keychain._security", hang)
     with pytest.raises(ConfigError) as info:
         keychain.write("A", SECRET)
     assert SECRET.encode().hex() not in str(info.value)

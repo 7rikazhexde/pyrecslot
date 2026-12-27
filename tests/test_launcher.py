@@ -12,8 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot import launcher, reveal
-from recslot.launcher import launcher_for
+from recslot import reveal
+from recslot.console import launcher
+from recslot.console.launcher import launcher_for
 from tests.conftest import PATIENCE
 
 

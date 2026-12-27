@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from recslot.captureerror import CaptureError
 from recslot.config import ConfigError, parse_config
-from recslot.notify import Notification
-from recslot.runner import Outcome, Runner
-from recslot.schedule import Schedule
+from recslot.discord.notify import Notification
+from recslot.recording.captureerror import CaptureError
+from recslot.reservation.runner import Outcome, Runner
+from recslot.reservation.schedule import Schedule
 from tests.conftest import T0, Harness
 
 START = T0 + timedelta(minutes=1)

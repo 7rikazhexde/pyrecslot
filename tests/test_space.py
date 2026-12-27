@@ -10,11 +10,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from recslot import space
-from recslot.notify import Notification
-from recslot.runner import Outcome
-from recslot.schedule import Schedule
-from recslot.watch import RecordingWatch, Watched
+from recslot.discord.notify import Notification
+from recslot.reservation import space
+from recslot.reservation.runner import Outcome
+from recslot.reservation.schedule import Schedule
+from recslot.reservation.watch import RecordingWatch, Watched
 from tests.conftest import Harness
 from tests.test_runner_direct import START, Direct
 
@@ -31,7 +31,7 @@ def disk(monkeypatch: pytest.MonkeyPatch) -> Callable[[int | None], None]:
     """Sets the free space."""
 
     def set_free(count: int | None) -> None:
-        monkeypatch.setattr("recslot.space.free_space", lambda folder: count)
+        monkeypatch.setattr("recslot.reservation.space.free_space", lambda folder: count)
 
     return set_free
 

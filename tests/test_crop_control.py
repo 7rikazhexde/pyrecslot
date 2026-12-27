@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from recslot import crop
-from recslot.crop import (
+from recslot.cropping import crop
+from recslot.cropping.crop import (
     CropJob,
     Cropper,
     CropQueue,

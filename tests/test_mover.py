@@ -5,7 +5,7 @@ fake clock, so waits take no time.
 from datetime import timedelta
 from pathlib import Path
 
-from recslot.mover import list_videos, move_new_recordings, unique_destination
+from recslot.reservation.mover import list_videos, move_new_recordings, unique_destination
 from tests.conftest import FakeClock
 
 

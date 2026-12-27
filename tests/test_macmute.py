@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from recslot import macmute
-from recslot.macmute import Mute, guard
+from recslot.recording import macmute
+from recslot.recording.macmute import Mute, guard
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="waits for a pipe as a Mac does")
 
