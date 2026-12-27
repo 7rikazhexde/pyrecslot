@@ -1,3 +1,33 @@
+# [v0.11.1](https://github.com/7rikazhexde/recslot/compare/v0.11.0...v0.11.1) (2026-12-27)
+
+## 🐛 Bug Fixes
+
+- 🐛 [`d88cf0d`](https://github.com/7rikazhexde/recslot/commit/d88cf0d32546d0f5fa9637306072147465538439) Support Flet 1.2 segmented button selections
+
+## 📝 Documentation
+
+- 📝 [`c89a18b`](https://github.com/7rikazhexde/recslot/commit/c89a18b2086037fb73d858d4e7b55eacf18ae3d7) Add 0.11.0 release notes to CHANGELOG
+- 📝 [`521c501`](https://github.com/7rikazhexde/recslot/commit/521c5014f2e67661b6d1cdc4743e02202fe15eb4) Document that Explorer may open behind the terminal
+- 📝 [`7d1f8ff`](https://github.com/7rikazhexde/recslot/commit/7d1f8ff89204385b9718c1745d1d7242fcdf4143) Add emoji to the CHANGELOG highlight headings
+- 📝 [`f724d32`](https://github.com/7rikazhexde/recslot/commit/f724d3249dc92e901d13ad2c0ec7b64e48575f90) Generate ARCHITECTURE.md from the imports in a commit hook
+
+## 💡 Source Comments
+
+- 💡 [`a5a0916`](https://github.com/7rikazhexde/recslot/commit/a5a09169dfc3f1f24870a18cee068640c55bb896) Add Google-style docstrings to every module, class and function
+
+## 👷 CI
+
+- 👷 [`522a2fb`](https://github.com/7rikazhexde/recslot/commit/522a2fbdf5fd24b41672f6ac5953122eac7c9d09) Read the macOS runner of the tests from matrix.json
+
+## ⬆️ Dependency Upgrades
+
+- ⬆️ [`3292c1b`](https://github.com/7rikazhexde/recslot/commit/3292c1be7708626769a5c084056af02b918a494a) Update Flet to 1.2.1
+
+## 🚚 Moves and Renames
+
+- 🚚 [`2580d59`](https://github.com/7rikazhexde/recslot/commit/2580d59fca39adc90badc7dd5343fa8d63f927d7) Move the source files into folders by feature
+- 🚚 [`af3d699`](https://github.com/7rikazhexde/recslot/commit/af3d699485a211455e27a976822ae7a230f5a02e) Move the tests into folders that mirror the source files
+
 # [v0.11.0](https://github.com/7rikazhexde/recslot/compare/v0.10.0...v0.11.0) (2026-12-26)
 
 ## 🌟 Highlights
