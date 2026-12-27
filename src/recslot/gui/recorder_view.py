@@ -46,6 +46,14 @@ RECORDER_NAMES = {
 }
 
 
+def chosen(selector: ft.SegmentedButton) -> str:
+    """The value of the one segment that is chosen.
+
+    Flet holds a list until the user changes the choice, and a set from then on (Flet 1.2).
+    """
+    return next(iter(selector.selected))
+
+
 def window_text(window: Window) -> str:
     """How a window is named in the list: its program, its title and its size."""
     title = window.title
@@ -246,7 +254,7 @@ class RecorderPanel:
     @property
     def _with_window(self) -> bool:
         """Whether a window is recorded, not a display."""
-        return self.kind.selected == [WINDOW]
+        return chosen(self.kind) == WINDOW
 
     def fill(self, values: FormValues) -> FormValues:
         """Put the choices into ``values``.
@@ -446,7 +454,7 @@ class RecorderPanel:
 
     def _select_kind(self, e: ft.Event[ft.SegmentedButton]) -> None:
         """Follow the choice between a window and a display."""
-        self._on_event(f"record: {self.kind.selected[0]}")
+        self._on_event(f"record: {chosen(self.kind)}")
         self._changed()
 
     def _select_window(self, e: ft.Event[ft.Dropdown]) -> None:

@@ -48,7 +48,7 @@ from recslot.gui.cropselect_view import CropSelectDialog
 from recslot.gui.linuxpicker import LinuxPicker
 from recslot.gui.macpicker import MacPicker, cache_dir
 from recslot.gui.queue_view import QueueView, Recording, RecordingState
-from recslot.gui.recorder_view import RecorderPanel
+from recslot.gui.recorder_view import RecorderPanel, chosen
 from recslot.gui.session import (
     DEFAULT_LOG_LEVEL,
     DEFAULT_LOG_SOURCE,
@@ -814,9 +814,9 @@ class RecslotApp:
             FormError: A checked crop/resize box was left empty.
         """
         return FormValues(
-            start_now=self.start_mode.selected == ["now"],
+            start_now=chosen(self.start_mode) == "now",
             start_time=self.start_time.value or "",
-            use_duration=self.stop_mode.selected == ["duration"],
+            use_duration=chosen(self.stop_mode) == "duration",
             duration=self.duration.value or "",
             end_time=self.end_time.value or "",
             margin=self.margin.value or "",
@@ -897,11 +897,11 @@ class RecslotApp:
 
     def _on_mode_change(self, e: ft.Event[ft.SegmentedButton]) -> None:
         """Show the fields for the chosen way to start and to stop."""
-        start = "now" if self.start_mode.selected == ["now"] else "time"
-        stop = "duration" if self.stop_mode.selected == ["duration"] else "end"
+        start = "now" if chosen(self.start_mode) == "now" else "time"
+        stop = "duration" if chosen(self.stop_mode) == "duration" else "end"
         self._event(f"start: {start}, stop: {stop}")
-        self.start_time.visible = self.start_mode.selected == ["time"]
-        use_duration = self.stop_mode.selected == ["duration"]
+        self.start_time.visible = chosen(self.start_mode) == "time"
+        use_duration = chosen(self.stop_mode) == "duration"
         self.duration.visible = use_duration
         self.end_time.visible = not use_duration
         self.page.update()
@@ -2057,11 +2057,11 @@ class RecslotApp:
         now = datetime.now().astimezone()
         start = None
         checks = []
-        if self.start_mode.selected == ["time"]:
+        if chosen(self.start_mode) == "time":
             start = self.start_time.value or ""
             result = check_start(now, start, typing=self.typing_in is self.start_time)
             checks.append((self.start_time, "gui.form.start_time", result))
-        if self.stop_mode.selected == ["duration"]:
+        if chosen(self.stop_mode) == "duration":
             text = self.duration.value or ""
             result = check_duration(text, typing=self.typing_in is self.duration)
             checks.append((self.duration, "gui.form.duration", result))

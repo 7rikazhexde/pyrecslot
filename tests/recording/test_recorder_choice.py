@@ -212,7 +212,7 @@ class TestPanel:
         panel.sound.value = "off"
         panel._select_sound(None)  # type: ignore[arg-type]
         assert panel.sound.tooltip is None
-        panel.kind.selected = ["window"]
+        panel.kind.selected = {"window"}  # as Flet 1.2 holds a choice after a click
         panel._select_kind(None)  # type: ignore[arg-type]
         assert panel.sound.tooltip == t("gui.recorder.sound_hint")
 

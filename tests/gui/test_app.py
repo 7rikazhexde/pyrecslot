@@ -257,6 +257,22 @@ class TestStartAndStopChoice:
         assert not gui.duration.visible
         assert gui.end_time.visible
 
+    def test_a_choice_that_flet_holds_as_a_set_is_read(self, app: App) -> None:
+        """Checks: a start time and an end time chosen, then "now" and a duration again, held in
+            sets as Flet 1.2 does after a click.
+        Expected: the fields of each choice are shown, and the form has the choice.
+        """
+        gui = app.app
+        gui.start_mode.selected, gui.stop_mode.selected = {"time"}, {"end"}
+        gui._on_mode_change(SimpleNamespace())  # type: ignore[arg-type]
+        assert gui.start_time.visible and gui.end_time.visible and not gui.duration.visible
+        assert not gui._form().start_now and not gui._form().use_duration
+
+        gui.start_mode.selected, gui.stop_mode.selected = {"now"}, {"duration"}
+        gui._on_mode_change(SimpleNamespace())  # type: ignore[arg-type]
+        assert not gui.start_time.visible and not gui.end_time.visible and gui.duration.visible
+        assert gui._form().start_now and gui._form().use_duration
+
     def test_the_fields_show_how_their_text_is_read(self, app: App) -> None:
         """Checks: an end time of 24:01, then 0:01, after a start of 23:59:59.
         Expected: 24:01 is marked as an error with a red border and a tip; 0:01 is marked as the
