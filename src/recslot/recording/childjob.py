@@ -1,4 +1,4 @@
-"""End a child process together with recslot, however recslot ends.
+"""Ending a child process together with recslot, however recslot ends.
 
 An ffmpeg that records would otherwise go on, and fill the disk, after recslot was killed.
 """
@@ -15,6 +15,8 @@ _KILL_ON_CLOSE = 0x2000
 
 
 class _BasicLimits(ctypes.Structure):
+    """JOBOBJECT_BASIC_LIMIT_INFORMATION of Windows."""
+
     _fields_ = (
         ("process_time", ctypes.c_int64),
         ("job_time", ctypes.c_int64),
@@ -29,6 +31,8 @@ class _BasicLimits(ctypes.Structure):
 
 
 class _ExtendedLimits(ctypes.Structure):
+    """JOBOBJECT_EXTENDED_LIMIT_INFORMATION of Windows."""
+
     _fields_ = (
         ("basic", _BasicLimits),
         ("io", ctypes.c_uint64 * 6),
@@ -43,7 +47,11 @@ _job: int | None = None
 
 
 def end_with_recslot(process: "subprocess.Popen[bytes]") -> bool:
-    """Put ``process`` in a job that Windows ends when recslot is gone. False if it cannot."""
+    """Put ``process`` in a job that Windows ends when recslot is gone.
+
+    Returns:
+        False if it cannot be done.
+    """
     global _job
     if sys.platform != "win32":
         return False
@@ -70,9 +78,12 @@ def end_with_recslot(process: "subprocess.Popen[bytes]") -> bool:
 
 
 def tied(command: Sequence[str]) -> list[str]:
-    """``command``, on Linux so that it is ended when recslot is gone.
+    """Change ``command`` on Linux so that it is ended when recslot is gone.
 
     There the system ends it with the thread that started it, so that thread must last as long.
+
+    Returns:
+        The command to start; the same one on other systems.
     """
     setpriv = shutil.which("setpriv") if sys.platform == "linux" else None
     return [setpriv, "--pdeathsig", "KILL", "--", *command] if setpriv else list(command)

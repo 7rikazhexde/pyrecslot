@@ -39,7 +39,10 @@ TOKEN_FILE = "screen-token"
 
 
 def on_wayland() -> bool:
-    """Whether the desktop is a Wayland one. XWayland sets DISPLAY there too."""
+    """Whether the desktop is a Wayland one.
+
+    XWayland sets DISPLAY there too.
+    """
     if not config.on_linux():
         return False
     if os.environ.get("WAYLAND_DISPLAY"):
@@ -48,19 +51,27 @@ def on_wayland() -> bool:
 
 
 class TokenStore:
-    """The token for the screen that was chosen last. A window is chosen anew each time."""
+    """The token for the screen that was chosen last.
+
+    A window is chosen anew each time.
+    """
 
     def __init__(self, directory: Path | None = None) -> None:
+        """Keep the token in ``directory``, or in the folder of the state file."""
         self._path = (directory or default_state_dir()) / TOKEN_FILE
 
     def read(self) -> str:
+        """The token, or "" if there is none."""
         try:
             return self._path.read_text("ascii").strip()
         except (OSError, UnicodeError):
             return ""
 
     def write(self, token: str) -> None:
-        """Without it the dialog comes again, so a problem here is not worth an error."""
+        """Keep ``token`` for the next time.
+
+        Without it the dialog comes again, so a problem here is not worth an error.
+        """
         with contextlib.suppress(OSError):
             self._path.parent.mkdir(parents=True, exist_ok=True)
             temporary = self._path.with_name(f"{TOKEN_FILE}.{os.getpid()}")
@@ -72,13 +83,23 @@ class TokenStore:
             temporary.replace(self._path)
 
     def forget(self) -> None:
+        """Delete the token."""
         with contextlib.suppress(OSError):
             self._path.unlink(missing_ok=True)
 
 
 @dataclass
 class Cast:
-    """What the user chose. It is open, and shown as such by the desktop, until ``close``."""
+    """What the user chose.
+
+    It is open, and shown as such by the desktop, until ``close``.
+
+    Attributes:
+        node: The number that PipeWire gave it.
+        kind: Whether it is a screen or a window.
+        token: Opens the same choice again.
+        session: The name of the session at the desktop.
+    """
 
     node: int  # of PipeWire
     kind: int
@@ -87,7 +108,11 @@ class Cast:
     _bus: "_Bus" = field(repr=False)
 
     def remote(self) -> int:
-        """A file descriptor for PipeWire that shows only this choice. The caller closes it."""
+        """Open PipeWire for this choice only.
+
+        Returns:
+            A file descriptor. The caller closes it.
+        """
         reply = self._bus.call(_CAST, "OpenPipeWireRemote", "oa{sv}", (self.session, {}))
         return reply[0].to_raw_fd()
 
@@ -96,13 +121,22 @@ class Cast:
         return self._bus.saw_closed(self.session)
 
     def close(self) -> None:
+        """End the sharing."""
         self._bus.close(self.session)
 
 
 class _Bus:
-    """A connection to the desktop. For one thread at a time."""
+    """A connection to the desktop.
+
+    It is for one thread at a time.
+    """
 
     def __init__(self) -> None:
+        """Connect to the desktop.
+
+        Raises:
+            CaptureError: There is no desktop that can be asked.
+        """
         try:
             from jeepney.io.blocking import open_dbus_connection
 
@@ -116,6 +150,18 @@ class _Bus:
     def call(
         self, interface: str, method: str, signature: str, body: tuple[object, ...], path: str = ""
     ) -> tuple[Any, ...]:
+        """Call a method of the desktop and wait for its answer.
+
+        Args:
+            interface: The interface of the method.
+            method: Its name.
+            signature: The types of the arguments, in the notation of D-Bus.
+            body: The arguments.
+            path: The object; empty for the portal.
+
+        Raises:
+            CaptureError: The desktop refused or did not answer.
+        """
         from jeepney import DBusAddress, HeaderFields, MessageType, new_method_call
 
         address = DBusAddress(path or _PATH, bus_name=_BUS_NAME, interface=interface)
@@ -157,7 +203,21 @@ class _Bus:
         options: dict[str, Any],
         timeout: float = ANSWER_TIMEOUT,
     ) -> dict[str, Any]:
-        """Call a method that answers later, with a signal."""
+        """Call a method that answers later, with a signal.
+
+        Args:
+            method: The name of the method.
+            signature: The types of the arguments, in the notation of D-Bus.
+            make: Puts the options among the other arguments.
+            options: The options of the method.
+            timeout: The seconds to wait for the answer.
+
+        Returns:
+            The results.
+
+        Raises:
+            CaptureError: The user or the desktop refused, or no answer came.
+        """
         name = f"recslot{uuid4().hex}"
         path = self.call(_CAST, method, signature, make({**options, "handle_token": ("s", name)}))[
             0
@@ -176,10 +236,12 @@ class _Bus:
         return results
 
     def number(self, name: str) -> int:
+        """A number that the portal has as a property."""
         interface = "org.freedesktop.DBus.Properties"
         return int(self.call(interface, "Get", "ss", (_CAST, name))[0][1])
 
     def saw_closed(self, session: str) -> bool:
+        """Whether the desktop ended the session, or the connection."""
         while not self._ended:
             try:
                 self._note(self._connection.receive(timeout=0))
@@ -190,6 +252,7 @@ class _Bus:
         return self._ended or session in self._closed
 
     def close(self, session: str = "") -> None:
+        """End the session, if one is named, and the connection."""
         with contextlib.suppress(CaptureError, OSError):
             if session and not self._ended and session not in self._closed:
                 self.call(_SESSION, "Close", "", (), session)
@@ -219,9 +282,14 @@ def awake() -> Generator[None, None, None]:
 
 
 def open_cast(kind: int, token: str = "") -> Cast:
-    """Have the user choose a screen or a window; with a token, the one it stands for.
+    """Have the user choose a screen or a window; returns when that is done.
 
-    Returns when the user has chosen. Raises CaptureError if nothing was.
+    Args:
+        kind: SCREEN or WINDOW.
+        token: Stands for an earlier choice, which is opened without asking.
+
+    Raises:
+        CaptureError: Nothing was chosen.
     """
     bus = _Bus()
     try:

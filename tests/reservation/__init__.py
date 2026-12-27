@@ -1,1 +1,1 @@
-"""Tests of a reservation from start to end."""
+"""Tests for a reservation from start to end."""

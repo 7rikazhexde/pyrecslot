@@ -1,4 +1,7 @@
-"""The helper process that records on a Mac: the talk between both sides, with a made up screen."""
+"""Tests for the helper process that records on a Mac.
+
+They cover the talk between both sides, with a made up screen.
+"""
 
 import io
 import pickle
@@ -23,10 +26,12 @@ serve(FakeScreen(), sys.stdin.buffer, sys.stdout.buffer, 20.0)
 
 
 def helper(kind: str = "good") -> Helper:
+    """A helper of ``kind``, as a process of its own."""
     return Helper([sys.executable, "-c", PROGRAM, kind])
 
 
 def talk(screen: FakeScreen, *requests: tuple[object, ...]) -> list[tuple[object, ...]]:
+    """Send requests to the helper's loop and return its answers."""
     sent, got = io.BytesIO(b"".join(pickle.dumps(r) for r in requests)), io.BytesIO()
     serve(screen, sent, got, 5.0)
     got.seek(0)
@@ -37,6 +42,8 @@ def talk(screen: FakeScreen, *requests: tuple[object, ...]) -> list[tuple[object
 
 
 class TestServe:
+    """The loop of the helper."""
+
     def test_a_recording(self, tmp_path: Path) -> None:
         """Checks: start, a look whether it is over, and stop.
         Expected: each is answered; the helper stops the recording once and is done.
@@ -67,6 +74,8 @@ class TestServe:
 
 
 class TestHelperScreen:
+    """The screen that asks a helper."""
+
     def test_through_a_real_process(self, tmp_path: Path) -> None:
         """Checks: a picture and a recording through a process.
         Expected: the picture arrives, the file is written by the process, which then ends.
@@ -74,6 +83,7 @@ class TestHelperScreen:
         made: list[Helper] = []
 
         def make() -> Helper:
+            """Start a helper and keep it."""
             made.append(helper())
             return made[-1]
 
@@ -94,6 +104,7 @@ class TestHelperScreen:
         kinds = iter(["hang", "good", "hang", "hang"])
 
         def make() -> Helper:
+            """Start the next kind of helper and keep it."""
             kind = next(kinds)
             one = helper(kind)
             if kind == "hang":  # only this one is not waited for
@@ -117,6 +128,7 @@ class TestHelperScreen:
         made: list[Helper] = []
 
         def make() -> Helper:
+            """Start a helper and keep it."""
             made.append(helper())
             return made[-1]
 

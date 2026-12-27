@@ -1,4 +1,7 @@
-"""Reading NVIDIA App's recording folder from the registry, and choosing the folder to watch."""
+"""Tests for reading NVIDIA App's recording folder, and for choosing the folder to watch.
+
+NVIDIA App keeps its folder in the registry.
+"""
 
 import sys
 from pathlib import Path
@@ -12,6 +15,8 @@ from recslot.reservation.capture import read_gallery_dir as real_read_gallery_di
 
 
 class TestDecodePath:
+    """The path in NVIDIA App's setting."""
+
     def test_reg_binary_utf16(self) -> None:
         """Checks: decode_path with a REG_BINARY value: a UTF-16-LE path ending in a NUL.
         Expected: the path without the NUL.
@@ -46,6 +51,8 @@ def test_read_gallery_dir_does_not_fail() -> None:
 
 
 class TestResolveWatchDir:
+    """Which recording folder is used."""
+
     GALLERY = Path("C:/Users/me/Videos")
     CONFIGURED = Path("D:/Captures")
 

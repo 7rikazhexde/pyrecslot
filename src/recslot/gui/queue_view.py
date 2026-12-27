@@ -33,6 +33,8 @@ SHORT_MAX_HEIGHT = 56
 
 
 class RecordingState(Enum):
+    """Where a recording of the list is, or how it ended."""
+
     RECORDING = "recording"
     SAVING = "saving"  # the stop hotkey is sent; the file is being checked and moved
     RECORDED = "recorded"
@@ -41,6 +43,7 @@ class RecordingState(Enum):
 
     @property
     def finished(self) -> bool:
+        """Whether nothing more happens to its file."""
         return self not in (RecordingState.RECORDING, RecordingState.SAVING)
 
 
@@ -55,7 +58,13 @@ _RECORDING_ICONS = {
 
 @dataclass(frozen=True)
 class Recording:
-    """The file of the current recording or of an earlier one."""
+    """The file of the current recording or of an earlier one.
+
+    Attributes:
+        path: The name it is saved under.
+        state: Where the recording is.
+        growing: The file while it is not yet saved under its name.
+    """
 
     path: Path
     state: RecordingState
@@ -63,6 +72,7 @@ class Recording:
 
 
 def box_height(jobs: list[JobStatus], limit: int, recordings: int = 0) -> int:
+    """The height that the list needs, but at most ``limit``."""
     rows = len(jobs) + recordings
     content = (
         sum(
@@ -77,6 +87,7 @@ def box_height(jobs: list[JobStatus], limit: int, recordings: int = 0) -> int:
 
 
 def title_text(jobs: list[JobStatus]) -> str:
+    """The title of the list, with how many videos are left."""
     running = sum(job.state is JobState.RUNNING for job in jobs)
     waiting = sum(job.state is JobState.WAITING for job in jobs)
     if not running and not waiting:
@@ -109,6 +120,15 @@ class _Row:
         on_copy: Callable[[str], Awaitable[None]],
         on_cancel: Callable[[], None] | None = None,
     ) -> None:
+        """Build the row.
+
+        Args:
+            source: The video.
+            output: The file that is made from it.
+            on_open: Shows a file in its folder.
+            on_copy: Copies a text.
+            on_cancel: Cancels the video; None for a recording.
+        """
         # The name of the saved file. Its end tells the results of one recording apart, so a
         # narrow window shortens only the part before it.
         self.name = output.name
@@ -128,6 +148,7 @@ class _Row:
         self.ending = ft.Text(self.name.removeprefix(head), size=13, no_wrap=True)
 
         async def copy(e: ft.TapEvent[ft.GestureDetector]) -> None:
+            """Copy the name of the file."""
             await on_copy(self.name)
 
         # Only as wide as the name, so that a click beside it does nothing.
@@ -202,6 +223,7 @@ class _Row:
         self.name_area.tooltip = f"{about}\n{t('gui.queue.copy_name')}"
 
     def show_job(self, job: JobStatus) -> None:
+        """Show where a job is."""
         self.icon.icon, self.icon.color = _ICONS[job.state]
         done = job.state is JobState.DONE
         exists = done and job.job.output.is_file()
@@ -219,6 +241,7 @@ class _Row:
             self.error.tooltip = self.error.value
 
     def show_recording(self, recording: Recording) -> None:
+        """Show where a recording is."""
         self.icon.icon, self.icon.color = _RECORDING_ICONS[recording.state]
         exists = recording.path.is_file()
         file = recording.path if exists else recording.growing
@@ -231,6 +254,8 @@ class _Row:
 
 
 class QueueView:
+    """The list of the recordings and of the videos being processed."""
+
     def __init__(
         self,
         on_open: Callable[[Path], None],
@@ -238,6 +263,14 @@ class QueueView:
         on_cancel: Callable[[JobStatus], None],
         on_copy: Callable[[str], Awaitable[None]],
     ) -> None:
+        """Build an empty list.
+
+        Args:
+            on_open: Shows a file in its folder.
+            on_clear: Takes the finished videos out of the list.
+            on_cancel: Cancels a video.
+            on_copy: Copies a text.
+        """
         self._on_open = on_open
         self._on_copy = on_copy
         self._on_cancel = on_cancel
@@ -275,10 +308,15 @@ class QueueView:
     def show(
         self, jobs: list[JobStatus], recordings: Sequence[Recording] = (), short: bool = False
     ) -> None:
-        """Update the list; ``short`` leaves it room for little more than one line.
+        """Update the list.
 
-        The current recording, the running job, those waiting in their order, then
-        everything finished with the latest first.
+        The current recording, the running job, those waiting in their order, then everything
+        finished with the latest first.
+
+        Args:
+            jobs: The jobs of the queue.
+            recordings: The recordings.
+            short: Whether to leave room for little more than one line.
         """
         shown: dict[int | Path, _Row] = {}
         for recording in recordings:

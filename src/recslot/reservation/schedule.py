@@ -17,6 +17,8 @@ _DURATION_RE = re.compile(r"^(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?$", re.IG
 
 
 class ScheduleError(ValueError):
+    """The times given for a reservation cannot be used."""
+
     pass
 
 
@@ -30,7 +32,11 @@ def plain(text: str) -> str:
 
 
 def parse_time_of_day(text: str) -> time:
-    """Parse ``HH:MM`` or ``HH:MM:SS`` into a :class:`datetime.time`."""
+    """Parse ``HH:MM`` or ``HH:MM:SS``.
+
+    Raises:
+        ScheduleError: It is not a time.
+    """
     match = _TIME_RE.match(plain(text))
     if not match:
         raise ScheduleError(t("error.schedule.time", text=repr(text)))
@@ -42,7 +48,11 @@ def parse_time_of_day(text: str) -> time:
 
 
 def parse_duration(text: str) -> timedelta:
-    """Parse durations such as ``90m``, ``1h30m``, ``45s`` or ``2h``."""
+    """Parse durations such as ``90m``, ``1h30m``, ``45s`` or ``2h``.
+
+    Raises:
+        ScheduleError: It is not a duration.
+    """
     stripped = plain(text)
     match = _DURATION_RE.match(stripped)
     if not stripped or not match or not any(match.groups()):
@@ -58,7 +68,11 @@ _SECONDS_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)?$")
 
 
 def parse_margin(text: str) -> timedelta:
-    """Parse a margin: a plain number of seconds (``2``, ``1.5``) or a duration (``2s``)."""
+    """Parse a margin: a plain number of seconds (``2``, ``1.5``) or a duration (``2s``).
+
+    Raises:
+        ScheduleError: It is neither, or it is out of range.
+    """
     stripped = plain(text)
     if _SECONDS_RE.match(stripped):
         try:
@@ -72,6 +86,11 @@ def parse_margin(text: str) -> timedelta:
 
 
 def validate_duration(duration: timedelta) -> None:
+    """Check the length of a recording.
+
+    Raises:
+        ScheduleError: It is not above zero, or too long.
+    """
     if duration <= timedelta(0):
         raise ScheduleError(t("error.schedule.duration_zero"))
     if duration > MAX_DURATION:
@@ -79,6 +98,11 @@ def validate_duration(duration: timedelta) -> None:
 
 
 def validate_margin(margin: timedelta) -> None:
+    """Check a margin.
+
+    Raises:
+        ScheduleError: It is negative or too long.
+    """
     if margin < timedelta(0):
         raise ScheduleError(t("error.schedule.margin_negative"))
     if margin > MAX_MARGIN:
@@ -89,9 +113,15 @@ def validate_margin(margin: timedelta) -> None:
 class Schedule:
     """The recording window requested by the user, plus a safety margin.
 
-    ``start_at`` / ``end_at`` / ``duration`` describe the window the user asked
-    for. Recorders take a moment to react to the hotkey, so the start key is sent
-    ``margin`` earlier and the stop key ``margin`` later than that window.
+    Recorders take a moment to react to the hotkey, so the start key is sent ``margin`` earlier
+    and the stop key ``margin`` later than that window.
+
+    Attributes:
+        start_at: The start the user asked for.
+        end_at: The end the user asked for, if it was given as a time.
+        duration: The length the user asked for, if it was given so. Exactly one of the two is
+            set.
+        margin: The safety margin on both sides.
     """
 
     start_at: datetime
@@ -103,10 +133,15 @@ class Schedule:
 
     @property
     def start_key_at(self) -> datetime:
+        """When the start key is sent."""
         return self.start_at - self.margin
 
     def stop_at_for(self, actual_start: datetime) -> datetime:
-        """Return when to send the stop key, given when the start key was sent."""
+        """When to send the stop key.
+
+        Args:
+            actual_start: When the start key was sent.
+        """
         if self.end_at is not None:
             return self.end_at + self.margin
         assert self.duration is not None
@@ -116,6 +151,7 @@ class Schedule:
 
     @property
     def planned_stop_at(self) -> datetime:
+        """When the stop key is sent if the start is on time."""
         return self.stop_at_for(self.start_key_at)
 
 
@@ -130,7 +166,16 @@ def resolve_schedule(
 ) -> Schedule:
     """Turn command-line time specifications into absolute datetimes.
 
-    ``now`` must be timezone-aware; the result uses the same timezone.
+    Args:
+        now: The current time. It must be timezone-aware; the result uses the same timezone.
+        start: The time of day to start.
+        start_now: Whether to start at once instead.
+        end: The time of day to stop.
+        duration: The length instead of ``end``.
+        margin: The safety margin.
+
+    Raises:
+        ScheduleError: The times do not make a recording.
     """
     validate_margin(margin)
     if start_now == (start is not None):

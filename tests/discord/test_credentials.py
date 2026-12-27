@@ -1,5 +1,6 @@
-"""The webhook URL and the bot token in the Credential Manager of Windows. The secrets here are
-made up, and Windows is a stand-in except in the one test that says so.
+"""Tests for the webhook URL and the bot token in the Credential Manager of Windows.
+
+The secrets here are made up, and Windows is a stand-in except in the one test that says so.
 """
 
 import ctypes
@@ -26,12 +27,14 @@ class FakeAdvapi32:
     """Keeps credentials like Windows; ``error`` is what every call fails with, if not 0."""
 
     def __init__(self) -> None:
+        """Set up without a credential."""
         self.items: dict[str, tuple[bytes, int]] = {}
         self.error = self.last = 0
         self.freed = 0
         self._given: list[Any] = []
 
     def CredWriteW(self, reference: Any, flags: int) -> bool:
+        """Save a credential."""
         self.last = self.error
         if self.error:
             return False
@@ -41,6 +44,7 @@ class FakeAdvapi32:
         return True
 
     def CredReadW(self, target: str, kind: int, flags: int, reference: Any) -> bool:
+        """Give a saved credential."""
         self.last = self.error or (0 if target in self.items else 1168)
         if self.last:
             return False
@@ -55,6 +59,7 @@ class FakeAdvapi32:
         return True
 
     def CredDeleteW(self, target: str, kind: int, flags: int) -> bool:
+        """Delete a credential."""
         self.last = self.error or (0 if target in self.items else 1168)
         if self.last:
             return False
@@ -62,11 +67,13 @@ class FakeAdvapi32:
         return True
 
     def CredFree(self, pointer: Any) -> None:
+        """Count the memory that is given back."""
         self.freed += 1
 
 
 @pytest.fixture
 def windows(monkeypatch: pytest.MonkeyPatch) -> FakeAdvapi32:
+    """The Credential Manager, replaced by one in memory."""
     fake = FakeAdvapi32()
     monkeypatch.setattr("recslot.discord.credentials._advapi32", lambda: fake)
     monkeypatch.setattr("recslot.discord.credentials._last_error", lambda: fake.last)

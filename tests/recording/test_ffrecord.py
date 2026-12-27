@@ -1,6 +1,8 @@
-"""Recording with ffmpeg: where the sound goes in time, how a window is found again, and what the
-recorder does when something is wrong. No ffmpeg runs: a small Python program stands in for it, or
-the commands are only looked at.
+"""Tests for recording with ffmpeg.
+
+They cover where the sound goes in time, how a window is found again, and what the recorder does
+when something is wrong. No ffmpeg runs: a small Python program stands in for it, or the commands
+are only looked at.
 """
 
 import subprocess
@@ -33,26 +35,35 @@ SIDE = Display(1, 1280, 1024, False, 8)
 
 
 def sound(value: int, seconds: float) -> bytes:
+    """Sound of ``seconds``, every byte with the same value."""
     return bytes([value]) * (round(seconds * RATE) * FRAME_BYTES)
 
 
 class Written:
+    """A sound track, and what it has written."""
+
     def __init__(self) -> None:
+        """Set up an empty track."""
         self.data = b""
         self.track = SoundTrack(self._write)
 
     def _write(self, data: bytes) -> None:
+        """Keep the sound."""
         self.data += data
 
     @property
     def seconds(self) -> float:
+        """How long the written sound is."""
         return len(self.data) / FRAME_BYTES / RATE
 
     def at(self, second: float) -> int:
+        """The sound at a time."""
         return self.data[round(second * RATE) * FRAME_BYTES]
 
 
 class TestSoundTrack:
+    """Keeping the sound in step with the picture."""
+
     def test_sound_before_the_recording_is_dropped(self) -> None:
         """Checks: two seconds of sound of which the first is before the first picture.
         Expected: only the second one is written.
@@ -119,6 +130,8 @@ class TestSoundTrack:
 
 
 class TestWindowTarget:
+    """Finding the chosen window again."""
+
     def test_the_handle_finds_a_window_whose_title_changed(self) -> None:
         """Checks: a browser window that shows another page now.
         Expected: still the same window.
@@ -141,6 +154,7 @@ class TestWindowTarget:
 
 
 def recorder(tmp_path: Path, options: CaptureOptions, **kwargs: object) -> FfmpegRecorder:
+    """A recorder with given windows and displays."""
     return FfmpegRecorder(
         options,
         tmp_path,
@@ -155,6 +169,8 @@ def recorder(tmp_path: Path, options: CaptureOptions, **kwargs: object) -> Ffmpe
 
 
 class TestSource:
+    """What is recorded, and how ffmpeg reads it."""
+
     def test_window_and_displays(self, tmp_path: Path) -> None:
         """Checks: a window, no display given, and display 1.
         Expected: the handle of that window, of the main display, and of display 1.
@@ -236,7 +252,10 @@ def fake_ffmpeg(monkeypatch: pytest.MonkeyPatch) -> object:
     commands: list[list[str]] = []
 
     def use(lines: list[str], wait: float = 30) -> list[list[str]]:
+        """Have a small program with these lines stand in for ffmpeg."""
+
         def popen(command: list[str], **kwargs: object) -> object:
+            """Keep the command and start the small program."""
             commands.append(command)
             code = FAKE_FFMPEG.format(lines=lines, wait=wait)
             return real([sys.executable, "-c", code], **kwargs)  # type: ignore[call-overload]
@@ -253,6 +272,7 @@ def looks(monkeypatch: pytest.MonkeyPatch, *pictures: Cells | None) -> list[obje
     left = list(pictures)
 
     def look(self: FfmpegRecorder, source: object) -> Cells | None:
+        """Note the look and give the next picture."""
         asked.append(source)
         return left.pop(0)
 
@@ -270,6 +290,8 @@ PART: Cells = tuple(
 
 
 class TestBlackPart:
+    """Finding a black part before and while recording."""
+
     def test_before_the_start(self, tmp_path: Path, fake_ffmpeg, monkeypatch) -> None:  # type: ignore[no-untyped-def]
         """Checks: a part that is black in every look, only in the first, and no more pictures.
         Expected: its share in percent for the first, and nothing for the others.
@@ -302,6 +324,7 @@ class TestBlackPart:
         made._handle = 1
 
         def minimized(handle: int) -> bool:
+            """End the recording while the window is looked at."""
             made._over.set()
             return True
 
@@ -321,6 +344,7 @@ class TestBlackPart:
         code = ""
 
         def popen(command: list[str], **kwargs: object) -> object:
+            """Keep the command and start the small program."""
             commands.append(command)
             return real([sys.executable, "-c", code], **kwargs)  # type: ignore[call-overload]
 
@@ -344,6 +368,8 @@ class TestBlackPart:
 
 
 class TestCheck:
+    """The look at the picture before a recording."""
+
     @pytest.fixture(autouse=True)
     def no_black_part(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """No look for a black part, which has tests of its own."""
@@ -391,6 +417,8 @@ class TestCheck:
 
 
 class TestStart:
+    """Starting ffmpeg."""
+
     def test_failure_leaves_no_file(self, tmp_path: Path, fake_ffmpeg) -> None:  # type: ignore[no-untyped-def]
         """Checks: ffmpeg ends before the first picture, with parts of files there.
         Expected: an error, and the parts are removed.
@@ -418,6 +446,8 @@ class TestStart:
 
 
 class TestJoin:
+    """Joining the picture and the sound."""
+
     @pytest.mark.parametrize(
         ("pictures", "last"),
         [
@@ -442,6 +472,7 @@ class TestJoin:
         commands: list[list[str]] = []
 
         def run(command: list[str], timeout: float | None) -> "subprocess.CompletedProcess[str]":
+            """Keep the command and write its output."""
             commands.append(command)
             Path(command[-1]).write_bytes(b"mp4")
             return subprocess.CompletedProcess(command, 0, "", "")
@@ -458,6 +489,8 @@ class TestJoin:
 
 
 class TestTools:
+    """Finding ffmpeg and an encoder."""
+
     def test_no_ffmpeg(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Checks: no ffmpeg on the PC.
         Expected: an error that names the version to install.

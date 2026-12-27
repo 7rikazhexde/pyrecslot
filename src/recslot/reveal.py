@@ -1,4 +1,4 @@
-"""Opens the folder of a file in Explorer with the file selected.
+"""Opening the folder of a file in Explorer with the file selected.
 
 The links in the output start this file by its path with a Python that knows no packages, so it
 imports nothing but the standard library.
@@ -16,7 +16,11 @@ _ANY_PROCESS = 0xFFFFFFFF
 
 
 def select_in_explorer(path: str) -> bool:
-    """Whether Explorer was told to select ``path``. False if it does not exist."""
+    """Have Explorer show ``path`` selected in its folder.
+
+    Returns:
+        Whether Explorer was told to. False if ``path`` does not exist.
+    """
     if sys.platform != "win32":
         return False
     from ctypes import wintypes
@@ -58,6 +62,7 @@ def select_in_explorer(path: str) -> bool:
 
 
 def main() -> None:
+    """Show the file named on the command line, or its folder if the file is gone."""
     path = sys.argv[1]
     if sys.platform == "win32" and not select_in_explorer(path):
         folder = os.path.dirname(path)  # the video is gone

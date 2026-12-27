@@ -1,5 +1,6 @@
+"""Tests for the marks on the typed times, which agree with what the start button accepts."""
+
 # ruff: noqa: RUF001 - full-width text as a Japanese IME types it
-"""The marks on the typed times agree with what the start button accepts."""
 
 from datetime import datetime, timedelta, timezone
 

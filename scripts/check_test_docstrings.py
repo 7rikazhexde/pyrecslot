@@ -22,11 +22,13 @@ REQUIRED_FIELDS = ("Checks:", "Expected:")
 
 
 def files_to_check(root: Path) -> list[Path]:
+    """The files that hold tests, and the conftest files."""
     tests = root / "tests"
     return sorted([*tests.rglob("test_*.py"), *tests.rglob("conftest.py")])
 
 
 def _tests_in(body: Sequence[ast.stmt]) -> Iterator[ast.FunctionDef | ast.AsyncFunctionDef]:
+    """The tests in a module or in its test classes."""
     for node in body:
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name.startswith(
             "test"
@@ -37,6 +39,12 @@ def _tests_in(body: Sequence[ast.stmt]) -> Iterator[ast.FunctionDef | ast.AsyncF
 
 
 def problems(path: Path, name: str) -> Iterator[str]:
+    """Yield what is missing in the docstrings of one file.
+
+    Args:
+        path: The file.
+        name: Its path in the repository.
+    """
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=name)
     if not ast.get_docstring(tree):
         yield f"{name}:1: the file has no docstring that says what it tests"
@@ -52,6 +60,7 @@ def problems(path: Path, name: str) -> Iterator[str]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Check every test file; the exit code is 1 if something is missing."""
     del argv  # prek passes file names; every test file is checked anyway
     found = [
         problem

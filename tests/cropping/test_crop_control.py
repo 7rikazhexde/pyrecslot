@@ -1,6 +1,8 @@
-"""Background crop jobs: progress lines, telling an ffmpeg that was ended from one that failed,
-cancelling jobs in the queue, and the snapshot the GUI and /status show (issues 7, 9, 10 and 11).
-ffmpeg is faked, or replaced by a small Python script for the real process tests.
+"""Tests for background crop jobs (issues 7, 9, 10 and 11).
+
+They cover progress lines, telling an ffmpeg that was ended from one that failed, cancelling jobs
+in the queue, and the snapshot the GUI and /status show. ffmpeg is faked, or replaced by a small
+Python script for the real process tests.
 """
 
 import sys
@@ -33,18 +35,26 @@ FHD = VideoInfo("av1", 1920, 1080, 3840.0)
 
 
 class Clock:
+    """A clock that is set by the test."""
+
     def __init__(self) -> None:
+        """Set it to zero."""
         self.now = 0.0
 
     def __call__(self) -> float:
+        """The time it is set to."""
         return self.now
 
 
 class FakeProcess:
+    """A process that only notes that it was ended."""
+
     def __init__(self) -> None:
+        """Set up as running."""
         self.killed = threading.Event()
 
     def kill(self) -> None:
+        """Note that it was ended."""
         self.killed.set()
 
 
@@ -123,7 +133,10 @@ def test_read_progress_blocks() -> None:
     seen: list[tuple[float, float | None]] = []
 
     class Recorder(JobControl):
+        """A control that keeps the progress."""
+
         def progress(self, done: float, speed: float | None) -> None:
+            """Keep the progress."""
             seen.append((done, speed))
 
     text = [
@@ -180,9 +193,11 @@ def test_finish_tells_a_stopped_ffmpeg_from_a_failed_one(
 
 
 def make_cropper(control: JobControl, finish: tuple[int, bool]) -> tuple[Cropper, list[list[str]]]:
+    """A cropper whose ffmpeg ends as ``finish`` says, and its commands."""
     commands: list[list[str]] = []
 
     def run(command: Sequence[str]) -> int:
+        """Keep the command and end as given."""
         commands.append(list(command))
         control.finish(*finish)
         return finish[0]
@@ -244,9 +259,11 @@ def test_cancel_all_stops_the_running_job_and_the_queued_ones(tmp_path: Path) ->
     started = threading.Event()
 
     def factory(log):  # type: ignore[no-untyped-def]
+        """A cropper whose first job runs until it is cancelled."""
         cropper = Cropper(ffmpeg="ffmpeg", prober=lambda path: FHD, echo=log)
 
         def run(command: Sequence[str]) -> int:
+            """Run until cancelled, or end at once for the later jobs."""
             output = Path(command[-1])
             if output.stem != "a_crop":
                 return 0  # jobs after the cancel run normally
@@ -299,9 +316,11 @@ def test_cancel_one_job_leaves_the_others(tmp_path: Path) -> None:
     release = threading.Event()
 
     def factory(log):  # type: ignore[no-untyped-def]
+        """A cropper whose jobs run until each is cancelled."""
         cropper = Cropper(ffmpeg="ffmpeg", prober=lambda path: FHD, echo=log)
 
         def run(command: Sequence[str]) -> int:
+            """Leave half a file and run until cancelled."""
             output = Path(command[-1])
             output.write_bytes(b"half")
             process = FakeProcess()
@@ -377,6 +396,7 @@ print("progress=end", flush=True)
 
 @pytest.fixture
 def fake_ffmpeg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The command of a small program that stands in for ffmpeg."""
     script = tmp_path / "ffmpeg.py"
     script.write_text(FAKE_FFMPEG, encoding="utf-8")
     # The runner puts ffmpeg's own options right after the program; Python would
@@ -469,9 +489,11 @@ def test_snapshot_follows_the_jobs(tmp_path: Path) -> None:
     codes = {"good.mp4": 0, "bad.mp4": 1}
 
     def cropper(echo: crop.Printer) -> Cropper:
+        """A cropper that stays at 40 percent until it is released."""
         made = Cropper(ffmpeg="ffmpeg", prober=lambda path: None, echo=echo, show_commands=False)
 
         def run(command: Sequence[str]) -> int:
+            """Report some progress, wait and end with the code for this video."""
             assert made.control is not None
             made.control.begin("gpu", 100.0)
             made.control.progress(40, 2.0)
@@ -516,9 +538,11 @@ def test_snapshot_of_cancelled_jobs(tmp_path: Path) -> None:
     started = threading.Event()
 
     def cropper(echo: crop.Printer) -> Cropper:
+        """A cropper that runs until it is cancelled."""
         made = Cropper(ffmpeg="ffmpeg", prober=lambda path: None, echo=echo, show_commands=False)
 
         def run(command: Sequence[str]) -> int:
+            """Run until cancelled."""
             started.set()
             while made.control is not None and not made.control.cancelled:
                 threading.Event().wait(0.01)

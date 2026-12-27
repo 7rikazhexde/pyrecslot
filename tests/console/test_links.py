@@ -1,6 +1,4 @@
-"""Tests for the links in the output of the command line: where they lead, and
-when there are none.
-"""
+"""Tests for the links in the output: where they lead, and when there are none."""
 
 import io
 import os
@@ -17,12 +15,16 @@ from tests.conftest import FakeClock
 
 
 class Terminal(io.StringIO):
+    """An output that says it is a terminal."""
+
     def isatty(self) -> bool:
+        """Say that this is a terminal."""
         return True
 
 
 @pytest.fixture
 def terminal(monkeypatch: pytest.MonkeyPatch) -> Terminal:
+    """A terminal without the marks of a special one."""
     for name in (
         "SSH_CONNECTION",
         "TERMINAL_EMULATOR",
@@ -103,6 +105,7 @@ def test_terminal_of_macos(
     numbers = iter(["file:///.file/id=1.2/", None])
 
     def number(folder: Path) -> str | None:
+        """Stand in for the number of a folder."""
         asked.append(folder)
         return next(numbers)
 
@@ -130,6 +133,7 @@ def test_a_click_selects(
     monkeypatch.setattr(links, "launcher_for", lambda path: launcher)
 
     def target(path: Path) -> str:
+        """The address of the link for ``path``."""
         return with_link(str(path), path, terminal).split(";;", 1)[1].split("\x1b", 1)[0]
 
     folder = tmp_path.as_uri()

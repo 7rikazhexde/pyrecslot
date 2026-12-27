@@ -1,6 +1,8 @@
-"""Cropping and resizing videos with ffmpeg: crop values and presets, alignment for the NVIDIA
-decoder, the GPU and legacy commands, the fallback between them, output names, config.toml, and
-the crop and resize commands. ffmpeg and ffprobe are faked.
+"""Tests for cropping and resizing videos with ffmpeg.
+
+They cover crop values and presets, alignment for the NVIDIA decoder, the GPU and legacy
+commands, the fallback between them, output names, config.toml, and the crop and resize commands.
+ffmpeg and ffprobe are faked.
 """
 
 from collections.abc import Callable, Sequence
@@ -36,6 +38,7 @@ FHD = VideoInfo("av1", 1920, 1080)
 
 
 def value_after(command: list[str], flag: str) -> str:
+    """The value that follows an option."""
     return command[command.index(flag) + 1]
 
 
@@ -130,6 +133,7 @@ def test_resized_size_keeps_aspect_and_even() -> None:
 
 
 def make_job(**changes: object) -> CropJob:
+    """A job with some values changed."""
     values: dict[str, object] = {
         "source": Path("in.mp4"),
         "output": Path("out.mp4"),
@@ -220,6 +224,7 @@ def test_mac_command_writes_wide_videos_as_h265() -> None:
     wide = VideoInfo("hevc", 5120, 2880)
 
     def codec(**changes: object) -> str:
+        """The video codec of the command on a Mac."""
         command = mac_command(make_job(**{"resize_width": None, **changes}), wide)
         assert ("hvc1" in command) == ("hevc_videotoolbox" in command)
         return value_after(command, "-c:v")
@@ -261,16 +266,21 @@ def test_quality_on_a_mac(crf: int, quality: int) -> None:
 
 
 class FakeRun:
+    """Stands in for running ffmpeg, with given exit codes."""
+
     def __init__(self, *codes: int) -> None:
+        """Set the exit codes, one for each run."""
         self.codes = list(codes)
         self.commands: list[list[str]] = []
 
     def __call__(self, command: Sequence[str]) -> int:
+        """Keep the command and return the next exit code."""
         self.commands.append(list(command))
         return self.codes.pop(0)
 
 
 def make_cropper(run: FakeRun, info: VideoInfo | None = FHD) -> tuple[Cropper, list[str]]:
+    """A cropper that runs no ffmpeg, and the lines it prints."""
     lines: list[str] = []
     ticks = iter(range(100))
     cropper = Cropper(
@@ -392,6 +402,7 @@ def test_cropper_rejects_unknown_method(tmp_path: Path) -> None:
 
 
 def touch(path: Path) -> Path:
+    """Make an empty file, with its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(b"")
     return path
@@ -612,9 +623,11 @@ class FakeDetector:
     """Returns the rectangles in order; None means nothing was found."""
 
     def __init__(self, *found: CropRect | None) -> None:
+        """Set what is found, one for each video."""
         self.found = list(found)
 
     def __call__(self, source: Path, echo: Callable[[str], None]) -> DetectedCrop:
+        """The next rectangle, or the error for none."""
         rect = self.found.pop(0)
         if rect is None:
             raise NoCropFoundError("auto crop: no crop rectangle found")

@@ -1,1 +1,1 @@
-"""Tests of the notifications, the bot and their secrets."""
+"""Tests for the notifications, the bot and their secrets."""

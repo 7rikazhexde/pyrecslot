@@ -1,5 +1,7 @@
-"""What the Discord /status command reports: the run's state, the recording file, free space and the
-processing queue. Every check is faked, and the text is checked in Japanese unless noted.
+"""Tests for what the Discord /status command reports.
+
+They cover the run's state, the recording file, free space and the processing queue. Every check
+is faked, and the text is checked in Japanese unless noted.
 """
 
 from datetime import timedelta
@@ -19,17 +21,20 @@ GB = 1024**3
 
 
 def state(status: Status) -> RunState:
+    """The state of a run with ``status``."""
     started = None if status is Status.WAITING else T0
     start = T0 + timedelta(hours=1) if status is Status.WAITING else T0
     return RunState(1, status, start, T0 + timedelta(hours=8), started, "alt+f9", "alt+f9", T0)
 
 
 def report(status: Status | None, **options: object) -> dict[str, str]:
+    """The fields of a report by their names."""
     result = build(status, **options)
     return {"title": result.title, "kind": result.kind, **dict(result.fields)}
 
 
 def build(status: Status | None, **options: object) -> Report:
+    """Build a report, with what it looks at replaced."""
     values: dict[str, object] = {
         "recorder": NVIDIA_RECORDER,
         "free_space": lambda path: 500 * GB,
@@ -41,6 +46,8 @@ def build(status: Status | None, **options: object) -> Report:
 
 
 class TestBuildReport:
+    """What the report says."""
+
     def test_recording(self, tmp_path: Path) -> None:
         """Checks: a report while recording, with a file that is growing and 500 GB free.
         Expected: the title "recording" as a start report, with the start, the planned stop, the
@@ -88,6 +95,7 @@ class TestBuildReport:
         seen: list[Path] = []
 
         def detector(path: Path, recorder: object) -> Detection:
+            """Note the folder that was looked at."""
             seen.append(path)
             return Detection.RECORDING_LIKELY
 
@@ -141,6 +149,7 @@ class TestBuildReport:
         """
 
         def away(path: Path) -> int:
+            """Stand in for a folder that is gone."""
             raise OSError("gone")
 
         shown = report(Status.RECORDING, recording_file=tmp_path / "a.mp4", free_space=away)
@@ -166,10 +175,15 @@ class TestBuildReport:
 
 
 class TestRecordingFileState:
+    """Whether the recording file still grows."""
+
     def check(
         self, path: Path, grow: bool, holders: list[str] | None
     ) -> tuple[Detection, int | None]:
+        """Look at a file that grows or not, held by ``holders``."""
+
         def sleep(seconds: float) -> None:
+            """Let the file grow meanwhile."""
             if grow:
                 path.write_bytes(path.read_bytes() + b"x")
 

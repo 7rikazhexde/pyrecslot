@@ -25,13 +25,22 @@ UNDERLINE, NO_UNDERLINE = "\x1b[4m", "\x1b[24m"
 
 
 def _folder_of(path: Path) -> Path:
+    """The folder ``path`` is, or is in."""
     path = path.absolute()
     # Unlike Path.is_dir, this raises nothing: a link must not end a recording.
     return path if os.path.isdir(path) else path.parent
 
 
 def folder_uri(path: Path, environ: Mapping[str, str] | None = None) -> str | None:
-    """The address of the folder ``path`` is or is in; None where a click could not open it."""
+    """The address of the folder that ``path`` is or is in.
+
+    Args:
+        path: A file or a folder.
+        environ: The environment variables, which tell about WSL; None for the real ones.
+
+    Returns:
+        The address; None where a click could not open it.
+    """
     env = os.environ if environ is None else environ
     if env.get("SSH_CONNECTION"):
         return None  # the terminal would look for the folder on the computer it runs on
@@ -63,14 +72,18 @@ def _selecting_launcher(path: Path) -> Path | None:
 
 
 def _in_terminal_of_macos() -> bool:
+    """Whether recslot runs in the Terminal that is part of macOS."""
     return sys.platform == "darwin" and os.environ.get("TERM_PROGRAM") == "Apple_Terminal"
 
 
 def numbered_uri(folder: Path) -> str | None:
     """The file reference URL of a folder or an app on a Mac.
 
-    An example is ``file:///.file/id=6571367.96720/``.
-    It holds no names. None if the folder does not exist. It may end with a restart of the Mac.
+    An example is ``file:///.file/id=6571367.96720/``. It holds no names. It may end with a
+    restart of the Mac.
+
+    Returns:
+        The URL, or None if the folder does not exist.
     """
     try:
         from CoreFoundation import (
@@ -90,12 +103,19 @@ def numbered_uri(folder: Path) -> str | None:
 
 
 def with_link(text: str, path: Path | None, stream: TextIO) -> str:
-    """``text``, as ``hide_home`` made it, with ``path`` in it as a link that shows it.
+    """Turn a path in a text into a link that shows it.
 
-    In Terminal of macOS, the address follows on a line of its own instead: after a path on the same
-    line it did not open.
+    In Terminal of macOS, the address follows on a line of its own instead: after a path on the
+    same line it did not open.
 
-    Unchanged if ``stream`` is no terminal, so that no control sequence gets into a file.
+    Args:
+        text: The text, as ``hide_home`` made it.
+        path: The file or folder that ``text`` names; None for no link.
+        stream: Where the text will be written.
+
+    Returns:
+        The text with the link. It is unchanged if ``stream`` is no terminal, so that no control
+        sequence gets into a file.
     """
     if path is None:
         return text

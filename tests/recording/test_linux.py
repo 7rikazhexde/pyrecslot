@@ -1,6 +1,8 @@
-"""Recording on Linux: what the desktop is asked for, the commands made for ffmpeg and GStreamer,
-and what the window and the commands offer. No desktop is needed: a fake one answers, and no ffmpeg
-or GStreamer runs.
+"""Tests for recording on Linux.
+
+They cover what the desktop is asked for, the commands made for ffmpeg and GStreamer, and what
+the window and the commands offer. No desktop is needed: a fake one answers, and no ffmpeg or
+GStreamer runs.
 """
 
 import argparse
@@ -36,6 +38,8 @@ on_linux_only = pytest.mark.skipif(sys.platform != "linux", reason="for Linux on
 
 
 class TestSystem:
+    """What differs on Linux outside the recording."""
+
     def test_which_recorder(self, linux: None) -> None:
         """Checks: the recorders of Linux.
         Expected: only ffmpeg: there is no NVIDIA App.
@@ -125,6 +129,7 @@ class TestSystem:
         calls: list[tuple[list[str], Any]] = []
 
         def popen(command: list[str], cwd: str | None = None) -> None:
+            """Keep the command; some programs are missing."""
             calls.append((command, cwd))
             if Path(command[0]).name in missing:
                 raise PermissionError
@@ -150,6 +155,7 @@ class TestSystem:
         """
 
         def popen(command: list[str], cwd: str | None = None) -> None:
+            """Stand in for a system without the program."""
             raise FileNotFoundError(command[0])
 
         monkeypatch.setattr(session, "_on_wsl", lambda: wsl)
@@ -164,6 +170,7 @@ class TestSystem:
         commands: list[list[str]] = []
 
         def run(command: Any) -> int:
+            """Stand in for an ffmpeg that has only the encoder of the CPU."""
             commands.append(list(command))
             return 0 if "libx264" in command else 1
 
@@ -182,10 +189,12 @@ class FakeBus:
     token = "next-token"
 
     def __init__(self) -> None:
+        """Set up without a question asked."""
         self.asked: dict[str, dict[str, Any]] = {}
         self.over = False
 
     def number(self, name: str) -> int:
+        """A property of the portal."""
         return {"version": 5, "AvailableSourceTypes": 3, "AvailableCursorModes": 7}[name]
 
     def ask(
@@ -196,6 +205,7 @@ class FakeBus:
         options: dict[str, Any],
         timeout: float = 0,
     ) -> dict[str, Any]:
+        """Note the options and give the answer for the method."""
         self.asked[method] = options
         if method == "CreateSession":
             return {"session_handle": "/session"}
@@ -203,10 +213,13 @@ class FakeBus:
         return {"streams": streams, "restore_token": self.token} if method == "Start" else {}
 
     def close(self, session: str = "") -> None:
+        """Note that the session is over."""
         self.over = True
 
 
 class TestPortal:
+    """The dialog of the desktop for choosing the screen."""
+
     def test_choose_a_screen_again(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Checks: a screen asked for with the token of the last time.
         Expected: the token is handed over, the next one comes back, and neither is shown when
@@ -225,13 +238,19 @@ class TestPortal:
         """
 
         class Refusing(FakeBus):
+            """A desktop whose user chooses nothing."""
+
             def ask(self, method: str, *args: Any, **kwargs: Any) -> dict[str, Any]:
+                """Refuse to start."""
                 if method == "Start":
                     raise CaptureError("not_chosen")
                 return super().ask(method, *args, **kwargs)
 
         class ScreensOnly(FakeBus):
+            """A desktop that offers no windows."""
+
             def number(self, name: str) -> int:
+                """Only screens can be chosen."""
                 return SCREEN
 
         for bus, key in ((Refusing(), "not_chosen"), (ScreensOnly(), "cast_kind")):
@@ -262,6 +281,7 @@ class TestPortal:
         """
 
         def none() -> None:
+            """Stand in for a desktop without a portal."""
             raise CaptureError("no_portal", error="x")
 
         monkeypatch.setattr(portal, "_Bus", none)
@@ -272,16 +292,23 @@ class TestPortal:
 
 
 class FakeWhole:
+    """Notes whether the picture of a window is kept complete."""
+
     def __init__(self, handle: int) -> None:
+        """Begin to keep it."""
         self.handle = handle
         self.open = True
 
     def close(self) -> None:
+        """Stop keeping it."""
         self.open = False
 
 
 class TestX11:
+    """Recording on X11."""
+
     def recorder(self, tmp_path: Path, options: CaptureOptions) -> X11Recorder:
+        """A recorder with given windows and displays."""
         return X11Recorder(
             options,
             tmp_path,
@@ -340,7 +367,10 @@ class TestX11:
 
 
 class FakeCast:
+    """What the user chose, without a desktop."""
+
     def __init__(self, kind: int, token: str) -> None:
+        """Set up as open."""
         self.kind = kind
         self.token = token
         self.node = 42
@@ -348,25 +378,34 @@ class FakeCast:
         self.open = True
 
     def closed(self) -> bool:
+        """Whether the desktop ended it."""
         return self.ended
 
     def close(self) -> None:
+        """Note that it was closed."""
         self.open = False
 
 
 class Desktop:
+    """A desktop that notes what it is asked."""
+
     def __init__(self) -> None:
+        """Set up without a question asked."""
         self.asked: list[tuple[int, str]] = []
         self.casts: list[FakeCast] = []
 
     def choose(self, kind: int, token: str) -> Cast:
+        """Note the question and give a new choice."""
         self.asked.append((kind, token))
         self.casts.append(FakeCast(kind, f"token{len(self.asked)}"))
         return self.casts[-1]  # type: ignore[return-value]
 
 
 class TestWayland:
+    """Recording on Wayland."""
+
     def recorder(self, tmp_path: Path, desktop: Desktop, window: bool = False) -> WaylandRecorder:
+        """A recorder that asks ``desktop``."""
         options = CaptureOptions(window=WindowTarget("") if window else None)
         return WaylandRecorder(
             options, tmp_path, choose=desktop.choose, tokens=TokenStore(tmp_path / "state")
@@ -397,6 +436,7 @@ class TestWayland:
         self.recorder(tmp_path, desktop)._open_cast()
 
         def refuse(kind: int, token: str) -> Cast:
+            """Stand in for a user who chooses nothing."""
             raise CaptureError("not_chosen")
 
         desktop.choose = refuse  # type: ignore[method-assign]
@@ -436,6 +476,7 @@ class TestWayland:
         width, height = 1000, 600
 
         def picture(window: int, solid: tuple[int, int, int, int]) -> bytes:
+            """A picture of a window with a shadow around it."""
             rows = []
             for y in range(height):
                 line = bytearray(width)
@@ -462,12 +503,19 @@ class TestWayland:
         recorder = self.recorder(tmp_path, Desktop(), window=True)
 
         class Running:
-            def poll(self) -> None: ...
+            """A process that runs on."""
+
+            def poll(self) -> None:
+                """Say that it runs."""
+                ...
 
         class Shared:
+            """A choice that the desktop can end."""
+
             over = False
 
             def closed(self) -> bool:
+                """Whether the desktop ended it."""
                 return self.over
 
         shared = Shared()
@@ -487,10 +535,18 @@ class TestWayland:
         made: list[tuple[str, ...]] = []
 
         class Sender:
-            def send_signal(self, number: int) -> None: ...
-            def wait(self, timeout: float) -> None: ...
+            """A process of GStreamer that only takes orders."""
+
+            def send_signal(self, number: int) -> None:
+                """Take the signal."""
+                ...
+
+            def wait(self, timeout: float) -> None:
+                """Return at once."""
+                ...
 
         def gstreamer(cast: object, *pipeline: str) -> Sender:
+            """Keep the pipeline."""
             made.append(pipeline)
             return Sender()
 
@@ -519,10 +575,13 @@ class TestWayland:
 
 
 def arguments(*words: str) -> argparse.Namespace:
+    """Parse ``recslot run`` with more options."""
     return build_parser().parse_args(["run", "--now", "--duration", "1m", *words])
 
 
 class TestCommands:
+    """The commands on Linux."""
+
     @pytest.mark.parametrize("language", ["en", "ja"])
     def test_help(self, linux: None, capsys: pytest.CaptureFixture[str], language: str) -> None:
         """Checks: the help of recslot, run and stop on Linux, in both languages.
@@ -580,7 +639,10 @@ class TestCommands:
 
 
 class TestPanel:
+    """The choice of the source in the GUI on Linux."""
+
     def panel(self, tokens: TokenStore, **lists: Any) -> Any:
+        """The panel with given lists."""
         view = pytest.importorskip("recslot.gui.recorder_view")
         return view.RecorderPanel(
             RecorderConfig("ffmpeg"),
@@ -633,6 +695,8 @@ class TestPanel:
 
 
 class TestPicker:
+    """The dialogs for files on Linux."""
+
     @pytest.mark.parametrize("method", ["pick_files", "get_directory_path"])
     def test_no_dialogs(self, method: str) -> None:
         """Checks: choosing a file and a folder on a system without the dialogs of a desktop.
@@ -641,7 +705,10 @@ class TestPicker:
         """
 
         class Failing:
+            """A dialog on a desktop without a portal."""
+
             async def ask(self, dialog_title: str) -> None:
+                """Fail as Flet does without a portal."""
                 raise RuntimeError(
                     "org.freedesktop.DBus.Error.ServiceUnknown: The name "
                     "org.freedesktop.portal.Desktop was not provided by any .service files"
@@ -660,7 +727,10 @@ class TestPicker:
         """
 
         class Failing:
+            """A dialog that fails for another reason."""
+
             async def pick_files(self) -> None:
+                """Fail for another reason."""
                 raise RuntimeError("closed")
 
         with pytest.raises(RuntimeError, match="closed"):

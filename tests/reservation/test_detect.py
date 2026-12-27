@@ -1,5 +1,6 @@
-"""Telling whether a recording is already running, by watching the videos in the recording folder
-grow, and which program writes them.
+"""Tests for telling whether a recording is already running.
+
+That shows in the videos of the recording folder that grow, and in the program that writes them.
 """
 
 import os
@@ -32,6 +33,7 @@ def test_growing_file_is_recording_likely(tmp_path: Path) -> None:
     with video.open("ab") as file:
 
         def append(seconds: float) -> None:
+            """Let the file grow."""
             file.write(b"\0" * 4096)
             file.flush()
 
@@ -45,6 +47,7 @@ def test_new_file_during_interval_is_recording_likely(tmp_path: Path) -> None:
     """
 
     def create_file(seconds: float) -> None:
+        """Make a new video."""
         (tmp_path / "new.MKV").write_bytes(b"\0" * 10)
 
     assert detect_recording(tmp_path, interval=0, sleep=create_file) is Detection.RECORDING_LIKELY
@@ -67,6 +70,7 @@ def test_non_video_growth_is_ignored(tmp_path: Path) -> None:
     log.write_text("x")
 
     def grow(seconds: float) -> None:
+        """Let the log grow."""
         log.write_text("xxxx")
 
     assert detect_recording(tmp_path, interval=0, sleep=grow) is Detection.NOT_DETECTED
@@ -87,6 +91,7 @@ def test_older_file_entering_top_candidates_is_not_growth(tmp_path: Path) -> Non
         newest.append(path)
 
     def delete_newest(seconds: float) -> None:
+        """Delete the newest files."""
         for path in newest:
             path.unlink()
 
@@ -147,6 +152,7 @@ def test_growing_recslot_output_is_not_a_recording(tmp_path: Path, name: str) ->
     output.write_bytes(b"\0" * 1024)
 
     def grow(seconds: float) -> None:
+        """Let the output grow."""
         output.write_bytes(b"\0" * 4096)
 
     assert detect_recording(tmp_path, interval=0, sleep=grow) is Detection.NOT_DETECTED
@@ -161,6 +167,7 @@ def test_growing_recording_next_to_an_output_is_detected(tmp_path: Path) -> None
     recording.write_bytes(b"\0" * 1024)
 
     def grow(seconds: float) -> None:
+        """Let the recording grow."""
         recording.write_bytes(b"\0" * 4096)
 
     assert detect_recording(tmp_path, interval=0, sleep=grow) is Detection.RECORDING_LIKELY
@@ -193,7 +200,10 @@ NVIDIA_NAME = "Desktop 2026.12.17 - 22.11.46.01.mp4"
 
 
 def _grow(path: Path) -> Callable[[float], None]:
+    """A wait in which ``path`` grows."""
+
     def sleep(seconds: float) -> None:
+        """Let the file grow."""
         with path.open("ab") as file:
             file.write(b"\0" * 100)
 
@@ -269,6 +279,7 @@ def test_recorder_without_processes_skips_the_lookup(tmp_path: Path) -> None:
     video.write_bytes(b"\0")
 
     def holders(path: Path) -> list[str] | None:
+        """Fail if the programs that hold a file are looked up."""
         raise AssertionError("no lookup without processes")
 
     recorder = Recorder(re.compile("clip"))

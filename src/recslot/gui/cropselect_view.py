@@ -88,6 +88,7 @@ def box_border(grip: Grip) -> ft.Border:
     """The frame's border, with the edges in ``grip`` in another color."""
 
     def side(chosen: bool) -> ft.BorderSide:
+        """One edge of the border."""
         return ft.BorderSide(2, CHOSEN_COLOR if chosen else SELECTION_COLOR)
 
     return ft.Border(
@@ -104,7 +105,17 @@ def frame_size(
     room_width: float = DISPLAY_WIDTH,
     room_height: float = DISPLAY_HEIGHT,
 ) -> tuple[float, float]:
-    """The size at which the whole frame is shown in the room there is for it."""
+    """The size at which the whole frame is shown in the room there is for it.
+
+    Args:
+        video_width: The width of the video.
+        video_height: The height of the video.
+        room_width: The room there is.
+        room_height: The room there is.
+
+    Returns:
+        The width and the height.
+    """
     factor = min(
         MAX_SCALE,
         min(room_width, DISPLAY_WIDTH) / video_width,
@@ -137,7 +148,7 @@ def content_size(
 
 
 class CropSelectDialog:
-    """One dialog for one video; ``on_saved`` gets the new config and the preset name."""
+    """One dialog for one video."""
 
     def __init__(
         self,
@@ -150,6 +161,18 @@ class CropSelectDialog:
         initial: CropRect | None = None,
         source: FrameSource | None = None,
     ) -> None:
+        """Set up the dialog; ``open`` shows it.
+
+        Args:
+            page: The page of Flet.
+            video: The video.
+            config: The settings, which hold the presets.
+            config_path: The file they are saved in.
+            on_saved: Gets the new settings and the name of the preset.
+            log: Logs what the user does.
+            initial: The rectangle to begin with.
+            source: Reads the frames of the video.
+        """
         self.page = page
         self.video = video
         self.config = config
@@ -182,6 +205,7 @@ class CropSelectDialog:
     # ------------------------------------------------------------------ build
 
     def open(self) -> None:
+        """Show the dialog and read the first frame."""
         # Hidden until the first frame arrives: an Image needs a source to show.
         self.frame = ft.Image(src=b"", fit=ft.BoxFit.FILL, gapless_playback=True, visible=False)
         self.box = ft.Container(border=box_border(WHOLE), visible=False, left=0, top=0)
@@ -292,7 +316,10 @@ class CropSelectDialog:
         def step(
             icon: ft.IconData, tooltip: str, seconds: float = 0, frames: int = 0
         ) -> ft.Control:
+            """A button that goes some seconds or frames on or back."""
+
             def handler(e: ft.Event[ft.IconButton]) -> None:
+                """Show the frame there."""
                 delta = seconds + frames * self._frame_seconds()
                 self.page.run_task(self._load_at, self.position + delta)
 
@@ -371,6 +398,7 @@ class CropSelectDialog:
     # ------------------------------------------------------------- loading
 
     async def _start(self) -> None:
+        """Read the facts of the video, fit the dialog to it and show the first frame."""
         self._set_status(t("select.loading_video"))
         try:
             self.facts = await asyncio.to_thread(self.source.facts)
@@ -413,6 +441,7 @@ class CropSelectDialog:
         return frame
 
     async def _load_at(self, seconds: float) -> None:
+        """Show the frame at ``seconds``, unless another one is being read."""
         if self.facts is None or self.loading:
             return
         seconds = min(max(seconds, 0.0), self.slider.max or 0.0)
@@ -434,23 +463,28 @@ class CropSelectDialog:
         self._set_status("")
 
     def _frame_seconds(self) -> float:
+        """How long one frame is shown, in seconds."""
         return self.facts.frame_seconds if self.facts is not None else 1 / 30
 
     def _on_slide(self, e: ft.Event[ft.Slider]) -> None:
+        """Show the time while the slider is moved."""
         self.time_text.value = _clock(float(self.slider.value or 0))
         self.page.update()
 
     async def _on_slide_end(self, e: ft.Event[ft.Slider]) -> None:
+        """Show the frame where the slider was let go."""
         await self._load_at(float(self.slider.value or 0))
 
     # ------------------------------------------------------------ selection
 
     def _video_point(self, position: ft.Offset | None) -> tuple[int, int] | None:
+        """The pixel of the video under a position, if that is known."""
         if self.scale is None or position is None:
             return None
         return self.scale.to_video(position.x, position.y)
 
     def _on_pan_down(self, e: ft.DragDownEvent[ft.GestureDetector]) -> None:
+        """Find out what a drag from here will move."""
         if self.scale is None:
             return
         if any(field.value for field in self.fields.values()):
@@ -465,6 +499,7 @@ class CropSelectDialog:
         self.page.run_task(self.key_field.focus)
 
     def _on_pan_update(self, e: ft.DragUpdateEvent[ft.GestureDetector]) -> None:
+        """Move the frame, or draw a new one."""
         start, now = self.pressed, e.local_position
         if self.scale is None or self.facts is None or start is None:
             return
@@ -484,16 +519,19 @@ class CropSelectDialog:
         self._show_rect()
 
     def _on_pan_end(self, e: ft.DragEndEvent[ft.GestureDetector]) -> None:
+        """Log the frame after a drag."""
         self.pressed = None
         if self.rect is not None and self.rect != self.before:
             self.log(f"select crop: drag {self.rect}")
 
     def _grip_at(self, position: ft.Offset) -> Grip | None:
+        """What a drag from ``position`` moves, or None if it draws a new frame."""
         if self.scale is None or self.rect is None:
             return None
         return grip_at(self.scale, self.rect, position.x, position.y, self.adjust_only)
 
     def _on_adjust_key(self, key: str, held: bool) -> None:
+        """Follow the key that keeps a drag from drawing."""
         if is_adjust_key(key):
             self.adjust_only = held
             self._show_pointer()
@@ -504,6 +542,7 @@ class CropSelectDialog:
         self.adjust_only = False
 
     def _on_arrow(self, e: ft.KeyDownEvent | ft.KeyRepeatEvent) -> None:
+        """Move the frame, or the edge chosen last, by a pixel."""
         # The listener can keep the focus without its field, after a click on the slider.
         if e.key not in ARROWS or not self.keys_ready:
             return
@@ -515,20 +554,24 @@ class CropSelectDialog:
         self._show_rect()
 
     def _on_arrow_up(self, e: ft.KeyUpEvent) -> None:
+        """Log the frame once an arrow key is released."""
         if e.key in ARROWS and self.keys_ready and self.rect is not None:
             self.log(f"select crop: arrow keys {self.rect}")
 
     def _show_pointer(self) -> None:
+        """Show with the mouse pointer what a drag would do."""
         if self.pointer is not None:
             self.surface.mouse_cursor = pointer_for(self._grip_at(self.pointer))
 
     def _on_enter(self, e: ft.HoverEvent[ft.GestureDetector]) -> None:
+        """Listen to the keys while the mouse is over the frame."""
         # Without the focus, Ctrl would not be noticed. A text field in use keeps it: the dialog
         # notices Ctrl there too.
         if not self.typing:
             self.page.run_task(self.key_field.focus)
 
     def _on_hover(self, e: ft.HoverEvent[ft.GestureDetector]) -> None:
+        """Follow the mouse with the pointer and the enlarged view."""
         self.pointer = e.local_position
         point = self._video_point(e.local_position)
         if point is not None:
@@ -537,6 +580,7 @@ class CropSelectDialog:
             self.page.update()
 
     def _move_lens(self, point: tuple[int, int]) -> None:
+        """Show the surroundings of a pixel in the enlarged view."""
         if self.facts is None:
             return
         self.lens_center = point
@@ -552,22 +596,28 @@ class CropSelectDialog:
         self.cursor_text.value = t("select.cursor", x=point[0], y=point[1])
 
     def _on_keys_ready(self, e: ft.Event[ft.TextField]) -> None:
+        """Let the arrow keys move the frame."""
         self.keys_ready = True
 
     def _on_keys_gone(self, e: ft.Event[ft.TextField]) -> None:
+        """Let the arrow keys do nothing to the frame."""
         self.keys_ready = False
 
     def _on_typing(self, e: ft.Event[ft.TextField]) -> None:
+        """Leave the keys to a field for numbers or the name."""
         self.typing = True
 
     def _on_typing_ended(self, e: ft.Event[ft.TextField]) -> None:
+        """Take the keys back from that field."""
         self.typing = False
 
     def _on_field_left(self, e: ft.Event[ft.TextField]) -> None:
+        """Take the keys back and use the typed numbers."""
         self.typing = False
         self._on_field()
 
     def _on_field(self, e: ft.Event[ft.TextField] | None = None) -> None:
+        """Use the typed numbers as the frame, or show what is wrong with them."""
         if self.facts is None:
             return
         values = [(self.fields[key].value or "").strip() for key in ("w", "h", "x", "y")]
@@ -587,6 +637,7 @@ class CropSelectDialog:
         self._show_rect()
 
     def _show_rect(self) -> None:
+        """Show the frame and its numbers."""
         rect = self.rect
         if rect is None or self.scale is None:
             self.box.visible = False
@@ -604,6 +655,7 @@ class CropSelectDialog:
     # -------------------------------------------------------------- actions
 
     async def _on_detect(self, e: ft.Event[ft.OutlinedButton]) -> None:
+        """Find the frame automatically."""
         self.log("button: select crop auto detect")
         self.detect_button.disabled = True
         self._set_status(t("select.detecting"))
@@ -630,6 +682,7 @@ class CropSelectDialog:
         self._show_rect()
 
     def _on_save(self, e: ft.Event[ft.Button]) -> None:
+        """Save the frame as a preset; a name in use has to be confirmed by saving again."""
         name = (self.name.value or "").strip()
         if self.rect is None:
             self._show_error(t("select.no_rect"))
@@ -655,6 +708,7 @@ class CropSelectDialog:
         self.on_saved(config, name)
 
     def _on_close(self, e: ft.Event[ft.TextButton]) -> None:
+        """Close the dialog and give the window its old size back."""
         self.log("button: select crop close")
         self.closed = True
         self.page.pop_dialog()
@@ -664,10 +718,12 @@ class CropSelectDialog:
     # -------------------------------------------------------------- helpers
 
     def _set_status(self, text: str) -> None:
+        """Show what is going on."""
         self.status.value = text
         self.page.update()
 
     def _show_error(self, text: str) -> None:
+        """Show an error."""
         self.error.value = text
         self.error.visible = True
         self.status.value = ""
@@ -675,6 +731,7 @@ class CropSelectDialog:
 
 
 def _clock(seconds: float) -> str:
+    """A time in the video, with its thousandths."""
     minutes, rest = divmod(max(seconds, 0.0), 60)
     hours, minutes = divmod(int(minutes), 60)
     if hours:

@@ -1,4 +1,4 @@
-"""Build the Windows installer: recslot-Setup-X.Y.Z.exe.
+r"""Build the Windows installer: recslot-Setup-X.Y.Z.exe.
 
 The app folder holds the official embeddable Python from python.org, the locked packages,
 recslot and the Flet desktop client, each as ordinary files. It is not a packed executable:
@@ -8,7 +8,7 @@ pythonw.exe.
     uv run python packaging/windows/build.py [--app-only]
 
 ``--app-only`` stops before Inno Setup; the app in build/installer/app then starts with
-``python\\pythonw.exe recslot-gui.pyw``.
+``python\pythonw.exe recslot-gui.pyw``.
 """
 
 import argparse
@@ -43,6 +43,7 @@ FLET_SHA256 = "f0bfde08366ba8995b3a5048a29c7af5703bb17e0ef99ee8537be799adc62448"
 
 
 def run(*command: str | Path) -> str:
+    """Run a command in the repository and return its output; a failure ends the build."""
     result = subprocess.run(
         [str(part) for part in command], cwd=ROOT, stdout=subprocess.PIPE, text=True
     )
@@ -69,11 +70,13 @@ def download(url: str, sha256: str) -> Path:
 
 
 def locked_version(package: str) -> str:
+    """The version of a package in uv.lock."""
     lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
     return next(p["version"] for p in lock["package"] if p["name"] == package)
 
 
 def assemble() -> None:
+    """Put Python, the packages and the Flet client together in one folder."""
     if locked_version("flet") != FLET_VERSION:
         sys.exit(
             f"uv.lock has flet {locked_version('flet')}, but build.py bundles the client of "
@@ -129,6 +132,7 @@ def assemble() -> None:
 
 
 def find_iscc() -> str:
+    """Find the compiler of Inno Setup; the build ends without it."""
     folders = [
         os.path.join(os.environ.get("PROGRAMFILES(X86)", ""), "Inno Setup 6"),
         os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Inno Setup 6"),
@@ -140,6 +144,7 @@ def find_iscc() -> str:
 
 
 def main() -> None:
+    """Build the folder and then the installer."""
     parser = argparse.ArgumentParser(description="Build the Windows installer.")
     parser.add_argument("--app-only", action="store_true", help="stop before Inno Setup")
     args = parser.parse_args()

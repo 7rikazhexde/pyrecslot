@@ -39,14 +39,20 @@ class LoopbackError(RuntimeError):
 
 
 class _Guid(ctypes.Structure):
+    """GUID of Windows: the name of a COM interface."""
+
     _fields_ = (("bytes", ctypes.c_ubyte * 16),)
 
 
 class _LoopbackParams(ctypes.Structure):
+    """AUDIOCLIENT_ACTIVATION_PARAMS of Windows: whose sound to take."""
+
     _fields_ = (("type", ctypes.c_int), ("pid", ctypes.c_uint32), ("mode", ctypes.c_int))
 
 
 class _PropVariant(ctypes.Structure):
+    """PROPVARIANT of Windows, for a block of data."""
+
     _fields_ = (
         ("vt", ctypes.c_ushort),
         ("reserved", ctypes.c_ushort * 3),
@@ -56,6 +62,8 @@ class _PropVariant(ctypes.Structure):
 
 
 class _WaveFormat(ctypes.Structure):
+    """WAVEFORMATEX of Windows: how the sound is written down."""
+
     # 18 bytes without padding; every field is already aligned up to the last one.
     _fields_ = (
         ("tag", ctypes.c_ushort),
@@ -69,6 +77,7 @@ class _WaveFormat(ctypes.Structure):
 
 
 def _guid(text: str) -> _Guid:
+    """The GUID for its usual notation."""
     return _Guid((ctypes.c_ubyte * 16)(*uuid.UUID(text).bytes_le))
 
 
@@ -80,7 +89,20 @@ _IID_CAPTURE_CLIENT = "C8ADBD64-E71E-48A0-A4DE-185C395CD317"
 
 
 def _call(target: Any, index: int, *args: Any, types: tuple[Any, ...] = ()) -> int:
-    """Call method ``index`` of a COM object; raises OSError for a failure."""
+    """Call a method of a COM object.
+
+    Args:
+        target: The object.
+        index: The place of the method in the table of methods.
+        args: The arguments.
+        types: The types of the arguments.
+
+    Returns:
+        What the method returns.
+
+    Raises:
+        OSError: The method failed.
+    """
     table = ctypes.cast(target, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
     method = ctypes.WINFUNCTYPE(ctypes.HRESULT, ctypes.c_void_p, *types)(table[index] or 0)
     return method(target, *args)
@@ -90,10 +112,12 @@ class _Handler:
     """The object Windows calls when the audio interface is ready."""
 
     def __init__(self) -> None:
+        """Make the object and its table of methods."""
         self.ready = threading.Event()
         known = {bytes(_guid(i).bytes) for i in (_IID_UNKNOWN, _IID_AGILE, _IID_HANDLER)}
 
         def query(this: int, iid: Any, out: Any) -> int:
+            """QueryInterface: give the object itself for the interfaces it has."""
             if bytes(iid[0].bytes) in known:
                 out[0] = this
                 return 0
@@ -101,6 +125,7 @@ class _Handler:
             return _E_NOINTERFACE
 
         def completed(this: int, operation: int) -> int:
+            """ActivateCompleted: note that Windows is done."""
             self.ready.set()
             return 0
 
@@ -121,12 +146,16 @@ class _Handler:
 
 
 class LoopbackCapture:
-    """Hands the sound of ``pid`` and its child processes to ``on_sound``.
-
-    With ``exclude`` it is the sound of everything else instead.
-    """
+    """Hands the sound of a program and its child processes to a function."""
 
     def __init__(self, pid: int, on_sound: OnSound, *, exclude: bool = False) -> None:
+        """Set up the capture. It begins with ``start``.
+
+        Args:
+            pid: The program.
+            on_sound: Gets the time of each piece and its samples.
+            exclude: Whether to take the sound of everything else instead.
+        """
         self._pid = pid
         self._exclude = exclude
         self._on_sound = on_sound
@@ -136,7 +165,11 @@ class LoopbackCapture:
         self._thread = threading.Thread(target=self._work, name="recslot-sound", daemon=True)
 
     def start(self) -> None:
-        """Start the capture; raises LoopbackError if Windows does not give the sound."""
+        """Start the capture.
+
+        Raises:
+            LoopbackError: Windows does not give the sound.
+        """
         if sys.platform != "win32":
             raise LoopbackError(t("error.sender.windows_only"))
         self._thread.start()
@@ -152,11 +185,13 @@ class LoopbackCapture:
         return self._error
 
     def stop(self) -> None:
+        """End the capture."""
         self._stop.set()
         if self._thread.is_alive():
             self._thread.join(5)
 
     def _work(self) -> None:
+        """The thread that takes the sound; it keeps an error for ``error``."""
         ole32 = ctypes.WinDLL("ole32")
         ole32.CoInitializeEx(None, 0)
         try:
@@ -168,6 +203,12 @@ class LoopbackCapture:
             ole32.CoUninitialize()
 
     def _activate(self) -> ctypes.c_void_p:
+        """Ask Windows for the interface that gives the sound.
+
+        Raises:
+            LoopbackError: Windows did not answer in time.
+            OSError: Windows refused.
+        """
         params = _LoopbackParams(1, self._pid, 1 if self._exclude else 0)
         variant = _PropVariant(
             vt=_VT_BLOB, size=ctypes.sizeof(params), data=ctypes.addressof(params)
@@ -194,6 +235,7 @@ class LoopbackCapture:
         return client
 
     def _capture(self) -> None:
+        """Take the sound until ``stop``."""
         pointer, uint = ctypes.c_void_p, ctypes.c_uint32
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.CreateEventW.restype = pointer
@@ -233,6 +275,7 @@ class LoopbackCapture:
             kernel32.CloseHandle(event)
 
     def _read(self, capture: ctypes.c_void_p) -> None:
+        """Hand on the pieces that are ready."""
         pointer = ctypes.c_void_p
         waiting = ctypes.c_uint32()
         while True:
@@ -261,6 +304,7 @@ class LoopbackCapture:
 
 
 def _call_release(target: ctypes.c_void_p) -> None:
+    """Let go of a COM object."""
     if target.value:
         table = ctypes.cast(target, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
         ctypes.WINFUNCTYPE(ctypes.c_uint32, ctypes.c_void_p)(table[2] or 0)(target)

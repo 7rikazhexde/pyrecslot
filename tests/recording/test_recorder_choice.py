@@ -1,5 +1,7 @@
-"""Choosing the recorder: the options of ``recslot run``, and the part of the form that offers
-NVIDIA App or ffmpeg, a display or one of the open windows (made up ones here).
+"""Tests for choosing the recorder.
+
+They cover the options of ``recslot run``, and the part of the form that offers NVIDIA App or
+ffmpeg, a display or one of the open windows (made up ones here).
 """
 
 from argparse import Namespace
@@ -23,10 +25,13 @@ WITH_FFMPEG = Config(recorder=RecorderConfig("ffmpeg", Path("D:\\rec")))
 
 
 def parse(*argv: str) -> Namespace:
+    """Parse ``recslot run`` with more options."""
     return build_parser().parse_args(["run", "--now", "--duration", "10s", *argv])
 
 
 class TestCommandLine:
+    """The choice of the recorder on the command line."""
+
     @pytest.mark.parametrize(
         ("argv", "config", "expected"),
         [
@@ -66,6 +71,7 @@ class TestCommandLine:
         )
 
         def no_gallery() -> Path | None:
+            """Fail if NVIDIA App is asked."""
             raise AssertionError("NVIDIA App was asked")
 
         for extra, folder in ([], Path("D:\\rec")), (["--watch-dir", str(tmp_path)], tmp_path):
@@ -86,6 +92,8 @@ class TestCommandLine:
 
 
 class TestFormValues:
+    """The recorder and the source in the form."""
+
     def test_ffmpeg_window(self) -> None:
         """Checks: a form with ffmpeg, a window, a hotkey and --yes left from NVIDIA App.
         Expected: the very window is passed on, and neither the hotkey nor --yes.
@@ -117,7 +125,10 @@ from recslot.gui.recorder_view import RecorderPanel, window_text  # noqa: E402
 
 
 class Panel:
+    """A panel with windows and a clock set by the test."""
+
     def __init__(self, config: RecorderConfig | None = None) -> None:
+        """Build the panel."""
         self.windows = [PLAYER, NOTES, HIDDEN]
         self.now = 0.0
         self.changes = 0
@@ -133,9 +144,11 @@ class Panel:
         )
 
     def _changed(self) -> None:
+        """Count the change."""
         self.changes += 1
 
     def choose_ffmpeg(self, window: Window | None = None) -> RecorderPanel:
+        """Choose ffmpeg, and a window if one is given."""
         panel = self.panel
         panel.recorder.value = "ffmpeg"
         panel._select_recorder(None)  # type: ignore[arg-type]
@@ -148,6 +161,8 @@ class Panel:
 
 
 class TestPanel:
+    """The choice of the recorder and the source in the GUI."""
+
     def test_nvidia_shows_nothing_of_ffmpeg(self) -> None:
         """Checks: the form as it opens.
         Expected: NVIDIA App, without the fields for ffmpeg, and the values stay as they were.
@@ -289,16 +304,21 @@ class NoScreen:
     asked = 0
 
     def version(self) -> int:
+        """A macOS that can record."""
         return 26
 
     def allowed(self) -> bool:
+        """Say that the permission is missing."""
         return False
 
     def ask(self) -> None:
+        """Count how often the user is asked."""
         self.asked += 1
 
 
 class TestPanelOnAMac:
+    """The panel on a Mac."""
+
     def test_a_window_that_is_not_on_the_screen(self, mac: None) -> None:
         """Checks: a window on another desktop is chosen, then it is shown.
         Expected: it can be chosen, with a note to have it on the screen; the note goes.

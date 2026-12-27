@@ -20,7 +20,8 @@ CAFFEINATE = "/usr/bin/caffeinate"  # part of macOS
 def prevent_sleep() -> Generator[None, None, None]:
     """Prevent system sleep and display power-off until the block exits.
 
-    For Windows, macOS and Linux desktops with a portal. A closed lid still puts a laptop to sleep.
+    For Windows, macOS and Linux desktops with a portal. A closed lid still puts a laptop to
+    sleep.
     """
     if sys.platform == "darwin":
         with _caffeinate():
@@ -50,6 +51,7 @@ def prevent_sleep() -> Generator[None, None, None]:
 
 @contextmanager
 def _caffeinate() -> Generator[None, None, None]:
+    """Keep a Mac awake with ``caffeinate``, which is part of macOS."""
     process = None
     with contextlib.suppress(OSError):  # a recording that may be cut short is better than none
         process = subprocess.Popen(

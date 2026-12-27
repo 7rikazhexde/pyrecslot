@@ -1,4 +1,7 @@
-"""The check that keeps secrets and personal data out of commits. All values are made up here."""
+"""Tests for the check that keeps secrets and personal data out of commits.
+
+All values are made up here.
+"""
 
 import importlib.util
 import json
@@ -20,6 +23,7 @@ USER_ID = "40718" + "2956301847"[::-1] + "26"
 
 
 def kinds(text: str, words: tuple[bytes, ...] = ()) -> list[str]:
+    """The kinds of findings in ``text``."""
     return [kind for _, kind in check_secrets.scan(text.encode(), words)]
 
 

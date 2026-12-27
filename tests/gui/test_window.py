@@ -1,4 +1,4 @@
-"""The window grows for a dialog of a fixed size and gets its old size back."""
+"""Tests for the window, which grows for a dialog of a fixed size and gets its old size back."""
 
 import asyncio
 import sys
@@ -14,6 +14,7 @@ REAL_WORK_AREA = module.work_area
 
 
 def make(**values: object) -> Any:
+    """A window with some values changed."""
     window: Any = SimpleNamespace(
         width=960, height=700, left=900, top=300, min_width=960, min_height=600,
         maximized=False, full_screen=False,
@@ -24,11 +25,13 @@ def make(**values: object) -> Any:
 
 
 def room(window: Any) -> WindowRoom:
+    """The room of ``window``."""
     return WindowRoom(SimpleNamespace(window=window))  # type: ignore[arg-type]
 
 
 @pytest.fixture(autouse=True)
 def screen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A screen of 1920 x 1032, without waiting for the window to settle."""
     monkeypatch.setattr(module, "work_area", lambda x, y: (0, 0, 1920, 1032))
     monkeypatch.setattr(module, "SETTLE_SECONDS", 0)
 
@@ -79,11 +82,13 @@ def test_a_mac_leaves_out_the_menu_bar(monkeypatch: pytest.MonkeyPatch) -> None:
     import AppKit  # pyright: ignore[reportMissingImports]
 
     def rect(x: float, y: float, width: float, height: float) -> Any:
+        """A rectangle as macOS gives it."""
         return SimpleNamespace(
             origin=SimpleNamespace(x=x, y=y), size=SimpleNamespace(width=width, height=height)
         )
 
     def screen(frame: Any, free: Any) -> Any:
+        """A screen as macOS gives it."""
         return SimpleNamespace(frame=lambda: frame, visibleFrame=lambda: free)
 
     screens = [

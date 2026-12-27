@@ -26,17 +26,37 @@ REPLACE_RETRY_WAIT = 0.01
 
 
 class Status(StrEnum):
+    """What a reservation is doing."""
+
     WAITING = "waiting"
     RECORDING = "recording"
     STOPPING = "stopping"
 
 
 class StateError(RuntimeError):
+    """The state file cannot be understood."""
+
     pass
 
 
 @dataclass(frozen=True)
 class RunState:
+    """A reservation as the state file describes it to other recslot processes.
+
+    Attributes:
+        pid: The process that runs the reservation.
+        status: What it is doing.
+        start_at: The planned start.
+        stop_at: The planned stop.
+        recording_started_at: When the recording started; None before that.
+        hotkey: The hotkey that starts the recorder.
+        stop_hotkey: The hotkey that stops it.
+        updated_at: When the file was written.
+        source: What recslot records itself, "window" or "display"; empty with NVIDIA App.
+        sound: Whether the sound is recorded.
+        recorder: What records, if it is recslot itself; empty with NVIDIA App.
+    """
+
     pid: int
     status: Status
     start_at: datetime
@@ -52,11 +72,17 @@ class RunState:
 
     @property
     def records_itself(self) -> bool:
-        """Whether recslot starts the recording itself. Only NVIDIA App needs a hotkey."""
+        """Whether recslot starts the recording itself.
+
+        Only NVIDIA App needs a hotkey.
+        """
         return not self.hotkey
 
     def describe_recorder(self) -> str:
-        """The recorder and what it records. It names no window: ``/status`` leaves the PC."""
+        """The recorder and what it records.
+
+        It names no window: ``/status`` leaves the PC.
+        """
         if not self.records_itself:
             return "NVIDIA App"
         if self.source not in ("window", "display"):  # written by another version
@@ -70,10 +96,14 @@ class RunState:
         )
 
     def with_changes(self, **changes: object) -> "RunState":
+        """A copy with other values for some of the fields."""
         return replace(self, **changes)  # type: ignore[arg-type]
 
     def to_dict(self) -> dict[str, object]:
+        """The state as values that JSON can hold."""
+
         def iso(value: datetime | None) -> str | None:
+            """The time as text, or None."""
             return value.isoformat(timespec="seconds") if value else None
 
         return {
@@ -92,6 +122,11 @@ class RunState:
 
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> "RunState":
+        """The state that ``to_dict`` wrote.
+
+        Raises:
+            StateError: Something is missing or wrong.
+        """
         try:
             started = data.get("recording_started_at")
             return cls(
@@ -112,35 +147,48 @@ class RunState:
 
 
 class AlreadyRunningError(RuntimeError):
+    """Another reservation is running; there can be only one."""
+
     def __init__(self, state: RunState) -> None:
+        """Make the error for the ``state`` of the other reservation."""
         super().__init__(f"another recslot run is active (PID {state.pid}, {state.status})")
         self.state = state
 
 
 def default_state_dir() -> Path:
+    """The folder of the state file, for this system."""
     local_appdata = os.environ.get("LOCALAPPDATA")
     base = Path(local_appdata) if local_appdata else Path.home() / ".local" / "state"
     return base / "recslot"
 
 
 class StateStore:
+    """The files that recslot processes use to know about each other."""
+
     def __init__(self, directory: Path | None = None) -> None:
+        """Use ``directory``, or the default folder."""
         self.directory = directory or default_state_dir()
 
     @property
     def state_path(self) -> Path:
+        """The file with the state of the reservation."""
         return self.directory / STATE_FILE_NAME
 
     @property
     def stop_request_path(self) -> Path:
+        """The file whose existence asks the reservation to stop."""
         return self.directory / STOP_REQUEST_FILE_NAME
 
     @property
     def last_video_path(self) -> Path:
+        """The file that names the last finished video."""
         return self.directory / LAST_VIDEO_FILE_NAME
 
     def remember_video(self, video: Path) -> None:
-        """Keep where the last finished video is, for ``recslot show``. Never an error."""
+        """Keep where the last finished video is, for ``recslot show``.
+
+        A failure is ignored: it must not disturb a recording.
+        """
         try:
             self.directory.mkdir(parents=True, exist_ok=True)
             self.last_video_path.write_text(str(video.absolute()), encoding="utf-8")
@@ -148,6 +196,7 @@ class StateStore:
             pass  # the video itself is saved
 
     def last_video(self) -> Path | None:
+        """Where the last finished video is, or None if none is known."""
         try:
             text = self.last_video_path.read_text(encoding="utf-8").strip()
         except (OSError, ValueError):
@@ -155,9 +204,13 @@ class StateStore:
         return Path(text) if text else None
 
     def read(self) -> RunState | None:
-        """Return the stored state, or ``None`` if there is none.
+        """Read the stored state.
 
-        Raises :class:`StateError` if the file exists but cannot be parsed.
+        Returns:
+            The state, or None if there is none.
+
+        Raises:
+            StateError: The file exists but cannot be parsed.
         """
         try:
             text = self.state_path.read_text(encoding="utf-8")
@@ -174,6 +227,7 @@ class StateStore:
         return RunState.from_dict(data)
 
     def write(self, state: RunState) -> None:
+        """Replace the stored state, in one step."""
         self.directory.mkdir(parents=True, exist_ok=True)
         temp_path = self.state_path.with_name(f"{STATE_FILE_NAME}.{os.getpid()}.tmp")
         temp_path.write_text(json.dumps(state.to_dict(), indent=2), encoding="utf-8")
@@ -181,16 +235,20 @@ class StateStore:
         replace_file(temp_path, self.state_path)
 
     def remove(self) -> None:
+        """Remove the stored state."""
         while_busy(lambda: self.state_path.unlink(missing_ok=True))
 
     def request_stop(self) -> None:
+        """Ask the running reservation to stop."""
         self.directory.mkdir(parents=True, exist_ok=True)
         while_busy(self.stop_request_path.touch)
 
     def stop_requested(self) -> bool:
+        """Whether a stop was asked for."""
         return self.stop_request_path.exists()
 
     def consume_stop_request(self) -> bool:
+        """Whether a stop was asked for; the request is removed."""
         try:
             while_busy(self.stop_request_path.unlink)
         except FileNotFoundError:
@@ -198,6 +256,7 @@ class StateStore:
         return True
 
     def clear_stop_request(self) -> None:
+        """Remove a stop request, if there is one."""
         while_busy(lambda: self.stop_request_path.unlink(missing_ok=True))
 
     def active_state(self, is_alive: ProcessChecker) -> RunState | None:
@@ -213,8 +272,15 @@ class StateStore:
     def acquire(self, state: RunState, is_alive: ProcessChecker) -> str | None:
         """Register ``state`` as the single active run.
 
-        Raises :class:`AlreadyRunningError` if another live run owns the state file.
-        If a stale state file was replaced, returns a warning describing it.
+        Args:
+            state: The new reservation.
+            is_alive: Tells whether a process is still running.
+
+        Returns:
+            A warning if a stale state file was replaced, else None.
+
+        Raises:
+            AlreadyRunningError: Another live run owns the state file.
         """
         warning: str | None = None
         try:
@@ -241,7 +307,15 @@ def replace_file(
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
 ) -> None:
-    """Move ``source`` over ``destination``, waiting while a reader holds ``destination`` open."""
+    """Move ``source`` over ``destination``, waiting while a reader holds ``destination`` open.
+
+    Args:
+        source: The new file.
+        destination: The file to replace.
+        replace_func: Moves the file.
+        sleep: Waits between two tries.
+        clock: Tells the time, to give up at some point.
+    """
     while_busy(lambda: replace_func(source, destination), sleep=sleep, clock=clock)
 
 
@@ -251,7 +325,13 @@ def while_busy(
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
 ) -> None:
-    """Do ``action`` with a file, again and again while another process has the file open."""
+    """Do ``action`` with a file, again and again while another process has the file open.
+
+    Args:
+        action: What to do. It raises PermissionError while the file is in use.
+        sleep: Waits between two tries.
+        clock: Tells the time, to give up at some point.
+    """
     deadline = clock() + REPLACE_RETRY_SECONDS
     while True:
         try:
@@ -264,6 +344,7 @@ def while_busy(
 
 
 def is_process_alive(pid: int) -> bool:
+    """Whether a process with the id ``pid`` is running."""
     if pid <= 0:
         return False
     if sys.platform == "win32":
@@ -278,6 +359,7 @@ def is_process_alive(pid: int) -> bool:
 
 
 def _is_process_alive_windows(pid: int) -> bool:
+    """Ask Windows whether the process is running."""
     import ctypes
     from ctypes import wintypes
 

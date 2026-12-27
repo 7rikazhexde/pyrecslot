@@ -1,1 +1,1 @@
-"""Tests of the GUI."""
+"""Tests for the GUI."""

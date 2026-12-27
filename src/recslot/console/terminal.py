@@ -6,8 +6,11 @@ from typing import TextIO
 
 
 def positions_work(stream: TextIO | None = None) -> bool:
-    """Whether ``stream`` (stdout) is a terminal that knows control sequences, so that text can be
-    put at a place on the screen, not only one after the other.
+    """Whether text can be put at a place on the screen, not only one after the other.
+
+    Args:
+        stream: Where the text goes; None for stdout. It must be a terminal that knows control
+            sequences.
     """
     out = stream or sys.stdout
     try:
@@ -19,7 +22,13 @@ def positions_work(stream: TextIO | None = None) -> bool:
 
 
 def _allow_sequences(fd: int) -> bool:
-    """The older console of Windows understands them only when asked to."""
+    """Ask the console of Windows to understand control sequences.
+
+    The older console of Windows understands them only when asked to.
+
+    Returns:
+        Whether it does now.
+    """
     if sys.platform != "win32":
         return True
     import ctypes

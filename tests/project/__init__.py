@@ -1,1 +1,1 @@
-"""Tests of the scripts and the packaging of the repository."""
+"""Tests for the scripts and the packaging of the repository."""

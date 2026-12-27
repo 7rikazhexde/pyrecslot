@@ -6,11 +6,21 @@ from recslot.i18n import t
 
 
 class HotkeyError(ValueError):
+    """The text is no hotkey that recslot can send."""
+
     pass
 
 
 @dataclass(frozen=True)
 class Key:
+    """A key of the keyboard.
+
+    Attributes:
+        name: The name in the config file, such as "f9".
+        scan_code: What the keyboard sends for it.
+        extended: Whether the scan code has the E0 prefix.
+    """
+
     name: str
     scan_code: int
     # Keys whose scan code has the E0 prefix must be sent with KEYEVENTF_EXTENDEDKEY.
@@ -19,14 +29,18 @@ class Key:
 
 @dataclass(frozen=True)
 class Hotkey:
+    """A key and the modifiers held down with it."""
+
     modifiers: tuple[Key, ...]
     key: Key
 
     @property
     def text(self) -> str:
+        """The hotkey as one writes it, such as "alt+f9"."""
         return "+".join([*(m.name for m in self.modifiers), self.key.name])
 
     def __str__(self) -> str:
+        """The hotkey as one writes it."""
         return self.text
 
 
@@ -58,6 +72,7 @@ _DIGIT_SCAN_CODES = {str(d): 0x02 + (d - 1) for d in range(1, 10)} | {"0": 0x0B}
 
 
 def _build_keys() -> dict[str, Key]:
+    """The keys that a hotkey can have beside its modifiers, by name."""
     keys: dict[str, Key] = {}
     for index, code in enumerate(_FUNCTION_SCAN_CODES, start=1):
         keys[f"f{index}"] = Key(f"f{index}", code)
@@ -70,10 +85,16 @@ KEYS: dict[str, Key] = _build_keys()
 
 
 def supported_keys_description() -> str:
+    """The text of an error message that says which keys can be used."""
     return t("error.hotkey.supported")
 
 
 def parse_hotkey(text: str) -> Hotkey:
+    """Read a hotkey such as "alt+f9".
+
+    Raises:
+        HotkeyError: A part is empty, unknown or there twice.
+    """
     parts = [part.strip().lower() for part in text.split("+")]
     if not text.strip() or any(not part for part in parts):
         raise HotkeyError(

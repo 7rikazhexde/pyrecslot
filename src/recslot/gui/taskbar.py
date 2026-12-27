@@ -1,4 +1,4 @@
-"""Give the GUI window its own taskbar identity.
+"""A taskbar identity of its own for the GUI window.
 
 The window is drawn by the Flet client (flet.exe), a child process. Without an explicit
 AppUserModelID, Windows treats it as flet.exe: the taskbar groups it under Flet, and
@@ -41,6 +41,15 @@ _VT_LPWSTR = 31
 
 @dataclass(frozen=True)
 class TaskbarIdentity:
+    """What Windows needs to treat the window as recslot.
+
+    Attributes:
+        app_id: The AppUserModelID.
+        relaunch_command: What a pinned button starts, or None.
+        icon: The icon of a pinned button, or None.
+        display_name: The name of a pinned button.
+    """
+
     app_id: str
     relaunch_command: str | None
     icon: str | None
@@ -78,6 +87,7 @@ def relaunch_command(
 
 
 def default_identity(icon: Path) -> TaskbarIdentity:
+    """The identity of recslot with ``icon``."""
     return TaskbarIdentity(
         app_id=APP_ID,
         relaunch_command=relaunch_command(),
@@ -89,6 +99,8 @@ def default_identity(icon: Path) -> TaskbarIdentity:
 
 
 class _GUID(ctypes.Structure):
+    """GUID of Windows."""
+
     _fields_ = [
         ("Data1", wintypes.DWORD),
         ("Data2", wintypes.WORD),
@@ -98,6 +110,7 @@ class _GUID(ctypes.Structure):
 
     @classmethod
     def parse(cls, text: str) -> _GUID:
+        """Read a GUID from its usual text."""
         raw = uuid.UUID(text).bytes_le
         guid = cls()
         ctypes.memmove(ctypes.byref(guid), raw, 16)
@@ -105,10 +118,14 @@ class _GUID(ctypes.Structure):
 
 
 class _PROPERTYKEY(ctypes.Structure):
+    """PROPERTYKEY of Windows: the name of a property."""
+
     _fields_ = [("fmtid", _GUID), ("pid", wintypes.DWORD)]
 
 
 class _PROPVARIANT(ctypes.Structure):
+    """PROPVARIANT of Windows, as far as it holds a text."""
+
     _fields_ = [
         ("vt", ctypes.c_ushort),
         ("reserved1", ctypes.c_ushort),
@@ -138,6 +155,7 @@ def find_window(pids: set[int], title: str = WINDOW_TITLE) -> int | None:
 
     @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     def visit(hwnd: int, _: int) -> bool:
+        """Look for the window; False ends the search."""
         if not user32.IsWindowVisible(hwnd):
             return True
         pid = wintypes.DWORD()
@@ -156,6 +174,11 @@ def find_window(pids: set[int], title: str = WINDOW_TITLE) -> int | None:
 
 
 def _property_store(hwnd: int) -> ctypes.c_void_p:
+    """Open the properties of a window.
+
+    Raises:
+        OSError: Windows does not give them.
+    """
     shell32 = ctypes.WinDLL("shell32")
     store = ctypes.c_void_p()
     iid = _GUID.parse(_IID_PROPERTY_STORE)
@@ -168,17 +191,29 @@ def _property_store(hwnd: int) -> ctypes.c_void_p:
 
 
 def _method(store: ctypes.c_void_p, index: int, *argtypes: Any) -> Callable[..., int]:
+    """A method of a COM object.
+
+    Args:
+        store: The object.
+        index: The place of the method in the interface.
+        argtypes: The types of its arguments.
+    """
     vtable = ctypes.cast(store, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
     prototype = ctypes.WINFUNCTYPE(ctypes.HRESULT, ctypes.c_void_p, *argtypes)
     return prototype(vtable[index])
 
 
 def _key(pid: int) -> _PROPERTYKEY:
+    """The key of a property of the AppUserModel group."""
     return _PROPERTYKEY(_GUID.parse(_FMTID_APP_USER_MODEL), pid)
 
 
 def apply_identity(hwnd: int, identity: TaskbarIdentity) -> None:
-    """Write the identity to the window. Raises OSError on failure."""
+    """Write the identity to the window.
+
+    Raises:
+        OSError: Windows did not take it.
+    """
     store = _property_store(hwnd)
     try:
         set_value = _method(store, 6, ctypes.POINTER(_PROPERTYKEY), ctypes.POINTER(_PROPVARIANT))
@@ -213,7 +248,17 @@ def tag_window(
     wait: float = 15.0,
     log: Callable[[str], None] = lambda message: None,
 ) -> bool:
-    """Find the GUI window (it may take a moment to appear) and apply ``identity``."""
+    """Find the GUI window and apply ``identity``.
+
+    Args:
+        identity: The identity.
+        root_pid: The process that started the window; None for this one.
+        wait: The seconds to wait, as it may take a moment to appear.
+        log: Logs what went wrong.
+
+    Returns:
+        Whether it was applied.
+    """
     if sys.platform != "win32":
         return False
     root = os.getpid() if root_pid is None else root_pid

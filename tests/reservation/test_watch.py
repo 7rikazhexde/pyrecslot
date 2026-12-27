@@ -1,5 +1,7 @@
-"""A recording that stops before recslot stops it (by hand, or because NVIDIA App stopped). A fake
-recorder writes the file and says which program holds it.
+"""Tests for a recording that stops before recslot stops it.
+
+That is by hand, or because NVIDIA App stopped. A fake recorder writes the file and says which
+program holds it.
 """
 
 import os
@@ -23,32 +25,41 @@ class Recorder:
     """Stands in for the recorder: the file it writes and whether it has it open."""
 
     def __init__(self, folder: Path) -> None:
+        """Set up a recording that has not begun."""
         self.path = folder / NAME
         self.writers: list[str] | None = ["nvcontainer.exe"]
 
     def start(self) -> None:
+        """Create the file."""
         self.path.write_bytes(b"x" * 10)
 
     def grow(self) -> None:
+        """Let the file grow."""
         with self.path.open("ab") as file:
             file.write(b"x" * 10)
 
     def stop(self) -> None:
+        """Let go of the file."""
         self.writers = []
 
     def holders(self, path: Path) -> list[str] | None:
+        """The programs that hold the file."""
         return self.writers
 
 
 @pytest.fixture
 def recorder(tmp_path: Path) -> Recorder:
+    """A recorder with an empty folder."""
     folder = tmp_path / "videos"
     folder.mkdir()
     return Recorder(folder)
 
 
 class TestCheck:
+    """Noticing that a recording has ended."""
+
     def watch(self, recorder: Recorder, before: set[Path] | None = None) -> RecordingWatch:
+        """A watch over the folder of ``recorder``."""
         return RecordingWatch(recorder.path.parent, before or set(), holders=recorder.holders)
 
     def test_ongoing_while_the_recorder_has_the_file_open(self, recorder: Recorder) -> None:
@@ -148,13 +159,18 @@ class TestCheck:
 
 
 class Notes:
+    """Keeps the notifications instead of sending them."""
+
     def __init__(self) -> None:
+        """Set up without a notification sent."""
         self.sent: list[Notification] = []
 
     def send(self, notification: Notification) -> None:
+        """Keep the notification."""
         self.sent.append(notification)
 
     def close(self, timeout: float) -> None:
+        """Do nothing."""
         pass
 
 
@@ -164,6 +180,7 @@ class TestRun:
     LENGTH = timedelta(hours=1)
 
     def run(self, harness: Harness, recorder: Recorder, **options: object) -> Outcome:
+        """Run a reservation whose recording appears and stops as ``options`` say."""
         self.notes = Notes()
         start = harness.clock.now() + timedelta(minutes=1)
         self.start = start
@@ -173,6 +190,7 @@ class TestRun:
         if isinstance(stops, timedelta):
 
             def stop() -> None:
+                """End the recording, with its last part written now."""
                 # The last part is written after recslot last looked, as in a real recording.
                 recorder.grow()
                 recorder.stop()
@@ -261,6 +279,7 @@ class TestRun:
 
         # Written by a program that recslot does not know as the recorder.
         def holders(path: Path) -> list[str]:
+            """Let the file grow while it is looked at."""
             recorder.grow()
             return ["nvrecorder.exe"]
 
@@ -345,6 +364,7 @@ class TestRun:
         """
 
         def interrupt() -> None:
+            """Press Ctrl+C."""
             raise KeyboardInterrupt
 
         harness.clock.at(harness.clock.now() + timedelta(minutes=1, seconds=6), interrupt)
@@ -360,6 +380,7 @@ class TestRun:
         seen: list[Status] = []
 
         def after_stop() -> None:
+            """Keep the status after the stop."""
             state = harness.store.read()
             assert state is not None
             seen.append(state.status)

@@ -53,9 +53,9 @@ def tool_versions(ffmpeg: str | None) -> list[tuple[str, str | None]]:
 def system_version() -> tuple[str, str]:
     """The name and version of the system recslot runs on.
 
-    ``platform.release()`` is the version of Windows, but that of the kernel elsewhere: on a
-    Mac it is asked for the version of macOS, with the processor, and on Linux for the name of
-    the distribution, such as "Ubuntu 26.04 LTS".
+    ``platform.release()`` is the version of Windows, but that of the kernel elsewhere: on a Mac
+    it is asked for the version of macOS, with the processor, and on Linux for the name of the
+    distribution, such as "Ubuntu 26.04 LTS".
     """
     if sys.platform == "darwin":
         return "macOS", f"{platform.mac_ver()[0]} ({platform.machine()})"

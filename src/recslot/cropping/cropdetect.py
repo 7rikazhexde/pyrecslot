@@ -1,4 +1,4 @@
-"""Find the crop rectangle of a recording: the part of the screen that changes.
+"""Finding the crop rectangle of a recording: the part of the screen that changes.
 
 The recording is assumed to show one video window on an otherwise still screen.
 ffmpeg does the image work (picking frames, frame differences, a threshold and
@@ -59,6 +59,14 @@ class DetectError(Exception):
 
 @dataclass(frozen=True)
 class VideoSize:
+    """The size and the length of a video.
+
+    Attributes:
+        width: The width in pixels.
+        height: The height in pixels.
+        duration: The length in seconds.
+    """
+
     width: int
     height: int
     duration: float
@@ -66,7 +74,15 @@ class VideoSize:
 
 @dataclass(frozen=True)
 class Attempt:
-    """What one method found, and whether the result was accepted."""
+    """What one method found, and whether the result was accepted.
+
+    Attributes:
+        method: The name of the method.
+        rect: The rectangle, or None if it found none.
+        accepted: Whether it looks like one video window.
+        reason: Why it was accepted or not.
+        mask: The combined mask it looked at (none for the motion method).
+    """
 
     method: str
     rect: CropRect | None
@@ -78,27 +94,43 @@ class Attempt:
 
 @dataclass(frozen=True)
 class Detection:
+    """What all the methods that were tried found.
+
+    Attributes:
+        size: The size and the length of the video.
+        attempts: The methods in the order they were tried.
+    """
+
     size: VideoSize
     attempts: tuple[Attempt, ...] = ()
 
     @property
     def rect(self) -> CropRect | None:
+        """The accepted rectangle, or None."""
         return next((a.rect for a in self.attempts if a.accepted), None)
 
     @property
     def method(self) -> str | None:
+        """The name of the method that found it, or None."""
         return next((a.method for a in self.attempts if a.accepted), None)
 
 
 @dataclass(frozen=True)
 class Mask:
-    """A black-and-white image: 255 where the picture changed, 0 elsewhere."""
+    """A black-and-white image: 255 where the picture changed, 0 elsewhere.
+
+    Attributes:
+        width: The width in pixels.
+        height: The height in pixels.
+        data: One byte for each pixel.
+    """
 
     width: int
     height: int
     data: bytes = field(repr=False)
 
     def changed_share(self) -> float:
+        """The share of the pixels that changed."""
         return self.data.count(255) / max(1, len(self.data))
 
     def png(self) -> bytes:
@@ -108,6 +140,7 @@ class Mask:
         )
 
         def chunk(kind: bytes, body: bytes) -> bytes:
+            """One part of a PNG file, with its length and checksum."""
             crc = zlib.crc32(kind + body)
             return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", crc)
 
@@ -133,7 +166,16 @@ def combine(masks: Sequence[Mask]) -> Mask:
 
 
 def _span(counts: Sequence[int], minimum: float, gap: int) -> tuple[int, int] | None:
-    """The run of active lines with the most changed pixels; short gaps are bridged."""
+    """The run of active lines with the most changed pixels; short gaps are bridged.
+
+    Args:
+        counts: The changed pixels of each line.
+        minimum: The changed pixels that make a line active.
+        gap: The longest gap to bridge.
+
+    Returns:
+        The first line and the one after the last, or None if no line is active.
+    """
     spans: list[tuple[int, int]] = []
     start = last = -1
     for index, count in enumerate(counts):
@@ -191,8 +233,15 @@ def judge(
 ) -> tuple[bool, str]:
     """Accept a rectangle only if it looks like one video window.
 
-    ``fill`` is the share of the rectangle that changed: a playing video changes
-    most of its window, while a person moving inside it changes only a part.
+    Args:
+        rect: The rectangle, or None if none was found.
+        size: The size of the video.
+        changed_share: The share of the whole picture that changed.
+        fill: The share of the rectangle that changed: a playing video changes most of its
+            window, while a person moving inside it changes only a part.
+
+    Returns:
+        Whether it is accepted, and why.
     """
     if changed_share < MIN_CHANGED_SHARE:
         return False, f"almost nothing changed ({changed_share:.2%} of the frame)"
@@ -219,6 +268,7 @@ _MASK_FILTER = ",".join(
 
 
 def _timestamp(seconds: float) -> str:
+    """A time as ffmpeg reads it."""
     return f"{max(0.0, seconds):.3f}"
 
 
@@ -287,7 +337,7 @@ def interval_command(ffmpeg: str, path: Path, start: float) -> list[str]:
 
 
 def motion_command(ffmpeg: str, path: Path, start: float, seconds: float) -> list[str]:
-    """ffmpeg's own detection from motion vectors; the result is in the log."""
+    """Command for ffmpeg's own detection from motion vectors; the result is in the log."""
     return [
         ffmpeg,
         "-hide_banner",
@@ -341,7 +391,11 @@ def preview_command(ffmpeg: str, path: Path, rect: CropRect, at: float, output: 
 
 
 def run_capture(command: Sequence[str]) -> tuple[int, bytes, str]:
-    """Run quietly in the background (no window, low priority) and capture the output."""
+    """Run quietly in the background (no window, low priority) and capture the output.
+
+    Returns:
+        The exit code, the output and the text of the errors.
+    """
     result = subprocess.run(
         list(command),
         stdin=subprocess.DEVNULL,
@@ -353,6 +407,7 @@ def run_capture(command: Sequence[str]) -> tuple[int, bytes, str]:
 
 
 def _split_masks(data: bytes, width: int, height: int) -> list[Mask]:
+    """Cut the raw output of ffmpeg into masks."""
     frame = width * height
     return [
         Mask(width, height, data[offset : offset + frame])
@@ -365,17 +420,29 @@ def _split_masks(data: bytes, width: int, height: int) -> list[Mask]:
 
 @dataclass
 class CropDetector:
-    """Runs the methods; ffmpeg, ffprobe and the command runner are injectable."""
+    """Runs the methods; ffmpeg, ffprobe and the command runner are injectable.
+
+    Attributes:
+        ffmpeg: Where ffmpeg is; None to look for it.
+        ffprobe: Where ffprobe is; None to look for it.
+        run: Runs a command and captures its output.
+    """
 
     ffmpeg: str | None = None
     ffprobe: str | None = None
     run: CommandRunner = run_capture
 
     def __post_init__(self) -> None:
+        """Look for ffmpeg and ffprobe if their places were not given."""
         self.ffmpeg = self.ffmpeg or shutil.which("ffmpeg")
         self.ffprobe = self.ffprobe or shutil.which("ffprobe")
 
     def size(self, path: Path) -> VideoSize:
+        """Read the size and the length of a video.
+
+        Raises:
+            DetectError: ffprobe is missing or cannot read the video.
+        """
         if self.ffprobe is None:
             raise DetectError(t("error.ffprobe_missing"))
         code, out, err = self.run(
@@ -411,8 +478,15 @@ class CropDetector:
     ) -> Detection:
         """Try ``methods`` in order and stop at the first accepted rectangle.
 
-        ``start``/``end`` (seconds) limit the interval and motion methods; the
-        frames method always looks at the whole recording.
+        Args:
+            path: The video.
+            methods: The names of the methods.
+            start: Where the interval and motion methods begin, in seconds. The frames method
+                always looks at the whole recording.
+            end: Where they end, in seconds.
+
+        Raises:
+            DetectError: ffmpeg or ffprobe is missing, or the video cannot be read.
         """
         if self.ffmpeg is None:
             raise DetectError(t("error.ffmpeg_missing"))
@@ -445,12 +519,18 @@ class CropDetector:
         return Detection(size, tuple(attempts))
 
     def _masks(self, command: Sequence[str], size: VideoSize) -> tuple[list[Mask], str]:
+        """Run ``command`` for its masks.
+
+        Returns:
+            The masks, and the error if ffmpeg failed.
+        """
         code, out, err = self.run(command)
         if code != 0:
             return [], (err.strip().splitlines() or [f"exit code {code}"])[-1]
         return _split_masks(out, size.width, size.height), ""
 
     def _from_masks(self, method: str, masks: list[Mask], size: VideoSize, error: str) -> Attempt:
+        """Find the rectangle in the masks of a method and judge it."""
         if not masks:
             return Attempt(method, None, False, f"ffmpeg gave no frames ({error or 'empty'})")
         mask = combine(masks)
@@ -460,11 +540,13 @@ class CropDetector:
         return Attempt(method, rect, accepted, reason, mask)
 
     def _frames(self, path: Path, size: VideoSize) -> Attempt:
+        """The method ``frames``: three frames far apart."""
         times = [size.duration * point for point in FRAME_POINTS]
         masks, error = self._masks(frames_command(self.ffmpeg or "", path, times), size)
         return self._from_masks("frames", masks, size, error)
 
     def _interval(self, path: Path, size: VideoSize, begin: float, finish: float) -> Attempt:
+        """The method ``interval``: nearby frames at several places in the interval."""
         length = max(0.0, finish - begin - INTERVAL_SECONDS)
         points = [begin + length * (i + 0.5) / INTERVAL_POINTS for i in range(INTERVAL_POINTS)]
         masks: list[Mask] = []
@@ -475,6 +557,7 @@ class CropDetector:
         return self._from_masks("interval", masks, size, error)
 
     def _motion(self, path: Path, size: VideoSize, begin: float, finish: float) -> Attempt:
+        """The method ``motion``: motion vectors from the middle of ``begin`` to ``finish``."""
         seconds = min(MOTION_SECONDS, finish - begin)
         middle = (begin + finish - seconds) / 2
         code, _, log = self.run(motion_command(self.ffmpeg or "", path, middle, seconds))

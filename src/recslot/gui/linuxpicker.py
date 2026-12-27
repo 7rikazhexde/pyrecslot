@@ -14,19 +14,28 @@ _MISSING = ("org.freedesktop.portal", "ServiceUnknown", "UnknownInterface", "Soc
 
 
 class LinuxPicker:
-    """``picker`` is the one of Flet; ``missing`` is called where the desktop has no dialogs."""
+    """Chooses files with the dialogs of the desktop."""
 
     def __init__(self, picker: Any, missing: Callable[[], None]) -> None:
+        """Set up the dialogs.
+
+        Args:
+            picker: The one of Flet.
+            missing: Called where the desktop has no dialogs.
+        """
         self._picker = picker
         self._missing = missing
 
     async def get_directory_path(self, **options: Any) -> str | None:
+        """Have the user choose a folder; None if they chose none."""
         return await self._ask(self._picker.get_directory_path(**options))
 
     async def pick_files(self, **options: Any) -> Sequence[Any]:
+        """Have the user choose files; empty if they chose none."""
         return await self._ask(self._picker.pick_files(**options)) or []
 
     async def _ask(self, dialog: Awaitable[Any]) -> Any:
+        """Wait for the answer of a dialog; None if the desktop has no dialogs."""
         try:
             return await dialog
         except Exception as exc:  # Flet has no type of its own for what its program reports

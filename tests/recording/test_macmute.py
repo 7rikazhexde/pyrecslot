@@ -1,4 +1,7 @@
-"""Muting a Mac while it records. Nothing is muted here: fake speakers stand in."""
+"""Tests for muting a Mac while it records.
+
+Nothing is muted here: fake speakers stand in.
+"""
 
 import io
 import os
@@ -15,13 +18,17 @@ pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="waits for a pip
 
 
 class FakeSpeakers:
+    """Speakers that note what is done to them."""
+
     def __init__(self, device: int = 7, answer: bool | None = True) -> None:
+        """Set the device and how muting it ends."""
         self.device = device
         self.answer = answer
         self.calls: list[tuple[str, int]] = []
         self.looks = 0
 
     def current(self) -> int:
+        """The device in use; counts the look."""
         self.looks += 1
         return self.device
 
@@ -33,14 +40,17 @@ class FakeSpeakers:
             time.sleep(0.001)
 
     def mute(self, device: int) -> bool | None:
+        """Note that the device was muted."""
         self.calls.append(("mute", device))
         return self.answer
 
     def restore(self, device: int) -> None:
+        """Note that the sound was put back."""
         self.calls.append(("restore", device))
 
 
 def run_guard(speakers: FakeSpeakers, plug_in: int | None = None) -> bytes:
+    """Run the guard until its input closes, and return its answers."""
     reading, writing = os.pipe()
     answers = io.BytesIO()
     with os.fdopen(reading, "rb") as requests:
@@ -60,6 +70,7 @@ def run_guard(speakers: FakeSpeakers, plug_in: int | None = None) -> bytes:
 
 @pytest.fixture(autouse=True)
 def quick(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Have the guard look more often, so that the tests are fast."""
     monkeypatch.setattr(macmute, "LOOK_SECONDS", 0.01)
 
 

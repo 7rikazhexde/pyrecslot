@@ -1,4 +1,4 @@
-"""How the GUI window is tagged for the taskbar, so that it is pinned and relaunched as recslot."""
+"""Tests for the taskbar tag of the GUI window, so that it is pinned and relaunched as recslot."""
 
 import os
 import sys

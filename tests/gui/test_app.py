@@ -1,6 +1,7 @@
-"""The window's behavior on a fake page: no Flet client is started. A fake session stands in for the
-reservation, and a real crop queue runs a fake ffmpeg that ends only when the test says so. The
-bot is faked too, with a made up token and user.
+"""Tests for the window's behavior on a fake page: no Flet client is started.
+
+A fake session stands in for the reservation, and a real crop queue runs a fake ffmpeg that ends
+only when the test says so. The bot is faked too, with a made up token and user.
 """
 
 import asyncio
@@ -52,17 +53,24 @@ CONFIG = parse_config(
 
 
 class FakeWindow:
+    """The size of the window, and whether it was closed."""
+
     def __init__(self) -> None:
+        """Set it to the usual size."""
         self.width: float = 1000
         self.height: float = 960
         self.destroyed = False
 
     async def destroy(self) -> None:
+        """Note that it was closed."""
         self.destroyed = True
 
 
 class FakePage:
+    """Stands in for the page of Flet."""
+
     def __init__(self) -> None:
+        """Set up an empty page."""
         self.window = FakeWindow()
         self.width: float | None = None
         self.height: float | None = None
@@ -73,18 +81,23 @@ class FakePage:
         self.theme_mode: ft.ThemeMode | None = None
 
     def add(self, *controls: ft.Control) -> None:
+        """Keep the controls."""
         self.controls += controls
 
     def update(self) -> None:
+        """Do nothing; there is no window to draw."""
         pass
 
     def run_task(self, handler: Callable[[], Any]) -> None:
+        """Keep the task."""
         self.tasks.append(handler)  # started by the real page; kept here to look at
 
     def show_dialog(self, dialog: object) -> None:
+        """Keep the dialog."""
         self.dialogs.append(dialog)
 
     def pop_dialog(self) -> object:
+        """Take the last dialog away."""
         return self.dialogs.pop()
 
 
@@ -92,6 +105,7 @@ class FakeSession:
     """Stands in for RunSession; the crop queue is a real one."""
 
     def __init__(self, crop_queue: CropQueue) -> None:
+        """Set up without a reservation."""
         self.crop_queue = crop_queue
         self.running = False
         self.error: str | None = None
@@ -105,28 +119,34 @@ class FakeSession:
         self.recording_outcomes: dict[Path, Outcome] = {}
 
     def start(self, form: FormValues) -> None:
+        """Note the reservation, or refuse the form."""
         if self.error:
             raise FormError(self.error)
         self.started.append(form)
         self.running = True
 
     def stop(self) -> None:
+        """Note the call."""
         self.calls.append("stop")
 
     def wait(self, timeout: float | None = None) -> None:
+        """Note the call; the run has then ended."""
         self.calls.append("wait")
         self.running = False
 
     def progress(self) -> Progress:
+        """The progress that the test has set."""
         return self.shown
 
     def process_videos(self, target: str, preset: str, width: str, notifier: object) -> int:
+        """Note the videos, or refuse the form."""
         if self.error:
             raise FormError(self.error)
         self.processed.append((target, preset, width))
         return 2
 
     def update_config(self, config: Config) -> None:
+        """Note the call."""
         self.calls.append("update_config")
 
 
@@ -134,15 +154,18 @@ class Ffmpeg:
     """A crop queue whose "ffmpeg" ends only when the test says so."""
 
     def __init__(self) -> None:
+        """Set up a queue whose jobs wait for ``release``."""
         self.release = threading.Event()
         self.started = threading.Event()
         self.code = 0
         self.queue = CropQueue(self._cropper)
 
     def _cropper(self, echo: Printer) -> Cropper:
+        """A cropper that waits until it is released or cancelled."""
         cropper = Cropper(ffmpeg="ffmpeg", prober=lambda path: None, echo=echo, show_commands=False)
 
         def run(command: object) -> int:
+            """Wait until released or cancelled."""
             self.started.set()
             while not self.release.wait(0.01):
                 if cropper.control is not None and cropper.control.cancelled:
@@ -154,12 +177,14 @@ class Ffmpeg:
         return cropper
 
     def submit(self, folder: Path, name: str, log: Printer = lambda line: None) -> None:
+        """Add a job for a video."""
         job = CropJob(folder / name, folder / f"out_{name}", CropRect(640, 360, 0, 0))
         self.queue.submit(job, log, lambda result: None)
 
 
 @pytest.fixture
 def ffmpeg() -> Iterator[Ffmpeg]:
+    """An ffmpeg that is released after the test."""
     fake = Ffmpeg()
     yield fake
     fake.release.set()
@@ -170,6 +195,7 @@ class App:
     """RecslotApp with the fakes it runs on."""
 
     def __init__(self, ffmpeg: Ffmpeg, config_path: Path) -> None:
+        """Build the window on a page that is not shown."""
         self.page = FakePage()
         self.app = RecslotApp(self.page, CONFIG, None, config_path)  # type: ignore[arg-type]
         self.session = FakeSession(ffmpeg.queue)
@@ -177,16 +203,20 @@ class App:
 
     @property
     def shown_log(self) -> str:
+        """The text in the log view."""
         return "".join(span.text or "" for span in self.app.log_text.spans or [])
 
     def press(self, button: Any) -> None:
+        """Click a button."""
         button.on_click(SimpleNamespace(control=button))
 
     def dialog_button(self, label: str) -> Callable[[], None]:
+        """What a click on a button of the last dialog does."""
         dialog = self.page.dialogs[-1]
         button = next(action for action in dialog.actions if action.content == label)
 
         def press() -> None:
+            """Click the button and wait for what it does."""
             result = button.on_click(SimpleNamespace(control=button))
             if asyncio.iscoroutine(result):
                 asyncio.run(result)
@@ -194,16 +224,20 @@ class App:
         return press
 
     def close_window(self) -> None:
+        """Close the window, as the user would."""
         event = SimpleNamespace(type=ft.WindowEventType.CLOSE)
         asyncio.run(self.app._on_window_event(event))  # type: ignore[arg-type]
 
 
 @pytest.fixture
 def app(ffmpeg: Ffmpeg, tmp_path: Path) -> App:
+    """The window with an ffmpeg that waits."""
     return App(ffmpeg, tmp_path / "config.toml")
 
 
 class TestStartAndStopChoice:
+    """The fields for starting and stopping, and the judging of times."""
+
     def test_each_choice_shows_its_field(self, app: App) -> None:
         """Checks: the start and stop choices, at first and after choosing a start time and an end
             time.
@@ -310,8 +344,11 @@ class TestStartAndStopChoice:
         now = [datetime(2026, 12, 22, 10, 0, 20)]
 
         class Clock(datetime):
+            """A clock that is set by the test."""
+
             @classmethod
             def now(cls, tz: Any = None) -> "Clock":  # type: ignore[override]
+                """The time it is set to."""
                 return now[0]  # type: ignore[return-value]
 
         monkeypatch.setattr("recslot.gui.app.datetime", Clock)
@@ -394,6 +431,8 @@ class TestStartAndStopChoice:
 
 
 class TestUpdateLink:
+    """The link to a newer release."""
+
     def test_a_newer_release_shows_a_link_to_its_page(self, app: App) -> None:
         """Checks: the update check finding 9.8.7.
         Expected: a link to the release page of v9.8.7, with the version in its tip.
@@ -427,6 +466,8 @@ class TestUpdateLink:
 
 
 class TestReservation:
+    """Starting and stopping a reservation."""
+
     def test_start_passes_the_form_and_switches_the_buttons(self, app: App) -> None:
         """Checks: Start with a duration and an output folder.
         Expected: the session gets both; Start is disabled and Stop is enabled.
@@ -580,6 +621,8 @@ class TestReservation:
 
 
 class TestRecordingFile:
+    """The file of the recording in the list."""
+
     def test_it_leads_the_list_and_stays_after_the_recording(
         self, app: App, ffmpeg: Ffmpeg, tmp_path: Path
     ) -> None:
@@ -743,7 +786,10 @@ class TestRecordingFile:
 
 
 class TestConfirmation:
+    """The question whether to start although something may be recording."""
+
     def request(self, app: App) -> tuple[ConfirmRequest, list[bool]]:
+        """Have the run ask, and return the question and the answers."""
         answers: list[bool] = []
         request = SimpleNamespace(message="Continue?", timeout=60.0, answer=answers.append)
         app.app.ask_queue.put(request)  # type: ignore[arg-type]
@@ -771,6 +817,8 @@ class TestConfirmation:
 
 
 class TestProcessing:
+    """Processing videos from the form."""
+
     def test_process_passes_the_checked_boxes(self, app: App) -> None:
         """Checks: "process videos" with crop and resize checked.
         Expected: the session gets the target, the first preset and the width; the log says two
@@ -827,6 +875,8 @@ class TestProcessing:
 
 
 class TestClosing:
+    """Closing the window while something runs."""
+
     def test_an_idle_window_closes_at_once(self, app: App) -> None:
         """Checks: closing an idle window.
         Expected: it closes.
@@ -884,6 +934,8 @@ class TestClosing:
 
 
 class TestLog:
+    """The log and its filters."""
+
     def test_the_filter_hides_lines_without_losing_them(self, app: App) -> None:
         """Checks: the log filter set to warn, then back to info.
         Expected: the info line is hidden, then shown again.
@@ -907,6 +959,7 @@ class TestLog:
         copied: list[str] = []
 
         async def set_clipboard(text: str) -> None:
+            """Keep the copied text."""
             copied.append(text)
 
         app.app.clipboard = SimpleNamespace(set=set_clipboard)  # type: ignore[assignment]
@@ -942,6 +995,8 @@ class TestLog:
 
 
 class TestClosedLog:
+    """Warnings and answers while the log is closed."""
+
     def test_the_log_starts_closed_and_opens(self, app: App) -> None:
         """Checks: the log button.
         Expected: the log starts closed; the button opens it with its filters and buttons, and
@@ -1041,6 +1096,7 @@ class TestClosedLog:
         gui._drain()
 
         def shown(source: str) -> list[str]:
+            """The first word of each line that the filter lets through."""
             gui.log_source_select.value = source
             gui._on_log_source(None)  # type: ignore[arg-type]
             return [line.split("] ", 1)[1].split(" ")[0] for line in gui._visible_log()]
@@ -1051,7 +1107,10 @@ class TestClosedLog:
 
 
 class TestProcessingList:
+    """The list of videos."""
+
     def names(self, app: App) -> list[str]:
+        """The file names in the list."""
         view = app.app.queue_view
         return [f"{row.head.value}{row.ending.value}" for row in view._rows.values()]
 
@@ -1188,6 +1247,7 @@ class TestProcessingList:
         copied: list[str] = []
 
         async def set_clipboard(text: str) -> None:
+            """Keep the copied text."""
             copied.append(text)
 
         app.app.clipboard = SimpleNamespace(set=set_clipboard)  # type: ignore[assignment]
@@ -1261,6 +1321,8 @@ class TestProcessingList:
 
 
 class TestWindow:
+    """The window, its dialogs and its size."""
+
     def test_the_theme_button_switches(self, app: App) -> None:
         """Checks: the theme button pressed twice.
         Expected: dark, then light.
@@ -1334,6 +1396,7 @@ class TestWindow:
         asked: list[str] = []
 
         async def pick_files(dialog_title: str, **kwargs: object) -> list[object]:
+            """Note the title of the dialog, and choose nothing."""
             asked.append(dialog_title)
             return []
 
@@ -1349,20 +1412,27 @@ BOT_USER = "123456789012345678"
 
 
 class FakeEnvironment:
+    """Keeps the secrets in memory."""
+
     def __init__(self) -> None:
+        """Set up without a secret."""
         self.values: dict[str, str] = {}
         self.left: dict[str, str] = {}
 
     def left_over(self, name: str) -> str | None:
+        """The value an older version left behind."""
         return self.left.get(name)
 
     def forget_left_over(self, name: str) -> None:
+        """Forget the value an older version left behind."""
         self.left.pop(name, None)
 
     def read(self, name: str) -> str | None:
+        """A saved secret."""
         return self.values.get(name)
 
     def write(self, name: str, value: str | None) -> None:
+        """Save or remove a secret."""
         if value is None:
             self.values.pop(name, None)
         else:
@@ -1371,17 +1441,22 @@ class FakeEnvironment:
 
 
 class FakeBot:
+    """A bot that does not connect."""
+
     made: ClassVar[list["FakeBot"]] = []
 
     def __init__(self, settings: BotSettings, report: object, on_event: object) -> None:
+        """Keep the settings, and itself in ``made``."""
         self.settings, self.report, self.on_event = settings, report, on_event
         self.state = BotState.OFF
         FakeBot.made.append(self)
 
     def start(self) -> None:
+        """Say that it is connected."""
         self.state = BotState.CONNECTED
 
     def close(self) -> None:
+        """Say that it is off."""
         self.state = BotState.OFF
 
 
@@ -1406,8 +1481,11 @@ def labelled(control: object, label: str) -> Any:
 
 
 class TestBot:
+    """The bot and its settings."""
+
     @pytest.fixture(autouse=True)
     def _fakes(self, app: App, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Replace the bot and the place of the secrets."""
         FakeBot.made = []
         app.app.environment = FakeEnvironment()  # type: ignore[assignment]
         start = app.app.start_bot
@@ -1415,6 +1493,7 @@ class TestBot:
         monkeypatch.setenv(ENV_BOT_TOKEN, "")  # put back after the test
 
     def save(self, app: App, token: str = "", user: str = "", remove: bool = False) -> Any:
+        """Fill in the settings of the bot and save them."""
         app.app._open_settings(None)  # type: ignore[arg-type]
         dialog = app.page.dialogs[-1]
         if token:
@@ -1696,6 +1775,8 @@ class TestBot:
 
 
 class TestRecordingFolderLink:
+    """The link to the recording folder."""
+
     def test_the_folder_is_a_link_that_opens_it(
         self, app: App, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -1727,7 +1808,10 @@ class TestRecordingFolderLink:
 
 
 class TestSettingsFile:
+    """The link to the settings file."""
+
     def line(self, app: App) -> Any:
+        """The line of the settings that names the file."""
         app.app._open_settings(None)  # type: ignore[arg-type]
         return app.app._settings_file_line()
 

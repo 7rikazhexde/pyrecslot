@@ -44,10 +44,12 @@ _ENDED = frozenset(
 
 
 def _describe(error: Any) -> str:
+    """An error of macOS as text."""
     return f"{error.domain()} {error.code()}: {error.localizedDescription()}"
 
 
 def _failed(error: Any) -> CaptureError:
+    """The CaptureError for an error of macOS."""
     if error.code() == SCK.SCStreamErrorUserDeclined:
         return CaptureError("no_permission")
     return CaptureError("sck_failed", error=_describe(error))
@@ -57,23 +59,38 @@ class _Answer:
     """Waits for a completion handler, which macOS calls on another thread."""
 
     def __init__(self) -> None:
+        """Wait for nothing yet."""
         self._value: Any = None
         self._error: Any = None
         self._event = threading.Event()
 
     def done(self, error: Any) -> None:
+        """Take an answer that is only an error or None."""
         self._error = error
         self._event.set()
 
     def done_with(self, value: Any, error: Any) -> None:
+        """Take an answer that has a value."""
         self._value = value
         self.done(error)
 
     def came(self, timeout: float) -> bool:
+        """Whether the answer came within ``timeout`` seconds."""
         return self._event.wait(timeout)
 
     def wait(self, timeout: float = ANSWER_TIMEOUT, or_when: threading.Event | None = None) -> Any:
-        """The answer. ``or_when`` tells the same in another way, in case the answer is lost."""
+        """Wait for the answer.
+
+        Args:
+            timeout: The seconds to wait.
+            or_when: Tells the same in another way, in case the answer is lost.
+
+        Returns:
+            The value.
+
+        Raises:
+            CaptureError: It was an error, or no answer came.
+        """
         end = time.monotonic() + timeout
         while not self.came(0.2):
             if or_when is not None and or_when.is_set():
@@ -95,6 +112,7 @@ class StreamWatcher(  # pyright: ignore[reportGeneralTypeIssues]
     """Told by macOS when the recording starts, fails, is ended or is finished."""
 
     def init(self) -> Any:
+        """Make the events that tell what happened."""
         self = objc.super(StreamWatcher, self).init()
         if self is not None:
             self.started = threading.Event()
@@ -104,20 +122,25 @@ class StreamWatcher(  # pyright: ignore[reportGeneralTypeIssues]
         return self
 
     def recordingOutputDidStartRecording_(self, _output: Any) -> None:
+        """Called by macOS when the file begins."""
         self.started.set()
 
     def recordingOutput_didFailWithError_(self, _output: Any, error: Any) -> None:
+        """Called by macOS when the file could not be written."""
         self._note(error)
         self.finished.set()
 
     def recordingOutputDidFinishRecording_(self, _output: Any) -> None:
+        """Called by macOS when the file is complete."""
         self.finished.set()
 
     def stream_didStopWithError_(self, _stream: Any, error: Any) -> None:
+        """Called by macOS when it ended the recording."""
         self._note(error)
 
     @objc.python_method
     def _note(self, error: Any) -> None:
+        """Keep the error, unless it is one of a usual end."""
         if error.code() not in _ENDED:
             self.problem = self.problem or _describe(error)
         self.ended.set()
@@ -127,6 +150,16 @@ class MacStream:
     """One recording into one file."""
 
     def __init__(self, chosen: Any, path: Path, sound: bool) -> None:
+        """Set up a recording.
+
+        Args:
+            chosen: The filter with the window or the display.
+            path: The file to write.
+            sound: Whether to record the sound.
+
+        Raises:
+            CaptureError: macOS refuses.
+        """
         config = _configuration(chosen)
         config.setMinimumFrameInterval_(CoreMedia.CMTimeMake(1, FPS))
         config.setCapturesAudio_(sound)
@@ -152,7 +185,7 @@ class MacStream:
             raise _failed(error)
 
     def start(self) -> None:
-        """Returns once macOS says that it records."""
+        """Begin; returns once macOS says that it records."""
         answer = _Answer()
         self._stream.startCaptureWithCompletionHandler_(answer.done)
         answer.wait(or_when=self._watcher.started)
@@ -162,17 +195,22 @@ class MacStream:
     def ended(self) -> bool:
         """Whether it ended without ``stop``.
 
-        macOS (seen on 27.2) also completes the file when another program of the same
-        executable, such as Python, ends its own recording. The stream goes on then and no
-        error is reported, only the file is finished.
+        macOS (seen on 27.2) also completes the file when another program of the same executable,
+        such as Python, ends its own recording. The stream goes on then and no error is reported,
+        only the file is finished.
         """
         return self._watcher.ended.is_set() or self._watcher.finished.is_set()
 
     def problem(self) -> str | None:
+        """The error that macOS reported, or None."""
         return self._watcher.problem
 
     def stop(self) -> bool:
-        """End it; whether the file is complete."""
+        """End the recording.
+
+        Returns:
+            Whether the file is complete.
+        """
         if not self._watcher.ended.is_set():
             answer = _Answer()
             self._stream.stopCaptureWithCompletionHandler_(answer.done)
@@ -191,9 +229,11 @@ class MacScreen:
     """What can be recorded on this Mac."""
 
     def version(self) -> int:
+        """The main version of macOS."""
         return int(platform.mac_ver()[0].split(".")[0])
 
     def allowed(self) -> bool:
+        """Whether recslot has the permission to record the screen."""
         return bool(Quartz.CGPreflightScreenCaptureAccess())
 
     def ask(self) -> None:
@@ -201,6 +241,7 @@ class MacScreen:
         Quartz.CGRequestScreenCaptureAccess()
 
     def displays(self) -> list[Display]:
+        """The active displays."""
         main = Quartz.CGMainDisplayID()
         found = []
         for number, handle in enumerate(
@@ -211,10 +252,11 @@ class MacScreen:
         return found
 
     def windows(self) -> list[Window]:
-        """``minimized`` is also set for a window on another desktop: macOS does not tell.
+        """The windows of all programs.
 
-        Not asked of ScreenCaptureKit, although it knows them too: a list is read again and
-        again, and its answers get lost when several programs ask at once.
+        ``minimized`` is also set for a window on another desktop: macOS does not tell. It is not
+        asked of ScreenCaptureKit, although that knows them too: a list is read again and again,
+        and its answers get lost when several programs ask at once.
         """
         found = []
         option = Quartz.kCGWindowListOptionAll | Quartz.kCGWindowListExcludeDesktopElements
@@ -243,7 +285,10 @@ class MacScreen:
         return launchers()
 
     def hidden(self, handle: int) -> bool:
-        """Whether a window is open but not on the screen. Asked often, so it must be quick."""
+        """Whether a window is open but not on the screen.
+
+        It is asked often, so it must be quick.
+        """
         option = Quartz.kCGWindowListOptionIncludingWindow
         found = Quartz.CGWindowListCopyWindowInfo(option, handle) or []
         return any(not info.get(Quartz.kCGWindowIsOnscreen, False) for info in found)
@@ -265,13 +310,23 @@ class MacScreen:
         )
 
     def open(self, source: Window | Display, path: Path, sound: bool) -> MacStream:
+        """Prepare a recording of ``source`` into ``path``."""
         return MacStream(_filter(source), path, sound)
 
 
 def _asked(
     request: Callable[[Callable[[Any, Any], None]], None], timeout: float, every: float = ASK_AGAIN
 ) -> Any:
-    """The answer to a question that does no harm when it is asked twice."""
+    """Ask macOS a question that does no harm when it is asked twice.
+
+    Args:
+        request: Asks, and gives the answer to the function it gets.
+        timeout: The seconds to wait in all.
+        every: The seconds after which to ask again.
+
+    Returns:
+        The answer.
+    """
     answer = _Answer()
     ask_again(lambda: request(answer.done_with), answer.came, timeout, every)
     return answer.wait(0)
@@ -285,6 +340,11 @@ def _shareable() -> Any:
 
 
 def _filter(source: Window | Display) -> Any:
+    """What ScreenCaptureKit needs to record ``source``.
+
+    Raises:
+        CaptureError: It is not there any more.
+    """
     content = _shareable()
     if isinstance(source, Window):
         # It needs a connection to the window server, which a program without a window of its
@@ -302,6 +362,7 @@ def _filter(source: Window | Display) -> Any:
 
 
 def _configuration(chosen: Any) -> Any:
+    """The size of the picture, without the pointer."""
     size, scale = chosen.contentRect().size, chosen.pointPixelScale()
     config = SCK.SCStreamConfiguration.alloc().init()
     # Sizes are given in points, but the picture is in pixels: without the scale a Retina

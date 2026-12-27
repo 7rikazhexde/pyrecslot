@@ -1,5 +1,6 @@
-"""The dialogs of macOS to choose a folder or a video. No dialog opens: a fake stands in for it,
-and on a Mac the app that shows it is only made.
+"""Tests for the dialogs of macOS to choose a folder or a video.
+
+No dialog opens: a fake stands in for it, and on a Mac the app that shows it is only made.
 """
 
 import asyncio
@@ -17,9 +18,11 @@ from recslot.i18n import LANGUAGES
 
 
 def picker(answer: str | None) -> tuple[MacPicker, list[tuple[str, ...]]]:
+    """A picker whose dialog gives ``answer``, and what was asked."""
     asked: list[tuple[str, ...]] = []
 
     async def show(title: str, *extensions: str) -> str | None:
+        """Note the question and give the answer."""
         asked.append((title, *extensions))
         return answer
 
@@ -56,12 +59,15 @@ def test_without_the_app() -> None:
     """
 
     async def fail(*_: str) -> str | None:
+        """Stand in for an app that cannot be made."""
         raise DialogError("osacompile")
 
     async def folder(dialog_title: str) -> str:
+        """Stand in for the dialog of Flet for a folder."""
         return f"folder {dialog_title}"
 
     async def files(dialog_title: str, allowed_extensions: list[str], file_type: str) -> list[str]:
+        """Stand in for the dialog of Flet for files."""
         return [dialog_title, *allowed_extensions, file_type]
 
     chosen = MacPicker(SimpleNamespace(get_directory_path=folder, pick_files=files), fail)
@@ -72,6 +78,8 @@ def test_without_the_app() -> None:
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="the dialogs are macOS only")
 class TestApp:
+    """The small app that shows the dialogs."""
+
     def test_it_is_made_once(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """Checks: the app made twice.
         Expected: it knows the languages of recslot and its signature is good; the second time
@@ -85,6 +93,7 @@ class TestApp:
         assert subprocess.run(verify, capture_output=True, timeout=30).returncode == 0
 
         def refuse(*command: str) -> None:
+            """Fail if a tool runs again."""
             raise AssertionError(f"{command[0]} ran again")
 
         monkeypatch.setattr(macpicker, "_tool", refuse)

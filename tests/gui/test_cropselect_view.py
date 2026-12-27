@@ -1,4 +1,4 @@
-"""The crop selection dialog is sized so that nothing of it is cut off."""
+"""Tests for the size of the crop selection dialog, so that nothing of it is cut off."""
 
 from pathlib import Path
 from types import SimpleNamespace
@@ -87,6 +87,7 @@ class FakePage:
     """Takes the place of the Flet page: it only counts as shown."""
 
     def __init__(self) -> None:
+        """Set up with nothing but a window."""
         self.window = SimpleNamespace()
 
     def update(self) -> None:

@@ -1,6 +1,7 @@
-"""Processing recordings after recslot run, and videos chosen in the GUI: the runner hands the new
-recording to a queue, the CLI options, the GUI form, the crop settings, and "process videos". The
-queue is faked so that no ffmpeg runs.
+"""Tests for processing recordings after recslot run, and videos chosen in the GUI.
+
+They cover how the runner hands the new recording to a queue, the CLI options, the GUI form, the
+crop settings, and "process videos". The queue is faked so that no ffmpeg runs.
 """
 
 import io
@@ -41,18 +42,24 @@ CONFIG = {"crop": {"presets": {"ip": "912:509:44:314"}}, "resize": {"width": 640
 
 
 def schedule() -> Schedule:
+    """A reservation of 30 minutes that starts in a minute."""
     return Schedule(start_at=T0 + timedelta(minutes=1), duration=timedelta(minutes=30))
 
 
 class RecordingNotifier:
+    """Keeps the notifications instead of sending them."""
+
     def __init__(self) -> None:
+        """Set up without a notification sent."""
         self.sent: list[Notification] = []
         self.closed = 0
 
     def send(self, notification: Notification) -> None:
+        """Keep the notification."""
         self.sent.append(notification)
 
     def close(self, timeout: float) -> None:
+        """Count the call."""
         self.closed += 1
 
 
@@ -62,6 +69,7 @@ class FakeQueue:
     def __init__(
         self, ok: bool = True, detected: DetectedCrop | None = None, cancelled: bool = False
     ) -> None:
+        """Set how each job ends."""
         self.ok = ok
         self.detected = detected
         self.cancelled = cancelled
@@ -69,12 +77,15 @@ class FakeQueue:
 
     @property
     def pending(self) -> int:
+        """Say that no job is left."""
         return 0
 
     def with_free_output(self, job: CropJob) -> CropJob:
+        """Leave the job as it is."""
         return job
 
     def submit(self, job: CropJob, log, on_result) -> None:  # type: ignore[no-untyped-def]
+        """End the job at once."""
         self.jobs.append(job)
         if self.ok:
             # Like Cropper.run, which creates the output folder (e.g. resized/) first.
@@ -85,9 +96,11 @@ class FakeQueue:
 
 
 def record_on_start(harness: Harness, recording: Path) -> None:
+    """Have the start hotkey create the recording, as a recorder would."""
     original_send = harness.sender.send
 
     def recorder(hotkey: Hotkey) -> None:
+        """Keep the hotkey, and create the recording at the first one."""
         original_send(hotkey)
         if len(harness.sender.sent) == 1:
             recording.write_bytes(b"video")
@@ -97,6 +110,7 @@ def record_on_start(harness: Harness, recording: Path) -> None:
 
 @pytest.fixture
 def watch(tmp_path: Path) -> Path:
+    """A recording folder that holds an older recording."""
     folder = tmp_path / "Videos" / "Desktop"
     folder.mkdir(parents=True)
     (folder / "older.mp4").write_bytes(b"old")
@@ -107,6 +121,8 @@ def watch(tmp_path: Path) -> Path:
 
 
 class TestRunnerCrop:
+    """The runner hands its recording over for cropping."""
+
     def test_crops_the_new_recording_in_place(self, harness: Harness, watch: Path) -> None:
         """Checks: a reservation with a crop preset and a width, and a recording made at the start
             key.
@@ -282,6 +298,8 @@ class TestRunnerCrop:
 
 
 class TestCropQueue:
+    """The jobs of the queue, one after another."""
+
     def test_runs_jobs_in_order_and_reports(self, tmp_path: Path) -> None:
         """Checks: two jobs in the real queue with a fake ffmpeg.
         Expected: they run in order, both succeed, and a processing line is logged.
@@ -289,7 +307,10 @@ class TestCropQueue:
         order: list[str] = []
 
         def factory(log):  # type: ignore[no-untyped-def]
+            """A cropper that notes the order of the jobs."""
+
             def run(command):  # type: ignore[no-untyped-def]
+                """Note the output of the job."""
                 order.append(command[-1])
                 return 0
 
@@ -313,9 +334,11 @@ class TestCropQueue:
         """
 
         def boom(command):  # type: ignore[no-untyped-def]
+            """Stand in for an ffmpeg that cannot be started."""
             raise OSError("ffmpeg could not start")
 
         def factory(log):  # type: ignore[no-untyped-def]
+            """A cropper whose ffmpeg cannot be started."""
             return Cropper(ffmpeg="ffmpeg", prober=lambda p: None, runner=boom, echo=log)
 
         queue = CropQueue(factory)
@@ -332,6 +355,7 @@ class TestCropQueue:
         detected = DetectedCrop(CropRect(917, 516, 42, 311), "frames")
 
         def factory(log):  # type: ignore[no-untyped-def]
+            """A cropper that finds the same rectangle in each video."""
             return Cropper(
                 ffmpeg="ffmpeg",
                 prober=lambda p: None,
@@ -362,6 +386,8 @@ class TestCropQueue:
 
 @pytest.mark.lang("en")  # checks the English CLI messages
 class TestCliCrop:
+    """The options for cropping on the command line."""
+
     def test_preset_becomes_a_plan(self) -> None:
         """Checks: --crop with a preset and a width, and without a width.
         Expected: the plan with that width; without one, no width, as [resize] width is only the
@@ -439,6 +465,7 @@ class TestCliCrop:
         """
 
         def make(argv: list[str]):  # type: ignore[no-untyped-def]
+            """Build the runner for a command line."""
             return build_runner(
                 build_parser().parse_args(argv),
                 parse_config(CONFIG),
@@ -459,11 +486,15 @@ class TestCliCrop:
         waited: list[bool] = []
 
         class Pending(CropQueue):
+            """A queue with one job left, until it is waited for."""
+
             @property
             def pending(self) -> int:
+                """One job, until the queue is waited for."""
                 return 0 if waited else 1
 
             def wait(self, timeout=None, poll=0.2):  # type: ignore[no-untyped-def]
+                """Note that the queue was waited for."""
                 waited.append(True)
                 return True
 
@@ -505,6 +536,8 @@ def test_form_adds_crop_flag() -> None:
 
 
 class TestSettingsCrop:
+    """The crop presets in the settings."""
+
     def test_form_round_trip(self) -> None:
         """Checks: the settings form for a config with a preset and a width.
         Expected: the width and the preset are shown, and writing them back gives the same config.
@@ -567,7 +600,10 @@ class TestSettingsCrop:
 
 
 class TestProcessVideos:
+    """The videos that the user has the GUI process."""
+
     def config(self) -> object:
+        """The settings with crop presets."""
         return parse_config(CONFIG)
 
     def test_file_crop_and_resize(self, tmp_path: Path) -> None:
@@ -648,6 +684,7 @@ class TestProcessVideos:
             plan_video_jobs(str(tmp_path / "a.mp4"), "ip", "", parse_config({}))
 
     def session(self, tmp_path: Path, lines: list[str], queue: FakeQueue) -> RunSession:
+        """A session that hands its jobs to ``queue``."""
         return RunSession(
             parse_config(CONFIG),
             on_line=lines.append,
@@ -741,7 +778,10 @@ class TestProcessVideos:
         (tmp_path / "a.mp4").write_bytes(b"v")
 
         class Broken(RecordingNotifier):
+            """A notifier that fails."""
+
             def send(self, notification: Notification) -> None:
+                """Fail instead of sending."""
                 raise RuntimeError("boom")
 
         lines: list[str] = []

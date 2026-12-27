@@ -26,9 +26,14 @@ MAX_ARGUMENTS = 1000
 
 
 def launcher_for(video: Path, folder: Path | None = None) -> Path | None:
-    """The file that shows ``video``, made in ``folder`` if it is not there yet.
+    """The file that shows ``video`` when it is opened.
 
-    None if that is not possible: a link must not end a recording.
+    Args:
+        video: The video to show.
+        folder: Where the file is made if it is not there yet; None for the default folder.
+
+    Returns:
+        The file, or None if that is not possible: a link must not end a recording.
     """
     try:
         if sys.platform == "win32":
@@ -42,7 +47,10 @@ def launcher_for(video: Path, folder: Path | None = None) -> Path | None:
 
 
 def _name(*parts: str) -> str:
-    """Other contents give another name, so what is there never has to be compared."""
+    """A file name made from the contents of the file.
+
+    Other contents give another name, so what is there never has to be compared.
+    """
     return hashlib.sha256("\0".join(parts).encode("utf-8", "surrogatepass")).hexdigest()[:16]
 
 
@@ -56,6 +64,11 @@ def _python() -> Path | None:
 
 
 def _shortcut(video: Path, folder: Path) -> Path | None:
+    """Make the shortcut that shows ``video``, or find the one that is there.
+
+    Returns:
+        The shortcut, or None if Windows could not use it.
+    """
     python = _python()
     if python is None:
         return None
@@ -74,7 +87,11 @@ def _shortcut(video: Path, folder: Path) -> Path | None:
 
 
 def _save_shortcut(shortcut: Path, program: Path, arguments: str) -> None:
-    """Raises OSError if Windows refuses."""
+    """Write a shortcut that starts ``program`` with ``arguments``.
+
+    Raises:
+        OSError: Windows refuses.
+    """
     if sys.platform != "win32":
         return
     import ctypes
@@ -93,9 +110,11 @@ def _save_shortcut(shortcut: Path, program: Path, arguments: str) -> None:
     ole32.CoCreateInstance.restype = ctypes.HRESULT  # raises OSError
 
     def release(target: ctypes.c_void_p) -> None:
+        """Let go of a COM object."""
         ctypes.WINFUNCTYPE(ctypes.c_ulong, pointer)(_method(target, 2))(target)
 
     def _method(target: ctypes.c_void_p, index: int) -> int:
+        """The address of a method of a COM object, by its place in the table of methods."""
         return ctypes.cast(target, ctypes.POINTER(ctypes.POINTER(pointer)))[0][index] or 0
 
     started = ole32.CoInitializeEx(None, 0x2) >= 0
@@ -122,6 +141,7 @@ def _save_shortcut(shortcut: Path, program: Path, arguments: str) -> None:
 
 
 def _app(video: Path, folder: Path) -> Path:
+    """Make the app that shows ``video``, or find the one that is there."""
     shown, parent = shlex.quote(str(video)), shlex.quote(str(video.parent))
     # The second command brings the Finder to the front.
     script = (
@@ -171,7 +191,10 @@ def _app(video: Path, folder: Path) -> Path:
 
 
 def _remove_old(folder: Path) -> None:
+    """Remove all but the newest ``KEEP`` launchers from ``folder``."""
+
     def changed(path: Path) -> float:
+        """When ``path`` was last used; 0 if it is gone."""
         try:
             return path.stat().st_mtime
         except OSError:

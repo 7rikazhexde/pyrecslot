@@ -19,7 +19,7 @@ _ERROR_NOT_FOUND = 1168
 
 
 class _Credential(ctypes.Structure):
-    """CREDENTIALW"""
+    """CREDENTIALW of Windows: one entry of the Credential Manager."""
 
     _fields_ = (
         ("Flags", wintypes.DWORD),
@@ -41,6 +41,7 @@ _CredentialPointer = ctypes.POINTER(_Credential)
 
 
 def _advapi32() -> Any:
+    """The functions of Windows for the Credential Manager."""
     api = ctypes.WinDLL("advapi32", use_last_error=True)
     api.CredReadW.argtypes = (
         wintypes.LPCWSTR,
@@ -59,11 +60,16 @@ def _advapi32() -> Any:
 
 
 def _last_error() -> int:
+    """The error of the last call of Windows."""
     return ctypes.get_last_error()
 
 
 def read(name: str) -> str | None:
-    """The secret saved as ``name``; None if there is none, or Windows does not give it."""
+    """The secret saved as ``name``.
+
+    Returns:
+        The secret, or None if there is none, or Windows does not give it.
+    """
     api = _advapi32()
     found = _CredentialPointer()
     if not api.CredReadW(PREFIX + name, _TYPE_GENERIC, 0, ctypes.byref(found)):
@@ -80,7 +86,15 @@ def read(name: str) -> str | None:
 
 
 def write(name: str, value: str | None) -> None:
-    """Save a secret, or remove it (None). Raises ConfigError, which never shows the secret."""
+    """Save a secret.
+
+    Args:
+        name: The name it is saved under.
+        value: The secret; None removes it.
+
+    Raises:
+        ConfigError: It failed. The error never shows the secret.
+    """
     api = _advapi32()
     if value is None:
         if not api.CredDeleteW(PREFIX + name, _TYPE_GENERIC, 0):

@@ -18,9 +18,12 @@ _ATTEMPTS = 3
 
 
 def file_holders(path: Path) -> list[str] | None:
-    """The executable names (such as ``nvcontainer.exe``) of the programs that have
-    ``path`` open, or None when that cannot be found out (not Windows, or the
-    Restart Manager failed)."""
+    """The programs that have ``path`` open.
+
+    Returns:
+        Their executable names (such as ``nvcontainer.exe``), or None when that cannot be found
+        out (not Windows, or the Restart Manager failed).
+    """
     if sys.platform != "win32":
         return None
     try:
@@ -30,12 +33,21 @@ def file_holders(path: Path) -> list[str] | None:
 
 
 def _holders(path: Path) -> list[str]:
+    """Ask the Restart Manager for the programs that have ``path`` open.
+
+    Raises:
+        OSError: The Restart Manager failed.
+    """
     from ctypes import wintypes
 
     class RmUniqueProcess(ctypes.Structure):
+        """RM_UNIQUE_PROCESS of Windows: a process and when it started."""
+
         _fields_ = [("dwProcessId", wintypes.DWORD), ("ProcessStartTime", wintypes.FILETIME)]
 
     class RmProcessInfo(ctypes.Structure):
+        """RM_PROCESS_INFO of Windows: a program that has a file open."""
+
         _fields_ = [
             ("Process", RmUniqueProcess),
             ("strAppName", wintypes.WCHAR * (CCH_RM_MAX_APP_NAME + 1)),

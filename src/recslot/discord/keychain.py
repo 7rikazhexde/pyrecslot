@@ -17,6 +17,12 @@ _NOT_FOUND = 44
 
 
 def _security(*args: str, commands: str | None = None) -> subprocess.CompletedProcess[str]:
+    """Call ``security`` of macOS.
+
+    Args:
+        args: The arguments. Other programs can see them, so no secret goes here.
+        commands: What the program reads from its input.
+    """
     return subprocess.run(
         ["/usr/bin/security", *args],
         input=commands,
@@ -29,9 +35,12 @@ def _security(*args: str, commands: str | None = None) -> subprocess.CompletedPr
 
 
 def read(name: str) -> str | None:
-    """The secret saved as ``name``; None if there is none, or macOS does not give it.
+    """The secret saved as ``name``.
 
     Plain characters only, as URLs and tokens have: ``security`` shows others in hexadecimal.
+
+    Returns:
+        The secret, or None if there is none, or macOS does not give it.
     """
     try:
         found = _security("find-generic-password", "-s", SERVICE, "-a", name, "-w")
@@ -41,7 +50,15 @@ def read(name: str) -> str | None:
 
 
 def write(name: str, value: str | None) -> None:
-    """Save a secret, or remove it (None). Raises ConfigError, which never shows the secret."""
+    """Save a secret.
+
+    Args:
+        name: The name it is saved under.
+        value: The secret; None removes it.
+
+    Raises:
+        ConfigError: It failed. The error never shows the secret.
+    """
     try:
         if value is None:
             code = _security("delete-generic-password", "-s", SERVICE, "-a", name).returncode

@@ -19,16 +19,21 @@ DEFAULT_EVENT_DELAY = 0.03
 
 
 class UnsupportedPlatformError(RuntimeError):
+    """recslot cannot send hotkeys on this system."""
+
     pass
 
 
 class HotkeyBlockedError(RuntimeError):
     """The hotkey could not be sent.
 
-    ``program`` names the administrator program in front when that was the
-    reason (nothing was sent then); ``error`` is the refusal from SendInput
-    otherwise. ``key_reached`` says whether the hotkey's main key went out
-    before the refusal, in which case the recorder may have toggled.
+    Attributes:
+        hotkey: The hotkey.
+        program: The administrator program in front when that was the reason (nothing was sent
+            then).
+        error: The refusal from SendInput otherwise.
+        key_reached: Whether the hotkey's main key went out before the refusal, in which case the
+            recorder may have toggled.
     """
 
     def __init__(
@@ -39,6 +44,7 @@ class HotkeyBlockedError(RuntimeError):
         error: str | None = None,
         key_reached: bool = False,
     ) -> None:
+        """Make the error; the arguments are described at the class."""
         self.hotkey = hotkey
         self.program = program
         self.error = error
@@ -62,7 +68,11 @@ class HotkeyBlockedError(RuntimeError):
 
 
 class KeySender(Protocol):
-    def send(self, hotkey: Hotkey) -> None: ...
+    """Something that sends hotkeys."""
+
+    def send(self, hotkey: Hotkey) -> None:
+        """Send ``hotkey`` to the program in front."""
+        ...
 
 
 def key_events(hotkey: Hotkey) -> list[tuple[Key, bool]]:
@@ -75,6 +85,7 @@ def key_events(hotkey: Hotkey) -> list[tuple[Key, bool]]:
 
 
 def event_flags(key: Key, is_down: bool) -> int:
+    """The flags that SendInput needs to press or release ``key``."""
     flags = KEYEVENTF_SCANCODE
     if key.extended:
         flags |= KEYEVENTF_EXTENDEDKEY
@@ -87,9 +98,11 @@ class DryRunSender:
     """Records hotkeys instead of sending them."""
 
     def __init__(self) -> None:
+        """Start with nothing sent."""
         self.sent: list[Hotkey] = []
 
     def send(self, hotkey: Hotkey) -> None:
+        """Note ``hotkey`` in ``sent``."""
         self.sent.append(hotkey)
 
 
@@ -111,6 +124,18 @@ class SendInputSender:
         send_one: Callable[[int, int], None] | None = None,
         foreground_blocker: Callable[[], str | None] | None = None,
     ) -> None:
+        """Prepare the calls of Windows.
+
+        Args:
+            delay: The seconds between two keys.
+            sleep: Waits for them.
+            send_one: Sends one key, by scan code and flags; None for the one of Windows.
+            foreground_blocker: Names the program in front that refuses the keys; None for the
+                check of Windows.
+
+        Raises:
+            UnsupportedPlatformError: This is not Windows.
+        """
         if send_one is None:
             if sys.platform != "win32":
                 raise UnsupportedPlatformError(t("error.sender.windows_only"))
@@ -125,6 +150,11 @@ class SendInputSender:
         self._foreground_blocker = foreground_blocker
 
     def send(self, hotkey: Hotkey) -> None:
+        """Send ``hotkey``.
+
+        Raises:
+            HotkeyBlockedError: Windows refuses.
+        """
         program = self._foreground_blocker()
         if program is not None:
             raise HotkeyBlockedError(hotkey, program=program)
@@ -146,6 +176,7 @@ class SendInputSender:
                 held.remove(key)
 
     def _release(self, held: list[Key]) -> None:
+        """Release the keys that are still held down."""
         # A modifier left down would change what the user types next.
         for key in reversed(held):
             with contextlib.suppress(OSError):
@@ -153,16 +184,20 @@ class SendInputSender:
 
 
 def create_sender(dry_run: bool) -> KeySender:
+    """The sender for a reservation, or one that only notes the hotkeys."""
     return DryRunSender() if dry_run else SendInputSender()
 
 
 def _make_win32_sender() -> Callable[[int, int], None]:
+    """Prepare SendInput, and return a function that sends one key."""
     import ctypes
     from ctypes import wintypes
 
     ulong_ptr = ctypes.c_size_t
 
     class MOUSEINPUT(ctypes.Structure):
+        """MOUSEINPUT of Windows. It is here as it gives the union its size."""
+
         _fields_ = (
             ("dx", wintypes.LONG),
             ("dy", wintypes.LONG),
@@ -173,6 +208,8 @@ def _make_win32_sender() -> Callable[[int, int], None]:
         )
 
     class KEYBDINPUT(ctypes.Structure):
+        """KEYBDINPUT of Windows: a key that is pressed or released."""
+
         _fields_ = (
             ("wVk", wintypes.WORD),
             ("wScan", wintypes.WORD),
@@ -182,6 +219,8 @@ def _make_win32_sender() -> Callable[[int, int], None]:
         )
 
     class HARDWAREINPUT(ctypes.Structure):
+        """HARDWAREINPUT of Windows."""
+
         _fields_ = (
             ("uMsg", wintypes.DWORD),
             ("wParamL", wintypes.WORD),
@@ -191,9 +230,13 @@ def _make_win32_sender() -> Callable[[int, int], None]:
     # The union must include every member so that sizeof(INPUT) matches what
     # SendInput expects; otherwise the call fails with ERROR_INVALID_PARAMETER.
     class _INPUTUNION(ctypes.Union):
+        """The part of INPUT that depends on the device."""
+
         _fields_ = (("mi", MOUSEINPUT), ("ki", KEYBDINPUT), ("hi", HARDWAREINPUT))
 
     class INPUT(ctypes.Structure):
+        """INPUT of Windows: one event for SendInput."""
+
         _fields_ = (("type", wintypes.DWORD), ("union", _INPUTUNION))
 
     user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -201,6 +244,11 @@ def _make_win32_sender() -> Callable[[int, int], None]:
     user32.SendInput.restype = wintypes.UINT
 
     def send_one(scan_code: int, flags: int) -> None:
+        """Press or release one key.
+
+        Raises:
+            OSError: Windows refuses.
+        """
         event = INPUT(type=INPUT_KEYBOARD)
         event.union.ki = KEYBDINPUT(wVk=0, wScan=scan_code, dwFlags=flags, time=0, dwExtraInfo=0)
         if user32.SendInput(1, ctypes.byref(event), ctypes.sizeof(INPUT)) != 1:

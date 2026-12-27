@@ -1,3 +1,3 @@
-"""Schedule screen recordings, then crop and resize them with ffmpeg."""
+"""Scheduled screen recordings, cropped and resized with ffmpeg."""
 
 __version__ = "0.11.0"

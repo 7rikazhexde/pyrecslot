@@ -1,4 +1,4 @@
-"""Look for a newer recslot release on GitHub."""
+"""Looking for a newer recslot release on GitHub."""
 
 import http.client
 import re
@@ -44,8 +44,10 @@ def newer_version(
 
 
 def release_url(version: str) -> str:
+    """The page of a release."""
     return f"{RELEASES_URL}/tag/v{version}"
 
 
 def _numbers(version: str) -> tuple[int, ...]:
+    """The parts of a version, to compare it."""
     return tuple(int(part) for part in version.split("."))

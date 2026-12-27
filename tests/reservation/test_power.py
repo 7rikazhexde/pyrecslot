@@ -1,4 +1,7 @@
-"""Keeping the computer awake. On a Mac the real tool runs for a moment."""
+"""Tests for keeping the computer awake.
+
+On a Mac the real tool runs for a moment.
+"""
 
 import subprocess
 import sys
@@ -17,6 +20,7 @@ def test_a_mac_stays_awake() -> None:
     """
 
     def held(pid: int) -> set[str]:
+        """What keeps the Mac awake for a process."""
         command = ["/usr/bin/pmset", "-g", "assertions"]
         listed = subprocess.run(command, capture_output=True, text=True, timeout=10).stdout
         lines = [line for line in listed.splitlines() if f"pid {pid}(caffeinate)" in line]
@@ -27,7 +31,10 @@ def test_a_mac_stays_awake() -> None:
     popen = subprocess.Popen
 
     class Noted(popen):  # type: ignore[misc, valid-type]
+        """A process that is noted when it starts."""
+
         def __init__(self, *args: object, **kwargs: object) -> None:
+            """Start and note it."""
             super().__init__(*args, **kwargs)
             started.append(self)
 

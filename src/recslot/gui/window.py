@@ -1,4 +1,4 @@
-"""Make room in the window for a dialog of a fixed size, and give the old size back."""
+"""Making room in the window for a dialog of a fixed size, and giving the old size back."""
 
 import asyncio
 import ctypes
@@ -13,6 +13,8 @@ SETTLE_SECONDS = 0.2
 
 
 class _MonitorInfo(ctypes.Structure):
+    """MONITORINFO of Windows: where a screen and its usable part are."""
+
     _fields_ = (
         ("cbSize", wintypes.DWORD),
         ("rcMonitor", wintypes.RECT),
@@ -35,6 +37,7 @@ def _mac_work_area(x: float, y: float) -> tuple[float, float, float, float] | No
     main_height = screens[0].frame().size.height
 
     def area(rect: Any) -> tuple[float, float, float, float]:
+        """The edges of ``rect``, counted downwards from the main screen's upper left corner."""
         top = main_height - rect.origin.y - rect.size.height
         return rect.origin.x, top, rect.origin.x + rect.size.width, top + rect.size.height
 
@@ -68,14 +71,20 @@ def work_area(x: float, y: float) -> tuple[float, float, float, float] | None:
 
 
 class WindowRoom:
+    """Changes the size of the window for a dialog and gives the old one back."""
+
     def __init__(self, page: ft.Page) -> None:
+        """Set up for the window of ``page``."""
         self._window = page.window
         self._before: dict[str, float | None] = {}
 
     def enlarge(self, width: float, height: float) -> tuple[float, float]:
-        """Make the window at least this large, as far as the screen allows; return its size.
+        """Make the window at least this large, as far as the screen allows.
 
         It cannot be made smaller again until ``restore``.
+
+        Returns:
+            Its size.
         """
         window = self._window
         old_width, old_height = window.width or width, window.height or height

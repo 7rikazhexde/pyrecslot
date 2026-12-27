@@ -1,4 +1,4 @@
-"""Reading config.toml, and which hotkeys apply when the command line and the file both give one."""
+"""Tests for reading config.toml, and for the hotkeys when the command line gives some too."""
 
 from datetime import timedelta
 from pathlib import Path
@@ -11,6 +11,7 @@ from recslot.reservation.detect import NVIDIA_RECORDER
 
 
 def write(tmp_path: Path, text: str) -> Path:
+    """Write a config.toml."""
     path = tmp_path / "config.toml"
     path.write_text(text, encoding="utf-8")
     return path
@@ -77,6 +78,8 @@ def test_invalid(tmp_path: Path, text: str) -> None:
 
 
 class TestHotkeyPrecedence:
+    """Which hotkey is used."""
+
     def test_defaults(self) -> None:
         """Checks: no hotkey anywhere.
         Expected: alt+f9 for start and stop.

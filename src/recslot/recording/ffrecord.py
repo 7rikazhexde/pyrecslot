@@ -81,7 +81,15 @@ _BRIGHTEST = re.compile(r"YMAX=([0-9.]+)")
 
 @dataclass(frozen=True)
 class CaptureOptions:
-    """What to record: ``window``, or the display ``display`` (0 is the main one)."""
+    """What to record.
+
+    Attributes:
+        window: The window, or None for a display.
+        display: The number of the display; 0 is the main one.
+        sound: Whether the sound is recorded.
+        mute: Whether the speakers of a Mac are muted meanwhile.
+        region: The part that is kept later (the crop preset): only this part must not be black.
+    """
 
     window: WindowTarget | None = None
     display: int = 0
@@ -91,7 +99,7 @@ class CaptureOptions:
     region: CropRect | None = None
 
     def describe(self) -> str:
-        """For the log."""
+        """What is recorded, for the log."""
         if self.window is not None:
             # Without a title it is chosen in the dialog of a Wayland desktop.
             where = f"window {self.window.title!r}" if self.window.title else "window"
@@ -103,20 +111,36 @@ class CaptureOptions:
 
 
 class SoundCapture(Protocol):
-    def start(self) -> None: ...
-    def stop(self) -> None: ...
+    """Takes the sound of the computer."""
+
+    def start(self) -> None:
+        """Begin to take the sound."""
+        ...
+
+    def stop(self) -> None:
+        """End it."""
+        ...
 
 
 SoundFactory = Callable[[int, OnSound, bool], SoundCapture]
 
 
 def _loopback(pid: int, on_sound: OnSound, exclude: bool) -> SoundCapture:
+    """The capture of the sound on Windows."""
     return LoopbackCapture(pid, on_sound, exclude=exclude)
 
 
 @dataclass(frozen=True)
 class _Source:
-    """What ffmpeg captures now. ``text`` is the filter gfxcapture with what it needs."""
+    """What ffmpeg captures now.
+
+    Attributes:
+        text: The filter gfxcapture with what it needs.
+        width: The width of the picture.
+        height: The height of the picture.
+        window: The window, or None for a display.
+        inputs: The options of ffmpeg for an input, where it is no filter.
+    """
 
     text: str
     width: int
@@ -126,7 +150,17 @@ class _Source:
 
 
 def check_tools(ffmpeg: str | None) -> str:
-    """The ffmpeg to use; raises CaptureError if it cannot record on this PC."""
+    """Find the ffmpeg to use, and check that it can record.
+
+    Args:
+        ffmpeg: Where ffmpeg is; None to look for it.
+
+    Returns:
+        Where ffmpeg is.
+
+    Raises:
+        CaptureError: It cannot record on this PC.
+    """
     ffmpeg = ffmpeg or shutil.which("ffmpeg")
     if ffmpeg is None:
         raise CaptureError("no_ffmpeg")
@@ -158,6 +192,11 @@ def nvenc_args(width: int) -> list[str]:
 def _run(
     command: Sequence[str], timeout: float | None = TOOL_TIMEOUT
 ) -> "subprocess.CompletedProcess[str]":
+    """Run a tool until it ends.
+
+    Raises:
+        CaptureError: It could not be started, or took too long.
+    """
     try:
         return subprocess.run(
             list(command),
@@ -174,17 +213,19 @@ def _run(
 
 
 def _output(command: Sequence[str]) -> str:
+    """What a tool prints."""
     return _run(command).stdout
 
 
 class SoundTrack:
     """Writes sound so that each sample is where it belongs in time.
 
-    Sound that came before the recording is dropped, and a gap is filled with silence: over
-    hours the clock of the sound and that of the PC drift apart.
+    Sound that came before the recording is dropped, and a gap is filled with silence: over hours
+    the clock of the sound and that of the PC drift apart.
     """
 
     def __init__(self, write: Callable[[bytes], None]) -> None:
+        """Hand the finished sound to ``write``."""
         self._write = write
         self._lock = threading.Lock()
         self._early: deque[tuple[float, bytes]] = deque()
@@ -201,6 +242,12 @@ class SoundTrack:
             self._early.clear()
 
     def add(self, when: float, sound: bytes) -> None:
+        """Take a piece of sound.
+
+        Args:
+            when: When it began (time.perf_counter).
+            sound: The samples.
+        """
         with self._lock:
             if self._closed:
                 return
@@ -212,7 +259,11 @@ class SoundTrack:
                 self._put(when, sound)
 
     def end(self, at: float) -> None:
-        """Nothing after ``at``; silence up to it, so that a still picture is not cut short."""
+        """End the track at the time ``at``.
+
+        Nothing after it is written, and silence up to it, so that a still picture is not cut
+        short.
+        """
         with self._lock:
             if self._origin is not None and not self._closed:
                 missing = round((at - self._origin) * RATE) - self._frames
@@ -220,6 +271,7 @@ class SoundTrack:
             self._closed = True
 
     def _put(self, when: float, sound: bytes) -> None:
+        """Write a piece at its place, with silence before it or without its start."""
         assert self._origin is not None
         place = round((when - self._origin) * RATE)
         ahead = self._frames - place  # samples already written past this place
@@ -231,6 +283,7 @@ class SoundTrack:
         self._frames += len(sound) // FRAME_BYTES
 
     def _silence(self, frames: int) -> None:
+        """Write silence."""
         self._frames += frames
         while frames > 0:
             count = min(frames, RATE)
@@ -239,7 +292,18 @@ class SoundTrack:
 
 
 class FfmpegRecorder:
-    """One recording. ``check`` first, then ``start``, then ``stop``."""
+    """One recording. ``check`` first, then ``start``, then ``stop``.
+
+    Attributes:
+        options: What is recorded.
+        folder: Where the file is made.
+        path: The finished recording.
+        chosen: The program and size, without the title, which may be private.
+        sound_problem: Why there is no sound, or None.
+        unchecked: Always None: ffmpeg gives a picture or an error.
+        speaker_problem: Always None: only a Mac mutes them.
+        black_part: The percent of the picture, once a part of it is black.
+    """
 
     name = "ffmpeg"
 
@@ -256,6 +320,19 @@ class FfmpegRecorder:
         minimized: Callable[[int], bool] = window_minimized,
         started_by: Callable[[], frozenset[int]] = launchers,
     ) -> None:
+        """Set up a recording.
+
+        Args:
+            options: What to record.
+            folder: Where the file is made.
+            ffmpeg: Where ffmpeg is; None to look for it.
+            windows: Lists the windows.
+            displays: Lists the displays.
+            sound: Makes the capture of the sound.
+            exists: Tells whether a window is still there.
+            minimized: Tells whether a window is minimized.
+            started_by: The programs that started recslot, whose windows are not meant.
+        """
         self.options = options
         self.folder = folder
         self.path: Path | None = None  # the finished recording
@@ -287,16 +364,22 @@ class FfmpegRecorder:
 
     @property
     def source(self) -> str:
+        """What is recorded: "window" or "display"."""
         return "display" if self.options.window is None else "window"
 
     @property
     def sound(self) -> bool:
+        """Whether the sound is recorded."""
         return self.options.sound
 
     # ---------------------------------------------------------------- before
 
     def prepare(self) -> None:
-        """Whether ffmpeg can record here at all; raises CaptureError."""
+        """Check that ffmpeg can record here at all.
+
+        Raises:
+            CaptureError: It cannot.
+        """
         self._ffmpeg = self._check_tools(self._ffmpeg)
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
@@ -304,17 +387,29 @@ class FfmpegRecorder:
             raise CaptureError("no_folder", folder=self.folder) from exc
 
     def _check_tools(self, ffmpeg: str | None) -> str:
+        """The ffmpeg to use; other systems need other tools."""
         return check_tools(ffmpeg)
 
     def _picture_args(self, source: _Source, rate: int | None) -> tuple[list[str], str]:
-        """The inputs for ffmpeg and the first filters, which give pictures without the pointer."""
+        """How ffmpeg gets the pictures, which are without the pointer.
+
+        Args:
+            source: What to record.
+            rate: The pictures a second; None for as they come.
+
+        Returns:
+            The arguments for the inputs, and the first filters.
+        """
         limit = f":max_framerate={rate}" if rate else ""
         return [], f"{source.text}:capture_cursor=0{limit},hwdownload,format=bgra"
 
     def check(self) -> None:
-        """Look at the picture without saving it; raises CaptureError if it cannot be recorded.
+        """Look at the picture without saving it.
 
         Returns with the first picture that is not black, so only a black one takes long.
+
+        Raises:
+            CaptureError: It cannot be recorded.
         """
         assert self._ffmpeg is not None
         source = self._source()
@@ -343,6 +438,7 @@ class FfmpegRecorder:
         over = threading.Event()
 
         def read() -> None:
+            """Read how bright the pictures are, until one is not black."""
             assert process.stdout is not None
             for line in process.stdout:
                 match = _BRIGHTEST.search(line.decode("utf-8", "replace"))
@@ -379,13 +475,20 @@ class FfmpegRecorder:
         raise CaptureError("no_picture")
 
     def _region(self, source: _Source) -> CropRect | None:
+        """The part of the picture that is kept later; None if it does not fit."""
         region = self.options.region
         if region is not None and not _fits(region, source):
             return None  # the crop reports that itself; the recording is still good
         return region
 
     def _look_for_black_part(self, source: _Source, looks: int, pause: float) -> None:
-        """Set ``black_part`` if the same part is black in all of the pictures."""
+        """Set ``black_part`` if the same part is black in all of the pictures.
+
+        Args:
+            source: What is recorded.
+            looks: How many pictures to look at.
+            pause: The seconds between them.
+        """
         black: Cells | None = None
         for look in range(looks):
             if look and self._over.wait(pause):
@@ -443,12 +546,20 @@ class FfmpegRecorder:
         return blackpart.black_cells(pictures[0], width * 4, 0, 0, width, height)
 
     def _keep_looking(self, source: _Source) -> None:
-        """While recording, in a thread of its own: the stop must never wait for a look."""
+        """Look for a black part while recording.
+
+        It has a thread of its own: the stop must never wait for a look.
+        """
         while self.black_part is None and not self._over.wait(PART_INTERVAL):
             if not self.paused():
                 self._look_for_black_part(source, 2, PART_INTERVAL)
 
     def _source(self) -> _Source:
+        """Find the window or the display as it is now.
+
+        Raises:
+            CaptureError: It is not there, or the window is minimized.
+        """
         target = self.options.window
         if target is not None:
             window = find(target, self._windows(), self._started_by)
@@ -465,7 +576,14 @@ class FfmpegRecorder:
     # ------------------------------------------------------------- recording
 
     def start(self, now: datetime) -> None:
-        """Begin to record; returns once the first picture is there. Raises CaptureError."""
+        """Begin to record; returns once the first picture is there.
+
+        Args:
+            now: The time that the name of the file gets.
+
+        Raises:
+            CaptureError: No picture came.
+        """
         assert self._ffmpeg is not None
         source = self._source()
         self._handle = source.window.handle if source.window is not None else 0
@@ -517,7 +635,10 @@ class FfmpegRecorder:
         return ["-filter_complex", graph, "-fps_mode", "passthrough", *nvenc_args(source.width)]
 
     def _start_sound(self, source: _Source) -> None:
-        """A recording without sound is better than none, so a problem here is only noted."""
+        """Begin to take the sound.
+
+        A recording without sound is better than none, so a problem here is only noted.
+        """
         assert self._ffmpeg is not None
         window = source.window
         # For the display: everything but recslot itself.
@@ -543,6 +664,7 @@ class FfmpegRecorder:
         assert pipe is not None
 
         def write(sound: bytes) -> None:
+            """Hand the sound to the encoder, and note the first problem."""
             try:
                 pipe.write(sound)
             except (OSError, ValueError) as exc:
@@ -557,6 +679,7 @@ class FfmpegRecorder:
             self._capture = None
 
     def _read_pictures(self, process: "subprocess.Popen[bytes]") -> None:
+        """Read what ffmpeg says: when each picture came, and its errors."""
         assert process.stderr is not None
         for raw in process.stderr:
             now = time.perf_counter()
@@ -593,7 +716,14 @@ class FfmpegRecorder:
         return self._part(VIDEO_PART) if self._video is not None and self.path is None else None
 
     def stop(self) -> Path:
-        """End the recording and save it as an MP4; raises CaptureError if that fails."""
+        """End the recording and save it as an MP4.
+
+        Returns:
+            The file.
+
+        Raises:
+            CaptureError: It could not be saved.
+        """
         ended_at = time.perf_counter()
         self._over.set()
         if self._track is not None:
@@ -607,6 +737,7 @@ class FfmpegRecorder:
         return self.path
 
     def _end_video(self) -> None:
+        """End ffmpeg, by force if it does not react."""
         process = self._video
         if process is None:
             return
@@ -627,6 +758,7 @@ class FfmpegRecorder:
                     stream.close()
 
     def _end_encoder(self) -> None:
+        """End the encoder of the sound once it has written everything."""
         process = self._encoder
         if process is None:
             return
@@ -640,7 +772,11 @@ class FfmpegRecorder:
             process.wait()
 
     def _join(self, length: float) -> Path:
-        """Put the picture and the sound into one MP4, without encoding again."""
+        """Put the picture and the sound into one MP4, without encoding again.
+
+        Args:
+            length: The length of the recording in seconds.
+        """
         assert self._ffmpeg is not None
         video, sound = self._part(VIDEO_PART), self._part(SOUND_PART)
         whole = self._part(WHOLE_PART)
@@ -679,13 +815,18 @@ class FfmpegRecorder:
                 self._part(suffix).unlink(missing_ok=True)
 
     def release(self) -> None:
-        """Give back what was held for the recording. Always the last call, also after an error."""
+        """Give back what was held for the recording.
+
+        Always the last call, also after an error.
+        """
 
     def _part(self, suffix: str) -> Path:
+        """The file for one part of the recording."""
         return self.folder / f"{self._stem}{suffix}"
 
 
 def _pick_display(displays: Sequence[Display], number: int) -> Display | None:
+    """The display with this number, or the main one for 0."""
     for display in displays:
         if display.number == number or (not number and display.primary):
             return display
@@ -702,6 +843,7 @@ def _fits(region: CropRect, source: _Source) -> bool:
 
 
 def _free_stem(folder: Path, stem: str) -> str:
+    """A file name, without its ending, that no recording has yet."""
     free, index = stem, 1
     while any((folder / f"{free}{s}").exists() for s in (".mp4", VIDEO_PART, SOUND_PART)):
         free = f"{stem} ({index})"
@@ -710,6 +852,7 @@ def _free_stem(folder: Path, stem: str) -> str:
 
 
 def _size(path: Path) -> int:
+    """The size of a file; 0 if it is not there."""
     try:
         return path.stat().st_size
     except OSError:

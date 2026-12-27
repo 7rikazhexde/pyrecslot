@@ -41,7 +41,16 @@ SHADOW = 200  # dots on both sides together, on a display with a scale of 2
 
 @dataclass(frozen=True)
 class Area:
-    """The part of the picture that is wanted, and the size of the whole one."""
+    """The part of the picture that is wanted, and the size of the whole one.
+
+    Attributes:
+        left: Where the part begins.
+        top: Where the part begins.
+        width: The width of the part.
+        height: The height of the part.
+        whole_width: The width of the whole picture.
+        whole_height: The height of the whole picture.
+    """
 
     left: int
     top: int
@@ -52,10 +61,13 @@ class Area:
 
 
 def window_area(data: bytes, width: int, height: int) -> Area | None:
-    """Where the window is in a BGRA picture, or None if there is none.
+    """Find the window in a BGRA picture.
 
     Its shadow is in the picture too, half transparent. A window may be that itself, such as a
     terminal: then the shadow stays.
+
+    Returns:
+        Where it is, or None if there is none.
     """
     everything = filled(data, width, height)
     solid = filled(data.translate(_SOLID_ONLY), width, height)
@@ -90,7 +102,10 @@ def _unboxed(source: _Source) -> str:
 
 
 class WaylandRecorder(FfmpegRecorder):
-    """``prepare`` shows the dialog, so it must be called while the user is there."""
+    """Records on a Wayland desktop.
+
+    ``prepare`` shows the dialog, so it must be called while the user is there.
+    """
 
     def __init__(
         self,
@@ -102,6 +117,16 @@ class WaylandRecorder(FfmpegRecorder):
         choose: Callable[[int, str], Cast] = open_cast,
         tokens: TokenStore | None = None,
     ) -> None:
+        """Set up a recording.
+
+        Args:
+            options: What to record.
+            folder: Where the file is made.
+            ffmpeg: Where ffmpeg is; None to look for it.
+            sound: Makes the capture of the sound; None for that of the sound server.
+            choose: Has the user choose a screen or a window.
+            tokens: Keeps the token of the last choice.
+        """
         super().__init__(
             options,
             folder,
@@ -123,6 +148,11 @@ class WaylandRecorder(FfmpegRecorder):
     # ---------------------------------------------------------------- before
 
     def _check_tools(self, ffmpeg: str | None) -> str:
+        """Find ffmpeg and GStreamer.
+
+        Raises:
+            CaptureError: One of them, or a part of GStreamer, is missing.
+        """
         ffmpeg, self._gpu = find_encoder(ffmpeg)
         gst, inspect = shutil.which("gst-launch-1.0"), shutil.which("gst-inspect-1.0")
         if gst is None or inspect is None:
@@ -135,11 +165,15 @@ class WaylandRecorder(FfmpegRecorder):
         return ffmpeg
 
     def prepare(self) -> None:
+        """Look for the tools, then have the user choose what to record."""
         super().prepare()
         self._open_cast()
 
     def release(self) -> None:
-        """Stop looking at the screen. Also needed when nothing is recorded after ``prepare``."""
+        """Stop looking at the screen.
+
+        It is also needed when nothing is recorded after ``prepare``.
+        """
         self._end_sender()
         cast, self._cast = self._cast, None
         if cast is not None:
@@ -149,7 +183,7 @@ class WaylandRecorder(FfmpegRecorder):
             shutil.rmtree(pipes, ignore_errors=True)
 
     def _open_cast(self) -> Cast:
-        """What was chosen. If the desktop ended it while waiting, the same again."""
+        """What was chosen; if the desktop ended it while waiting, the same again."""
         cast = self._cast
         if cast is not None and not cast.closed():
             return cast
@@ -169,6 +203,7 @@ class WaylandRecorder(FfmpegRecorder):
         return cast
 
     def _source(self) -> _Source:
+        """Find where the picture is in what the desktop sends."""
         cast = self._open_cast()
         self._area = area = self._look_at_size(cast)
         kind = "window" if cast.kind == WINDOW else "display"
@@ -207,11 +242,19 @@ class WaylandRecorder(FfmpegRecorder):
     # ------------------------------------------------------------- pictures
 
     def ended(self) -> bool:
-        """Also when the desktop ended it: the window was closed, or the sharing was stopped."""
+        """Whether the recording is over although nobody stopped it.
+
+        That is also so when the desktop ended it: the window was closed, or the sharing was
+        stopped.
+        """
         return super().ended() or (self._cast is not None and self._cast.closed())
 
     def _send_pictures(self, source: _Source) -> str:
-        """Have GStreamer send the picture; returns the named pipe that ffmpeg is to read."""
+        """Have GStreamer send the picture.
+
+        Returns:
+            The named pipe that ffmpeg is to read.
+        """
         self._end_sender()
         pipe = self._folder() / "picture"
         pipe.unlink(missing_ok=True)
@@ -239,7 +282,13 @@ class WaylandRecorder(FfmpegRecorder):
     def _gstreamer(
         self, cast: Cast, *pipeline: str, stdout: int = subprocess.DEVNULL
     ) -> "subprocess.Popen[bytes]":
-        """Start GStreamer with the picture of ``cast``; ``pipeline`` is what to do with it."""
+        """Start GStreamer with the picture of the desktop.
+
+        Args:
+            cast: What the user chose.
+            pipeline: What GStreamer does with the picture.
+            stdout: Where its output goes.
+        """
         remote = cast.remote()
         try:
             return subprocess.Popen(
@@ -263,11 +312,13 @@ class WaylandRecorder(FfmpegRecorder):
             os.close(remote)
 
     def _folder(self) -> Path:
+        """The folder for the named pipe, which only the user can open."""
         if self._pipes is None:
             self._pipes = Path(tempfile.mkdtemp(prefix="recslot-"))  # for the user only
         return self._pipes
 
     def _end_sender(self) -> None:
+        """End GStreamer, by force only if it does not react."""
         sender, self._sender = self._sender, None
         if sender is None:
             return
@@ -281,13 +332,16 @@ class WaylandRecorder(FfmpegRecorder):
             sender.wait()
 
     def _picture_args(self, source: _Source, rate: int | None) -> tuple[list[str], str]:
+        """How ffmpeg gets the pictures: from the named pipe."""
         return self._read(self._send_pictures(source)), f"[0:v]{_unboxed(source)},format=bgra"
 
     @staticmethod
     def _read(pipe: str) -> list[str]:
+        """The arguments that make ffmpeg read the named pipe."""
         return ["-f", "matroska", "-analyzeduration", "0", "-fflags", "nobuffer", "-i", pipe]
 
     def _record_args(self, source: _Source) -> list[str]:
+        """What to capture, and how to encode it."""
         pipe = self._send_pictures(source)
         # The desktop may give more pictures than are wanted. Those too close to the last one go.
         apart = 0.9 / picture_rate(self._gpu)
@@ -302,11 +356,15 @@ class WaylandRecorder(FfmpegRecorder):
         ]
 
     def _keep_looking(self, source: _Source) -> None:
-        """Not while recording: a second reader could disturb the first one."""
+        """Do not look for a black part while recording.
+
+        A second reader could disturb the first one.
+        """
 
     # ------------------------------------------------------------------ end
 
     def _end_video(self) -> None:
+        """End GStreamer first, then ffmpeg."""
         # First, as ffmpeg then has read everything: it does not react while it waits for more.
         self._end_sender()
         super()._end_video()

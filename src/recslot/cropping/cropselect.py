@@ -24,6 +24,15 @@ GRAB_DISTANCE = 8  # how close to an edge counts as on it, in pixels of the disp
 
 @dataclass(frozen=True)
 class VideoFacts:
+    """What the screen for choosing needs to know about a video.
+
+    Attributes:
+        width: The width in pixels.
+        height: The height in pixels.
+        duration: The length in seconds.
+        fps: The frames per second.
+    """
+
     width: int
     height: int
     duration: float
@@ -31,12 +40,19 @@ class VideoFacts:
 
     @property
     def frame_seconds(self) -> float:
+        """How long one frame is shown, in seconds."""
         return 1 / self.fps if self.fps > 0 else 1 / DEFAULT_FPS
 
 
 @dataclass(frozen=True)
 class Scale:
-    """Display size of a frame shown at ``display_width`` pixels wide."""
+    """The size of a frame on the display.
+
+    Attributes:
+        video_width: The width of the video in its own pixels.
+        video_height: The height of the video in its own pixels.
+        display_width: The width it is shown at.
+    """
 
     video_width: int
     video_height: int
@@ -44,10 +60,12 @@ class Scale:
 
     @property
     def factor(self) -> float:
+        """How much larger the frame is shown than it is."""
         return self.display_width / self.video_width
 
     @property
     def display_height(self) -> float:
+        """The height it is shown at."""
         return self.video_height * self.factor
 
     def to_video(self, x: float, y: float) -> tuple[int, int]:
@@ -84,8 +102,9 @@ def clamp_rect(rect: CropRect, width: int, height: int) -> CropRect | None:
 class Grip:
     """What a drag or an arrow key moves: one edge, the two at a corner, or the whole frame.
 
-    ``horizontal`` is -1 for the left edge and 1 for the right one, ``vertical`` -1 for the top
-    and 1 for the bottom one; 0 is neither.
+    Attributes:
+        horizontal: -1 for the left edge, 1 for the right one, 0 for neither.
+        vertical: -1 for the top edge, 1 for the bottom one, 0 for neither.
     """
 
     horizontal: int = 0
@@ -96,6 +115,7 @@ WHOLE = Grip()
 
 
 def _side(position: float, start: float, size: float) -> int:
+    """Which edge along one axis a position is on: -1, 1, or 0 for neither."""
     # A small frame keeps room in its middle, so that it can still be moved.
     reach = min(GRAB_DISTANCE, size / 4)
     if position <= start + reach:
@@ -106,10 +126,18 @@ def _side(position: float, start: float, size: float) -> int:
 def grip_at(
     scale: Scale, rect: CropRect, x: float, y: float, adjust_only: bool = False
 ) -> Grip | None:
-    """What a drag from the display position (x, y) moves, or None if it draws a new frame.
+    """Find what a drag from a position moves.
 
-    With ``adjust_only`` it never draws: outside the frame it takes the edge or corner on that
-    side. Without it, a frame that fills the video cannot be moved, so a drag inside it draws.
+    Args:
+        scale: How the video is shown.
+        rect: The frame.
+        x: The position on the display.
+        y: The position on the display.
+        adjust_only: Never draw: outside the frame, take the edge or corner on that side. Without
+            it, a frame that fills the video cannot be moved, so a drag inside it draws.
+
+    Returns:
+        What is moved, or None if a new frame is drawn.
     """
     left, top, width, height = scale.to_display(rect)
     grip = Grip(_side(x, left, width), _side(y, top, height))
@@ -152,6 +180,7 @@ def grip_point(rect: CropRect, grip: Grip, near: tuple[int, int]) -> tuple[int, 
     """The pixel to look at while ``grip`` moves: on that edge, as close to ``near`` as it gets."""
 
     def along(side: int, start: int, size: int, position: int) -> int:
+        """The pixel along one axis: on the edge ``side``, or the nearest one of the frame."""
         last = start + size - 1
         if side:
             return start if side < 0 else last
@@ -170,7 +199,12 @@ def rect_text(rect: CropRect) -> str:
 
 @dataclass(frozen=True)
 class Lens:
-    """Where to place an enlarged copy of the frame so ``center`` sits in a square view."""
+    """Where to place an enlarged copy of the frame so ``center`` sits in a square view.
+
+    Attributes:
+        zoom: How many times larger the copy is.
+        size: The width and height of the view.
+    """
 
     zoom: int
     size: int
@@ -190,6 +224,7 @@ class Lens:
 
 
 def _fps(text: str) -> float:
+    """Read ffprobe's frame rate, such as "30000/1001"; the default if it is none."""
     try:
         value = Fraction(text)
     except (ValueError, ZeroDivisionError):
@@ -199,7 +234,14 @@ def _fps(text: str) -> float:
 
 @dataclass
 class FrameSource:
-    """Reads facts and single frames of one video with ffprobe/ffmpeg."""
+    """Reads facts and single frames of one video with ffprobe/ffmpeg.
+
+    Attributes:
+        path: The video.
+        ffmpeg: Where ffmpeg is; None to look for it.
+        ffprobe: Where ffprobe is; None to look for it.
+        run: Runs a command and captures its output.
+    """
 
     path: Path
     ffmpeg: str | None = None
@@ -207,10 +249,16 @@ class FrameSource:
     run: CommandRunner = run_capture
 
     def __post_init__(self) -> None:
+        """Look for ffmpeg and ffprobe if their places were not given."""
         self.ffmpeg = self.ffmpeg or shutil.which("ffmpeg")
         self.ffprobe = self.ffprobe or shutil.which("ffprobe")
 
     def facts(self) -> VideoFacts:
+        """Read the size, the length and the frame rate.
+
+        Raises:
+            DetectError: ffprobe is missing or cannot read the video.
+        """
         if self.ffprobe is None:
             raise DetectError(t("error.ffprobe_missing"))
         code, out, err = self.run(
@@ -241,6 +289,7 @@ class FrameSource:
             raise DetectError(t("error.video_unreadable", path=self.path, reason=reason)) from None
 
     def frame_command(self, seconds: float) -> list[str]:
+        """The command that writes the frame at ``seconds`` as a PNG to its output."""
         return [
             self.ffmpeg or "ffmpeg",
             "-hide_banner",
@@ -260,7 +309,11 @@ class FrameSource:
         ]
 
     def frame(self, seconds: float) -> bytes:
-        """The frame at ``seconds`` as PNG bytes, in the video's own size."""
+        """The frame at ``seconds`` as PNG bytes, in the video's own size.
+
+        Raises:
+            DetectError: ffmpeg is missing or gave no frame.
+        """
         if self.ffmpeg is None:
             raise DetectError(t("error.ffmpeg_missing"))
         code, out, err = self.run(self.frame_command(seconds))

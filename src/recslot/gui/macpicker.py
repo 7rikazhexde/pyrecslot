@@ -62,10 +62,17 @@ class DialogError(RuntimeError):
 
 @dataclass(frozen=True)
 class PickedFile:
+    """A chosen file, as Flet would describe it.
+
+    Attributes:
+        path: Where it is.
+    """
+
     path: str
 
 
 def cache_dir() -> Path:
+    """The folder for what recslot can make again."""
     return Path.home() / "Library" / "Caches" / "recslot"
 
 
@@ -98,6 +105,11 @@ def dialog_app(cache: Path) -> Path:
 
 
 def _tool(*command: str) -> None:
+    """Run a tool of macOS.
+
+    Raises:
+        DialogError: It failed.
+    """
     try:
         subprocess.run(command, check=True, capture_output=True, timeout=TOOL_TIMEOUT)
     except (OSError, subprocess.SubprocessError) as exc:
@@ -105,7 +117,18 @@ def _tool(*command: str) -> None:
 
 
 async def _show(title: str, *extensions: str) -> str | None:
-    """The chosen path, or None if the dialog was cancelled."""
+    """Show the dialog.
+
+    Args:
+        title: What the dialog says.
+        extensions: The kinds of files to offer; none for a folder.
+
+    Returns:
+        The chosen path, or None if the dialog was cancelled.
+
+    Raises:
+        DialogError: It cannot be shown.
+    """
     program = await asyncio.to_thread(dialog_app, cache_dir())
     with tempfile.TemporaryDirectory(prefix="recslot-dialog-") as exchange:
         lines = [title.replace("\n", " "), *extensions]
@@ -128,13 +151,20 @@ async def _show(title: str, *extensions: str) -> str | None:
 
 
 class MacPicker:
-    """``fallback`` (the one of Flet) is used where the app for the dialogs cannot be made."""
+    """Chooses files and folders with the dialogs of macOS."""
 
     def __init__(self, fallback: Any, show: Callable[..., Awaitable[str | None]] = _show) -> None:
+        """Set up the dialogs.
+
+        Args:
+            fallback: The one of Flet, used where the app for the dialogs cannot be made.
+            show: Shows a dialog.
+        """
         self._fallback = fallback
         self._show = show
 
     async def get_directory_path(self, dialog_title: str) -> str | None:
+        """Have the user choose a folder; None if they chose none."""
         try:
             path = await self._show(dialog_title)
         except DialogError:
@@ -144,6 +174,7 @@ class MacPicker:
     async def pick_files(
         self, dialog_title: str, allowed_extensions: Sequence[str], **options: Any
     ) -> Sequence[Any]:
+        """Have the user choose a file; empty if they chose none."""
         try:
             path = await self._show(dialog_title, *allowed_extensions)
         except DialogError:

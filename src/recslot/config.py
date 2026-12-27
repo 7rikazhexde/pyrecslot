@@ -29,10 +29,12 @@ SCREENCAPTUREKIT = "screencapturekit"
 
 
 def on_mac() -> bool:
+    """Whether recslot runs on macOS."""
     return sys.platform == "darwin"
 
 
 def on_linux() -> bool:
+    """Whether recslot runs on Linux."""
     return sys.platform.startswith("linux")
 
 
@@ -49,10 +51,13 @@ def with_hotkey() -> bool:
 
 
 def default_recorder() -> str:
+    """The recorder used when none is chosen."""
     return recorders()[0]
 
 
 class ConfigError(ValueError):
+    """The config file, or a value for it, cannot be used."""
+
     pass
 
 
@@ -72,7 +77,14 @@ class ResizeConfig:
 
 @dataclass(frozen=True)
 class RecorderConfig:
-    """The ``[recorder]`` table: which recorder, and what recording without NVIDIA App does."""
+    """The ``[recorder]`` table: which recorder, and what recording without NVIDIA App does.
+
+    Attributes:
+        name: The recorder, one of ``recorders()``.
+        folder: Where recslot saves what it records itself; None for the default folder.
+        sound: Whether the sound is recorded too.
+        mute: Whether the speakers of a Mac are muted while it records.
+    """
 
     name: str = field(default_factory=default_recorder)
     folder: Path | None = None  # where recslot saves what it records itself
@@ -81,11 +93,15 @@ class RecorderConfig:
 
     @property
     def save_folder(self) -> Path:
+        """Where recslot saves what it records itself."""
         return self.folder or videos_folder() / "recslot"
 
 
 def videos_folder() -> Path:
-    """The folder for videos of the user. On Linux it has a name in the user's language."""
+    """The folder for videos of the user.
+
+    On Linux it has a name in the user's language.
+    """
     if on_linux():
         base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
         try:
@@ -104,14 +120,19 @@ def videos_folder() -> Path:
 class DetectConfig:
     """The ``[detect]`` table: which growing videos the recording check counts.
 
-    None means "not set", which gives the NVIDIA App defaults; an empty pattern or
-    an empty list turns that part of the check off (for other recorders).
+    None means "not set", which gives the NVIDIA App defaults; an empty pattern or an empty list
+    turns that part of the check off (for other recorders).
+
+    Attributes:
+        name_pattern: A regular expression searched in the file name.
+        processes: The programs of which one must have the file open.
     """
 
     name_pattern: str | None = None
     processes: tuple[str, ...] | None = None
 
     def recorder(self) -> Recorder:
+        """The recorder whose videos the check counts, with the defaults filled in."""
         pattern = NVIDIA_NAME_PATTERN if self.name_pattern is None else self.name_pattern
         processes = NVIDIA_PROCESSES if self.processes is None else self.processes
         return Recorder(
@@ -139,12 +160,24 @@ class Config:
 
 
 def default_config_path() -> Path:
+    """Where the config file is unless ``--config`` names another."""
     appdata = os.environ.get("APPDATA")
     base = Path(appdata) if appdata else Path.home() / ".config"
     return base / "recslot" / "config.toml"
 
 
 def load_config(path: Path | None = None) -> Config:
+    """Read the config file.
+
+    Args:
+        path: The file, which must exist then. None for the default one, which may be missing.
+
+    Returns:
+        The values; an empty Config if the default file does not exist.
+
+    Raises:
+        ConfigError: The file is missing, not readable, or has a wrong value.
+    """
     if path is not None and not path.is_file():
         # A file named on purpose must exist; silently using defaults hides mistakes.
         raise ConfigError(t("error.config.not_found", path=path))
@@ -160,6 +193,15 @@ def load_config(path: Path | None = None) -> Config:
 
 
 def parse_config(data: dict[str, object], source: str = "config") -> Config:
+    """Check the data of a config file.
+
+    Args:
+        data: The tables and values, as ``tomllib`` reads them.
+        source: What an error message names as the place of the mistake.
+
+    Raises:
+        ConfigError: A key is unknown or a value is wrong.
+    """
     known = {
         "hotkey",
         "stop_hotkey",
@@ -179,6 +221,7 @@ def parse_config(data: dict[str, object], source: str = "config") -> Config:
         raise ConfigError(t("error.config.unknown_keys", source=source, keys=", ".join(unknown)))
 
     def string_value(key: str) -> str | None:
+        """The text of ``key``, or None if it is not set."""
         value = data.get(key)
         if value is not None and not isinstance(value, str):
             raise ConfigError(t("error.config.not_string", source=source, key=key))
@@ -214,6 +257,7 @@ def parse_config(data: dict[str, object], source: str = "config") -> Config:
 
 
 def _parse_crop(value: object, source: str) -> CropConfig:
+    """Check the ``[crop]`` table."""
     if value is None:
         return CropConfig()
     if not isinstance(value, dict):
@@ -248,6 +292,7 @@ def _parse_crop(value: object, source: str) -> CropConfig:
 
 
 def _parse_detect(value: object, source: str) -> DetectConfig:
+    """Check the ``[detect]`` table."""
     if value is None:
         return DetectConfig()
     if not isinstance(value, dict):
@@ -285,6 +330,7 @@ def _parse_detect(value: object, source: str) -> DetectConfig:
 
 
 def _parse_recorder(value: object, source: str) -> RecorderConfig:
+    """Check the ``[recorder]`` table."""
     if value is None:
         return RecorderConfig()
     table = "[recorder]"
@@ -312,6 +358,13 @@ def _parse_recorder(value: object, source: str) -> RecorderConfig:
 
 
 def _parse_resize(value: object, crop: object, source: str) -> ResizeConfig:
+    """Check the ``[resize]`` table.
+
+    Args:
+        value: The table.
+        crop: The ``[crop]`` table, where an older config file has the width.
+        source: What an error message names as the place of the mistake.
+    """
     if value is None:
         value = {}
     if not isinstance(value, dict):
@@ -350,6 +403,7 @@ def _parse_margin(value: object, source: str) -> timedelta | None:
 
 
 def _parse_bot(value: object, source: str) -> BotConfig:
+    """Check the ``[discord_bot]`` table."""
     if value is None:
         return BotConfig()
     table = "[discord_bot]"
@@ -376,6 +430,7 @@ def _parse_bot(value: object, source: str) -> BotConfig:
 
 
 def _parse_notify(value: object, source: str) -> DiscordConfig | None:
+    """Check the ``[notify]`` table; None if it sets up no Discord."""
     if value is None:
         return None
     if not isinstance(value, dict):
@@ -401,6 +456,7 @@ def _parse_notify(value: object, source: str) -> DiscordConfig | None:
         raise ConfigError(t("error.config.unknown_keys", source=where, keys=", ".join(unknown)))
 
     def text(key: str, default: str) -> str:
+        """The text of ``key`` without spaces around it, or ``default``."""
         item = table.get(key, default)
         if not isinstance(item, str):
             raise ConfigError(t("error.config.not_string", source=where, key=key))

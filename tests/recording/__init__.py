@@ -1,1 +1,1 @@
-"""Tests of the recording, on every system."""
+"""Tests for the recording, on every system."""

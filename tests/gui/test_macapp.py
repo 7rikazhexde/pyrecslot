@@ -1,4 +1,7 @@
-"""The copy of the Flet app with recslot's name and icon, made from a small made up app."""
+"""Tests for the copy of the Flet app with recslot's name and icon.
+
+It is made from a small made up app.
+"""
 
 import plistlib
 import subprocess
@@ -14,6 +17,7 @@ ICNS = Path(macapp.__file__).parent / "assets" / "recslot.icns"
 
 @pytest.fixture
 def flet(tmp_path: Path) -> Path:
+    """A small app that stands in for that of Flet."""
     app = tmp_path / "Flet.app"
     (app / "Contents" / "MacOS").mkdir(parents=True)
     (app / "Contents" / "Resources").mkdir()
@@ -32,6 +36,8 @@ def flet(tmp_path: Path) -> Path:
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="needs the tools of macOS")
 class TestCopy:
+    """The copy of the Flet app."""
+
     def test_name_and_icon(self, flet: Path, tmp_path: Path) -> None:
         """Checks: a copy, asked for twice.
         Expected: it has recslot's name and icon and a valid signature; the original keeps its
@@ -62,6 +68,7 @@ class TestCopy:
         """
 
         def broken(*command: str) -> None:
+            """Stand in for a tool that fails."""
             raise subprocess.CalledProcessError(1, command)
 
         monkeypatch.setattr(macapp, "_tool", broken)

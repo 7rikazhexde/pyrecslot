@@ -18,9 +18,19 @@ Cells = tuple[tuple[bool, ...], ...]
 
 
 def black_cells(data: bytes, row_bytes: int, left: int, top: int, width: int, height: int) -> Cells:
-    """Which cells of this part of a picture are black (four bytes a dot; the last is ignored)."""
+    """Which cells of this part of a picture are black.
+
+    Args:
+        data: The picture, four bytes a dot; the last of them is ignored.
+        row_bytes: The bytes of one row of dots.
+        left: Where the part begins.
+        top: Where the part begins.
+        width: The width of the part.
+        height: The height of the part.
+    """
 
     def places(start: int, size: int, cells: int) -> list[int]:
+        """The dots to look at along one side, spread evenly over its cells."""
         count = cells * (1 if size <= cells else SAMPLES)
         return [start + (2 * i + 1) * size // (2 * count) for i in range(count)]
 
@@ -47,11 +57,19 @@ def in_both(one: Cells, other: Cells) -> Cells:
 
 
 def _is_bar(start: int, size: int, whole: int, spans: bool) -> bool:
-    """Whether it is a bar beside a film or an upright video, along one side of the picture."""
+    """Whether it is a bar beside a film or an upright video, along one side of the picture.
+
+    Args:
+        start: Where the rectangle begins, in cells.
+        size: How long it is.
+        whole: How long the picture is in this direction.
+        spans: Whether the rectangle is as long as the picture in the other direction.
+    """
     return spans and size * 2 < whole and (start == 0 or start + size == whole)
 
 
 def _counts(x: int, y: int, width: int, height: int) -> bool:
+    """Whether a black rectangle is large enough for a warning, and no bar."""
     if width < MIN_SIDE * COLUMNS or height < MIN_SIDE * ROWS:
         return False
     if width * height < MIN_AREA * COLUMNS * ROWS:

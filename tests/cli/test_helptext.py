@@ -1,4 +1,4 @@
-"""The help fits the terminal, also in Japanese."""
+"""Tests for the help, which fits the terminal, also in Japanese."""
 
 import re
 
@@ -10,6 +10,8 @@ from recslot.recording.windowchoice import width_of
 
 
 class TestWrap:
+    """Breaking the lines of the help."""
+
     def test_japanese(self) -> None:
         """Checks: a Japanese text with English words and brackets, at many widths.
         Expected: no line is wider; nothing is lost; no line begins with a closing mark or ends

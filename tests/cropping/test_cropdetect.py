@@ -1,6 +1,7 @@
-"""Finding the video area inside a desktop recording: masks of what changed, the checks on a found
-area, and the three ffmpeg methods tried in turn. ffmpeg is replaced by a fake that answers with
-masks.
+"""Tests for finding the video area inside a desktop recording.
+
+They cover masks of what changed, the checks on a found area, and the three ffmpeg methods tried
+in turn. ffmpeg is replaced by a fake that answers with masks.
 """
 
 import json
@@ -37,6 +38,8 @@ def mask(*boxes: tuple[int, int, int, int], width: int = W, height: int = H) -> 
 
 
 class TestChangedArea:
+    """Finding the part that changes."""
+
     def test_one_block(self) -> None:
         """Checks: a mask with one block of change.
         Expected: the rectangle of that block.
@@ -93,6 +96,8 @@ def test_combine_is_the_union() -> None:
 
 
 class TestJudge:
+    """Accepting or refusing a rectangle."""
+
     def test_accepts_a_window(self) -> None:
         """Checks: judge on a window-sized area with 20% change.
         Expected: accepted.
@@ -181,10 +186,12 @@ class FakeFfmpeg:
     """Answers ffprobe, and each ffmpeg method with the masks or log given."""
 
     def __init__(self, **answers: object) -> None:
+        """Set the answer for each method."""
         self.answers = answers
         self.calls: list[str] = []
 
     def __call__(self, command: Sequence[str]) -> tuple[int, bytes, str]:
+        """Answer as ffprobe or ffmpeg, depending on the command."""
         if command[0] == "ffprobe":
             info = {"streams": [{"width": W, "height": H}], "format": {"duration": "60.0"}}
             return 0, json.dumps(info).encode(), ""
@@ -204,6 +211,7 @@ class FakeFfmpeg:
 
 
 def detector(fake: FakeFfmpeg) -> CropDetector:
+    """A detector that asks ``fake``."""
     return CropDetector(ffmpeg="ffmpeg", ffprobe="ffprobe", run=fake)
 
 
@@ -276,6 +284,7 @@ def test_an_unreadable_video_is_an_error() -> None:
     """
 
     def run(command: Sequence[str]) -> tuple[int, bytes, str]:
+        """Stand in for ffprobe with a broken file."""
         return 1, b"", "a.mp4: Invalid data found when processing input\n"
 
     with pytest.raises(DetectError, match="Invalid data"):

@@ -22,6 +22,14 @@ from recslot.state import RunState, Status
 
 @dataclass(frozen=True)
 class Report:
+    """The answer to ``/status``.
+
+    Attributes:
+        kind: A kind of ``recslot.discord.notify``, for the colour.
+        title: What is going on.
+        fields: Names and values below it.
+    """
+
     kind: str  # a kind of recslot.discord.notify, for the colour
     title: str
     fields: tuple[tuple[str, str], ...] = ()
@@ -34,7 +42,17 @@ def recording_file_state(
     sleep: Callable[[float], None] = time.sleep,
     holders: Callable[[Path], list[str] | None] = file_holders,
 ) -> tuple[Detection, int | None]:
-    """Whether the recording at ``path`` goes on, and its size."""
+    """Look whether a recording goes on.
+
+    Args:
+        path: The file being recorded.
+        recorder: Which programs count.
+        sleep: Waits between two looks.
+        holders: Finds the programs that have the file open.
+
+    Returns:
+        What the look says, and the size of the file.
+    """
     try:
         before = path.stat().st_size
         sleep(DEFAULT_INTERVAL)
@@ -65,7 +83,20 @@ def build_report(
     detector: Callable[..., Detection] = detect_recording,
     free_space: Callable[[Path], int] = lambda path: shutil.disk_usage(path).free,
 ) -> Report:
-    """Look at the recording (a few seconds) and describe everything that goes on."""
+    """Look at the recording (a few seconds) and describe everything that goes on.
+
+    Args:
+        state: The reservation, or None if there is none.
+        now: The current time.
+        recorder: Which programs and file names count as a recording.
+        recording_file: The file being recorded, if it is known.
+        watch_dir: The folder where the recorder saves.
+        jobs: The videos being processed.
+        last_result: How the last reservation ended.
+        file_state: Looks at ``recording_file``.
+        detector: Looks for a recording in ``watch_dir``.
+        free_space: Tells the free space of a folder.
+    """
     kind = "complete"
     fields: list[tuple[str, str]] = []
     if state is None:
@@ -105,10 +136,12 @@ def build_report(
 
 
 def _time(value: datetime) -> str:
+    """The day and the time, short."""
     return f"{value:%m/%d %H:%M:%S}"
 
 
 def _processing(jobs: Sequence[JobStatus]) -> str:
+    """The videos being processed and waiting; empty if there are none."""
     running = [job for job in jobs if job.state is JobState.RUNNING]
     waiting = sum(job.state is JobState.WAITING for job in jobs)
     if not running and not waiting:

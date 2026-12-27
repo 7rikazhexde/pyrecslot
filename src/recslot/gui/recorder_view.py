@@ -63,14 +63,19 @@ def window_text(window: Window) -> str:
 
 
 def mac_sources() -> tuple[Windows, Displays]:
-    """The lists on a Mac. They raise CaptureError if recslot may not look at the screen.
+    """The lists on a Mac.
 
-    macOS is made to ask the user at most once, not each time the list is read again.
+    They raise CaptureError if recslot may not look at the screen. macOS is made to ask the user
+    at most once, not each time the list is read again.
+
+    Returns:
+        What lists the windows, and what lists the displays.
     """
     screen = mac_screen()
     refused: list[CaptureError] = []
 
     def check() -> None:
+        """Check the permission; a refusal is remembered."""
         # A program must be started again to get the permission, so the answer stays.
         if refused:
             raise refused[0]
@@ -81,10 +86,12 @@ def mac_sources() -> tuple[Windows, Displays]:
             raise
 
     def windows() -> list[Window]:
+        """The windows, if recslot may see them."""
         check()
         return screen.windows()
 
     def displays() -> list[Display]:
+        """The displays, if recslot may see them."""
         check()
         return screen.displays()
 
@@ -103,7 +110,7 @@ def system_sources() -> tuple[Windows, Displays]:
 
 
 class RecorderPanel:
-    """The controls and their state. ``on_change`` is called when the form must be laid out anew."""
+    """The controls that choose the recorder and what it records, and their state."""
 
     def __init__(
         self,
@@ -118,6 +125,19 @@ class RecorderPanel:
         monotonic: Callable[[], float] = time.monotonic,
         tokens: TokenStore | None = None,
     ) -> None:
+        """Build the controls.
+
+        Args:
+            config: The settings of the recorder.
+            selector_width: The width of the selectors, as in the rest of the form.
+            on_event: Logs what the user does.
+            on_change: Called when the form must be laid out anew.
+            on_pick_folder: Has the user choose the folder.
+            windows: Lists the windows; None for those of this system.
+            displays: Lists the displays; None for those of this system.
+            monotonic: A clock that never goes back.
+            tokens: Keeps what was chosen in the dialog of a Linux desktop.
+        """
         self._on_event = on_event
         self._on_change = on_change
         if windows is None or displays is None:
@@ -225,10 +245,15 @@ class RecorderPanel:
 
     @property
     def _with_window(self) -> bool:
+        """Whether a window is recorded, not a display."""
         return self.kind.selected == [WINDOW]
 
     def fill(self, values: FormValues) -> FormValues:
-        """Put the choices into ``values``. Raises FormError if no window can be recorded."""
+        """Put the choices into ``values``.
+
+        Raises:
+            FormError: No window can be recorded.
+        """
         values.recorder = self.recorder.value or default_recorder()
         if not self.records_itself:
             return values
@@ -267,7 +292,14 @@ class RecorderPanel:
         self._layout()
 
     def refresh(self, force: bool = False) -> bool:
-        """Follow windows being opened and closed; True if the list changed."""
+        """Follow windows being opened and closed.
+
+        Args:
+            force: Look now, even if the last look was a moment ago.
+
+        Returns:
+            Whether the list changed.
+        """
         if self._by_dialog:  # a screen may have been chosen since
             before_note = self.dialog_note.value
             self._show_dialog_note()
@@ -327,6 +359,7 @@ class RecorderPanel:
         self.window_error.visible = bool(note)
 
     def _refresh_displays(self) -> None:
+        """Bring the list of displays up to date."""
         self._problem = ""
         try:
             displays = self._displays()
@@ -350,6 +383,7 @@ class RecorderPanel:
             self.display.value = str(main.number) if main is not None else None
 
     def _layout(self) -> None:
+        """Show the controls that the choices need."""
         for control in (self.source, self.folder_row):
             control.visible = self.records_itself
         self.display.visible = not self._with_window and not self._by_dialog
@@ -375,12 +409,14 @@ class RecorderPanel:
         self.choose_again.visible = known
 
     def _forget_screen(self, e: ft.Event[ft.TextButton]) -> None:
+        """Have the desktop ask again what to record."""
         self._on_event("choose the screen again")
         self._tokens.forget()
         self._show_dialog_note()
         self._on_change()
 
     def _show_sound_hint(self) -> None:
+        """Explain which sound is recorded where that is not obvious."""
         # Windows gives the sound per program, which nobody would guess from "This program".
         # On Linux it is always the sound of everything.
         everything = config_module.on_mac() or config_module.on_linux()
@@ -391,10 +427,12 @@ class RecorderPanel:
         self.sound.tooltip = hint
 
     def _select_sound(self, e: ft.Event[ft.Dropdown]) -> None:
+        """Follow the choice of the sound."""
         self._show_sound_hint()
         self._on_change()
 
     def _changed(self) -> None:
+        """Follow another recorder or another kind of source."""
         self._refresh_displays()
         self._shown = None
         self.refresh(force=True)
@@ -402,14 +440,17 @@ class RecorderPanel:
         self._on_change()
 
     def _select_recorder(self, e: ft.Event[ft.Dropdown]) -> None:
+        """Follow the choice of the recorder."""
         self._on_event(f"recorder: {self.recorder.value}")
         self._changed()
 
     def _select_kind(self, e: ft.Event[ft.SegmentedButton]) -> None:
+        """Follow the choice between a window and a display."""
         self._on_event(f"record: {self.kind.selected[0]}")
         self._changed()
 
     def _select_window(self, e: ft.Event[ft.Dropdown]) -> None:
+        """Follow the choice of the window."""
         handle = self.window.value
         self._chosen = next((w for w in self._shown or [] if str(w.handle) == handle), self._chosen)
         self._shown = None  # drops the entry of a closed window
@@ -418,4 +459,5 @@ class RecorderPanel:
 
 
 def _is_own(window: Window) -> bool:
+    """Whether it is the window of recslot itself."""
     return window.program.lower() in OWN_PROGRAMS and window.title == "recslot"

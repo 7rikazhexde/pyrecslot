@@ -17,25 +17,46 @@ LOOK_SECONDS = 1.0
 
 
 class Speakers(Protocol):
-    def current(self) -> int: ...  # the device that plays now, 0 if there is none
-    def mute(self, device: int) -> bool | None: ...  # None: it was silent, False: it cannot
-    def restore(self, device: int) -> None: ...
+    """The output devices for the sound."""
+
+    def current(self) -> int:
+        """The device that plays now; 0 if there is none."""
+        ...  # the device that plays now, 0 if there is none
+
+    def mute(self, device: int) -> bool | None:
+        """Silence a device.
+
+        Returns:
+            True if it is silent now, None if it was before, False if it cannot be done.
+        """
+        ...  # None: it was silent, False: it cannot
+
+    def restore(self, device: int) -> None:
+        """Put the sound of a device back."""
+        ...
 
 
 # ------------------------------------------------------------------ the process
 
 
 def _code(text: str) -> int:
+    """The four letters that CoreAudio uses as a name, as a number."""
     return int.from_bytes(text.encode("ascii"), "big")
 
 
 class CoreAudio:
-    """The output devices of macOS. A device without a mute switch gets the volume 0."""
+    """The output devices of macOS.
+
+    A device without a mute switch gets the volume 0.
+    """
 
     def __init__(self) -> None:
+        """Open CoreAudio."""
         import ctypes
 
         class Address(ctypes.Structure):
+            """AudioObjectPropertyAddress of CoreAudio: which property is meant."""
+
             _fields_ = [(name, ctypes.c_uint32) for name in ("selector", "scope", "element")]
 
         self._ctypes = ctypes
@@ -47,6 +68,18 @@ class CoreAudio:
     def _get(
         self, device: int, selector: str, scope: str, element: int, kind: type
     ) -> float | None:
+        """Read a property of a device.
+
+        Args:
+            device: The device.
+            selector: The four letters of the property.
+            scope: The four letters of its part, such as "outp" for the output.
+            element: The channel; 0 for the whole device.
+            kind: The type of the value.
+
+        Returns:
+            The value, or None if the device does not have it.
+        """
         c = self._ctypes
         address = self._address(_code(selector), _code(scope), element)
         value, size = kind(), c.c_uint32(c.sizeof(kind))
@@ -56,6 +89,7 @@ class CoreAudio:
         return None if failed else value.value
 
     def _set(self, device: int, selector: str, element: int, value: float) -> bool:
+        """Set the mute switch or the volume of a device; whether it worked."""
         c = self._ctypes
         address = self._address(_code(selector), _code("outp"), element)
         data = c.c_uint32(int(value)) if selector == "mute" else c.c_float(value)
@@ -64,10 +98,16 @@ class CoreAudio:
         )
 
     def current(self) -> int:
+        """The device that plays now; 0 if there is none."""
         # 1 is the object that stands for the whole system.
         return int(self._get(1, "dOut", "glob", 0, self._ctypes.c_uint32) or 0)
 
     def mute(self, device: int) -> bool | None:
+        """Silence a device, and keep how it was.
+
+        Returns:
+            True if it is silent now, None if it was before, False if it cannot be done.
+        """
         switch = self._get(device, "mute", "outp", 0, self._ctypes.c_uint32)
         if switch:
             return None
@@ -91,6 +131,7 @@ class CoreAudio:
         return False
 
     def restore(self, device: int) -> None:
+        """Put the sound of a device back, unless somebody changed it meanwhile."""
         for selector, element, value in self._before.pop(device, []):
             kind = self._ctypes.c_uint32 if selector == "mute" else self._ctypes.c_float
             now = self._get(device, selector, "outp", element, kind)
@@ -100,7 +141,13 @@ class CoreAudio:
 
 
 def guard(speakers: Speakers, requests: IO[bytes], answers: IO[bytes]) -> None:
-    """Mute until ``requests`` closes, also what is plugged in meanwhile."""
+    """Mute until ``requests`` closes, also what is plugged in meanwhile.
+
+    Args:
+        speakers: The output devices.
+        requests: Its end is the sign to put the sound back.
+        answers: Gets whether the speakers are silent, and later whether the sound is back.
+    """
     seen: list[int] = []
     try:
         while True:
@@ -121,7 +168,10 @@ def guard(speakers: Speakers, requests: IO[bytes], answers: IO[bytes]) -> None:
 
 
 def main() -> None:
+    """Mute the Mac until the input closes."""
+
     def leave(number: int, frame: object) -> None:
+        """End the program in the usual way, so that the sound comes back."""
         raise SystemExit
 
     signal.signal(signal.SIGTERM, leave)  # logging out, for example
@@ -136,11 +186,18 @@ class Mute:
     """Silent speakers from ``start`` to ``stop``."""
 
     def __init__(self, command: list[str] | None = None) -> None:
+        """Prepare to mute; ``command`` starts the process that does it."""
         self._command = command or [sys.executable, "-m", "recslot.recording.macmute"]
         self._process: subprocess.Popen[bytes] | None = None
 
     def start(self) -> bool:
-        """Whether the speakers are silent now. Never raises: the recording goes on."""
+        """Silence the speakers.
+
+        It never raises: the recording goes on.
+
+        Returns:
+            Whether they are silent now.
+        """
         try:
             process = subprocess.Popen(
                 self._command,
@@ -158,7 +215,11 @@ class Mute:
         return process.stdout.read(1) == b"1"
 
     def stop(self) -> bool:
-        """Put the sound back; whether that is done."""
+        """Put the sound back.
+
+        Returns:
+            Whether that is done.
+        """
         process, self._process = self._process, None
         if process is None:
             return True

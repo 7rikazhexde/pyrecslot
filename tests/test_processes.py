@@ -1,4 +1,7 @@
-"""Which programs started recslot. Only the last test looks at real processes."""
+"""Tests for finding which programs started recslot.
+
+Only the last test looks at real processes.
+"""
 
 import os
 import subprocess

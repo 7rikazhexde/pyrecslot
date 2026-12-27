@@ -98,6 +98,7 @@ def scan(data: bytes, words: Sequence[bytes] = ()) -> Iterator[tuple[int, str]]:
 
 
 def load_reviewed() -> dict[str, str]:
+    """The hashes of the pictures that were looked at."""
     return json.loads(REVIEWED.read_text(encoding="utf-8")) if REVIEWED.exists() else {}
 
 
@@ -115,6 +116,7 @@ def check(path: Path, name: str, words: Sequence[bytes], reviewed: dict[str, str
 
 
 def record(names: Sequence[str]) -> None:
+    """Record the hashes of pictures that were looked at."""
     reviewed = load_reviewed()
     for name in names:
         path = (ROOT / name).resolve()
@@ -125,6 +127,7 @@ def record(names: Sequence[str]) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Check the files, or record pictures; the exit code is 1 if there is a finding."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     parser.add_argument("--reviewed", action="store_true", help="record pictures you looked at")
     parser.add_argument("--message", action="store_true", help="the file is a commit message")

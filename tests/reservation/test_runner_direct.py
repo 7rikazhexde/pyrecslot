@@ -1,5 +1,7 @@
-"""A reservation that recslot records itself (ffmpeg), with the Harness from conftest and a fake
-recorder. The reservation starts at 21:00:00, a minute after the clock's start, for 30 minutes.
+"""Tests for a reservation that recslot records itself (ffmpeg).
+
+They use the Harness from conftest and a fake recorder. The reservation starts at 21:00:00, a
+minute after the clock's start, for 30 minutes.
 """
 
 from collections.abc import Callable
@@ -20,12 +22,15 @@ STOP = START + timedelta(minutes=30)
 
 
 class FakeRecorder:
+    """A recorder that notes its calls and fails where the test says so."""
+
     name = "ffmpeg"
     chosen = ""
     source = "window"
     sound = True
 
     def __init__(self, harness: Harness, folder: Path) -> None:
+        """Set up a recorder that works."""
         self.harness = harness
         self.folder = folder
         self.sound_problem: str | None = None
@@ -40,29 +45,37 @@ class FakeRecorder:
         self.writing: Path | None = None
 
     def _call(self, name: str) -> None:
+        """Note the call, or fail."""
         self.calls.append((name, self.harness.clock.now()))
         if name in self.fail:
             raise CaptureError(self.fail[name])
 
     def prepare(self) -> None:
+        """Note the call."""
         self._call("prepare")
 
     def release(self) -> None:
+        """Count the call."""
         self.released += 1  # apart from the calls: it comes last in every test
 
     def check(self) -> None:
+        """Note the call."""
         self._call("check")
 
     def start(self, now: datetime) -> None:
+        """Note the call."""
         self._call("start")
 
     def ended(self) -> bool:
+        """Whether the recording is over."""
         return self.over
 
     def paused(self) -> bool:
+        """Whether the window is minimized."""
         return self.minimized
 
     def stop(self) -> Path:
+        """Note the call and write the file."""
         self._call("stop")
         path = self.folder / "recslot 2026-12-11 21.00.00.mp4"
         path.write_bytes(b"video")
@@ -70,28 +83,38 @@ class FakeRecorder:
 
     @property
     def names(self) -> list[str]:
+        """The names of the calls."""
         return [name for name, _ in self.calls]
 
 
 class Notices:
+    """Keeps the notifications instead of sending them."""
+
     def __init__(self) -> None:
+        """Set up without a notification sent."""
         self.sent: list[Notification] = []
 
     def send(self, notification: Notification) -> None:
+        """Keep the notification."""
         self.sent.append(notification)
 
     def close(self, timeout: float) -> None:
+        """Do nothing."""
         pass
 
 
 class Direct:
+    """A runner that records itself, with a recorder that is replaced."""
+
     def __init__(self, harness: Harness, folder: Path) -> None:
+        """Set up the recorder and the notifications."""
         self.harness = harness
         self.folder = folder
         self.recorder = FakeRecorder(harness, folder)
         self.notices = Notices()
 
     def runner(self, **options: object) -> Runner:
+        """Make a runner of 30 minutes."""
         runner = self.harness.runner(
             Schedule(start_at=START, duration=timedelta(minutes=30)),
             watch_dir=self.folder,
@@ -102,11 +125,13 @@ class Direct:
         return runner
 
     def at(self, minutes: float, action: Callable[[], None]) -> None:
+        """Run ``action`` some minutes after the start."""
         self.harness.clock.at(START + timedelta(minutes=minutes), action)
 
 
 @pytest.fixture
 def direct(harness: Harness, tmp_path: Path) -> Direct:
+    """A runner that records itself."""
     folder = tmp_path / "videos"
     folder.mkdir()
     return Direct(harness, folder)
@@ -215,6 +240,7 @@ def test_speakers_that_stay_as_they_are(direct: Direct) -> None:
     stop = direct.recorder.stop
 
     def stop_late() -> Path:
+        """Stop with a problem of the speakers."""
         direct.recorder.speaker_problem = "muted for good"
         return stop()
 
@@ -248,6 +274,7 @@ def test_no_sound_is_reported(direct: Direct) -> None:
 
 
 def described(direct: Direct) -> str:
+    """The recorder as the state describes it."""
     state = direct.harness.store.read()
     assert state is not None
     return state.describe_recorder()
@@ -287,6 +314,7 @@ def test_stop_request_and_ctrl_c(direct: Direct) -> None:
     """
 
     def interrupt() -> None:
+        """Press Ctrl+C."""
         raise KeyboardInterrupt
 
     direct.at(5, interrupt)
@@ -313,6 +341,8 @@ def test_the_log_names_what_was_found(direct: Direct) -> None:
 
 
 class TestConfig:
+    """The settings of the recorder."""
+
     def test_defaults_and_values(self) -> None:
         """Checks: no [recorder] table, and one with every key.
         Expected: NVIDIA App with sound, then the given values.

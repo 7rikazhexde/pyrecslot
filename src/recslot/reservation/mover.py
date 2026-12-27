@@ -37,12 +37,20 @@ def list_videos(directory: Path) -> set[Path]:
 
 @dataclass
 class MoveResult:
+    """What became of the new recordings.
+
+    Attributes:
+        moved: Each finished file with the place where it is now.
+        pending: New files that never became ready (still growing or still locked).
+    """
+
     moved: list[tuple[Path, Path]] = field(default_factory=list)
     # New files that never became ready (still growing or still locked).
     pending: list[Path] = field(default_factory=list)
 
 
 def unique_destination(directory: Path, name: str) -> Path:
+    """A path in ``directory`` that is free: ``name``, or ``name`` with a number."""
     candidate = directory / name
     stem, suffix = Path(name).stem, Path(name).suffix
     index = 1
@@ -53,7 +61,11 @@ def unique_destination(directory: Path, name: str) -> Path:
 
 
 def _try_move(source: Path, output_dir: Path) -> Path | None:
-    """Move one file; return None if the recorder still holds it open."""
+    """Move one file.
+
+    Returns:
+        Where it is now, or None if the recorder still holds it open.
+    """
     probe = source.with_name(source.name + MOVING_SUFFIX)
     try:
         # Renaming in place fails while another process has the file open
@@ -71,7 +83,11 @@ def _try_move(source: Path, output_dir: Path) -> Path | None:
 
 
 def _released(source: Path) -> Path | None:
-    """Return ``source`` once the recorder has let go of it, else None (nothing is moved)."""
+    """Check that the recorder has let go of ``source``. Nothing is moved.
+
+    Returns:
+        ``source``, or None if it is still in use.
+    """
     probe = source.with_name(source.name + MOVING_SUFFIX)
     try:
         os.rename(source, probe)
@@ -91,11 +107,20 @@ def move_new_recordings(
     poll: float = DEFAULT_POLL,
     settle: timedelta = DEFAULT_SETTLE,
 ) -> MoveResult:
-    """Wait for recordings that appeared since ``before`` to be finished, then move them.
+    r"""Wait for recordings that appeared since ``before`` to be finished, then move them.
 
     ``output_dir`` is searched too: it may be the very folder the recorder saves in
-    (``Videos\\Desktop``), and a recording there stays where it is. Videos already in it are in
-    ``before``, and each moved file is added to it, so nothing is moved twice.
+    (``Videos\Desktop``), and a recording there stays where it is.
+
+    Args:
+        watch_dir: The folder where the recorder saves.
+        before: The videos that were there before, also those in ``output_dir``. Each moved file
+            is added to it, so nothing is moved twice.
+        output_dir: Where the recordings go.
+        clock: Tells the time and waits.
+        timeout: How long to wait for all of them.
+        poll: The seconds between two looks.
+        settle: How long a file must keep its size.
     """
     output_dir.mkdir(parents=True, exist_ok=True)
     return _handle_new_recordings(
@@ -120,7 +145,16 @@ def find_new_recordings(
 ) -> MoveResult:
     """Wait for recordings that appeared since ``before`` to be finished, leaving them in place.
 
-    ``moved`` then pairs each finished file with itself.
+    Args:
+        watch_dir: The folder where the recorder saves.
+        before: The videos that were there before.
+        clock: Tells the time and waits.
+        timeout: How long to wait for all of them.
+        poll: The seconds between two looks.
+        settle: How long a file must keep its size.
+
+    Returns:
+        The result; ``moved`` pairs each finished file with itself.
     """
     return _handle_new_recordings(
         watch_dir, before, _released, clock, timeout=timeout, poll=poll, settle=settle
@@ -137,6 +171,18 @@ def _handle_new_recordings(
     poll: float,
     settle: timedelta,
 ) -> MoveResult:
+    """Wait until each new recording keeps its size, then do something with it.
+
+    Args:
+        watch_dir: The folder where the recorder saves.
+        before: The videos that were there before.
+        handle: What to do with a finished file. It returns where the file is then, or None if it
+            has to be tried again.
+        clock: Tells the time and waits.
+        timeout: How long to wait for all of them.
+        poll: The seconds between two looks.
+        settle: How long a file must keep its size.
+    """
     result = MoveResult()
     deadline = clock.now() + timeout
     last_size: dict[Path, int] = {}

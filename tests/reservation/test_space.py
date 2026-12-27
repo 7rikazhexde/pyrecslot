@@ -1,5 +1,7 @@
-"""Warnings about a disk that is too small for the recording: the estimate itself, and reservations
-with a made-up amount of free space. They start at 21:00:00 and last 30 minutes.
+"""Tests for the warnings about a disk that is too small for the recording.
+
+They cover the estimate itself, and reservations with a made-up amount of free space, which start
+at 21:00:00 and last 30 minutes.
 """
 
 import shutil
@@ -31,6 +33,7 @@ def disk(monkeypatch: pytest.MonkeyPatch) -> Callable[[int | None], None]:
     """Sets the free space."""
 
     def set_free(count: int | None) -> None:
+        """Set the free space."""
         monkeypatch.setattr("recslot.reservation.space.free_space", lambda folder: count)
 
     return set_free
@@ -38,6 +41,7 @@ def disk(monkeypatch: pytest.MonkeyPatch) -> Callable[[int | None], None]:
 
 @pytest.fixture
 def direct(harness: Harness, tmp_path: Path) -> Direct:
+    """A runner that records itself."""
     folder = tmp_path / "videos"
     folder.mkdir()
     return Direct(harness, folder)
@@ -50,22 +54,27 @@ class Growing:
     """
 
     def __init__(self, harness: Harness, rate: int) -> None:
+        """Set the growth in bytes per second."""
         self.harness = harness
         self.rate = rate
 
     @property
     def size(self) -> int:
+        """The size at the time of the clock."""
         return round((self.harness.clock.now() - START).total_seconds() * self.rate)
 
     def stat(self) -> SimpleNamespace:
+        """The size, as the system would give it."""
         return SimpleNamespace(st_size=self.size)
 
 
 def record(direct: Direct, rate: int) -> None:
+    """Have the recording grow at ``rate`` bytes per second."""
     direct.recorder.writing = Growing(direct.harness, rate)  # type: ignore[assignment]
 
 
 def warnings(direct: Direct) -> list[Notification]:
+    """The warnings that were sent."""
     return [notice for notice in direct.notices.sent if notice.kind == "warn"]
 
 
@@ -105,6 +114,7 @@ def test_free_space(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     usage = shutil.disk_usage(tmp_path)
 
     def answer(path: Path) -> object:
+        """Keep the folder that was asked about."""
         asked.append(path)
         return usage
 
@@ -113,6 +123,7 @@ def test_free_space(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert asked == [tmp_path]
 
     def fail(path: Path) -> object:
+        """Stand in for a disk that does not answer."""
         raise OSError
 
     monkeypatch.setattr(space.shutil, "disk_usage", fail)
@@ -196,11 +207,15 @@ def test_nvidia_app(harness: Harness, tmp_path: Path, disk: Callable[[int | None
     file = Growing(harness, 12_000_000)
 
     class Watch:
+        """A watch over a recording that goes on."""
+
         @property
         def written(self) -> int:
+            """The size of the file."""
             return file.size
 
         def check(self) -> Watched:
+            """Say that the recording goes on."""
             return Watched.ONGOING
 
     runner = harness.runner(

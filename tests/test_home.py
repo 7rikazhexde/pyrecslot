@@ -1,4 +1,4 @@
-"""Showing the home folder as %USERPROFILE% in output."""
+"""Tests for showing the home folder as %USERPROFILE% in output."""
 
 import io
 import os

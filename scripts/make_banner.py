@@ -32,6 +32,8 @@ SUBTITLE = [
 
 @dataclass(frozen=True)
 class Theme:
+    """The colors of a banner."""
+
     name: str
     background_left: tuple[int, int, int]
     background_right: tuple[int, int, int]
@@ -68,10 +70,12 @@ LIGHT = Theme(
 
 
 def font(name: str, size: int) -> ImageFont.FreeTypeFont:
+    """A font at the size it is drawn at."""
     return ImageFont.truetype(str(FONTS / name), size * SUPERSAMPLE)
 
 
 def gradient(theme: Theme, size: tuple[int, int]) -> Image.Image:
+    """The background, from the left to the right color."""
     width, height = size
     row = Image.new("RGB", (width, 1))
     left, right = theme.background_left, theme.background_right
@@ -84,6 +88,7 @@ def gradient(theme: Theme, size: tuple[int, int]) -> Image.Image:
 
 
 def draw(theme: Theme) -> Image.Image:
+    """Draw the banner."""
     s = SUPERSAMPLE
     size = (WIDTH * s, HEIGHT * s)
     image = gradient(theme, size).convert("RGBA")
@@ -137,6 +142,7 @@ def draw(theme: Theme) -> Image.Image:
 
 
 def main() -> None:
+    """Draw and save both banners."""
     OUT.mkdir(parents=True, exist_ok=True)
     for theme in (DARK, LIGHT):
         path = OUT / f"banner-{theme.name}.png"

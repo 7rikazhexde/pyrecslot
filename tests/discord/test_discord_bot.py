@@ -1,5 +1,7 @@
-"""The Discord bot behind /status, against a made-up Discord: a fake gateway plays a list of
-messages per connection, and HTTP requests are recorded. The token and IDs are made up.
+"""Tests for the Discord bot behind /status, against a made-up Discord.
+
+A fake gateway plays a list of messages per connection, and HTTP requests are recorded. The token
+and IDs are made up.
 """
 
 import json
@@ -32,6 +34,7 @@ READY = {"op": 0, "s": 1, "t": "READY", "d": {"application": {"id": "42"}}}
 
 
 def interaction(user: str = OWNER, name: str = "status", direct: bool = False) -> dict[str, Any]:
+    """What Discord sends when a user types a command."""
     who = {"user": {"id": user}}
     return {
         "op": 0,
@@ -49,7 +52,10 @@ def interaction(user: str = OWNER, name: str = "status", direct: bool = False) -
 
 
 class Closed(Exception):
+    """The error for a closed connection."""
+
     def __init__(self, code: int | None = None) -> None:
+        """Set the code that Discord closed it with."""
         super().__init__(f"closed {code}")
         self.rcvd = SimpleNamespace(code=code) if code else None
 
@@ -58,23 +64,28 @@ class Gateway:
     """Connections that each play a list of messages; an exception in it is raised."""
 
     def __init__(self, *scripts: list[Any]) -> None:
+        """Set what each connection receives."""
         self.scripts = list(scripts)
         self.sent: list[dict[str, Any]] = []
         self.connections = 0
         self.now = 0.0
 
     def __call__(self) -> "Gateway":
+        """Open the next connection."""
         self.connections += 1
         self.script = self.scripts.pop(0)
         return self
 
     def __enter__(self) -> "Gateway":
+        """Use the connection."""
         return self
 
     def __exit__(self, *exc: object) -> None:
+        """Leave the connection; nothing has to be done."""
         pass
 
     def recv(self, timeout: float | None = None) -> str:
+        """The next message, or what the script has happen instead."""
         item = self.script.pop(0)
         if item == "silence":
             self.now += timeout or 0.0
@@ -87,9 +98,11 @@ class Gateway:
         return json.dumps(item)
 
     def send(self, message: str) -> None:
+        """Keep the message."""
         self.sent.append(json.loads(message))
 
     def close(self) -> None:
+        """Do nothing."""
         pass
 
 
@@ -104,6 +117,7 @@ class Bot:
         ),
         status: int = 204,
     ) -> None:
+        """Set up the bot with what it receives and answers."""
         self.gateway = Gateway(*scripts)
         self.requests: list[tuple[str, str, dict[str, Any], Mapping[str, str]]] = []
         self.events: list[tuple[str, str]] = []
@@ -122,15 +136,18 @@ class Bot:
     def request(
         self, method: str, url: str, body: bytes, headers: Mapping[str, str], timeout: float
     ) -> tuple[int, bytes]:
+        """Keep the request and answer it."""
         self.requests.append((method, url, json.loads(body), headers))
         return self.status, b'{"message": "no"}'
 
     def wait(self, seconds: float) -> None:
+        """Note the wait; the bot ends when no connection is left."""
         self.waits.append(seconds)
         if not self.gateway.scripts:
             self.bot.close()
 
     def run(self) -> "Bot":
+        """Run the bot to its end, with all its answers."""
         self.bot.run()
         for thread in threading.enumerate():
             if thread.name == "recslot-bot-answer":
@@ -138,6 +155,7 @@ class Bot:
         return self
 
     def warnings(self) -> list[str]:
+        """The warnings among the events."""
         return [message for message, level in self.events if level == "warn"]
 
 
@@ -145,6 +163,8 @@ END = Closed()
 
 
 class TestAnswer:
+    """Answering ``/status``."""
+
     @pytest.mark.parametrize("direct", [False, True])
     def test_the_owner_gets_the_report(self, direct: bool) -> None:
         """Checks: /status from the owner, in a server and in a direct message.
@@ -177,6 +197,7 @@ class TestAnswer:
         bot = Bot([HELLO, interaction(), END])
 
         def report() -> Report:
+            """Note that the report came after the first request."""
             order.append(f"report after {len(bot.requests)} request")
             return Report("start", "x")
 
@@ -191,6 +212,7 @@ class TestAnswer:
         """
 
         def report() -> Report:
+            """Stand in for a report that must not be made."""
             raise AssertionError("must not look")
 
         bot = Bot([HELLO, interaction(user="999999999999999999"), END], report=report).run()
@@ -221,6 +243,7 @@ class TestAnswer:
         """
 
         def report() -> Report:
+            """Stand in for a report that fails."""
             raise OSError("disk gone")
 
         bot = Bot([HELLO, interaction(), END], report=report).run()
@@ -238,6 +261,8 @@ class TestAnswer:
 
 
 class TestConnection:
+    """Connecting, and connecting again."""
+
     def test_login_asks_for_no_events(self) -> None:
         """Checks: the login message.
         Expected: it sends the token and asks for no events (intents 0).
@@ -256,6 +281,7 @@ class TestConnection:
         wait = bot.wait
 
         def joined(seconds: float) -> None:
+            """Wait for the answers before the next connection."""
             for thread in threading.enumerate():
                 if thread.name == "recslot-bot-answer":
                     thread.join(60)
@@ -381,6 +407,7 @@ class TestRealSocket:
         logins: list[dict[str, Any]] = []
 
         def discord(socket: Any) -> None:
+            """Stand in for Discord: drop the first login, refuse the second."""
             socket.send(json.dumps(HELLO))
             logins.append(json.loads(socket.recv()))
             if len(logins) == 1:
@@ -400,6 +427,7 @@ class TestRealSocket:
             send = bot.request
 
             def request(*args: Any) -> tuple[int, bytes]:
+                """Note that the answer was sent."""
                 if args[0] == "PATCH":
                     answered.set()
                 return send(*args)
@@ -413,6 +441,8 @@ class TestRealSocket:
 
 
 class TestSettings:
+    """The settings of the bot."""
+
     def test_off_without_a_token(self) -> None:
         """Checks: no token and no user.
         Expected: no bot.

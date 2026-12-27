@@ -20,9 +20,19 @@ START_TIMEOUT = 3.0
 
 
 class PulseCapture:
-    """Hands the sound of the PC to ``on_sound``. Made to stand in for LoopbackCapture."""
+    """Hands the sound of the PC to a function.
+
+    It is made to stand in for LoopbackCapture.
+    """
 
     def __init__(self, ffmpeg: str, on_sound: OnSound, source: str = SOURCE) -> None:
+        """Set up the capture. It begins with ``start``.
+
+        Args:
+            ffmpeg: Where ffmpeg is.
+            on_sound: Gets the time of each piece and its samples.
+            source: The name of the source at the sound server.
+        """
         self._command = [
             ffmpeg,
             *("-hide_banner", "-loglevel", "error", "-nostdin"),
@@ -36,7 +46,11 @@ class PulseCapture:
         self._first = threading.Event()
 
     def start(self) -> None:
-        """Start the capture; raises LoopbackError if there is no sound to take."""
+        """Start the capture.
+
+        Raises:
+            LoopbackError: There is no sound to take.
+        """
         self._process = subprocess.Popen(
             tied(self._command),
             stdin=subprocess.DEVNULL,
@@ -56,6 +70,7 @@ class PulseCapture:
             raise LoopbackError(lines[-1] if lines else "ffmpeg ended")
 
     def stop(self) -> None:
+        """End the capture."""
         process = self._process
         if process is None:
             return
@@ -69,6 +84,7 @@ class PulseCapture:
                 stream.close()
 
     def _read(self, process: "subprocess.Popen[bytes]") -> None:
+        """Hand on the sound in whole samples, with the time it began."""
         assert process.stdout is not None
         source = process.stdout.fileno()
         rest = b""

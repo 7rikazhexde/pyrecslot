@@ -1,5 +1,6 @@
-"""Tests for ``recslot show``, which opens the folder of the last finished video, and for what is
-remembered as that video.
+"""Tests for ``recslot show``, which opens the folder of the last finished video.
+
+They also cover what is remembered as that video.
 """
 
 from pathlib import Path
@@ -75,7 +76,10 @@ def test_resize_and_show(tmp_path: Path, opened: list[Any]) -> None:
     """
 
     class Cropper:
+        """Makes empty outputs; every video but a.mp4 fails."""
+
         def run(self, job: Any, method: str) -> bool:
+            """Make the output of a job."""
             job.output.parent.mkdir(exist_ok=True)
             job.output.touch()
             return job.source.name == "a.mp4"

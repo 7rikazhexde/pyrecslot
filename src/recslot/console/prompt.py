@@ -8,6 +8,8 @@ from typing import Protocol, TextIO
 
 
 class Answer(Enum):
+    """The answer to a yes/no question."""
+
     YES = "yes"
     NO = "no"
     TIMEOUT = "timeout"
@@ -15,17 +17,29 @@ class Answer(Enum):
 
 
 class Prompter(Protocol):
-    @property
-    def interactive(self) -> bool: ...
+    """Asks yes/no questions."""
 
-    def confirm(self, message: str, timeout: float, should_abort: Callable[[], bool]) -> Answer: ...
+    @property
+    def interactive(self) -> bool:
+        """Whether there is somebody who could answer."""
+        ...
+
+    def confirm(self, message: str, timeout: float, should_abort: Callable[[], bool]) -> Answer:
+        """Ask, and wait for the answer.
+
+        Args:
+            message: The question.
+            timeout: How many seconds to wait.
+            should_abort: Tells whether to give up earlier.
+        """
+        ...
 
 
 def _is_windows_console(fd: int) -> bool:
-    """Return True only for a real console input handle.
+    """Whether ``fd`` is a real console input handle.
 
-    isatty() is also true for the NUL device (e.g. ``< NUL``), which must count
-    as non-interactive; GetConsoleMode succeeds only on console handles.
+    isatty() is also true for the NUL device (e.g. ``< NUL``), which must count as
+    non-interactive; GetConsoleMode succeeds only on console handles.
     """
     import ctypes
     import msvcrt
@@ -39,18 +53,23 @@ def _is_windows_console(fd: int) -> bool:
 
 
 def interpret(answer: str) -> Answer:
+    """YES for "y" or "yes", in any letter case; NO for everything else."""
     return Answer.YES if answer.strip().lower() in {"y", "yes"} else Answer.NO
 
 
 class ConsolePrompter:
+    """Asks in the terminal."""
+
     POLL_INTERVAL = 0.1
 
     def __init__(self, stdin: TextIO | None = None, stream: TextIO | None = None) -> None:
+        """Use the given streams, or stdin and stdout."""
         self._stdin = stdin if stdin is not None else sys.stdin
         self._stream = stream if stream is not None else sys.stdout
 
     @property
     def interactive(self) -> bool:
+        """Whether the input is a terminal, so that somebody could answer."""
         try:
             if not self._stdin.isatty():
                 return False
@@ -61,6 +80,13 @@ class ConsolePrompter:
             return False
 
     def confirm(self, message: str, timeout: float, should_abort: Callable[[], bool]) -> Answer:
+        """Ask in the terminal, and wait for a line.
+
+        Args:
+            message: The question.
+            timeout: How many seconds to wait.
+            should_abort: Tells whether to give up earlier.
+        """
         self._stream.write(message)
         self._stream.flush()
         if sys.platform == "win32":
@@ -74,6 +100,7 @@ class ConsolePrompter:
         return interpret(result)
 
     def _read_windows(self, timeout: float, should_abort: Callable[[], bool]) -> str | Answer:
+        """Read a line on Windows; TIMEOUT or ABORTED if none came."""
         import msvcrt
 
         # Discard keys typed while waiting for the start time, so that a stray
@@ -109,6 +136,7 @@ class ConsolePrompter:
             time.sleep(self.POLL_INTERVAL)
 
     def _read_posix(self, timeout: float, should_abort: Callable[[], bool]) -> str | Answer:
+        """Read a line on macOS or Linux; TIMEOUT or ABORTED if none came."""
         import select
 
         deadline = time.monotonic() + timeout

@@ -1,6 +1,7 @@
-"""The reservation itself (Runner) with the Harness from conftest: a fake clock, key sender,
-detector and prompter. A 30 minute reservation starts at 21:00:00, a minute after the clock's
-start.
+"""Tests for the reservation itself (Runner) with the Harness from conftest.
+
+The Harness has a fake clock, key sender, detector and prompter. A 30 minute reservation starts
+at 21:00:00, a minute after the clock's start.
 """
 
 from collections.abc import Callable
@@ -25,10 +26,13 @@ WATCH = Path("C:/videos")
 
 
 def schedule(duration: timedelta = timedelta(minutes=30)) -> Schedule:
+    """A reservation of ``duration``."""
     return Schedule(start_at=START, duration=duration)
 
 
 class TestNormalFlow:
+    """A run without anything special."""
+
     def test_sends_start_then_stop_at_scheduled_times(self, harness: Harness) -> None:
         """Checks: a normal 30 minute reservation.
         Expected: completed, with the start key at 21:00:00 and the stop key at 21:30:00, both
@@ -58,6 +62,7 @@ class TestNormalFlow:
         listed_at: list[datetime] = []
 
         def slow_listing(directory: Path) -> set[Path]:
+            """Take half a second to list the folder."""
             harness.clock.sleep(0.5)
             listed_at.append(harness.clock.now())
             return set()
@@ -87,6 +92,7 @@ class TestNormalFlow:
         original = harness.clock.sleep
 
         def recording_sleep(seconds: float) -> None:
+            """Keep the length of each wait."""
             sleeps.append(seconds)
             original(seconds)
 
@@ -119,6 +125,7 @@ class TestNormalFlow:
         """
 
         def broken_send(hotkey: object) -> None:
+            """Fail to send."""
             raise OSError("SendInput failed")
 
         harness.sender.send = broken_send  # type: ignore[method-assign]
@@ -143,10 +150,14 @@ class TestNormalFlow:
         events: list[str] = []
 
         class KeepAwake:
+            """Notes when the PC is kept awake."""
+
             def __enter__(self) -> None:
+                """Note the beginning."""
                 events.append("enter")
 
             def __exit__(self, *args: object) -> None:
+                """Note the end."""
                 events.append("exit")
 
         runner = harness.runner(schedule())
@@ -156,6 +167,8 @@ class TestNormalFlow:
 
 
 class TestInterrupt:
+    """Ctrl+C during a run."""
+
     def test_ctrl_c_before_start_sends_nothing(self, harness: Harness) -> None:
         """Checks: Ctrl+C 10 seconds before the start.
         Expected: interrupted, no key sent, and the state removed.
@@ -181,6 +194,8 @@ class TestInterrupt:
 
 
 class TestStopRequest:
+    """A request to stop."""
+
     def test_while_waiting_cancels_without_keys(self, harness: Harness) -> None:
         """Checks: a stop request 20 seconds before the start.
         Expected: cancelled with no key, a CANCEL line, and no state or request left.
@@ -211,6 +226,8 @@ class TestStopRequest:
 
 
 class TestMultipleInstances:
+    """A second run while one is active."""
+
     def test_rejects_when_live_run_exists(self, harness: Harness) -> None:
         """Checks: a run while another live run is waiting.
         Expected: AlreadyRunningError naming the other PID; no key, and the other run's state is
@@ -259,6 +276,8 @@ class TestMultipleInstances:
 
 
 class TestRecordingDetection:
+    """Looking for a recording that is already running."""
+
     def test_unknown_without_watch_dir_reported_once(self, harness: Harness) -> None:
         """Checks: a run with no recording folder.
         Expected: "recording folder unknown" is logged once, and nobody is asked.
@@ -305,7 +324,10 @@ class TestRecordingDetection:
 
 
 class TestConfirmation:
+    """The question whether to start all the same."""
+
     def _run_likely(self, harness: Harness, **kwargs: object) -> Outcome:
+        """Run while something may be recording."""
         harness.detector.results = [Detection.NOT_DETECTED, Detection.RECORDING_LIKELY]
         return harness.runner(schedule(), watch_dir=WATCH, **kwargs).run()  # type: ignore[arg-type]
 
@@ -394,6 +416,7 @@ class TestConfirmation:
         original = harness.detector.__call__
 
         def detector(watch_dir: Path | None) -> Detection:
+            """Note the time of each check."""
             check_times.append(harness.clock.now())
             return original(watch_dir)
 
@@ -404,12 +427,16 @@ class TestConfirmation:
 
 
 class TestEndPassedBeforeStart:
+    """An answer that comes after the end of the reservation."""
+
     def _run(self, harness: Harness, answer_after: float, margin: float = 0) -> Outcome:
+        """Run with a user who takes ``answer_after`` seconds."""
         harness.detector.results = [Detection.RECORDING_LIKELY]
         now = harness.clock.now()
         confirm = harness.prompter.confirm
 
         def slow_confirm(*args: object) -> Answer:
+            """Take some time to answer."""
             harness.clock.sleep(answer_after)
             return confirm(*args)  # type: ignore[arg-type]
 
@@ -444,10 +471,12 @@ class TestEndPassedBeforeStart:
 
 
 def _raise_keyboard_interrupt() -> None:
+    """Press Ctrl+C."""
     raise KeyboardInterrupt
 
 
 def _state(pid: int, status: Status = Status.WAITING) -> RunState:
+    """The state of a run."""
     return RunState(
         pid=pid,
         status=status,
@@ -461,6 +490,8 @@ def _state(pid: int, status: Status = Status.WAITING) -> RunState:
 
 
 class TestMargin:
+    """The time that is recorded before and after."""
+
     MARGIN = timedelta(seconds=2)
 
     def test_keys_are_sent_with_margin(self, harness: Harness) -> None:
@@ -498,6 +529,7 @@ class TestMargin:
         check_times = []
 
         def detector(watch_dir: Path | None) -> Detection:
+            """Note the time of each check and find nothing."""
             check_times.append(harness.clock.now())
             return Detection.NOT_DETECTED
 
@@ -516,7 +548,10 @@ class TestSlowDetection:
     def _slow_detector(
         self, harness: Harness, seconds: float
     ) -> Callable[[Path | None], Detection]:
+        """A check that takes ``seconds``."""
+
         def detector(watch_dir: Path | None) -> Detection:
+            """Take some time and find nothing."""
             harness.clock.current += timedelta(seconds=seconds)
             return Detection.NOT_DETECTED
 
@@ -545,6 +580,8 @@ class TestSlowDetection:
 
 
 class TestAfterStop:
+    """What happens to the recording after the stop."""
+
     def test_warns_when_recording_continues_after_stop(self, harness: Harness) -> None:
         """Checks: a file that still grows after the stop key.
         Expected: a warning that the recorder may be out of sync.
@@ -579,6 +616,7 @@ class TestAfterStop:
         original_send = harness.sender.send
 
         def recorder(hotkey: Hotkey) -> None:
+            """Keep the hotkey, and create the recording at the first one."""
             # Simulate the recorder: the start key creates the file.
             original_send(hotkey)
             if len(harness.sender.sent) == 1:
@@ -609,6 +647,7 @@ class TestAfterStop:
         original_send = harness.sender.send
 
         def recorder(hotkey: Hotkey) -> None:
+            """Keep the hotkey, and create the recording at the first one."""
             original_send(hotkey)
             if len(harness.sender.sent) == 1:
                 recording.write_bytes(b"video")
@@ -647,12 +686,14 @@ class BlockingSender:
     """Sends like the harness sender, but refuses the hotkey numbered ``block_at``."""
 
     def __init__(self, harness: Harness, block_at: int, *, key_reached: bool = False) -> None:
+        """Set which of the hotkeys is refused."""
         self.harness = harness
         self.block_at = block_at
         self.key_reached = key_reached
         self.calls = 0
 
     def __call__(self, hotkey: Hotkey) -> None:
+        """Refuse the hotkey if it is its turn, else keep it."""
         index = self.calls
         self.calls += 1
         if index == self.block_at:
@@ -663,17 +704,24 @@ class BlockingSender:
 
 
 class RecordingNotifier:
+    """Keeps the notifications instead of sending them."""
+
     def __init__(self) -> None:
+        """Set up without a notification sent."""
         self.sent: list[Notification] = []
 
     def send(self, notification: Notification) -> None:
+        """Keep the notification."""
         self.sent.append(notification)
 
     def close(self, timeout: float) -> None:
+        """Do nothing."""
         pass
 
 
 class TestBlockedHotkey:
+    """A hotkey that Windows does not let through."""
+
     def test_blocked_start_cancels_and_records_nothing(self, harness: Harness) -> None:
         """Checks: a start key refused because Taskmgr.exe is in front.
         Expected: failed (exit code 1), no stop key, log lines that nothing was recorded, no state,
@@ -752,6 +800,7 @@ class TestBlockedHotkey:
         harness.sender.send = sender  # type: ignore[method-assign]
 
         def interrupt() -> None:
+            """Press Ctrl+C."""
             raise KeyboardInterrupt
 
         harness.clock.at(START + timedelta(minutes=5), interrupt)

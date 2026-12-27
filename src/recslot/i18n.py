@@ -31,11 +31,24 @@ _current = DEFAULT_LANGUAGE
 
 
 class LanguageError(ValueError):
+    """The language is not one that recslot has."""
+
     pass
 
 
 def check_language(value: str, source: str = "language") -> str:
-    """``value`` as a supported language code; raises LanguageError."""
+    """Check a language code.
+
+    Args:
+        value: The code, such as "ja".
+        source: What an error message names as the place of the mistake.
+
+    Returns:
+        ``value`` as a supported language code.
+
+    Raises:
+        LanguageError: recslot does not have the language.
+    """
     code = value.strip().lower()
     if code not in LANGUAGES:
         raise LanguageError(f"{source} must be one of {', '.join(LANGUAGES)}, got {value!r}")
@@ -43,6 +56,7 @@ def check_language(value: str, source: str = "language") -> str:
 
 
 def _flatten(table: Mapping[str, object], prefix: str = "") -> dict[str, str]:
+    """The messages of nested tables, with dotted keys that start with ``prefix``."""
     flat: dict[str, str] = {}
     for key, value in table.items():
         name = f"{prefix}{key}"
@@ -61,19 +75,21 @@ def catalog(language: str) -> dict[str, str]:
 
 
 def set_language(language: str) -> None:
+    """Use ``language`` for all messages from now on."""
     global _current
     _current = check_language(language)
 
 
 def current_language() -> str:
+    """The language of the messages."""
     return _current
 
 
 def t(key: str, /, **values: object) -> str:
     """The message ``key`` in the current language, with ``values`` filled in.
 
-    A key missing in the current language falls back to English; a key missing
-    everywhere is returned as it is, so a forgotten message never crashes.
+    A key missing in the current language falls back to English; a key missing everywhere is
+    returned as it is, so a forgotten message never crashes.
     """
     from recslot import config  # it imports this module
 
@@ -97,9 +113,12 @@ def _mac_languages() -> list[str]:
 
 
 def system_language() -> str:
-    """``ja`` if Windows, macOS (or the locale) is set to Japanese, otherwise ``en``.
+    """The language of the system, as far as recslot has it.
 
-    On a Mac: the first of its preferred languages that recslot has, like other programs.
+    On a Mac it is the first of its preferred languages that recslot has, like in other programs.
+
+    Returns:
+        ``ja`` if Windows, macOS (or the locale) is set to Japanese, otherwise ``en``.
     """
     if sys.platform == "win32":
         try:
@@ -124,7 +143,17 @@ def choose_language(
     config_language: str | None,
     system: str | None = None,
 ) -> str:
-    """The language to use, by priority; raises LanguageError for a bad value."""
+    """The language to use, by priority.
+
+    Args:
+        command_line: The value of ``--lang``, which comes first.
+        environ: The environment variables, for ``RECSLOT_LANG``.
+        config_language: The value in the config file.
+        system: The language of the system, which comes last; None to ask for it.
+
+    Raises:
+        LanguageError: A value names a language that recslot does not have.
+    """
     if command_line:
         return check_language(command_line, "--lang")
     if environ.get(ENV_LANGUAGE, "").strip():

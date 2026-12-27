@@ -1,5 +1,6 @@
-"""Choosing the window to record by words or by its number in a list, on Windows and on a Mac. The
-windows are made up, and nothing is recorded.
+"""Tests for choosing the window to record by words or by its number in a list.
+
+They run for Windows and for a Mac. The windows are made up, and nothing is recorded.
 """
 
 import io
@@ -32,6 +33,7 @@ RUN = ("run", "--now", "--duration", "10s")
 
 @pytest.fixture(autouse=True)
 def english() -> Iterator[None]:
+    """Show English texts during a test."""
     before = current_language()
     set_language("en")
     yield
@@ -39,9 +41,11 @@ def english() -> Iterator[None]:
 
 
 def answers(*given: str) -> Callable[[str], str]:
+    """Answer the questions in turn, then as if the input had ended."""
     left = list(given)
 
     def ask(prompt: str) -> str:
+        """The next answer."""
         if not left:
             raise EOFError
         return left.pop(0)
@@ -52,6 +56,7 @@ def answers(*given: str) -> Callable[[str], str]:
 def pick(
     window: str, *windows: Window, given: tuple[str, ...] = (), interactive: bool = True
 ) -> tuple[bool, Namespace, str]:
+    """Choose a window, and return whether one was chosen, the arguments and the output."""
     out, found = io.StringIO(), (list(windows), frozenset({TERMINAL.pid}))
     args = Namespace(window=window, window_target=None, dry_run=False)
     chosen = choose_window(
@@ -61,6 +66,8 @@ def pick(
 
 
 class TestMatching:
+    """Finding windows by words."""
+
     def test_words(self) -> None:
         """Checks: a part of the title in another case, no words, and the title of the terminal.
         Expected: the windows with it, those on the screen first and without the terminal; all
@@ -73,6 +80,8 @@ class TestMatching:
 
 
 class TestRenew:
+    """Bringing an open list up to date."""
+
     def test_places_stay(self) -> None:
         """Checks: a list for "demo": one window shows another tab now, one is closed, and two are
             new, of which one has the word.
@@ -85,6 +94,8 @@ class TestRenew:
 
 
 class TestTable:
+    """The lines of the list."""
+
     def test_columns_and_control_characters(self) -> None:
         """Checks: a Japanese name, a long title, and a title with an escape sequence.
         Expected: the columns line up in a terminal, where Japanese takes two places; the title
@@ -106,6 +117,8 @@ class TestTable:
 
 
 class TestChoose:
+    """Choosing one window."""
+
     def test_one_match_asks_nothing(self) -> None:
         """Checks: words that one window has.
         Expected: that window, remembered by its handle and the words; no list.
@@ -180,7 +193,10 @@ class TestChoose:
 
 
 class TestWhenItStarts:
+    """Finding the chosen window when the recording starts."""
+
     def start(self, folder: Path, target: WindowTarget, *windows: Window) -> Window:
+        """The window that is recorded for ``target``."""
         recorder, screen = make(folder, CaptureOptions(target))
         screen.open_windows = list(windows)
         recorder.check()
@@ -212,6 +228,8 @@ class TestWhenItStarts:
 
 
 class TestCommands:
+    """The commands that list and record windows."""
+
     def test_the_option(self) -> None:
         """Checks: --window alone, before another option, and with a title.
         Expected: no title, no title, the title.
@@ -239,6 +257,7 @@ class TestCommands:
         """
 
         def refuse(*_: object, **__: object) -> None:
+            """Fail if a reservation is made."""
             raise AssertionError("a reservation was made")
 
         monkeypatch.setattr(cli, "choose_window", lambda args, stdout: False)

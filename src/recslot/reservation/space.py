@@ -14,7 +14,11 @@ RESERVE = 1024**3
 
 
 def free_space(folder: Path) -> int | None:
-    """Bytes free where ``folder`` is or will be made; None if that cannot be told."""
+    """The free space where ``folder`` is or will be made.
+
+    Returns:
+        The number of bytes, or None if that cannot be told.
+    """
     for place in (folder, *folder.parents):
         if place.is_dir():
             try:
@@ -34,10 +38,14 @@ def rate_of(written: int, elapsed: timedelta) -> float:
 def space_needed(
     left: timedelta, *, joined: bool, rate: float = TYPICAL_RATE, written: int = 0
 ) -> int:
-    """Bytes that must be free to record for ``left`` more.
+    """The bytes that must be free to go on recording.
 
-    ``joined``: the recording is copied into a new file at the end, so for a moment all of it is
-    there twice, ``written`` included.
+    Args:
+        left: How long the recording still goes on.
+        joined: Whether the recording is copied into a new file at the end, so that for a moment
+            all of it is there twice.
+        rate: The bytes a second it takes.
+        written: The bytes recorded so far, which are copied too if ``joined``.
     """
     growth = round(rate * max(0.0, left.total_seconds()))
     return growth + (written + growth if joined else 0) + RESERVE

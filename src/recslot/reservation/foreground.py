@@ -18,12 +18,14 @@ TOKEN_INTEGRITY_LEVEL = 25  # TOKEN_INFORMATION_CLASS.TokenIntegrityLevel
 
 
 def make_foreground_blocker() -> Callable[[], str | None]:
-    """A check that returns the executable name of the foreground window's
-    program when it runs at a higher integrity level than recslot, else None.
+    """Make the check that runs before a hotkey is sent.
 
-    It also returns None when that cannot be found out (not Windows, no
-    foreground window, or a process recslot may not inspect): the send is then
-    tried, and a refusal still surfaces as an error from ``SendInput``.
+    Returns:
+        A function that returns the executable name of the program in the foreground when it runs
+        at a higher integrity level than recslot, else None. It also returns None when that
+        cannot be found out (not Windows, no foreground window, or a process recslot may not
+        inspect): the send is then tried, and a refusal still surfaces as an error from
+        ``SendInput``.
     """
     if sys.platform != "win32":
         return lambda: None
@@ -40,6 +42,7 @@ def make_foreground_blocker() -> Callable[[], str | None]:
     own = _integrity_level(kernel32.GetCurrentProcess())
 
     def blocker() -> str | None:
+        """The program in front that Windows protects from recslot's keys, or None."""
         if own is None:
             return None
         window = user32.GetForegroundWindow()
@@ -64,8 +67,11 @@ def make_foreground_blocker() -> Callable[[], str | None]:
 
 
 def _integrity_level(process: int) -> int | None:
-    """The mandatory integrity level RID of ``process`` (0x2000 medium,
-    0x3000 high), or None if it cannot be read."""
+    """The mandatory integrity level RID of ``process``.
+
+    Returns:
+        The level, such as 0x2000 (medium) or 0x3000 (high), or None if it cannot be read.
+    """
     from ctypes import wintypes
 
     advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)

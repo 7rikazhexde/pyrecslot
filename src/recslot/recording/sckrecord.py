@@ -38,7 +38,14 @@ ASK_AGAIN = 3.0  # seconds
 
 @dataclass(frozen=True)
 class Picture:
-    """Four bytes for each dot: blue, green, red and one that is not looked at."""
+    """A picture of what would be recorded.
+
+    Attributes:
+        width: The width in dots.
+        height: The height in dots.
+        row_bytes: The bytes of one row.
+        data: Four bytes for each dot: blue, green, red and one that is not looked at.
+    """
 
     width: int
     height: int
@@ -46,7 +53,10 @@ class Picture:
     data: bytes
 
     def is_black(self, region: CropRect | None = None) -> bool:
-        """Whether ``region``, or all of it, is black. The very edge is not looked at."""
+        """Whether ``region``, or all of it, is black.
+
+        The very edge is not looked at.
+        """
         left, top, right, bottom = self._area(region)
         view = memoryview(self.data)
         for y in range(top + BLACK_EDGE, bottom - BLACK_EDGE):
@@ -76,29 +86,73 @@ class Picture:
 class Stream(Protocol):
     """A recording that macOS makes."""
 
-    def start(self) -> None: ...
-    def ended(self) -> bool: ...  # by macOS
-    def problem(self) -> str | None: ...  # why, if that is a failure
-    def stop(self) -> bool: ...  # whether the file is complete
+    def start(self) -> None:
+        """Begin to record."""
+        ...
+
+    def ended(self) -> bool:
+        """Whether macOS ended it."""
+        ...  # by macOS
+
+    def problem(self) -> str | None:
+        """Why macOS ended it, if that is a failure."""
+        ...  # why, if that is a failure
+
+    def stop(self) -> bool:
+        """End the recording; whether the file is complete."""
+        ...  # whether the file is complete
 
 
 class Muting(Protocol):
-    """The speakers: silent from ``start`` to ``stop``. Both say whether it worked."""
+    """The speakers: silent from ``start`` to ``stop``."""
 
-    def start(self) -> bool: ...
-    def stop(self) -> bool: ...
+    def start(self) -> bool:
+        """Silence them; whether that worked."""
+        ...
+
+    def stop(self) -> bool:
+        """Put the sound back; whether that worked."""
+        ...
 
 
 class Screen(Protocol):
-    def version(self) -> int: ...
-    def allowed(self) -> bool: ...
-    def ask(self) -> None: ...
-    def displays(self) -> list[Display]: ...
-    def windows(self) -> list[Window]: ...
-    def launchers(self) -> frozenset[int]: ...  # the programs that started recslot
-    def hidden(self, handle: int) -> bool: ...
-    def picture(self, source: Window | Display) -> Picture: ...
-    def open(self, source: Window | Display, path: Path, sound: bool) -> Stream: ...
+    """What can be recorded on a Mac."""
+
+    def version(self) -> int:
+        """The main version of macOS."""
+        ...
+
+    def allowed(self) -> bool:
+        """Whether recslot has the permission to record the screen."""
+        ...
+
+    def ask(self) -> None:
+        """Make macOS ask the user for the permission."""
+        ...
+
+    def displays(self) -> list[Display]:
+        """The displays."""
+        ...
+
+    def windows(self) -> list[Window]:
+        """The windows of all programs."""
+        ...
+
+    def launchers(self) -> frozenset[int]:
+        """The programs that started recslot."""
+        ...  # the programs that started recslot
+
+    def hidden(self, handle: int) -> bool:
+        """Whether a window is open but not on the screen."""
+        ...
+
+    def picture(self, source: Window | Display) -> Picture:
+        """What a recording would show now."""
+        ...
+
+    def open(self, source: Window | Display, path: Path, sound: bool) -> Stream:
+        """Prepare a recording of ``source`` into ``path``."""
+        ...
 
 
 def ask_again(
@@ -107,10 +161,19 @@ def ask_again(
     timeout: float,
     every: float = ASK_AGAIN,
 ) -> bool:
-    """Ask macOS, and again when no answer comes; whether one came.
+    """Ask macOS, and again when no answer comes.
 
-    Seen on macOS 27: with several programs of Python using ScreenCaptureKit, some of its
-    answers never arrive. It answers within a tenth of a second otherwise.
+    Seen on macOS 27: with several programs of Python using ScreenCaptureKit, some of its answers
+    never arrive. It answers within a tenth of a second otherwise.
+
+    Args:
+        request: Asks the question.
+        answered: Waits for some seconds and tells whether the answer is there.
+        timeout: The seconds to wait in all.
+        every: The seconds after which to ask again.
+
+    Returns:
+        Whether an answer came.
     """
     for _ in range(max(1, round(timeout / every))):
         request()
@@ -120,7 +183,11 @@ def ask_again(
 
 
 def check_allowed(screen: Screen) -> None:
-    """Whether recslot may look at the screen and record it; raises CaptureError."""
+    """Check that recslot may look at the screen and record it.
+
+    Raises:
+        CaptureError: It may not, or macOS is too old.
+    """
     if screen.version() < OLDEST_MACOS:
         raise CaptureError("old_macos", version=OLDEST_MACOS)
     if not screen.allowed():
@@ -129,6 +196,7 @@ def check_allowed(screen: Screen) -> None:
 
 
 def mac_screen() -> Screen:
+    """The screen of this Mac, with a helper for ScreenCaptureKit."""
     from recslot.recording.sck import MacScreen
     from recslot.recording.sckhelper import HelperScreen
 
@@ -136,7 +204,18 @@ def mac_screen() -> Screen:
 
 
 class ScreenCaptureKitRecorder:
-    """One recording. ``prepare`` first, then ``check``, ``start`` and ``stop``."""
+    """One recording. ``prepare`` first, then ``check``, ``start`` and ``stop``.
+
+    Attributes:
+        options: What is recorded.
+        folder: Where the file is made.
+        path: The finished recording.
+        sound_problem: Always None: macOS records both or nothing.
+        unchecked: Why nobody looked at the picture, or None.
+        chosen: The program and size, without the title, which may be private.
+        speaker_problem: What went wrong with the speakers, for the log.
+        black_part: The percent of the picture, once a part of it is black.
+    """
 
     name = "screencapturekit"
 
@@ -149,6 +228,15 @@ class ScreenCaptureKitRecorder:
         sleep: Callable[[float], None] = time.sleep,
         mute: Callable[[], Muting] = Mute,
     ) -> None:
+        """Set up a recording.
+
+        Args:
+            options: What to record.
+            folder: Where the file is made.
+            screen: Opens the screen of this Mac.
+            sleep: Waits between two pictures.
+            mute: Makes what silences the speakers.
+        """
         self.options = options
         self.folder = folder
         self.path: Path | None = None  # the finished recording
@@ -168,14 +256,17 @@ class ScreenCaptureKitRecorder:
 
     @property
     def source(self) -> str:
+        """What is recorded: "window" or "display"."""
         return "display" if self.options.window is None else "window"
 
     @property
     def sound(self) -> bool:
+        """Whether the sound is recorded."""
         return self.options.sound
 
     @property
     def _screen(self) -> Screen:
+        """The screen of this Mac, opened when it is needed first."""
         if self._opened is None:
             self._opened = self._make_screen()
         return self._opened
@@ -183,7 +274,11 @@ class ScreenCaptureKitRecorder:
     # ---------------------------------------------------------------- before
 
     def prepare(self) -> None:
-        """Whether this Mac can record at all; raises CaptureError."""
+        """Check that this Mac can record at all.
+
+        Raises:
+            CaptureError: It cannot.
+        """
         check_allowed(self._screen)
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
@@ -191,10 +286,13 @@ class ScreenCaptureKitRecorder:
             raise CaptureError("no_folder", folder=self.folder) from exc
 
     def check(self) -> None:
-        """Look at the picture without saving it; raises CaptureError if it cannot be recorded.
+        """Look at the picture without saving it.
 
         Another program that has used ScreenCaptureKit and is still open, even an idle one, can
         keep macOS from answering. A recording works all the same, so it is not given up.
+
+        Raises:
+            CaptureError: It cannot be recorded.
         """
         self.unchecked = None
         source = self._source()
@@ -220,6 +318,10 @@ class ScreenCaptureKitRecorder:
         """Set ``black_part`` if the same part is black in several pictures.
 
         Only before the recording: asking the helper for pictures meanwhile could disturb it.
+
+        Args:
+            source: What will be recorded.
+            picture: The first of the pictures.
         """
         black = picture.black_cells(self.options.region)
         share = blackpart.black_share(black)
@@ -236,6 +338,11 @@ class ScreenCaptureKitRecorder:
         self.black_part = share
 
     def _source(self) -> Window | Display:
+        """Find the window or the display as it is now.
+
+        Raises:
+            CaptureError: It is not there.
+        """
         target = self.options.window
         if target is not None:
             window = find(target, self._screen.windows(), self._screen.launchers)
@@ -253,7 +360,14 @@ class ScreenCaptureKitRecorder:
     # ------------------------------------------------------------- recording
 
     def start(self, now: datetime) -> None:
-        """Begin to record; returns once macOS records. Raises CaptureError."""
+        """Begin to record; returns once macOS records.
+
+        Args:
+            now: The time that the name of the file gets.
+
+        Raises:
+            CaptureError: macOS does not record.
+        """
         source = self._source()
         self._handle = source.handle if isinstance(source, Window) else 0
         path = unique_destination(self.folder, f"recslot {now:%Y-%m-%d %H.%M.%S}.mp4")
@@ -284,7 +398,14 @@ class ScreenCaptureKitRecorder:
         return self._file if self.path is None else None
 
     def stop(self) -> Path:
-        """End the recording; raises CaptureError if the file is not complete."""
+        """End the recording.
+
+        Returns:
+            The file.
+
+        Raises:
+            CaptureError: The file is not complete.
+        """
         stream, path = self._stream, self._file
         assert stream is not None and path is not None
         try:

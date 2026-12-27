@@ -1,4 +1,4 @@
-"""Judge the times typed in the form with the rules the start button uses."""
+"""Judging the times typed in the form with the rules the start button uses."""
 
 import re
 from dataclasses import dataclass
@@ -24,6 +24,8 @@ _DURATION_START = re.compile(r"(?:[0-9]{1,5}h)?(?:[0-9]{1,5}m)?(?:[0-9]{1,5})?",
 
 
 class Mark(Enum):
+    """How a time field is marked."""
+
     NONE = auto()
     NEXT_DAY = auto()
     PAST = auto()
@@ -32,18 +34,34 @@ class Mark(Enum):
 
 @dataclass(frozen=True)
 class Check:
+    """How a typed time or duration will be read.
+
+    Attributes:
+        mark: How the field is marked.
+        reason: What is wrong with it.
+        short: Whether it is valid, but shorter than SHORT_RECORDING.
+    """
+
     mark: Mark = Mark.NONE
     reason: str = ""
     short: bool = False  # valid, but shorter than SHORT_RECORDING
 
 
 def _bad_text(error: ScheduleError, text: str, beginning: re.Pattern[str], typing: bool) -> Check:
+    """Judge a text that cannot be read; the beginning of a time is no error while typing."""
     if typing and beginning.fullmatch(plain(text)):
         return Check()
     return Check(Mark.ERROR, str(error))
 
 
 def check_start(now: datetime, text: str, *, typing: bool) -> Check:
+    """Judge the start time.
+
+    Args:
+        now: The time now.
+        text: What was typed.
+        typing: Whether the user is still typing in it.
+    """
     if not text.strip():
         return Check()
     try:
@@ -58,7 +76,14 @@ def check_start(now: datetime, text: str, *, typing: bool) -> Check:
 
 
 def check_end(now: datetime, start: str | None, text: str, *, typing: bool) -> Check:
-    """``start`` is the typed start time, or None to start now."""
+    """Judge the end time.
+
+    Args:
+        now: The time now.
+        start: The typed start time, or None to start now.
+        text: What was typed.
+        typing: Whether the user is still typing in it.
+    """
     if not text.strip():
         return Check()
     try:
@@ -81,6 +106,12 @@ def check_end(now: datetime, start: str | None, text: str, *, typing: bool) -> C
 
 
 def check_duration(text: str, *, typing: bool) -> Check:
+    """Judge the duration.
+
+    Args:
+        text: What was typed.
+        typing: Whether the user is still typing in it.
+    """
     if not text.strip():
         return Check()
     try:

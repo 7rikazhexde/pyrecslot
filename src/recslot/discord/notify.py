@@ -36,11 +36,17 @@ COLORS = {"start": 0x43A047, "complete": 0x1E88E5, "warn": 0xFB8C00, "error": 0x
 
 
 class NotifyError(Exception):
+    """A notification could not be sent."""
+
     pass
 
 
 def validate_webhook_url(url: str) -> None:
-    """Accept only Discord webhook URLs, so a typo cannot post somewhere else."""
+    """Accept only Discord webhook URLs, so a typo cannot post somewhere else.
+
+    Raises:
+        ValueError: It is another URL. The message never contains it.
+    """
     parts = urlsplit(url)
     pieces = parts.path[len(WEBHOOK_PATH) :].strip("/").split("/")
     if (
@@ -67,6 +73,15 @@ def mask_webhook_url(url: str) -> str:
 
 @dataclass(frozen=True)
 class DiscordSettings:
+    """What is sent to Discord, and where.
+
+    Attributes:
+        webhook_url: The address, which is a secret.
+        username: The name shown beside the messages.
+        events: The kinds of notifications that are sent.
+        mention: Who is pinged; empty for nobody.
+    """
+
     webhook_url: str
     username: str = DEFAULT_USERNAME
     events: frozenset[str] = DEFAULT_EVENTS
@@ -74,9 +89,11 @@ class DiscordSettings:
 
     @property
     def masked_url(self) -> str:
+        """The address with its secret parts hidden."""
         return mask_webhook_url(self.webhook_url)
 
     def __repr__(self) -> str:  # keep the secret out of tracebacks and debug output
+        """Show the settings with the address masked."""
         return (
             f"DiscordSettings(webhook_url={self.masked_url!r}, username={self.username!r}, "
             f"events={sorted(self.events)!r}, mention={self.mention!r})"
@@ -84,14 +101,28 @@ class DiscordSettings:
 
     @property
     def event_list(self) -> str:
+        """The chosen events, in the usual order."""
         return ", ".join(kind for kind in EVENT_KINDS if kind in self.events)
 
     def describe(self) -> str:
+        """The target for the log, with the address masked."""
         return f"Discord {self.masked_url} (events: {self.event_list})"
 
 
 @dataclass(frozen=True)
 class Notification:
+    """One message about a recording.
+
+    Attributes:
+        kind: What it is about, one of EVENT_KINDS.
+        title: Its title.
+        fields: Names and values below the title.
+        description: The text.
+        timestamp: When it happened.
+        also_for: Also sent when one of these events is chosen: a run that could not start or
+            stop is reported to whoever wanted to hear about the start or the end.
+    """
+
     kind: str  # one of EVENT_KINDS
     title: str
     fields: tuple[tuple[str, str], ...] = ()
@@ -102,10 +133,12 @@ class Notification:
     also_for: frozenset[str] = frozenset()
 
     def wanted(self, events: frozenset[str]) -> bool:
+        """Whether someone who chose ``events`` gets it."""
         return self.kind in events or bool(self.also_for & events)
 
 
 def build_payload(settings: DiscordSettings, notification: Notification) -> dict[str, object]:
+    """The notification as Discord expects it, with the home folder hidden."""
     fields = [(name, hide_home(value)) for name, value in notification.fields]
     embed: dict[str, object] = {
         "title": notification.title,
@@ -137,6 +170,11 @@ Poster = Callable[[str, bytes, float], tuple[int, Mapping[str, str], bytes]]
 
 
 def urllib_post(url: str, body: bytes, timeout: float) -> tuple[int, Mapping[str, str], bytes]:
+    """Post to Discord.
+
+    Returns:
+        The status code, the headers and the body, also for an error of the server.
+    """
     request = urllib.request.Request(
         url,
         data=body,
@@ -155,9 +193,15 @@ def urllib_post(url: str, body: bytes, timeout: float) -> tuple[int, Mapping[str
 
 
 class Notifier(Protocol):
-    def send(self, notification: Notification) -> None: ...
+    """Something that sends notifications."""
 
-    def close(self, timeout: float) -> None: ...
+    def send(self, notification: Notification) -> None:
+        """Send ``notification``, without waiting for it."""
+        ...
+
+    def close(self, timeout: float) -> None:
+        """Wait up to ``timeout`` seconds for what is still being sent."""
+        ...
 
 
 @dataclass
@@ -176,6 +220,7 @@ class DiscordNotifier:
     _worker: threading.Thread | None = None
 
     def send(self, notification: Notification) -> None:
+        """Hand the notification to the thread that sends, if someone wants it."""
         if not notification.wanted(self.settings.events):
             return
         if self._worker is None:
@@ -184,6 +229,7 @@ class DiscordNotifier:
         self._queue.put(notification)
 
     def _work(self) -> None:
+        """Send what is in the queue, until ``close``."""
         while (notification := self._queue.get()) is not None:
             try:
                 self.deliver(notification)
@@ -193,7 +239,11 @@ class DiscordNotifier:
                 self.on_error(self._clean(f"{type(exc).__name__}: {exc}"))
 
     def deliver(self, notification: Notification) -> None:
-        """Send now, on the calling thread. Raises NotifyError (with the URL masked)."""
+        """Send now, on the calling thread.
+
+        Raises:
+            NotifyError: It could not be sent. The URL in the error is masked.
+        """
         body = json.dumps(build_payload(self.settings, notification)).encode("utf-8")
         network_waits = list(NETWORK_RETRY_WAITS)
         rate_limited = False
@@ -241,14 +291,17 @@ class DryRunNotifier:
     log: Callable[[str], None]
 
     def send(self, notification: Notification) -> None:
+        """Log what would be sent."""
         if notification.wanted(self.settings.events):
             self.log(f"dry-run: would send '{notification.title}' to {self.settings.masked_url}")
 
     def close(self, timeout: float) -> None:
+        """Nothing is waiting to be sent."""
         pass
 
 
 def _retry_after(headers: Mapping[str, str], body: bytes) -> float:
+    """The seconds that Discord asks to wait before the next try."""
     try:
         return float(json.loads(body).get("retry_after", 1.0))
     except (ValueError, AttributeError):
@@ -263,6 +316,7 @@ def _retry_after(headers: Mapping[str, str], body: bytes) -> float:
 
 
 def _reason(body: bytes) -> str:
+    """Why Discord refused, in its words."""
     try:
         return str(json.loads(body).get("message", "")) or "no details"
     except (ValueError, AttributeError):
@@ -272,7 +326,15 @@ def _reason(body: bytes) -> str:
 def resolve_settings(
     configured: "DiscordConfig | None", environ: Mapping[str, str]
 ) -> DiscordSettings | None:
-    """Combine the config file with the environment; None means notifications are off."""
+    """Combine the config file with the environment.
+
+    Args:
+        configured: The table of the config file, or None if there is none.
+        environ: The environment variables, which win.
+
+    Returns:
+        The settings, or None if notifications are off.
+    """
     url = environ.get(ENV_WEBHOOK_URL, "").strip() or (
         configured.webhook_url if configured else None
     )
@@ -303,6 +365,7 @@ class DiscordConfig:
     mention: str = ""
 
     def __repr__(self) -> str:  # keep the secret out of tracebacks and debug output
+        """Show the settings with the address masked."""
         url = mask_webhook_url(self.webhook_url) if self.webhook_url else None
         return (
             f"DiscordConfig(webhook_url={url!r}, username={self.username!r}, "

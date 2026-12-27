@@ -23,6 +23,8 @@ _ID = ctypes.c_ulong
 
 
 class _Attributes(ctypes.Structure):
+    """XWindowAttributes of Xlib: the size and the state of a window."""
+
     _fields_ = (
         *((name, ctypes.c_int) for name in ("x", "y", "width", "height", "border", "depth")),
         ("visual", ctypes.c_void_p),
@@ -41,6 +43,8 @@ class _Attributes(ctypes.Structure):
 
 
 class _Monitor(ctypes.Structure):
+    """XRRMonitorInfo of Xrandr: a display and its place in the whole picture."""
+
     _fields_ = (
         ("name", ctypes.c_ulong),
         *((name, ctypes.c_int) for name in ("primary", "automatic", "outputs")),
@@ -60,7 +64,11 @@ def _ignore(display: int, event: int) -> int:
 
 @functools.cache
 def _x11() -> ctypes.CDLL:
-    """Raises OSError where there is no X11."""
+    """The library of X11, set up for the calls used here.
+
+    Raises:
+        OSError: There is no X11.
+    """
     lib = ctypes.CDLL("libX11.so.6")
     pointer, integer = ctypes.c_void_p, ctypes.c_int
     lib.XOpenDisplay.argtypes, lib.XOpenDisplay.restype = (ctypes.c_char_p,), pointer
@@ -84,18 +92,31 @@ def _x11() -> ctypes.CDLL:
 
 
 class _Connection:
+    """A connection to the X11 desktop.
+
+    Attributes:
+        display: What Xlib calls the connection.
+        root: The window that holds all others.
+    """
+
     def __init__(self, display: int) -> None:
+        """Use an open connection."""
         self.display = display
         self.root: int = _x11().XDefaultRootWindow(display)
 
     def attributes(self, window: int) -> _Attributes | None:
+        """The size and the state of a window, or None if it is gone."""
         found = _Attributes()
         if not _x11().XGetWindowAttributes(self.display, window, ctypes.byref(found)):
             return None
         return found
 
     def property(self, window: int, name: str) -> tuple[bytes, list[int]]:
-        """The bytes of a property if it is text, or its numbers. Empty if it is not there."""
+        """Read a property of a window.
+
+        Returns:
+            Its bytes if it is text, or its numbers. Empty if it is not there.
+        """
         lib = _x11()
         atom = lib.XInternAtom(self.display, name.encode(), False)
         kind, size, count, rest = _ID(), ctypes.c_int(), _ID(), _ID()
@@ -117,6 +138,7 @@ class _Connection:
             lib.XFree(data)
 
     def atoms(self, window: int, name: str) -> list[str]:
+        """The names that a property lists, such as the kinds of a window."""
         lib = _x11()
         names = []
         for atom in self.property(window, name)[1]:
@@ -157,6 +179,11 @@ def list_windows() -> list[Window]:
 
 
 def _describe(x: _Connection, handle: int) -> Window | None:
+    """Describe one window for the list.
+
+    Returns:
+        The window, or None if a user does not see it as one of a program.
+    """
     kinds = x.atoms(handle, "_NET_WM_WINDOW_TYPE")
     if any(kind.removeprefix("_NET_WM_WINDOW_TYPE_") in _NOT_FOR_USERS for kind in kinds):
         return None
@@ -180,6 +207,7 @@ def _describe(x: _Connection, handle: int) -> Window | None:
 
 
 def _class(x: _Connection, handle: int) -> str:
+    """The name that the program gives its window, if its process is not known."""
     names = x.property(handle, "WM_CLASS")[0].split(b"\0")
     return names[0].decode("latin-1")
 
@@ -195,6 +223,7 @@ def _program(pid: int) -> str:
 
 
 def _minimized(x: _Connection, handle: int, attributes: _Attributes) -> bool:
+    """Whether a window is minimized or otherwise not on the screen."""
     if "_NET_WM_STATE_HIDDEN" in x.atoms(handle, "_NET_WM_STATE"):
         return True
     state = x.property(handle, "WM_STATE")[1]
@@ -217,6 +246,7 @@ def display_place(number: int) -> tuple[int, int] | None:
 
 
 def _monitors(x: _Connection) -> list[tuple[Display, int, int]]:
+    """The displays, each with where it begins in the picture of the whole desktop."""
     try:
         lib = ctypes.CDLL("libXrandr.so.2")
     except OSError:
@@ -250,11 +280,13 @@ def _monitors(x: _Connection) -> list[tuple[Display, int, int]]:
 
 
 def window_exists(handle: int) -> bool:
+    """Whether a window is still open."""
     with _connected() as x:
         return x is not None and x.attributes(handle) is not None
 
 
 def window_minimized(handle: int) -> bool:
+    """Whether a window is minimized."""
     with _connected() as x:
         attributes = x.attributes(handle) if x is not None else None
         return x is not None and attributes is not None and _minimized(x, handle, attributes)
@@ -268,6 +300,7 @@ class WholeWindow:
     """
 
     def __init__(self, handle: int) -> None:
+        """Begin to keep the picture of a window complete, where X11 can do that."""
         self._display: int | None = None
         try:
             lib, composite = _x11(), ctypes.CDLL("libXcomposite.so.1")
@@ -281,6 +314,7 @@ class WholeWindow:
         lib.XSync(self._display, False)
 
     def close(self) -> None:
+        """Stop keeping it."""
         display, self._display = self._display, None
         if display:
             _x11().XCloseDisplay(display)

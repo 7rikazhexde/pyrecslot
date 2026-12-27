@@ -1,4 +1,4 @@
-"""Parsing hotkey text, and the key events and flags sent for a hotkey."""
+"""Tests for parsing hotkey text, and for the key events and flags sent for a hotkey."""
 
 import pytest
 
@@ -13,6 +13,8 @@ from recslot.reservation.sender import (
 
 
 class TestParseHotkey:
+    """Reading a hotkey."""
+
     def test_default(self) -> None:
         """Checks: parse_hotkey("alt+f9"), NVIDIA App's default record key.
         Expected: one modifier (alt), the key F9 with scan code 0x43, and the text "alt+f9".
@@ -80,6 +82,8 @@ class TestParseHotkey:
 
 
 class TestKeyEvents:
+    """The key events of a hotkey."""
+
     def test_order(self) -> None:
         """Checks: key_events for ctrl+shift+f9.
         Expected: modifiers go down in order, then the key down and up, then the modifiers are

@@ -1,4 +1,4 @@
-"""Crop and/or resize recordings with ffmpeg on an NVIDIA GPU, or with a Mac's media engine.
+"""Cropping and resizing recordings with ffmpeg on an NVIDIA GPU or a Mac's media engine.
 
 The default ("auto") method keeps every frame on the GPU: NVDEC decodes and
 crops/resizes (the cuvid decoder's ``-crop`` / ``-resize`` options), NVENC
@@ -75,22 +75,43 @@ Printer = Callable[[str], None]
 
 
 class CropError(ValueError):
+    """A video cannot be cropped or resized as asked."""
+
     pass
 
 
 @dataclass(frozen=True)
 class CropRect:
+    """A rectangle in a video, in its own pixels.
+
+    Attributes:
+        width: Its width.
+        height: Its height.
+        x: Its left edge.
+        y: Its top edge.
+    """
+
     width: int
     height: int
     x: int
     y: int
 
     def __str__(self) -> str:
+        """The form that ffmpeg's crop filter uses."""
         return f"crop={self.width}:{self.height}:{self.x}:{self.y}"
 
 
 @dataclass(frozen=True)
 class VideoInfo:
+    """What ffprobe tells about a video.
+
+    Attributes:
+        codec: The name of the video codec.
+        width: The width in pixels.
+        height: The height in pixels.
+        duration: The length in seconds, or None if ffprobe did not say.
+    """
+
     codec: str
     width: int
     height: int
@@ -99,6 +120,18 @@ class VideoInfo:
 
 @dataclass(frozen=True)
 class CropJob:
+    """One video to crop and/or resize.
+
+    Attributes:
+        source: The video.
+        output: The file to write.
+        rect: The part to keep, or None.
+        resize_width: The new width, or None to keep the size.
+        crf: The quality; lower is better.
+        nvenc_preset: The speed preset of NVENC.
+        detect: Whether to find ``rect`` in the video.
+    """
+
     source: Path
     output: Path
     # None: resize only, or detect the rectangle when ``detect`` is set.
@@ -111,9 +144,11 @@ class CropJob:
 
     @property
     def cropping(self) -> bool:
+        """Whether a part of the picture is cut away."""
         return self.rect is not None or self.detect
 
     def describe(self) -> str:
+        """What is done, for the log."""
         parts = [str(self.rect)] if self.rect is not None else []
         if self.rect is None and self.detect:
             parts.append("crop auto")
@@ -123,7 +158,14 @@ class CropJob:
 
 
 def parse_crop(text: str) -> CropRect:
-    """Parse ``W:H:X:Y`` or ``crop=W:H:X:Y`` (the form ffmpeg's crop filter uses)."""
+    """Read a rectangle.
+
+    Args:
+        text: ``W:H:X:Y`` or ``crop=W:H:X:Y`` (the form ffmpeg's crop filter uses).
+
+    Raises:
+        CropError: It is not such a rectangle.
+    """
     parts = text.strip().removeprefix("crop=").split(":")
     if len(parts) != 4:
         raise CropError(t("error.crop.format", value=repr(text)))
@@ -142,7 +184,11 @@ def preset_label(name: str) -> str:
 
 
 def check_preset_name(name: str) -> None:
-    """Raise CropError unless ``name`` can be a preset name."""
+    """Check that ``name`` can be a preset name.
+
+    Raises:
+        CropError: It cannot.
+    """
     if not PRESET_NAME.match(name):
         raise CropError(t("error.crop.preset_name", name=repr(name)))
     if name == AUTO_CROP:
@@ -150,7 +196,15 @@ def check_preset_name(name: str) -> None:
 
 
 def resolve_crop(text: str, presets: dict[str, CropRect]) -> CropRect:
-    """Accept a preset name from config.toml or a literal ``W:H:X:Y``."""
+    """Find the rectangle that the user means.
+
+    Args:
+        text: The name of a preset or a literal ``W:H:X:Y``.
+        presets: The presets of config.toml.
+
+    Raises:
+        CropError: It is neither.
+    """
     if text in presets:
         return presets[text]
     if PRESET_NAME.match(text) and ":" not in text:
@@ -169,12 +223,18 @@ class NoCropFoundError(CropError):
 
 @dataclass(frozen=True)
 class DetectedCrop:
-    """A rectangle found by automatic detection, and the method that found it."""
+    """A rectangle found by automatic detection.
+
+    Attributes:
+        rect: The rectangle.
+        method: The name of the method that found it.
+    """
 
     rect: CropRect
     method: str
 
     def __str__(self) -> str:
+        """The rectangle and the method, for the log."""
         return f"{self.rect} ({self.method})"
 
 
@@ -202,6 +262,11 @@ def detect_rect(source: Path, echo: Printer) -> DetectedCrop:
 
 
 def check_inside(rect: CropRect, info: VideoInfo) -> None:
+    """Check that a rectangle fits a video.
+
+    Raises:
+        OutsideVideoError: It does not.
+    """
     if rect.x + rect.width > info.width or rect.y + rect.height > info.height:
         raise OutsideVideoError(
             t("error.crop.outside", rect=rect, width=info.width, height=info.height)
@@ -234,6 +299,7 @@ def resized_size(width: int, height: int, resize_width: int) -> tuple[int, int]:
 
 
 def _encode_args(job: CropJob) -> list[str]:
+    """The arguments that make NVENC encode a job."""
     return [
         # Keep each frame's timestamp. Recorders write variable frame rate video, and a
         # long recording can report r_frame_rate 90000/1 (its time base); the default
@@ -324,6 +390,7 @@ def legacy_command(job: CropJob, ffmpeg: str = "ffmpeg") -> list[str]:
 
 
 def _on_mac() -> bool:
+    """Whether this is a Mac."""
     from recslot import config  # it imports this module
 
     return config.on_mac()
@@ -459,6 +526,7 @@ def probe(path: Path, ffprobe: str | None = None) -> VideoInfo | None:
 
 
 def _duration(value: object) -> float | None:
+    """Read a length that ffprobe gave; None if it is no positive number."""
     try:
         seconds = float(str(value))
     except ValueError:
@@ -467,6 +535,7 @@ def _duration(value: object) -> float | None:
 
 
 def run_process(command: Sequence[str]) -> int:
+    """Run ``command`` in the terminal and return its exit code."""
     # A list, never a shell string: no cmd.exe and no quoting problems.
     return subprocess.run(list(command), check=False).returncode
 
@@ -490,9 +559,14 @@ _STOP_EXIT_CODES = frozenset({1, -1, 0xFFFFFFFF})
 
 
 class JobStopped(CropError):
-    """The ffmpeg of a job was ended: cancelled by recslot, or ended from outside."""
+    """The ffmpeg of a job was ended: cancelled by recslot, or ended from outside.
+
+    Attributes:
+        cancelled: Whether recslot cancelled it.
+    """
 
     def __init__(self, cancelled: bool) -> None:
+        """Set up the error with a text for the log."""
         self.cancelled = cancelled
         super().__init__("cancelled" if cancelled else "ffmpeg was ended from outside")
 
@@ -508,8 +582,13 @@ def format_duration(seconds: float) -> str:
 class JobControl:
     """One job's ffmpeg, seen from other threads: cancel it, and report its progress.
 
-    ``attach`` / ``finish`` are called by the runner around each ffmpeg run;
-    ``cancel`` may come from any thread (the GUI, Ctrl+C, interpreter exit).
+    ``attach`` / ``finish`` are called by the runner around each ffmpeg run; ``cancel`` may come
+    from any thread (the GUI, Ctrl+C, interpreter exit).
+
+    Attributes:
+        cancelled: Whether the job was cancelled.
+        stopped: Whether the last run was ended without an error of its own.
+        position: The percent done and the seconds left, each None while unknown.
     """
 
     def __init__(
@@ -518,6 +597,13 @@ class JobControl:
         clock: Callable[[], float] = time.monotonic,
         interval: float = PROGRESS_INTERVAL,
     ) -> None:
+        """Set up the control of one job.
+
+        Args:
+            echo: Prints a line of the log.
+            clock: The time in seconds.
+            interval: The seconds between two lines about the progress.
+        """
         self._echo = echo
         self._clock = clock
         self._interval = interval
@@ -534,7 +620,12 @@ class JobControl:
         self.position: tuple[int | None, float | None] = (None, None)
 
     def begin(self, label: str, duration: float | None) -> None:
-        """Called before each ffmpeg run of the job (the GPU one, then maybe legacy)."""
+        """Note that a run of ffmpeg begins (the GPU one, then maybe legacy).
+
+        Args:
+            label: The name of the method.
+            duration: The length of the video in seconds, if known.
+        """
         self._label = label
         self._duration = duration
         self._started = self._last_report = self._clock()
@@ -543,6 +634,7 @@ class JobControl:
         self.stopped = False
 
     def attach(self, process: "subprocess.Popen[str]") -> None:
+        """Take over a started ffmpeg, and end it at once if the job is already cancelled."""
         with self._lock:
             self._process = process
             cancelled = self.cancelled
@@ -550,11 +642,18 @@ class JobControl:
             _kill(process)
 
     def finish(self, returncode: int, had_errors: bool) -> None:
+        """Note that ffmpeg has ended.
+
+        Args:
+            returncode: Its exit code.
+            had_errors: Whether it wrote errors.
+        """
         with self._lock:
             self._process = None
         self.stopped = self.cancelled or (returncode in _STOP_EXIT_CODES and not had_errors)
 
     def cancel(self) -> None:
+        """End the running ffmpeg, and let no other one start."""
         with self._lock:
             self.cancelled = True
             process = self._process
@@ -562,7 +661,12 @@ class JobControl:
             _kill(process)
 
     def progress(self, done: float, speed: float | None) -> None:
-        """``done`` seconds of the video are written, at ``speed`` times real time."""
+        """Report how far ffmpeg is.
+
+        Args:
+            done: The seconds of the video that are written.
+            speed: How many times faster than real time it is, if known.
+        """
         now = self._clock()
         self.position = (self._percent(done), self._seconds_left(done, speed))
         if (
@@ -588,24 +692,29 @@ class JobControl:
         self._echo(f"[{self._label}] progress {position}{sep}{rate}{self._left(done, speed)})")
 
     def _percent(self, done: float) -> int | None:
+        """The percent done, or None if the length is not known."""
         return min(100, int(done * 100 / self._duration)) if self._duration else None
 
     def _seconds_left(self, done: float, speed: float | None) -> float | None:
+        """The seconds left, or None if the length or the speed is not known."""
         if not self._duration or not speed:
             return None
         return max(0.0, (self._duration - done) / speed)
 
     def _left(self, done: float, speed: float | None) -> str:
+        """The time left as an end for a line of the log, or ""."""
         seconds = self._seconds_left(done, speed)
         return "" if seconds is None else f", about {format_duration(seconds)} left"
 
 
 def _kill(process: "subprocess.Popen[str]") -> None:
+    """End ``process`` by force."""
     with contextlib.suppress(OSError):  # it has already exited
         process.kill()
 
 
 def _parse_speed(value: str) -> float | None:
+    """Read ffmpeg's ``speed``, such as "2.5x"; None if it has none yet."""
     try:
         return float(value.strip().removesuffix("x"))
     except ValueError:
@@ -613,14 +722,17 @@ def _parse_speed(value: str) -> float | None:
 
 
 def background_runner(echo: Printer, control: JobControl | None = None) -> Runner:
-    """A runner for background jobs: low priority, no window, ffmpeg's output captured.
+    """Make a runner for background jobs: low priority, no window, ffmpeg's output captured.
 
     Only the last lines of ffmpeg's errors are shown, and only when it fails.
-    ffmpeg's ``-progress`` output goes to ``control``, which logs it at intervals
-    and can end the process.
+
+    Args:
+        echo: Prints a line of the log.
+        control: Gets ffmpeg's progress, logs it at intervals and can end the process.
     """
 
     def run(command: Sequence[str]) -> int:
+        """Run ``command`` and return its exit code."""
         process = subprocess.Popen(
             [*command[:1], *BACKGROUND_OPTIONS, *command[1:]],
             stdin=subprocess.DEVNULL,
@@ -652,6 +764,7 @@ def background_runner(echo: Printer, control: JobControl | None = None) -> Runne
 
 
 def _collect(stream: object, lines: "deque[str]") -> None:
+    """Keep the lines of ``stream`` that are not empty."""
     for line in stream:  # type: ignore[attr-defined]
         if line.strip():
             lines.append(line.strip())
@@ -673,7 +786,20 @@ def _read_progress(stream: object, control: JobControl | None) -> None:
 
 @dataclass
 class Cropper:
-    """Runs crop jobs; the collaborators are injectable for tests."""
+    """Runs crop jobs; the collaborators are injectable for tests.
+
+    Attributes:
+        ffmpeg: Where ffmpeg is; None to look for it.
+        prober: Reads the codec and the size of a video.
+        runner: Runs a command.
+        echo: Prints a line.
+        clock: The time in seconds.
+        show_commands: Whether the commands are printed.
+        detector: Finds the rectangle in a video.
+        control: Cancels a background job and reports its progress.
+        last_seconds: How long the last ``run`` took.
+        last_detected: What the last ``run`` detected (auto crop only).
+    """
 
     ffmpeg: str | None = None
     prober: Callable[[Path], VideoInfo | None] = probe
@@ -690,10 +816,24 @@ class Cropper:
     last_detected: DetectedCrop | None = field(default=None, init=False)
 
     def __post_init__(self) -> None:
+        """Look for ffmpeg if its place was not given."""
         if self.ffmpeg is None:
             self.ffmpeg = shutil.which("ffmpeg")
 
     def run(self, job: CropJob, method: str = "auto") -> bool:
+        """Run one job.
+
+        Args:
+            job: What to do.
+            method: "auto", "gpu" or "legacy".
+
+        Returns:
+            Whether the output was written.
+
+        Raises:
+            CropError: The job cannot be done as asked, or ffmpeg is missing.
+            JobStopped: Its ffmpeg was ended.
+        """
         if method not in METHODS:
             raise CropError(f"method must be one of {', '.join(METHODS)}, got {method!r}")
         if self.ffmpeg is None:
@@ -712,6 +852,11 @@ class Cropper:
             self.last_seconds = self.clock() - started
 
     def _run_methods(self, job: CropJob, method: str) -> bool:
+        """Try the GPU method and then the legacy one, as far as ``method`` allows.
+
+        Returns:
+            Whether one of them succeeded.
+        """
         info = self.prober(job.source)
         if info is not None and job.rect is not None:
             # Neither method can crop outside the video; stop with the reason instead
@@ -732,6 +877,7 @@ class Cropper:
         return self._run(command, "legacy", duration)
 
     def _gpu_command(self, job: CropJob, info: VideoInfo | None) -> list[str] | None:
+        """The command of the GPU method, or None if that cannot do this job."""
         if info is None:
             self.echo("gpu: cannot read the video stream with ffprobe")
             return None
@@ -743,6 +889,19 @@ class Cropper:
             return None
 
     def _run(self, command: list[str], label: str, duration: float | None = None) -> bool:
+        """Run one command and log how long it took.
+
+        Args:
+            command: The command.
+            label: The name of the method.
+            duration: The length of the video in seconds, if known.
+
+        Returns:
+            Whether it succeeded.
+
+        Raises:
+            JobStopped: The job was cancelled, or its ffmpeg ended from outside.
+        """
         control = self.control
         if control is not None:
             if control.cancelled:
@@ -774,7 +933,9 @@ def find_videos(folder: Path) -> list[Path]:
 def unique_path(path: Path, taken: Container[Path] = ()) -> Path:
     """``path``, or the first free ``name_2``, ``name_3``, ... next to it.
 
-    ``taken`` holds paths that are not there yet but will be.
+    Args:
+        path: The wanted path.
+        taken: Paths that are not there yet but will be.
     """
     if not path.exists() and path not in taken:
         return path
@@ -796,10 +957,20 @@ def plan_outputs(
 ) -> list[tuple[Path, Path]]:
     """Pair each input video with its output path.
 
-    A file goes next to itself as ``name<suffix>.ext`` (or into ``<its folder>/<batch_folder>``
-    with ``file_in_folder``) unless ``output`` is given.
-    A folder's videos go to ``output`` or ``<folder>/<batch_folder>``: keeping them
-    out of the folder means a second run does not process its own results again.
+    A file goes next to itself as ``name<suffix>.ext``. A folder's videos go to
+    ``<folder>/<batch_folder>``: keeping them out of the folder means a second run does not
+    process its own results again.
+
+    Args:
+        source: A video or a folder.
+        output: Where to write instead, or None.
+        overwrite: Whether files that are there may be replaced.
+        suffix: What is added to the name of a file.
+        batch_folder: The name of the folder for the results.
+        file_in_folder: Whether a file goes into ``<its folder>/<batch_folder>`` too.
+
+    Returns:
+        Each video with its output.
     """
     if not source.exists():
         raise CropError(t("error.crop.input_missing", path=source))
@@ -828,8 +999,15 @@ def plan_outputs(
 class CropPlan:
     """How ``recslot run`` processes each finished recording.
 
-    ``rect`` comes from a crop preset in config.toml, or is detected in each
-    recording when ``auto`` is set; without either the plan only resizes.
+    Without ``rect`` and ``auto`` the plan only resizes.
+
+    Attributes:
+        preset: The name of the crop preset in config.toml.
+        rect: The rectangle of that preset.
+        width: The new width, or None to keep the size.
+        crf: The quality; lower is better.
+        nvenc_preset: The speed preset of NVENC.
+        auto: Whether the rectangle is detected in each recording.
     """
 
     preset: str = ""
@@ -841,10 +1019,12 @@ class CropPlan:
 
     @property
     def cropping(self) -> bool:
+        """Whether a part of the picture is cut away."""
         return self.rect is not None or self.auto
 
     @property
     def suffix(self) -> str:
+        """What the name of the output gets."""
         return output_suffix(self.cropping, self.width)
 
     @property
@@ -855,6 +1035,7 @@ class CropPlan:
         return t("crop.action.crop") if self.cropping else t("crop.action.resize")
 
     def describe(self) -> str:
+        """What is done, for the log."""
         if self.rect is not None:
             parts = [f"crop preset {self.preset} ({self.rect})"]
         else:
@@ -874,6 +1055,18 @@ class CropPlan:
 
 @dataclass(frozen=True)
 class CropResult:
+    """How a job ended.
+
+    Attributes:
+        job: The job.
+        ok: Whether the output was written.
+        seconds: How long it took.
+        error: Why it failed.
+        detected: The rectangle automatic detection chose, for `auto` jobs that got that far.
+        cancelled: Whether recslot cancelled it or its ffmpeg was ended from outside: not a
+            failure to warn about.
+    """
+
     job: CropJob
     ok: bool
     seconds: float
@@ -894,6 +1087,8 @@ ResultHandler = Callable[[CropResult], None]
 
 
 class JobState(Enum):
+    """Where a job of a CropQueue is."""
+
     WAITING = "waiting"
     RUNNING = "running"
     DONE = "done"
@@ -902,12 +1097,23 @@ class JobState(Enum):
 
     @property
     def finished(self) -> bool:
+        """Whether the job has ended, in whatever way."""
         return self not in (JobState.WAITING, JobState.RUNNING)
 
 
 @dataclass(frozen=True)
 class JobStatus:
-    """One job of a CropQueue at one moment."""
+    """One job of a CropQueue at one moment.
+
+    Attributes:
+        number: Unique in the queue, in the order the jobs were submitted.
+        job: The job.
+        state: Where it is.
+        percent: The percent done. None while unknown: waiting, detecting the crop area, or a
+            video of unknown length.
+        seconds_left: The seconds left, or None while unknown.
+        result: How it ended, once it has.
+    """
 
     number: int  # unique in the queue, in the order the jobs were submitted
     job: CropJob
@@ -926,6 +1132,12 @@ class CropQueue:
     """
 
     def __init__(self, cropper_factory: Callable[[Printer], Cropper] | None = None) -> None:
+        """Set up an empty queue.
+
+        Args:
+            cropper_factory: Makes what runs a job; None for ffmpeg at a low priority, with
+                progress and cancelling.
+        """
         self._factory = cropper_factory  # None: low-priority ffmpeg with progress and cancel
         self._jobs: queue.Queue[tuple[int, CropJob, Printer, ResultHandler]] = queue.Queue()
         self._worker: threading.Thread | None = None
@@ -951,6 +1163,13 @@ class CropQueue:
         return replace(job, output=unique_path(job.output, taken)) if job.output in taken else job
 
     def submit(self, job: CropJob, log: Printer, on_result: ResultHandler) -> None:
+        """Add a job; the background thread starts if it is not running.
+
+        Args:
+            job: The job.
+            log: Prints a line of its log.
+            on_result: Called on the background thread when it has ended.
+        """
         with self._lock:
             self._submitted += 1
             self._statuses[self._submitted] = JobStatus(self._submitted, job, JobState.WAITING)
@@ -989,10 +1208,13 @@ class CropQueue:
             }
 
     def cancel_all(self) -> int:
-        """Cancel the running job and every queued one; return how many were cancelled.
+        """Cancel the running job and every queued one.
 
-        The running ffmpeg is ended and its unfinished output removed; queued jobs are
-        reported as cancelled without running. Jobs submitted later run normally.
+        The running ffmpeg is ended and its unfinished output removed; queued jobs are reported
+        as cancelled without running. Jobs submitted later run normally.
+
+        Returns:
+            How many were cancelled.
         """
         with self._lock:
             count = self.pending
@@ -1003,11 +1225,17 @@ class CropQueue:
         return count
 
     def cancel(self, number: int) -> bool:
-        """Cancel one job; return False if it has ended already.
+        """Cancel one job.
 
-        As with ``cancel_all``, a running ffmpeg is ended and its unfinished output removed.
-        A waiting job shows as cancelled at once. The worker reports it when its turn comes,
-        so that results still arrive one at a time, from one thread.
+        As with ``cancel_all``, a running ffmpeg is ended and its unfinished output removed. A
+        waiting job shows as cancelled at once. The worker reports it when its turn comes, so
+        that results still arrive one at a time, from one thread.
+
+        Args:
+            number: The number of the job in the queue.
+
+        Returns:
+            False if it has ended already.
         """
         with self._lock:
             status = self._statuses.get(number)
@@ -1023,7 +1251,15 @@ class CropQueue:
         return True
 
     def wait(self, timeout: float | None = None, poll: float = 0.2) -> bool:
-        """Wait until every job is done; return False if ``timeout`` ran out first."""
+        """Wait until every job is done.
+
+        Args:
+            timeout: The seconds to wait at most, or None for no limit.
+            poll: The seconds between two looks.
+
+        Returns:
+            False if ``timeout`` ran out first.
+        """
         deadline = None if timeout is None else time.monotonic() + timeout
         while self._jobs.unfinished_tasks:
             if deadline is not None and time.monotonic() >= deadline:
@@ -1032,6 +1268,7 @@ class CropQueue:
         return True
 
     def _work(self) -> None:
+        """Run the jobs one after another; the thread ends when there are no more."""
         while True:
             try:
                 number, job, log, on_result = self._jobs.get(timeout=1.0)
@@ -1068,6 +1305,7 @@ class CropQueue:
                 self._jobs.task_done()
 
     def _run(self, job: CropJob, log: Printer, control: JobControl) -> CropResult:
+        """Run one job and turn an error into its result."""
         if self._factory is None:
             cropper = _background_cropper(log, control)
         else:
@@ -1090,6 +1328,7 @@ class CropQueue:
 
 
 def _final_state(result: CropResult) -> JobState:
+    """The state that a job with ``result`` ends in."""
     if result.ok:
         return JobState.DONE
     return JobState.CANCELLED if result.cancelled else JobState.FAILED
@@ -1106,6 +1345,7 @@ def _remove_unfinished(output: Path, log: Printer) -> None:
 
 
 def _background_cropper(log: Printer, control: JobControl) -> Cropper:
+    """What runs a job in the background, with progress and cancelling."""
     return Cropper(
         runner=background_runner(log, control), echo=log, show_commands=False, control=control
     )

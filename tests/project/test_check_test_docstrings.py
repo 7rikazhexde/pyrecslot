@@ -1,4 +1,4 @@
-"""The check that every test file and test says what it checks and expects.
+"""Tests for the check that every test file and test says what it checks and expects.
 
 The script is loaded from scripts/ by path. Each test writes a small test file to a temporary
 folder and reads the problems found in it.
@@ -23,6 +23,7 @@ def test_one() -> None:
 
 
 def problems_in(tmp_path: Path, source: str, name: str = "test_sample.py") -> list[str]:
+    """The problems in a test file with ``source``."""
     path = tmp_path / name
     path.write_text(source, encoding="utf-8")
     return list(check_test_docstrings.problems(path, name))

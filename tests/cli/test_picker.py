@@ -1,5 +1,7 @@
-"""The list that fills the terminal: where its columns are, scrolling and the keys. The windows
-and the terminal are made up; only the last test uses a real terminal, on a Mac or Linux.
+"""Tests for the list that fills the terminal: its columns, scrolling and the keys.
+
+The windows and the terminal are made up; only the last test uses a real terminal, on a Mac or
+Linux.
 """
 
 import os
@@ -37,6 +39,8 @@ def screen(text: str, columns: int = 200) -> list[str]:
 
 
 class TestDraw:
+    """What the list looks like."""
+
     @pytest.mark.parametrize("columns", [60, 80, 200])
     def test_every_column_is_at_one_place(self, columns: int) -> None:
         """Checks: names and titles that are short, long, Japanese and with emoji, and sizes of
@@ -75,7 +79,10 @@ class TestDraw:
 
 
 class TestRun:
+    """Choosing from the list with the keys."""
+
     def choose(self, *keys: str, rows: int = 7) -> tuple[Window | None, list[list[str]]]:
+        """Press ``keys`` and return the choice and each picture of the list."""
         shown: list[str] = []
         chosen = run(WINDOWS, keys, shown.append, lambda: (80, rows))
         return chosen, [screen(text) for text in shown]
@@ -148,6 +155,8 @@ class TestRun:
 
 
 class TestKeys:
+    """Reading the keys."""
+
     def test_what_a_terminal_sends(self) -> None:
         """Checks: arrows of both kinds, three at once as from a mouse wheel, paging, Enter, Esc
             alone, and keys without a meaning.

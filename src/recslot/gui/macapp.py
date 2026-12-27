@@ -31,7 +31,14 @@ TOOL_TIMEOUT = 60.0
 def named_app(original: Path, icon: Path, cache: Path) -> Path:
     """The folder with recslot's copy of ``original``, which is made if it is not there yet.
 
-    Raises OSError or subprocess.SubprocessError if that does not work.
+    Args:
+        original: The Flet app.
+        icon: The icon for the copy.
+        cache: The folder for caches.
+
+    Raises:
+        OSError: The copy cannot be made.
+        subprocess.SubprocessError: A tool of macOS failed.
     """
     info_file = original / "Contents" / "Info.plist"
     # Another Flet, icon or name gives another folder, so an old copy is never used.
@@ -64,6 +71,12 @@ def named_app(original: Path, icon: Path, cache: Path) -> Path:
 
 
 def _tool(*command: str) -> None:
+    """Run a tool of macOS.
+
+    Raises:
+        OSError: It cannot be started.
+        subprocess.SubprocessError: It failed or took too long.
+    """
     subprocess.run(command, check=True, capture_output=True, timeout=TOOL_TIMEOUT)
 
 

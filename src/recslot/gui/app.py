@@ -1,4 +1,4 @@
-"""Flet GUI: set the ``recslot run`` options in a form and start the reservation."""
+"""The Flet GUI: a form for the ``recslot run`` options that starts the reservation."""
 
 import asyncio
 import os
@@ -146,12 +146,22 @@ BOT_SECTION = "bot"
 
 
 class SecretField:
-    """An entry for a secret. A saved one is never put into the window, not even masked:
-    only a stand-in shows that there is one, so nothing real can be copied out of it."""
+    """An entry for a secret.
+
+    A saved one is never put into the window, not even masked: only a stand-in shows that there
+    is one, so nothing real can be copied out of it.
+    """
 
     STAND_IN = MASK * 16
 
     def __init__(self, label: str, hint: str, saved: bool) -> None:
+        """Build the entry.
+
+        Args:
+            label: The name of the secret.
+            hint: What is shown in an empty entry.
+            saved: Whether there is a saved one.
+        """
         self.resting = self.STAND_IN if saved else ""
         self.control = ft.TextField(
             label=label,
@@ -172,15 +182,18 @@ class SecretField:
         return (self.control.value or "").replace(self.STAND_IN, "").strip()
 
     def block(self, blocked: bool) -> None:
+        """Take no input while ``blocked``, as when the secret is to be removed."""
         self.control.disabled = blocked
         self.control.value = "" if blocked else self.resting
 
     def _focus(self, e: ft.Event[ft.TextField]) -> None:
+        """Take the stand-in away, so that a new secret can be typed."""
         if self.control.value == self.STAND_IN:
             self.control.value = ""
             self.control.update()
 
     def _blur(self, e: ft.Event[ft.TextField]) -> None:
+        """Put the stand-in back if nothing was typed."""
         if not self.control.value and not self.control.disabled:
             self.control.value = self.resting
             self.control.update()
@@ -206,6 +219,7 @@ OUTCOME_KEYS = {
 
 
 def format_remaining(seconds: int) -> str:
+    """The seconds of the countdown as ``hh:mm:ss``."""
     hours, rest = divmod(seconds, 3600)
     minutes, secs = divmod(rest, 60)
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"
@@ -234,6 +248,11 @@ def _choice_row(selector: ft.SegmentedButton, *fields: ft.Control) -> ft.Row:
 
 
 class RecslotApp:
+    """The window: the form, the countdown, the list of videos and the log.
+
+    What other threads have to say comes through queues, which ``tick`` empties.
+    """
+
     def __init__(
         self,
         page: ft.Page,
@@ -242,6 +261,15 @@ class RecslotApp:
         config_path: Path | None = None,
         environment: UserEnvironment | None = None,
     ) -> None:
+        """Build the window and fill the form from the settings.
+
+        Args:
+            page: The page of Flet.
+            config: The settings.
+            config_error: Why they could not be read, or None.
+            config_path: The file they are saved in; None for the usual one.
+            environment: Where the secrets are saved for the user.
+        """
         self.page = page
         self.config = config
         self.config_path = config_path or default_config_path()
@@ -282,6 +310,7 @@ class RecslotApp:
     # ------------------------------------------------------------------ layout
 
     def _build(self, defaults: FormValues) -> None:
+        """Build the controls, with ``defaults`` in the form."""
         page = self.page
         page.title = "recslot"
         page.theme = ft.Theme(color_scheme_seed=ft.Colors.INDIGO)
@@ -779,7 +808,11 @@ class RecslotApp:
     # ------------------------------------------------------------- form logic
 
     def _form(self) -> FormValues:
-        """The form's values. Raises FormError for a checked crop/resize box left empty."""
+        """Read the form.
+
+        Raises:
+            FormError: A checked crop/resize box was left empty.
+        """
         return FormValues(
             start_now=self.start_mode.selected == ["now"],
             start_time=self.start_time.value or "",
@@ -824,12 +857,14 @@ class RecslotApp:
         self.crop_preset.disabled = not self.crop.value
 
     def _on_crop_toggle(self, e: ft.Event[ft.Checkbox]) -> None:
+        """Make the preset and the width usable when their boxes are checked."""
         self._on_checkbox(e)
         self.crop_preset.disabled = not self.crop.value
         self.crop_width.disabled = not self.resize.value
         self.page.update()
 
     def _on_checkbox(self, e: ft.Event[ft.Checkbox]) -> None:
+        """Log a checkbox that was changed."""
         box = e.control
         self._event(f"{box.label}: {'on' if box.value else 'off'}")
         self.page.update()
@@ -842,14 +877,17 @@ class RecslotApp:
             text_field.on_blur = self._on_field_blur
 
     def _on_time_focus(self, e: ft.Event[ft.TextField]) -> None:
+        """Remember the time being typed, which is not yet judged as wrong."""
         self.typing_in = e.control
 
     def _on_field_blur(self, e: ft.Event[ft.TextField]) -> None:
+        """Judge and log a field once the user leaves it."""
         if self.typing_in is e.control:
             self.typing_in = None
         self._field_changed(e.control)
 
     def _field_changed(self, text_field: ft.TextField) -> None:
+        """Log a field if its value has changed."""
         value = text_field.value or ""
         if self.field_values.get(id(text_field)) == value:
             return
@@ -858,6 +896,7 @@ class RecslotApp:
         self.page.update()
 
     def _on_mode_change(self, e: ft.Event[ft.SegmentedButton]) -> None:
+        """Show the fields for the chosen way to start and to stop."""
         start = "now" if self.start_mode.selected == ["now"] else "time"
         stop = "duration" if self.stop_mode.selected == ["duration"] else "end"
         self._event(f"start: {start}, stop: {stop}")
@@ -868,6 +907,7 @@ class RecslotApp:
         self.page.update()
 
     def _refresh_watch_dir(self) -> None:
+        """Show the recording folder as a link, with where it came from."""
         path, source = describe_watch_dir(self.config, capture.read_gallery_dir)
         badge: ft.Text = self.watch_dir_badge.content  # type: ignore[assignment]
         if path:
@@ -894,6 +934,7 @@ class RecslotApp:
         self.page.update()
 
     def _refresh_notify(self) -> None:
+        """Offer notifications if a webhook is set."""
         self.notify_settings, problem = self._notify_settings()
         self.notify_problem = problem
         configured = self.notify_settings is not None
@@ -918,7 +959,10 @@ class RecslotApp:
     # --------------------------------------------------------------- settings
 
     def _open_about(self, e: ft.Event[ft.IconButton]) -> None:
+        """Show "About recslot"."""
+
         def close(e: ft.Event[ft.TextButton]) -> None:
+            """Close the dialog."""
             self.page.pop_dialog()
 
         links = [
@@ -987,6 +1031,7 @@ class RecslotApp:
         missing = t("gui.versions.missing")
 
         async def copy(e: ft.Event[ft.TextButton]) -> None:
+            """Copy the versions and say so on the button."""
             await self.clipboard.set(as_text(versions, missing))
             # Confirm on the button: a SnackBar would lie on top of this dialog, and
             # "Close" would then close the SnackBar.
@@ -995,6 +1040,7 @@ class RecslotApp:
             self.page.update()
 
         def close(e: ft.Event[ft.TextButton]) -> None:
+            """Close the dialog."""
             self.page.pop_dialog()
 
         copy_button = ft.TextButton(
@@ -1024,6 +1070,7 @@ class RecslotApp:
         )
 
     def _open_settings(self, e: ft.Event[ft.IconButton]) -> None:
+        """Show the settings, read from the file again."""
         self._event("button: settings")
         try:
             raw = read_raw(self.config_path)
@@ -1033,6 +1080,7 @@ class RecslotApp:
         values = form_from_raw(raw)
 
         def field(label: str, value: str, hint: str = "", tooltip: str = "") -> ft.TextField:
+            """One entry of the settings."""
             # expand: share the row's width instead of overflowing the dialog.
             return ft.TextField(
                 label=label,
@@ -1109,6 +1157,7 @@ class RecslotApp:
         )
 
         def remove_url_changed(e: ft.Event[ft.Checkbox]) -> None:
+            """Take no new URL while the saved one is to be removed."""
             # Either a new one or none: never both at once.
             new_url.disabled = bool(remove_url.value)
             new_url.value = ""
@@ -1132,6 +1181,7 @@ class RecslotApp:
         )
 
         def remove_bot_changed(e: ft.Event[ft.Checkbox]) -> None:
+            """Take no new token and user ID while the saved ones are to be removed."""
             for secret in (new_token, bot_user_id):
                 secret.block(bool(remove_bot.value))
             self.page.update()
@@ -1143,6 +1193,7 @@ class RecslotApp:
         )
 
         def chosen_user_id() -> str:
+            """The user ID to save: the typed one, or the saved one."""
             if remove_bot.value:
                 return ""
             return bot_user_id.typed() or values.bot_user_id
@@ -1158,6 +1209,7 @@ class RecslotApp:
         preset_list = ft.Column(spacing=6)
 
         def add_preset_row(name: str = "", rect: str = "") -> None:
+            """Add a line for a crop preset."""
             name_field = ft.TextField(
                 label=t("gui.settings.preset_name"),
                 value=name,
@@ -1169,6 +1221,7 @@ class RecslotApp:
             pair = (name_field, rect_field)
 
             def remove(e: ft.Event[ft.IconButton]) -> None:
+                """Take the line away."""
                 preset_rows.remove(pair)
                 preset_list.controls.remove(row)
                 self.page.update()
@@ -1190,10 +1243,12 @@ class RecslotApp:
             add_preset_row(name, rect)
 
         def add_preset(e: ft.Event[ft.TextButton]) -> None:
+            """Add an empty line."""
             add_preset_row()
             self.page.update()
 
         def url_status() -> str:
+            """Where a webhook URL is set, with the URL masked."""
             env = mask_webhook_url(env_url) if env_url else t("gui.not_set")
             lines = [t("gui.settings.url_env", url=env)]
             if file_url:
@@ -1201,11 +1256,13 @@ class RecslotApp:
             return "\n".join(lines)
 
         def cancel(e: ft.Event[ft.TextButton]) -> None:
+            """Close the settings without saving."""
             self._event("button: settings cancel")
             self.page.pop_dialog()
             self.page.update()
 
         def save(e: ft.Event[ft.Button]) -> None:
+            """Check and save the settings; an error stays in the dialog."""
             self._event("button: settings save")
             form = SettingsForm(
                 hotkey=hotkey.value or "",
@@ -1239,6 +1296,7 @@ class RecslotApp:
                 self.page.update()
 
                 async def show_bot() -> None:
+                    """Scroll to the settings of the bot."""
                     await scrolled.scroll_to(scroll_key=BOT_SECTION, duration=300)
 
                 self.page.run_task(show_bot)
@@ -1381,6 +1439,7 @@ class RecslotApp:
         )
 
     def _apply_config(self, config: Config) -> None:
+        """Use new settings; fields of the form that were edited stay as they are."""
         old = defaults_from_config(self.config)
         new = defaults_from_config(config)
         # Fields still showing the old default follow the new one; edits are left alone.
@@ -1404,20 +1463,24 @@ class RecslotApp:
         self.page.update()
 
     def _notify_settings(self) -> tuple[DiscordSettings | None, str | None]:
+        """The Discord settings, or None, and what is wrong with them, or None."""
         try:
             return resolve_settings(self.config.discord, self._secret_environ()), None
         except NotifyError as exc:
             return None, str(exc)
 
     def _confirm_test_notification(self, e: ft.Event[ft.PopupMenuItem]) -> None:
+        """Ask before a test notification is sent."""
         settings = self.notify_settings
         if settings is None:
             return
 
         def cancel(e: ft.Event[ft.TextButton]) -> None:
+            """Close the dialog without sending."""
             self.page.pop_dialog()
 
         async def send(e: ft.Event[ft.Button]) -> None:
+            """Close the dialog and send."""
             self._event("button: test notification")
             self.page.pop_dialog()
             await self._send_test_notification()
@@ -1436,6 +1499,7 @@ class RecslotApp:
         )
 
     async def _send_test_notification(self) -> None:
+        """Send a test notification and show how that went."""
         if self.notify_settings is None:
             return
         notifier = DiscordNotifier(self.notify_settings)
@@ -1454,18 +1518,21 @@ class RecslotApp:
         self.page.update()
 
     async def _pick_output(self, e: ft.Event[ft.IconButton]) -> None:
+        """Have the user choose the folder that recordings are moved to."""
         path = await self.picker.get_directory_path(dialog_title=t("gui.dialog.output"))
         if path:
             self.output_dir.value = path
             self._field_changed(self.output_dir)
 
     async def _pick_save_folder(self, e: ft.Event[ft.IconButton]) -> None:
+        """Have the user choose the folder that recslot records into."""
         path = await self.picker.get_directory_path(dialog_title=t("gui.dialog.save_folder"))
         if path:
             self.recorder_panel.folder.value = hide_home(path)
             self._field_changed(self.recorder_panel.folder)
 
     async def _pick_video_file(self, e: ft.Event[ft.IconButton]) -> None:
+        """Have the user choose a video to process."""
         files = await self.picker.pick_files(
             dialog_title=t("gui.dialog.video"),
             file_type=ft.FilePickerFileType.CUSTOM,
@@ -1476,6 +1543,7 @@ class RecslotApp:
             self._field_changed(self.video_target)
 
     async def _open_crop_select(self, e: ft.Event[ft.TextButton] | None) -> None:
+        """Open the dialog for drawing the crop area, after a video is chosen if none is."""
         self._event("button: select crop")
         target = Path(typed_path(self.video_target.value or "").strip())
         if not (target.is_file() and target.suffix.lower() in (".mp4", ".mov")):
@@ -1500,6 +1568,7 @@ class RecslotApp:
         self.crop_select.open()
 
     def _on_preset_saved(self, config: Config, name: str) -> None:
+        """Use the settings with a new preset, and choose it in the form."""
         self._announce(t("gui.log.preset_saved", name=name, path=self.config_path))
         self._apply_config(config)
         self.crop_preset.value = name
@@ -1509,17 +1578,20 @@ class RecslotApp:
         self.page.update()
 
     async def _pick_video_folder(self, e: ft.Event[ft.IconButton]) -> None:
+        """Have the user choose a folder of videos to process."""
         path = await self.picker.get_directory_path(dialog_title=t("gui.dialog.video_folder"))
         if path:
             self.video_target.value = path
             self._field_changed(self.video_target)
 
     def _is_dark(self) -> bool:
+        """Whether the window is dark now."""
         if self.page.theme_mode is ft.ThemeMode.SYSTEM:
             return self.page.platform_brightness == ft.Brightness.DARK
         return self.page.theme_mode is ft.ThemeMode.DARK
 
     def _toggle_theme(self, e: ft.Event[ft.IconButton]) -> None:
+        """Change between light and dark."""
         self.page.theme_mode = ft.ThemeMode.LIGHT if self._is_dark() else ft.ThemeMode.DARK
         self._event(f"button: theme -> {self.page.theme_mode.value}")
         self.page.update()
@@ -1527,6 +1599,7 @@ class RecslotApp:
     # ---------------------------------------------------------------- actions
 
     def _on_start(self, e: ft.Event[ft.Button]) -> None:
+        """Check the times and start the reservation; an error is shown in the form."""
         self._event("button: start")
         self._show_error(None)
         self.typing_in = None  # an unfinished time is wrong from here on
@@ -1575,6 +1648,7 @@ class RecslotApp:
         self.page.update()
 
     def _on_cancel_crops(self, e: ft.Event[ft.OutlinedButton]) -> None:
+        """Cancel all videos being processed or waiting."""
         self._event("button: cancel processing")
         count = self.session.crop_queue.cancel_all()
         self.cancel_crops_button.disabled = True
@@ -1582,6 +1656,7 @@ class RecslotApp:
         self.page.update()
 
     def _cancel_video(self, job: JobStatus) -> None:
+        """Cancel one video of the list."""
         self._event("button: cancel one video")
         if self.session.crop_queue.cancel(job.number):
             name = job.job.source.name
@@ -1590,6 +1665,7 @@ class RecslotApp:
         self.page.update()
 
     def _on_stop(self, e: ft.Event[ft.OutlinedButton]) -> None:
+        """Stop the reservation."""
         self._event("button: stop")
         if self.session.running:
             self.session.stop()
@@ -1597,11 +1673,18 @@ class RecslotApp:
             self.page.update()
 
     def _set_running(self, running: bool) -> None:
+        """Make either the start or the stop button usable."""
         self.start_button.disabled = running
         self.stop_button.disabled = not running
         self.page.update()
 
     def _show_error(self, message: str | None, from_field: ft.TextField | None = None) -> None:
+        """Show an error above the buttons, or take it away.
+
+        Args:
+            message: The error, or None.
+            from_field: The field it is about; the error goes once that field is right.
+        """
         # A "(past)" reason from the start button is also shown under the start row.
         self.error_from = from_field
         self._show_start_time_error(message if from_field is self.start_time else None)
@@ -1610,16 +1693,22 @@ class RecslotApp:
         self.page.update()
 
     def _dismiss_error(self, e: ft.Event[ft.IconButton]) -> None:
+        """Take the error away."""
         self._show_error(None)
 
     def _log(
         self, line: str, level: str | None = None, source: str = "app", *, notice: bool = True
     ) -> None:
-        """Add a line; ``level`` defaults to what the line itself says (warn or info).
+        """Add a line to the log.
 
         Every line is kept, so changing the filter later shows the hidden ones too.
-        While the log is closed a warning is also shown above it, unless ``notice`` is
-        False because the window already shows it.
+
+        Args:
+            line: The line.
+            level: Its level; None for what the line itself says (warn or info).
+            source: What it is about: "app", "recording" or "processing".
+            notice: Whether a warning is also shown above the log while that is closed. False if
+                the window already shows it.
         """
         line = hide_home(line)
         if not _STAMPED.match(line):
@@ -1633,9 +1722,11 @@ class RecslotApp:
             self._show_notice(line)
 
     def _in_log(self, level: str, source: str) -> bool:
+        """Whether the filters let such a line through."""
         return shows(level, self.log_level) and shows_source(level, source, self.log_source)
 
     def _show_notice(self, line: str) -> None:
+        """Show a warning above the closed log, with how many more there are."""
         self.notice_count += 1
         text = _STAMPED.sub("", line)
         self.notice_text.value = (
@@ -1666,6 +1757,7 @@ class RecslotApp:
     def _style_notice(
         self, tooltip: str, icon: ft.IconData, background: ft.Colors, foreground: ft.Colors
     ) -> None:
+        """Show the line above the log in these colors."""
         self.notice_icon.icon = icon
         self.notice_icon.color = self.notice_text.color = foreground
         self.notice_text.tooltip = tooltip
@@ -1673,15 +1765,18 @@ class RecslotApp:
         self.notice.visible = True
 
     def _hide_notice(self) -> None:
+        """Take the line above the log away."""
         self.notice_count = self.bot_notices = 0
         self.notice_until = None
         self.notice.visible = False
 
     def _dismiss_notice(self, e: ft.Event[ft.IconButton]) -> None:
+        """Take the line above the log away, as the user asks."""
         self._hide_notice()
         self.page.update()
 
     def _toggle_log(self, e: ft.Event[ft.TextButton] | None = None) -> None:
+        """Open or close the log."""
         self.log_open = not self.log_open
         self._event(f"log: {'shown' if self.log_open else 'hidden'}")
         self.log_toggle.content = t("gui.log.hide" if self.log_open else "gui.log.show")
@@ -1694,6 +1789,7 @@ class RecslotApp:
         self.page.update()
 
     def _show_queue(self) -> None:
+        """Bring the list of videos up to date."""
         paths = list(self.session.earlier_recordings)
         if self.session.recording_file is not None:
             paths.append(self.session.recording_file)
@@ -1707,6 +1803,7 @@ class RecslotApp:
         )
 
     def _recording_state(self, path: Path) -> RecordingState:
+        """Where the recording at ``path`` is, or how it ended."""
         outcome = self.session.recording_outcomes.get(path)
         if outcome is Outcome.FAILED:
             return RecordingState.NOT_STOPPED
@@ -1717,6 +1814,7 @@ class RecslotApp:
         return RecordingState.RECORDED
 
     def _clear_finished(self) -> None:
+        """Take the finished videos out of the list; the files stay."""
         self._event("button: clear finished videos")
         self.session.crop_queue.forget_finished()
         self.session.earlier_recordings.clear()
@@ -1792,6 +1890,7 @@ class RecslotApp:
             self.page.update()
 
     def _show_log(self) -> None:
+        """Fill the log view with the lines that the filters let through."""
         self.log_text.spans = []
         for line in self._visible_log():
             self._append_spans(line)
@@ -1805,6 +1904,7 @@ class RecslotApp:
         self._stamped("UI", message, "debug")
 
     def _log_config(self, reason: str) -> None:
+        """Log the settings in effect."""
         if self.notify_settings is not None:
             notify = self.notify_settings.describe()
         else:
@@ -1814,14 +1914,17 @@ class RecslotApp:
             self._stamped("CONFIG", line, "info")
 
     def _visible_log(self) -> list[str]:
+        """The lines that the filters let through."""
         return [line for level, source, line in self.log_entries if self._in_log(level, source)]
 
     def _on_log_level(self, e: ft.Event[ft.Dropdown]) -> None:
+        """Use another level of the filter."""
         self.log_level = self.log_level_select.value or DEFAULT_LOG_LEVEL
         self._show_log()
         self.page.update()
 
     def _on_log_source(self, e: ft.Event[ft.Dropdown]) -> None:
+        """Use another source of the filter."""
         self.log_source = self.log_source_select.value or DEFAULT_LOG_SOURCE
         self._show_log()
         self.page.update()
@@ -1848,7 +1951,10 @@ class RecslotApp:
     # -------------------------------------------------------------- dialogs
 
     def _show_confirm(self, request: ConfirmRequest) -> None:
+        """Ask whether to start although something may be recording."""
+
         def answer(yes: bool) -> None:
+            """Hand the answer over and close the dialog."""
             request.answer(yes)
             self.open_request = None
             self.page.pop_dialog()
@@ -1902,6 +2008,7 @@ class RecslotApp:
         return with_saved((ENV_WEBHOOK_URL, ENV_BOT_TOKEN), self.environment)
 
     def _log_bot(self, message: str, level: str) -> None:
+        """Log something about the bot, and count it if it is shown as a warning."""
         before = self.notice_count
         self._log(message, level)
         self.bot_notices += self.notice_count - before
@@ -1921,6 +2028,7 @@ class RecslotApp:
         return None
 
     def _bot_status(self) -> str:
+        """What the bot does, for the settings."""
         if self.bot is not None:
             return t(f"gui.settings.bot_{self.bot.state.value}")
         return self.bot_problem or t("gui.settings.bot_off")
@@ -1929,6 +2037,7 @@ class RecslotApp:
         """Look for a newer release without delaying the window, or its closing."""
 
         def check() -> None:
+            """Look for the release, on a thread of its own."""
             version = find()
             if version is not None:
                 self.updates.put(version)
@@ -1938,6 +2047,7 @@ class RecslotApp:
         return thread
 
     def _show_update(self, version: str) -> None:
+        """Show the link to a newer release."""
         self.update_link.url = release_url(version)
         self.update_link.tooltip = t("gui.update.tooltip", version=version)
         self.update_link.visible = True
@@ -1985,10 +2095,12 @@ class RecslotApp:
             part.color = blue  # type: ignore[attr-defined]
 
     def _show_start_time_error(self, message: str | None) -> None:
+        """Show why the start time is wrong, or nothing."""
         self.start_time_error.value = message or ""
         self.start_time_error.visible = bool(message)
 
     def _mark_field(self, field: ft.TextField, name: str, check: Check) -> None:
+        """Mark a time field with how it will be read."""
         # In the label: an error text under the field would move the form while typing.
         label = t(name)
         if check.mark is not Mark.NONE:
@@ -2001,11 +2113,13 @@ class RecslotApp:
         field.label_style = ft.TextStyle(color=ft.Colors.ERROR, size=14) if wrong else None
 
     async def tick(self) -> None:
+        """Keep the window up to date until it is closed."""
         while True:
             self._drain()
             await asyncio.sleep(TICK_SECONDS)
 
     def _drain(self) -> None:
+        """Take over what other threads have reported, and bring the window up to date."""
         self._check_times()
         if not self.session.running:
             self.recorder_panel.refresh()
@@ -2050,6 +2164,7 @@ class RecslotApp:
         self.page.update()
 
     def _show_progress(self, progress: Progress) -> None:
+        """Show the state and the countdown."""
         if progress.status is None or not self.session.running:
             self.status_label.value = t("gui.status.idle")
             self.status_icon.icon = ft.Icons.SCHEDULE
@@ -2086,16 +2201,19 @@ class RecslotApp:
     # --------------------------------------------------------------- closing
 
     def _on_resize(self, e: ft.PageResizeEvent) -> None:
+        """Lay the window out for its new height."""
         self._fit_to_height(e.height)
         self._show_queue()
         self.page.update()
 
     def _fit_to_height(self, height: float | None) -> None:
+        """Save room in a low window."""
         self.short = height is not None and height < SHORT_HEIGHT
         self.status_panel.padding = 8 if self.short else 20
         self.countdown.size = 28 if self.short else 44
 
     async def _on_window_event(self, e: ft.WindowEvent) -> None:
+        """Stop what is running before the window closes."""
         if e.type is ft.WindowEventType.BLUR and self.crop_select is not None:
             self.crop_select.release_keys()
         if e.type is not ft.WindowEventType.CLOSE or self.closing:
@@ -2114,13 +2232,16 @@ class RecslotApp:
         await self.page.window.destroy()
 
     def _confirm_close_while_cropping(self) -> None:
+        """Ask what to do with videos that are still being processed."""
         crops = self.session.crop_queue
 
         def cancel(e: ft.Event[ft.TextButton]) -> None:
+            """Keep the window open."""
             self.closing = False
             self.page.pop_dialog()
 
         async def close_now(e: ft.Event[ft.TextButton]) -> None:
+            """Cancel the videos and close."""
             self.page.pop_dialog()
             # End the ffmpeg too: it used to keep running after the window closed.
             crops.cancel_all()
@@ -2128,6 +2249,7 @@ class RecslotApp:
             await self.page.window.destroy()
 
         async def close_after(e: ft.Event[ft.Button]) -> None:
+            """Close once the videos are done."""
             self.page.pop_dialog()
             self._announce(t("gui.log.close_after"))
             self.page.update()
@@ -2149,7 +2271,12 @@ class RecslotApp:
 
 
 def main(config_path: Path | None = None, language: str | None = None) -> None:
-    """Open the window; ``language`` (from ``--lang``) wins over RECSLOT_LANG and the config."""
+    """Open the window.
+
+    Args:
+        config_path: The settings to use instead of the usual ones.
+        language: The language from ``--lang``; it wins over RECSLOT_LANG and the config.
+    """
     config_error: str | None = None
     try:
         config = load_config(config_path)
@@ -2162,6 +2289,7 @@ def main(config_path: Path | None = None, language: str | None = None) -> None:
         config_error = f"{config_error}; {exc}" if config_error else str(exc)
 
     async def start(page: ft.Page) -> None:
+        """Build the window and keep it up to date."""
         app = RecslotApp(page, config, config_error, config_path)
         app.check_for_update()
         app.start_bot()

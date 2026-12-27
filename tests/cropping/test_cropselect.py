@@ -1,5 +1,6 @@
-"""The parts of the crop selection dialog that do not need a window: scaling, rectangles, the lens
-and the frames read with ffmpeg.
+"""Tests for the parts of the crop selection dialog that do not need a window.
+
+They cover scaling, rectangles, the lens and the frames read with ffmpeg.
 """
 
 import json
@@ -165,6 +166,7 @@ def source(**answers: tuple[int, bytes, str]) -> FrameSource:
     """A FrameSource whose ffprobe/ffmpeg give the ``probe``/``frame`` answers."""
 
     def run(command: Sequence[str]) -> tuple[int, bytes, str]:
+        """Answer as ffprobe or ffmpeg."""
         return answers["probe" if command[0] == "ffprobe" else "frame"]
 
     return FrameSource(Path("a.mp4"), ffmpeg="ffmpeg", ffprobe="ffprobe", run=run)

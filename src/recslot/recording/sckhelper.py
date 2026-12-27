@@ -37,10 +37,20 @@ TRIES = 2
 
 
 def serve(screen: Screen, requests: IO[bytes], answers: IO[bytes], idle: float) -> None:
-    """Answer until the pipe closes, the recording is over, or nothing was asked for long."""
+    """Answer the requests of recslot.
+
+    It ends when the pipe closes, the recording is over, or nothing was asked for long.
+
+    Args:
+        screen: What can be recorded.
+        requests: Where the requests come from.
+        answers: Where the answers go.
+        idle: The seconds without a request after which it ends.
+    """
     waiting: queue.Queue[tuple[Any, ...] | None] = queue.Queue()
 
     def read() -> None:
+        """Put the requests in the queue, and None at the end."""
         with contextlib.suppress(EOFError, OSError, pickle.UnpicklingError):
             while True:
                 waiting.put(pickle.load(requests))
@@ -88,6 +98,7 @@ def serve(screen: Screen, requests: IO[bytes], answers: IO[bytes], idle: float) 
 
 
 def main() -> None:
+    """Answer on stdin and stdout until recslot is gone."""
     from recslot.recording.sck import MacScreen
 
     # Whatever the system prints must not get between the answers.
@@ -101,7 +112,10 @@ def main() -> None:
 
 
 class Helper:
+    """The process that uses ScreenCaptureKit for recslot."""
+
     def __init__(self, command: list[str] | None = None) -> None:
+        """Start the process with ``command``, or the usual one."""
         self._process = subprocess.Popen(
             command or [sys.executable, "-m", "recslot.recording.sckhelper"],
             stdin=subprocess.PIPE,
@@ -113,6 +127,7 @@ class Helper:
         threading.Thread(target=self._read, name="recslot-answers", daemon=True).start()
 
     def _read(self) -> None:
+        """Put the answers in the queue, and None at the end."""
         assert self._process.stdout is not None
         with contextlib.suppress(EOFError, OSError, pickle.UnpicklingError, ValueError):
             while True:
@@ -120,10 +135,22 @@ class Helper:
         self._answers.put(None)
 
     def alive(self) -> bool:
+        """Whether the process still runs."""
         return self._process.poll() is None
 
     def ask(self, limit: float, *request: object) -> Any:
-        """The answer; raises CaptureError, "no_answer" if there is none within ``limit``."""
+        """Ask the process something.
+
+        Args:
+            limit: The seconds to wait.
+            request: The name of the request and its arguments.
+
+        Returns:
+            The answer.
+
+        Raises:
+            CaptureError: The answer is one, or "no_answer" if there is none in time.
+        """
         assert self._process.stdin is not None
         try:
             pickle.dump(request, self._process.stdin)
@@ -138,6 +165,7 @@ class Helper:
         return answer[1]
 
     def close(self) -> None:
+        """End the process."""
         with contextlib.suppress(OSError):
             self._process.kill()
         self._process.wait()
@@ -147,16 +175,21 @@ class Helper:
 
 
 class HelperStream:
+    """A recording that the helper makes, for recslot."""
+
     def __init__(self, screen: "HelperScreen", source: Window | Display, path: Path, sound: bool):
+        """Set up a recording of ``source`` into ``path``."""
         self._screen = screen
         self._request = (source, path, sound)
         self._helper: Helper | None = None
         self._problem: str | None = None
 
     def start(self) -> None:
+        """Have a helper begin the recording."""
         self._helper = self._screen.request(START_LIMIT, "start", *self._request)[0]
 
     def ended(self) -> bool:
+        """Whether the recording is over although nobody stopped it."""
         if self._helper is None:
             return True
         try:
@@ -167,9 +200,15 @@ class HelperStream:
             return True
 
     def problem(self) -> str | None:
+        """Why it ended, if that is a failure."""
         return self._problem
 
     def stop(self) -> bool:
+        """End the recording and the helper.
+
+        Returns:
+            Whether the file is complete.
+        """
         helper, self._helper = self._helper, None
         if helper is None:
             return False
@@ -180,6 +219,7 @@ class HelperStream:
         return bool(complete)
 
     def _lose(self) -> None:
+        """Give up a helper that does not answer in time."""
         if self._helper is not None:
             self._helper.close()
             self._helper = None
@@ -187,9 +227,15 @@ class HelperStream:
 
 
 class HelperScreen:
-    """What ``lists`` knows without ScreenCaptureKit, and a helper for the rest."""
+    """What can be recorded, asked of a helper where that needs ScreenCaptureKit."""
 
     def __init__(self, lists: Screen, make: Callable[[], Helper] = Helper) -> None:
+        """Set up the screen.
+
+        Args:
+            lists: Answers what is known without ScreenCaptureKit.
+            make: Starts a helper for the rest.
+        """
         self._lists = lists
         self._make = make
         self._helper: Helper | None = None
@@ -202,7 +248,15 @@ class HelperScreen:
         self.hidden = lists.hidden
 
     def request(self, limit: float, *request: object) -> tuple[Helper, Any]:
-        """The answer, and who gave it. A helper that does not answer is replaced."""
+        """Ask the helper; one that does not answer is replaced.
+
+        Args:
+            limit: The seconds to wait.
+            request: The name of the request and its arguments.
+
+        Returns:
+            The helper that answered, and the answer.
+        """
         for left in reversed(range(TRIES)):
             helper = self._helper
             if helper is None or not helper.alive():
@@ -219,10 +273,12 @@ class HelperScreen:
         raise AssertionError
 
     def picture(self, source: Window | Display) -> Picture:
+        """What a recording would show now."""
         picture: Picture = self.request(PICTURE_LIMIT, "picture", source)[1]
         return picture
 
     def open(self, source: Window | Display, path: Path, sound: bool) -> HelperStream:
+        """Prepare a recording of ``source`` into ``path``."""
         return HelperStream(self, source, path, sound)
 
 

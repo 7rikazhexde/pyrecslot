@@ -1,4 +1,4 @@
-"""Finding a large black rectangle in a picture, with pictures made up here.
+"""Tests for finding a large black rectangle in a picture, with pictures made up here.
 
 A picture is a list of light dots on black, or of black rectangles on a light one, four bytes a
 dot as ffmpeg and macOS give them.
@@ -15,6 +15,7 @@ def cells(*black: Box) -> Cells:
     """A light grid with these black rectangles."""
 
     def inside(column: int, row: int) -> bool:
+        """Whether a dot is in a black part."""
         return any(x <= column < x + w and y <= row < y + h for x, y, w, h in black)
 
     return tuple(tuple(inside(c, r) for c in range(COLUMNS)) for r in range(ROWS))

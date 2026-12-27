@@ -34,10 +34,14 @@ _OUTPUT_FOLDERS = frozenset({BATCH_FOLDER, RESIZE_FOLDER})
 
 
 def is_recslot_output(path: Path, root: Path) -> bool:
-    """Whether ``path`` (under ``root``) is a video that recslot's crop/resize writes.
+    """Whether ``path`` is a video that recslot's crop/resize writes.
 
-    Such a file grows while ffmpeg writes it, possibly from an earlier run or a
-    closed GUI; it must not be taken for a recording.
+    Such a file grows while ffmpeg writes it, possibly from an earlier run or a closed GUI; it
+    must not be taken for a recording.
+
+    Args:
+        path: The video.
+        root: The folder that is watched, which ``path`` is under.
     """
     if _OUTPUT_STEM.search(path.stem):
         return True
@@ -59,17 +63,21 @@ NVIDIA_PROCESSES = ("nvcontainer.exe",)
 class Recorder:
     """Which growing videos count as a recording of the recorder.
 
-    ``name_pattern`` (searched in the file name without its extension) keeps only
-    the recorder's file names; None takes any name. ``processes`` (lower-case
-    program names) keeps only files that one of them has open; empty takes any
-    writer. A file whose writers cannot be found out still counts, so a failed
-    lookup never hides a recording.
+    A file whose writers cannot be found out still counts, so a failed lookup never hides a
+    recording.
+
+    Attributes:
+        name_pattern: Searched in the file name without its extension; keeps only the recorder's
+            file names. None takes any name.
+        processes: Lower-case program names; keeps only files that one of them has open. Empty
+            takes any writer.
     """
 
     name_pattern: re.Pattern[str] | None = None
     processes: frozenset[str] = frozenset()
 
     def takes_name(self, path: Path) -> bool:
+        """Whether the recorder could have given the file its name."""
         return self.name_pattern is None or self.name_pattern.search(path.stem) is not None
 
 
@@ -81,12 +89,21 @@ IgnoreReporter = Callable[[Path, list[str]], None]
 
 
 class Detection(StrEnum):
+    """What the look at the video files says about a recording."""
+
     RECORDING_LIKELY = "recording_likely"
     NOT_DETECTED = "not_detected"
     UNKNOWN = "unknown"
 
 
 def _recent_video_sizes(directory: Path, limit: int | None, recorder: Recorder) -> dict[Path, int]:
+    """The sizes of the newest videos that the recorder could be writing.
+
+    Args:
+        directory: The folder, searched with its subfolders.
+        limit: How many to return, the newest first; None for all.
+        recorder: Which file names count.
+    """
     entries: list[tuple[float, Path, int]] = []
     for path in directory.rglob("*"):
         if (
@@ -116,6 +133,20 @@ def detect_recording(
     holders: Callable[[Path], list[str] | None] = file_holders,
     on_ignore: IgnoreReporter | None = None,
 ) -> Detection:
+    """Look twice at the videos in a folder, to see whether one of them is being recorded.
+
+    Args:
+        watch_dir: The folder where the recorder saves; None if it is not known.
+        interval: The seconds between the two looks.
+        sleep: Waits for them.
+        limit: How many of the newest videos to look at.
+        recorder: Which videos count.
+        holders: Finds the programs that have a file open.
+        on_ignore: Told about a growing video that another program writes.
+
+    Returns:
+        RECORDING_LIKELY if one grows; UNKNOWN if the folder cannot be read.
+    """
     if watch_dir is None or not watch_dir.is_dir():
         return Detection.UNKNOWN
     try:

@@ -1,4 +1,4 @@
-"""Finding the window to record to record: by a part of its title, or by its number in a list."""
+"""Finding the window to record: by a part of its title, or by its number in a list."""
 
 import unicodedata
 from collections.abc import Callable, Collection, Sequence
@@ -17,11 +17,16 @@ SIZE_WIDTH = 13  # "10000x10000 *"
 def matching(
     windows: Sequence[Window], words: str, launchers: Collection[int] = ()
 ) -> list[Window]:
-    """The windows whose title has ``words``, or is ``words``; all of them without words.
+    """Look for windows by their title.
 
     A terminal shows the command it runs in its title, so ``--window demo`` would find the
-    terminal itself. So ``launchers``, the programs that started recslot, count only when their
-    whole title is given.
+    terminal itself.
+
+    Args:
+        windows: The open windows.
+        words: What the title has, or is; empty for all windows.
+        launchers: The programs that started recslot. They count only when their whole title is
+            given.
     """
     # Those on the screen first, and then by name: the front-to-back order changes all the time.
     ordered = sorted(windows, key=lambda w: (w.minimized, w.program.lower(), w.title.lower()))
@@ -37,10 +42,16 @@ def matching(
 def renew(
     shown: Sequence[Window], windows: Sequence[Window], words: str, launchers: Collection[int]
 ) -> list[Window]:
-    """``shown`` as it is now, for a list that stays open.
+    """Bring a list up to date that stays open.
 
     Each window keeps its place, also when its title no longer has ``words`` (another tab was
     opened). A closed one goes, and a new one comes last, so that no line moves by itself.
+
+    Args:
+        shown: The windows of the list so far.
+        windows: The open windows.
+        words: What was typed to find them.
+        launchers: The programs that started recslot.
     """
     now = {window.handle: window for window in windows}
     kept = [now[window.handle] for window in shown if window.handle in now]
@@ -50,7 +61,11 @@ def renew(
 
 
 def only_one(windows: Sequence[Window]) -> Window:
-    """The one that is meant when nobody can be asked; raises CaptureError."""
+    """The one that is meant when nobody can be asked.
+
+    Raises:
+        CaptureError: There is none, or more than one.
+    """
     if not windows:
         raise CaptureError("window_missing")
     found = [window for window in windows if not window.minimized] or list(windows)
@@ -62,7 +77,16 @@ def only_one(windows: Sequence[Window]) -> Window:
 def find(
     target: WindowTarget, windows: Sequence[Window], launchers: Callable[[], Collection[int]]
 ) -> Window:
-    """The window that ``target`` means now; raises CaptureError if that is not clear."""
+    """The window that ``target`` means now.
+
+    Args:
+        target: What was chosen.
+        windows: The open windows.
+        launchers: Tells the programs that started recslot.
+
+    Raises:
+        CaptureError: That is not clear, or it is not open.
+    """
     words = target.words
     if target.handle:  # chosen before
         window = target.find(windows)
@@ -76,6 +100,7 @@ def find(
 
 
 def target_of(window: Window, words: str) -> WindowTarget:
+    """Keep ``window`` as the choice, with the words that found it."""
     return WindowTarget(window.title, window.program, window.handle, words)
 
 
@@ -88,10 +113,20 @@ def choose(
     echo: Callable[[str], None],
     pick: Callable[[Sequence[Window]], Window | None] | None = None,
 ) -> Window | None:
-    """One of ``windows``, which match ``words``; None if the user chose none.
+    """Find the one window that the user means.
 
-    Asks only when there is a choice, or when no title was given at all: with ``pick``, a list
-    that fills the terminal, or else with ``ask`` for a number.
+    Asks only when there is a choice, or when no title was given at all.
+
+    Args:
+        windows: The windows that match ``words``.
+        words: What was typed to find them.
+        interactive: Whether the user can be asked.
+        ask: Asks for a number.
+        echo: Prints a line.
+        pick: Shows a list that fills the terminal, used instead of ``ask``.
+
+    Returns:
+        The window, or None if the user chose none.
     """
     if words and len(windows) == 1:
         return windows[0]
@@ -116,10 +151,12 @@ def choose(
 
 
 def table(windows: Sequence[Window], columns: int = 0) -> list[str]:
-    """A numbered line for each window: the program, the title and the size on the right.
+    """Make a numbered line for each window: the program, the title and the size on the right.
 
-    ``columns`` is the width of the terminal if text can be put at a place there. Without it,
-    as in a file, the lines are filled with spaces.
+    Args:
+        windows: The windows.
+        columns: The width of the terminal if text can be put at a place there. Without it, as in
+            a file, the lines are filled with spaces.
     """
     title_width = TITLE_WIDTH
     if columns:
@@ -180,4 +217,5 @@ def cut(text: str, width: int) -> str:
 
 
 def _pad(text: str, width: int) -> str:
+    """Fill up ``text`` with spaces to ``width`` columns."""
     return text + " " * (width - width_of(text))

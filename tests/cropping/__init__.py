@@ -1,1 +1,1 @@
-"""Tests of cropping and resizing."""
+"""Tests for cropping and resizing."""

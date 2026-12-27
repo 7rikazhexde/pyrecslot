@@ -61,11 +61,19 @@ FFMPEG_RECORDER = Recorder(None, frozenset({"ffmpeg.exe"}))
 
 
 class FormError(ValueError):
+    """The form cannot be used as it is filled in; the text is shown to the user."""
+
     pass
 
 
 @dataclass
 class FormValues:
+    """What the form holds, as typed.
+
+    Attributes:
+        crop_preset: The preset to apply after recording; "" for no crop.
+    """
+
     start_now: bool = True
     start_time: str = ""
     use_duration: bool = True
@@ -130,6 +138,7 @@ class FormValues:
         return argv
 
     def to_args(self) -> argparse.Namespace:
+        """Translate the form into the parsed arguments of ``recslot run``."""
         args = build_parser().parse_args(self.to_argv())
         args.recorder = self.recorder  # also over the one in config.toml
         args.window_target = self.window if self.recorder != NVIDIA else None
@@ -139,11 +148,19 @@ class FormValues:
 def plan_video_jobs(
     target: str, crop_preset: str, resize_width: str, config: Config
 ) -> list[CropJob]:
-    """Jobs for the "process videos" button: crop and/or resize existing videos.
+    """Make jobs for the "process videos" button: crop and/or resize existing videos.
 
-    A file is written next to itself (``name_crop.ext`` / ``name_resize.ext``); a
-    folder's videos go to ``<folder>/cropped`` or ``<folder>/resized``. Existing
-    files are never overwritten. Raises FormError on bad input.
+    A file is written next to itself (``name_crop.ext`` / ``name_resize.ext``); a folder's videos
+    go to ``<folder>/cropped`` or ``<folder>/resized``. Existing files are never overwritten.
+
+    Args:
+        target: The path of a video or a folder, as typed.
+        crop_preset: The name of a preset; "" for no crop.
+        resize_width: The new width, as typed; "" to keep the size.
+        config: The settings, which hold the presets.
+
+    Raises:
+        FormError: The input is wrong.
     """
     if not target.strip():
         raise FormError(t("form.error.no_target"))
@@ -177,7 +194,14 @@ def plan_video_jobs(
 
 
 def checked_crop_preset(checked: bool, preset: str) -> str:
-    """The preset for a checked crop box; "" when unchecked. Raises FormError."""
+    """Find the preset for the crop box.
+
+    Returns:
+        The preset; "" when the box is not checked.
+
+    Raises:
+        FormError: The box is checked and no preset is chosen.
+    """
     if not checked:
         return ""
     if not preset.strip():
@@ -186,10 +210,16 @@ def checked_crop_preset(checked: bool, preset: str) -> str:
 
 
 def checked_resize_width(checked: bool, width: str, config: Config) -> str:
-    """The width for a checked resize box; "" when unchecked.
+    """Find the width for the resize box.
 
-    An empty field falls back to [resize] width, so a checked box never resizes
-    nothing without saying so. Raises FormError if there is no width at all.
+    An empty field falls back to [resize] width, so a checked box never resizes nothing without
+    saying so.
+
+    Returns:
+        The width; "" when the box is not checked.
+
+    Raises:
+        FormError: There is no width at all.
     """
     if not checked:
         return ""
@@ -201,6 +231,11 @@ def checked_resize_width(checked: bool, width: str, config: Config) -> str:
 
 
 def _required(value: str, name: str) -> str:
+    """The value of a field that must not be empty.
+
+    Raises:
+        FormError: It is empty.
+    """
     if not value.strip():
         raise FormError(t("form.error.required", name=name))
     return value.strip()
@@ -216,6 +251,7 @@ def confirm_body(request: "ConfirmRequest") -> str:
 
 
 def defaults_from_config(config: Config) -> FormValues:
+    """The form as it is when the window opens."""
     return FormValues(
         margin=_duration_text(config.margin),
         hotkey=config.hotkey or "",
@@ -224,6 +260,7 @@ def defaults_from_config(config: Config) -> FormValues:
 
 
 def _duration_text(value: object) -> str:
+    """A duration as it is typed; "" for none."""
     if value is None:
         return ""
     seconds = int(value.total_seconds())  # type: ignore[attr-defined]
@@ -231,10 +268,13 @@ def _duration_text(value: object) -> str:
 
 
 def describe_watch_dir(config: Config, gallery_reader: GalleryReader) -> tuple[str, str]:
-    """Return (folder, where it came from) for display; ("", "") if unknown.
+    """Describe the recording folder.
 
-    The home folder is shown as %USERPROFILE%, so a screenshot of the window
-    does not show the Windows user name (NVIDIA App saves under it by default).
+    The home folder is shown as %USERPROFILE%, so a screenshot of the window does not show the
+    Windows user name (NVIDIA App saves under it by default).
+
+    Returns:
+        The folder and where it came from; ("", "") if unknown.
     """
     # The GUI has no folder field: NVIDIA App's setting, else watch_dir in config.toml.
     path, source = resolve_watch_dir(None, config, gallery_reader)
@@ -260,7 +300,7 @@ _PROCESSING_LINE = re.compile(r"^(?:\[[^\]]*\] )?(?:CROP|VIDEO)\b")
 
 
 def line_source(line: str) -> str:
-    """ "processing" for a line about crop or resize, "recording" for the run's other lines."""
+    """What a line is about: "processing" (crop or resize), else "recording"."""
     return "processing" if _PROCESSING_LINE.match(line) else "recording"
 
 
@@ -279,7 +319,11 @@ _LINK_LINES = (
 
 
 def split_link(line: str) -> tuple[str, str, str] | None:
-    """(before, path, after) for a line that names an output file, else None."""
+    """Split a line that names an output file.
+
+    Returns:
+        What is before the path, the path and what is after it, or None if it names none.
+    """
     for pattern in _LINK_LINES:
         match = pattern.match(line)
         if match:
@@ -295,12 +339,12 @@ _FINDER = ("/usr/bin/open", "-a", "Finder")
 def reveal_command(shown_path: str) -> str | list[str] | None:
     """The command that shows a path from the log in Explorer, the Finder or the file manager.
 
-    None if there is nothing to show.
-
     A file that exists is selected in its folder (``explorer /select,``, ``open -R``), so it is
     never opened or run (Linux: only its folder is opened); otherwise its folder is opened if
-    that still exists.
-    ``%USERPROFILE%`` in the shown path is expanded back.
+    that still exists. ``%USERPROFILE%`` in the shown path is expanded back.
+
+    Returns:
+        The command, or None if there is nothing to show.
     """
     path = Path(expand(shown_path))
     if path.is_file():
@@ -320,6 +364,7 @@ def reveal_command(shown_path: str) -> str | list[str] | None:
 
 
 def _on_wsl() -> bool:
+    """Whether this is Linux inside Windows."""
     try:
         release = Path("/proc/sys/kernel/osrelease").read_text(encoding="ascii")
     except (OSError, ValueError):
@@ -335,8 +380,10 @@ def start_file_manager(command: str | list[str]) -> None:
     """Run what ``reveal_command`` or ``open_folder_command`` returned; no shell is involved.
 
     In WSL the folder opens in Explorer. It is passed as the working directory, so that no name
-    has to be written for a Windows command line; WSL translates it. Raises OSError with a text
-    for the user if nothing can open the folder.
+    has to be written for a Windows command line; WSL translates it.
+
+    Raises:
+        OSError: Nothing can open the folder. The text is for the user.
     """
     if config_module.on_linux() and _on_wsl():
         try:
@@ -355,8 +402,9 @@ def start_file_manager(command: str | list[str]) -> None:
 
 
 def typed_path(text: str) -> str:
-    """The path typed into a field. It may begin with $HOME, as the window shows it elsewhere
-    than on Windows.
+    """The path typed into a field.
+
+    It may begin with $HOME, as the window shows it elsewhere than on Windows.
     """
     return expand(text.strip()) if not config_module.with_hotkey() and text.strip() else text
 
@@ -393,7 +441,10 @@ def shows_source(level: str, source: str, filter_source: str) -> bool:
 def describe_config(config: Config, path: Path, notify: str) -> list[str]:
     """The settings in effect, one line each, for the log ("CONFIG ...").
 
-    ``notify`` describes the Discord target (already masked).
+    Args:
+        config: The settings.
+        path: The file they are saved in.
+        notify: Where Discord notifications go (already masked).
     """
     presets = ", ".join(f"{name} ({rect})" for name, rect in sorted(config.crop.presets.items()))
     margin = f"{config.margin.total_seconds():g} s" if config.margin else "0 s (default)"
@@ -422,10 +473,12 @@ class LineSink:
     """A text stream that hands complete lines to a callback (the logger writes here)."""
 
     def __init__(self, on_line: Callable[[str], None]) -> None:
+        """Send each line to ``on_line``."""
         self._on_line = on_line
         self._buffer = ""
 
     def write(self, text: str) -> int:
+        """Take text, and hand on the lines that are complete."""
         self._buffer += text
         while "\n" in self._buffer:
             line, self._buffer = self._buffer.split("\n", 1)
@@ -435,9 +488,11 @@ class LineSink:
         return len(text)
 
     def flush(self) -> None:
+        """Do nothing; a stream has to have this."""
         pass
 
     def isatty(self) -> bool:
+        """Say that this is no terminal."""
         return False
 
 
@@ -446,20 +501,24 @@ class LineSink:
 
 @dataclass
 class ConfirmRequest:
+    """A question for the user that the run thread waits on.
+
+    Attributes:
+        message: The question.
+        timeout: The seconds the user has.
+    """
+
     message: str
     timeout: float
     _answer: "queue.Queue[Answer]"
 
     def answer(self, yes: bool) -> None:
+        """Hand the answer over to the run thread."""
         self._answer.put(Answer.YES if yes else Answer.NO)
 
 
 class GuiPrompter:
-    """Asks the user through a dialog; the run thread waits for the answer.
-
-    ``ask`` is called on the run thread and must only schedule showing the
-    dialog; ``dismiss`` is called if the question ends without an answer.
-    """
+    """Asks the user through a dialog; the run thread waits for the answer."""
 
     POLL_INTERVAL = 0.1
 
@@ -469,15 +528,34 @@ class GuiPrompter:
         dismiss: Callable[[ConfirmRequest], None],
         monotonic: Callable[[], float] | None = None,
     ) -> None:
+        """Set up the prompter.
+
+        Args:
+            ask: Schedules showing the dialog. It is called on the run thread, so it must do no
+                more.
+            dismiss: Called if the question ends without an answer.
+            monotonic: A clock that never goes back.
+        """
         self._ask = ask
         self._dismiss = dismiss
         self._monotonic = monotonic or time.monotonic
 
     @property
     def interactive(self) -> bool:
+        """Whether the user can be asked, which is always so in the GUI."""
         return True
 
     def confirm(self, message: str, timeout: float, should_abort: Callable[[], bool]) -> Answer:
+        """Ask the user and wait.
+
+        Args:
+            message: The question.
+            timeout: The seconds the user has.
+            should_abort: Whether the run is to stop meanwhile.
+
+        Returns:
+            The answer, or why there is none.
+        """
         answers: queue.Queue[Answer] = queue.Queue()
         request = ConfirmRequest(message, timeout, answers)
         self._ask(request)
@@ -500,7 +578,14 @@ class GuiPrompter:
 
 @dataclass(frozen=True)
 class Progress:
-    """What the GUI shows in the countdown panel."""
+    """What the GUI shows in the countdown panel.
+
+    Attributes:
+        status: Where the run is, or None if there is none.
+        remaining_seconds: The seconds until it starts or stops.
+        start_at: When it starts, or when it started.
+        stop_at: When it stops.
+    """
 
     status: Status | None
     remaining_seconds: int | None
@@ -548,6 +633,18 @@ class RunSession:
         gallery_reader: GalleryReader | None = None,
         crop_queue: CropQueue | None = None,
     ) -> None:
+        """Set up a session without a reservation.
+
+        Args:
+            config: The settings.
+            on_line: Called with each line of the log, on the run thread.
+            on_finish: Called with how the run ended or with an error, on the run thread.
+            prompter: Asks the user.
+            store: Holds the state of the run.
+            clock: Tells the time and waits.
+            gallery_reader: Reads the folder of NVIDIA App.
+            crop_queue: Crops and resizes the videos.
+        """
         self._config = config
         self._on_line = on_line
         self._on_finish = on_finish
@@ -571,6 +668,7 @@ class RunSession:
 
     @property
     def running(self) -> bool:
+        """Whether a reservation waits or records."""
         return self._thread is not None and self._thread.is_alive()
 
     @property
@@ -583,7 +681,11 @@ class RunSession:
         return self._growing
 
     def start(self, form: FormValues) -> None:
-        """Validate the form and start the run thread. Raises FormError on bad input."""
+        """Validate the form and start the run thread.
+
+        Raises:
+            FormError: The input is wrong.
+        """
         if self.running:
             raise FormError(t("form.error.running"))
         active = self._store.active_state(is_process_alive)
@@ -615,6 +717,7 @@ class RunSession:
         self._runner = runner if form.recorder != NVIDIA else None
 
         def work() -> None:
+            """Run the reservation and report how it ended."""
             try:
                 outcome = runner.run()
             except AlreadyRunningError as exc:
@@ -639,9 +742,11 @@ class RunSession:
     def stop(self, acquire_timeout: float = 5.0) -> None:
         """Ask the running reservation to stop (same mechanism as ``recslot stop``).
 
-        The runner clears leftover stop requests right after it takes the state
-        file, so a request made before that would be lost: wait for this
-        process's state to appear first.
+        The runner clears leftover stop requests right after it takes the state file, so a
+        request made before that would be lost: wait for this process's state to appear first.
+
+        Args:
+            acquire_timeout: The seconds to wait for that at most.
         """
         deadline = time.monotonic() + acquire_timeout
         while self.running and time.monotonic() < deadline:
@@ -659,12 +764,23 @@ class RunSession:
         resize_width: str,
         notifier: Notifier | None = None,
     ) -> int:
-        """Queue crop/resize jobs for existing videos; return how many were queued.
+        """Queue crop/resize jobs for existing videos.
 
-        They share the queue with after-recording jobs, so they run one at a time
-        at low priority and can run while a reservation waits or records.
-        ``notifier`` gets a start notification now and one per finished video; it
-        is closed after the last one.
+        They share the queue with after-recording jobs, so they run one at a time at low priority
+        and can run while a reservation waits or records.
+
+        Args:
+            target: The path of a video or a folder, as typed.
+            crop_preset: The name of a preset; "" for no crop.
+            resize_width: The new width, as typed; "" to keep the size.
+            notifier: Gets a start notification now and one per finished video; it is closed
+                after the last one.
+
+        Returns:
+            How many were queued.
+
+        Raises:
+            FormError: The input is wrong.
         """
         jobs = plan_video_jobs(target, crop_preset, resize_width, self._config)
         batch = _VideoBatch(self._on_line, notifier, self._clock, len(jobs), crop_preset.strip())
@@ -676,10 +792,12 @@ class RunSession:
         return len(jobs)
 
     def wait(self, timeout: float | None = None) -> None:
+        """Wait until the run has ended, or for ``timeout`` seconds."""
         if self._thread is not None:
             self._thread.join(timeout)
 
     def progress(self) -> Progress:
+        """What the countdown panel is to show now."""
         state: RunState | None = self._store.active_state(is_process_alive)
         if state is None:
             return Progress(None, None, None, None)
@@ -720,6 +838,7 @@ class RunSession:
             return
 
         def look() -> None:
+            """Look for the file several times, as it is made a moment after the start."""
             for _ in range(FILE_SEARCHES):
                 if self._finder is not threading.current_thread():
                     return  # the next reservation has started
@@ -748,6 +867,15 @@ class _VideoBatch:
         count: int,
         preset: str,
     ) -> None:
+        """Set up the batch.
+
+        Args:
+            on_line: Called with each line of the log.
+            notifier: Sends the notifications, or None.
+            clock: Tells the time.
+            count: How many videos there are.
+            preset: The name of the crop preset.
+        """
         self._on_line = on_line
         self._notifier = notifier
         self._clock = clock
@@ -756,6 +884,7 @@ class _VideoBatch:
         self._lock = threading.Lock()
 
     def notify_start(self, jobs: list[CropJob], target_name: str) -> None:
+        """Send the notification that the videos are being processed."""
         if not jobs:
             return
         fields = [
@@ -767,6 +896,7 @@ class _VideoBatch:
         self._notify("start", t("notify.crop.started", action=_action(jobs[0])), tuple(fields))
 
     def report(self, result: CropResult) -> None:
+        """Log and notify how one video ended."""
         job = result.job
         action = _action(job)
         if result.ok:
@@ -810,6 +940,7 @@ class _VideoBatch:
         fields: tuple[tuple[str, str], ...] = (),
         description: str = "",
     ) -> None:
+        """Send a notification; an error is only logged."""
         if self._notifier is None:
             return
         try:
@@ -821,4 +952,5 @@ class _VideoBatch:
 
 
 def _action(job: CropJob) -> str:
+    """The name of what a job does."""
     return CropPlan(rect=job.rect, width=job.resize_width, auto=job.detect).action

@@ -1,6 +1,7 @@
-"""Discord notifications through a webhook: keeping the URL secret, reading the settings, the
-message sent, retries, and the notices a run sends. The webhooks here are made up, and posting is
-faked.
+"""Tests for Discord notifications through a webhook.
+
+They cover keeping the URL secret, reading the settings, the message sent, retries, and the
+notices a run sends. The webhooks here are made up, and posting is faked.
 """
 
 import io
@@ -42,12 +43,14 @@ class FakePost:
     """Answers in turn, keeping the last answer; an exception in the list is raised."""
 
     def __init__(self, *responses: tuple[int, dict[str, str], bytes] | OSError) -> None:
+        """Set the responses; the last one stays."""
         self.responses = list(responses) or [(204, {}, b"")]
         self.calls: list[tuple[str, dict[str, object], float]] = []
 
     def __call__(
         self, url: str, body: bytes, timeout: float
     ) -> tuple[int, Mapping[str, str], bytes]:
+        """Keep the request and give the next response."""
         self.calls.append((url, json.loads(body), timeout))
         answer = self.responses.pop(0) if len(self.responses) > 1 else self.responses[0]
         if isinstance(answer, OSError):
@@ -56,14 +59,19 @@ class FakePost:
 
 
 class RecordingNotifier:
+    """Keeps the notifications instead of sending them."""
+
     def __init__(self) -> None:
+        """Set up without a notification sent."""
         self.sent: list[Notification] = []
         self.closed = False
 
     def send(self, notification: Notification) -> None:
+        """Keep the notification."""
         self.sent.append(notification)
 
     def close(self, timeout: float) -> None:
+        """Note that it was closed."""
         self.closed = True
 
 
@@ -71,6 +79,8 @@ class RecordingNotifier:
 
 
 class TestUrl:
+    """The webhook URL."""
+
     def test_mask_hides_token_and_id(self) -> None:
         """Checks: mask_webhook_url on a webhook URL.
         Expected: both the ID and the token are replaced by ****; no part of the ID is left.
@@ -123,6 +133,8 @@ class TestUrl:
 
 
 class TestResolveSettings:
+    """Finding the settings for Discord."""
+
     def test_off_when_nothing_is_set(self) -> None:
         """Checks: no config and an empty config, with no environment variable.
         Expected: notifications are off.
@@ -158,6 +170,8 @@ class TestResolveSettings:
 
 
 class TestConfigFile:
+    """The Discord settings in config.toml."""
+
     def test_full_table(self) -> None:
         """Checks: [notify.discord] with every key.
         Expected: each value is read.
@@ -214,6 +228,8 @@ class TestConfigFile:
 
 
 class TestPayload:
+    """What is sent to Discord."""
+
     def test_embed(self) -> None:
         """Checks: the payload of a start notice.
         Expected: the username, one embed with the title, the start color, the fields and the time,
@@ -240,6 +256,8 @@ class TestPayload:
 
 
 class TestDiscordNotifier:
+    """Sending, with its errors and its order."""
+
     def test_delivers_json_with_timeout(self) -> None:
         """Checks: deliver() of one notice.
         Expected: one post to the URL with the embed and a 5 second timeout.
@@ -286,6 +304,7 @@ class TestDiscordNotifier:
         """
 
         def broken(url: str, body: bytes, timeout: float):  # type: ignore[no-untyped-def]
+            """Fail with an error that holds the URL."""
             raise OSError(f"connection refused while posting to {url}")
 
         with pytest.raises(NotifyError) as info:
@@ -308,6 +327,7 @@ class TestDiscordNotifier:
         url = URL + query
 
         def broken(target: str, body: bytes, timeout: float):  # type: ignore[no-untyped-def]
+            """Fail with an error that holds the URL and its path."""
             raise kind(f"{target} {target.removeprefix('https://discord.com')}")
 
         logged: list[str] = []
@@ -386,6 +406,7 @@ class TestDiscordNotifier:
         titles: list[str] = []
 
         def slow_first(url: str, body: bytes, timeout: float):  # type: ignore[no-untyped-def]
+            """Hold the first notification back, and note the order."""
             title = json.loads(body)["embeds"][0]["title"]
             if title == "warn":
                 first_started.set()
@@ -434,10 +455,13 @@ class TestDiscordNotifier:
 
 
 def schedule() -> Schedule:
+    """A reservation of 30 minutes that starts in a minute."""
     return Schedule(start_at=T0 + timedelta(minutes=1), duration=timedelta(minutes=30))
 
 
 class TestRunnerNotifications:
+    """The notifications of a run."""
+
     def test_start_and_complete(self, harness: Harness) -> None:
         """Checks: a 30 minute run that completes.
         Expected: a start notice with the start and planned stop, and a complete notice with the
@@ -515,7 +539,10 @@ class TestRunnerNotifications:
         """
 
         class Broken(RecordingNotifier):
+            """A notifier that fails."""
+
             def send(self, notification: Notification) -> None:
+                """Fail instead of sending."""
                 raise RuntimeError("nope")
 
         assert harness.runner(schedule(), notifier=Broken()).run() is Outcome.COMPLETED
@@ -523,6 +550,7 @@ class TestRunnerNotifications:
 
 
 def _boom() -> None:
+    """Fail."""
     raise RuntimeError("boom")
 
 
@@ -530,10 +558,13 @@ def _boom() -> None:
 
 
 def parse(*argv: str):  # type: ignore[no-untyped-def]
+    """Parse a command line."""
     return build_parser().parse_args(list(argv))
 
 
 class TestCli:
+    """The commands that show and test the notifications."""
+
     def test_dry_run_logs_instead_of_sending(self, tmp_path: Path) -> None:
         """Checks: run --dry-run with a webhook set.
         Expected: the log shows the masked target and what would be sent, never the token.
@@ -636,6 +667,8 @@ def test_recorded_length_is_rounded_to_nearest_second(seconds: float, text: str)
 
 
 class TestAlsoFor:
+    """A notification that stands for others too."""
+
     def test_sent_for_a_related_event_even_without_error(self) -> None:
         """Checks: two error notices with the default events (start and complete), one also for
             complete.

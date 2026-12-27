@@ -6,10 +6,13 @@ from recslot.i18n import catalog, t
 class CaptureError(RuntimeError):
     """Nothing can be recorded, or the recording could not be saved.
 
-    ``key`` is the message under ``error.capture``.
+    Attributes:
+        key: The message under ``error.capture``.
+        values: What is filled into the message.
     """
 
     def __init__(self, key: str, **values: object) -> None:
+        """Make the error for the message ``key``, with ``values`` filled in."""
         self.key = key
         self.values = values
         super().__init__(self.reason())

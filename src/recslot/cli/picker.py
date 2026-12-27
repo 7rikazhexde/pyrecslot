@@ -65,10 +65,19 @@ def available() -> bool:
 
 
 def pick(windows: Sequence[Window], renew: Renew | None = None) -> Window | None:
-    """The window the user chose, or None. ``renew`` gives the list as it is now."""
+    """Let the user choose a window in the terminal.
+
+    Args:
+        windows: The windows to show first.
+        renew: Gives the list as it is now, from the one that is shown.
+
+    Returns:
+        The window, or None if the user chose none.
+    """
     looked = time.monotonic()
 
     def sometimes(shown: Sequence[Window]) -> Sequence[Window]:
+        """The windows now, but looked up only every ``RENEW_SECONDS``."""
         nonlocal looked
         if renew is None or time.monotonic() - looked < RENEW_SECONDS:
             return shown
@@ -88,6 +97,7 @@ def pick(windows: Sequence[Window], renew: Renew | None = None) -> Window | None
 
 
 def _show(text: str) -> None:
+    """Write ``text`` to the terminal at once."""
     sys.stdout.write(text)
     sys.stdout.flush()
 
@@ -99,6 +109,18 @@ def run(
     size: Callable[[], tuple[int, ...]],
     renew: Renew = lambda shown: shown,
 ) -> Window | None:
+    """Show the list and follow the keys until a window is chosen.
+
+    Args:
+        windows: The windows to show first.
+        keys: The names of the keys pressed; "" for none.
+        show: Writes to the terminal.
+        size: The columns and rows of the terminal.
+        renew: Gives the list as it is now.
+
+    Returns:
+        The window, or None if the user chose none.
+    """
     chosen = top = 0
     columns, rows = size()
     room = _room(rows, windows)
@@ -126,7 +148,11 @@ def run(
 
 
 def _renewed(windows: Sequence[Window], chosen: int, renew: Renew) -> tuple[Sequence[Window], int]:
-    """The windows now, and where the chosen one is; the one in its place if it was closed."""
+    """Look up the windows again, and keep the choice.
+
+    Returns:
+        The windows now, and where the chosen one is; the one in its place if it was closed.
+    """
     now = renew(windows)
     if not now:  # all closed: nothing to show instead
         return windows, chosen
@@ -136,6 +162,7 @@ def _renewed(windows: Sequence[Window], chosen: int, renew: Renew) -> tuple[Sequ
 
 
 def _notes(rows: int, windows: Sequence[Window]) -> list[str]:
+    """The lines below the list, if the terminal has room for them."""
     if rows < NOTES_FROM:
         return []
     return [note for note in (hidden_note(windows), t("cli.choose.tabs")) if note]
@@ -147,7 +174,15 @@ def _room(rows: int, windows: Sequence[Window]) -> int:
 
 
 def draw(windows: Sequence[Window], chosen: int, top: int, columns: int, rows: int) -> str:
-    """The whole screen, as one text for the terminal."""
+    """The whole screen, as one text for the terminal.
+
+    Args:
+        windows: All windows of the list.
+        chosen: The place of the chosen one.
+        top: The place of the first one that is visible.
+        columns: The width of the terminal.
+        rows: The height of the terminal.
+    """
     width, room = min(WIDTH, columns), _room(rows, windows)
     count = f" {chosen + 1}/{len(windows)} "
     lines = [_edge("┌", "┐", t("cli.choose.title"), width, count)]
@@ -164,16 +199,27 @@ def draw(windows: Sequence[Window], chosen: int, top: int, columns: int, rows: i
 
 
 def _at(column: int) -> str:
+    """The control sequence that goes to a column."""
     return f"\x1b[{column}G"
 
 
 def _edge(left: str, right: str, text: str, width: int, end: str = "") -> str:
+    """The upper or lower edge of the box, with a text in it.
+
+    Args:
+        left: The corner on the left.
+        right: The corner on the right.
+        text: What the line says, cut to fit.
+        width: The width of the box.
+        end: A text near the right corner.
+    """
     text = cut(text, max(1, width - 6 - len(end)))
     line = "─" * max(0, width - 2)
     return f"{left}{line}{_at(3)} {text} {_at(width - 1 - len(end))}{end}{_at(width)}{right}"
 
 
 def _row(window: Window, chosen: bool, width: int, right: str) -> str:
+    """The line of one window, with ``right`` as the right edge of the box."""
     size_column = width - SIZE_WIDTH - 1
     title = cut(window.title, max(1, size_column - TITLE_COLUMN - 1))
     program = cut(window.program, TITLE_COLUMN - PROGRAM_COLUMN - 1)
@@ -204,6 +250,7 @@ def _keyboard() -> Generator[Keys]:
 
 
 def _posix_keys(fd: int) -> Keys:
+    """The keys pressed on macOS or Linux; "" now and then while there are none."""
     import select
 
     while True:
@@ -225,7 +272,14 @@ def _posix_keys(fd: int) -> Keys:
 
 
 def parse(typed: bytes) -> list[str]:
-    """The names of the keys in what a terminal sent; "" for one without a meaning here."""
+    """The names of the keys in what a terminal sent.
+
+    Args:
+        typed: The bytes, which may hold several keys.
+
+    Returns:
+        The names; "" for a key without a meaning here.
+    """
     found = []
     for part in _KEY.findall(typed):
         if len(part) > 1:
@@ -236,6 +290,7 @@ def parse(typed: bytes) -> list[str]:
 
 
 def _windows_keys() -> Keys:
+    """The keys pressed on Windows; "" now and then while there are none."""
     if sys.platform != "win32":
         return
     import msvcrt

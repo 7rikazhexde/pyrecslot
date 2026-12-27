@@ -1,5 +1,6 @@
-"""Tests for the small files that a link opens to show a video in its folder: what is in them, when
-there are none, and which of them stay.
+"""Tests for the small files that a link opens to show a video in its folder.
+
+They cover what is in the files, when there are none, and which of them stay.
 """
 
 import os
@@ -20,6 +21,7 @@ from tests.conftest import PATIENCE
 
 @pytest.fixture
 def video(tmp_path: Path) -> Path:
+    """A video whose path is hard to quote."""
     path = tmp_path / "録画 it's" / "a & $HOME.mp4"
     path.parent.mkdir()
     path.touch()

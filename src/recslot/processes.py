@@ -13,6 +13,8 @@ _WINDOWS_SHELL = "explorer.exe"
 
 
 class _PROCESSENTRY32W(ctypes.Structure):
+    """PROCESSENTRY32W of Windows: one running process."""
+
     _fields_ = [
         ("dwSize", wintypes.DWORD),
         ("cntUsage", wintypes.DWORD),
@@ -33,6 +35,7 @@ def process_table() -> dict[int, tuple[int, str]]:
 
 
 def _posix_table() -> dict[int, tuple[int, str]]:
+    """The processes of macOS or Linux, as ``ps`` lists them."""
     command = ["/bin/ps", "-axo", "pid=,ppid=,comm="]
     try:
         listed = subprocess.run(command, capture_output=True, timeout=10).stdout
@@ -46,6 +49,7 @@ def _posix_table() -> dict[int, tuple[int, str]]:
 
 
 def _windows_table() -> dict[int, tuple[int, str]]:
+    """The processes of Windows, from a snapshot of the system."""
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
     kernel32.CreateToolhelp32Snapshot.argtypes = (wintypes.DWORD, wintypes.DWORD)

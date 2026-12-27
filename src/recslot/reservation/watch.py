@@ -15,6 +15,8 @@ from recslot.reservation.mover import list_videos
 
 
 class Watched(Enum):
+    """What the look at the files of a running recording says."""
+
     ONGOING = "ongoing"  # the recorder has the file open
     STOPPED = "stopped"  # the recorder let go of the file, which does not grow
     # The recorder does not seem to have the file open, but it changed since the last check: its
@@ -25,10 +27,10 @@ class Watched(Enum):
 
 
 class RecordingWatch:
-    """The files that appeared in ``directory`` since ``before``, as the recorder writes them.
+    """The files that appeared since the start, as the recorder writes them.
 
-    One STOPPED is not proof, as the first check has no earlier size to compare with: only
-    two in a row, some seconds apart, say that the recording is over.
+    One STOPPED is not proof, as the first check has no earlier size to compare with: only two in
+    a row, some seconds apart, say that the recording is over.
     """
 
     def __init__(
@@ -39,6 +41,14 @@ class RecordingWatch:
         recorder: Recorder = NVIDIA_RECORDER,
         holders: Callable[[Path], list[str] | None] | None = None,
     ) -> None:
+        """Watch a folder.
+
+        Args:
+            directory: Where the recorder saves.
+            before: The videos that were there before the recording.
+            recorder: Which videos and programs count.
+            holders: Finds the programs that have a file open; None for the way of Windows.
+        """
         self._directory = directory
         self._before = before
         self._recorder = recorder
@@ -47,6 +57,7 @@ class RecordingWatch:
         self._last_written: float | None = None
 
     def check(self) -> Watched:
+        """Look at the files once."""
         if not self._directory.is_dir():
             return Watched.UNKNOWN
         sizes: dict[Path, int] = {}
@@ -77,6 +88,7 @@ class RecordingWatch:
         return Watched.CHANGED if changed else Watched.STOPPED
 
     def _is_recorder(self, writers: list[str]) -> bool:
+        """Whether one of the programs is the recorder."""
         if not self._recorder.processes:
             return bool(writers)
         return bool(self._recorder.processes & {name.lower() for name in writers})

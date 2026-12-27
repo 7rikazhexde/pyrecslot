@@ -1,4 +1,4 @@
-"""The check for a newer recslot release on GitHub, shown in the GUI."""
+"""Tests for the check for a newer recslot release on GitHub, shown in the GUI."""
 
 import http.client
 
@@ -52,6 +52,7 @@ def test_no_connection_is_not_an_error(error: Exception) -> None:
     """
 
     def fail() -> str:
+        """Fail with the error of this case."""
         raise error
 
     assert newer_version(fail, "0.3.0") is None

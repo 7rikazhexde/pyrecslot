@@ -1,4 +1,4 @@
-"""Where recslot can connect to: the promise of the Privacy Policy of the documentation."""
+"""Tests for where recslot can connect to: the promise of the documentation's Privacy Policy."""
 
 import ast
 import re
@@ -34,6 +34,7 @@ def imported(path: Path) -> set[str]:
 
 
 def connects(modules: set[str]) -> bool:
+    """Whether one of the modules can use the network."""
     return any(
         name == known or name.startswith(f"{known}.") for name in modules for known in NETWORK
     )

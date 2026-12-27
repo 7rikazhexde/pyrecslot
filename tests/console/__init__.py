@@ -1,1 +1,1 @@
-"""Tests of the output to a terminal."""
+"""Tests for the output to a terminal."""

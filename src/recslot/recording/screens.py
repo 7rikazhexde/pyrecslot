@@ -20,6 +20,18 @@ _STORE_APP_FRAME = "applicationframehost.exe"
 
 @dataclass(frozen=True)
 class Window:
+    """An open window.
+
+    Attributes:
+        handle: What the system calls it.
+        title: Its title, which may be private.
+        program: The name of the program, such as "vlc.exe".
+        pid: The process whose sound it is.
+        width: The width of its picture.
+        height: The height of its picture.
+        minimized: Whether it is minimized.
+    """
+
     handle: int
     title: str
     program: str  # the name of the exe, such as "vlc.exe"
@@ -31,6 +43,16 @@ class Window:
 
 @dataclass(frozen=True)
 class Display:
+    """A display.
+
+    Attributes:
+        number: Its number, from 1.
+        width: The width in dots.
+        height: The height in dots.
+        primary: Whether it is the main one.
+        handle: What the system calls it.
+    """
+
     number: int  # from 1
     width: int
     height: int
@@ -46,8 +68,14 @@ Displays = Callable[[], list[Display]]
 class WindowTarget:
     """The window to record, as chosen when the reservation was made.
 
-    The handle finds it again while it stays open. A window that was closed and opened again
-    has a new handle: then the program and the title tell.
+    The handle finds it again while it stays open. A window that was closed and opened again has
+    a new handle: then the program and the title tell.
+
+    Attributes:
+        title: Its title.
+        program: The name of its program.
+        handle: What the system calls it.
+        words: What was typed to find it; they find it again if it was closed.
     """
 
     title: str
@@ -56,7 +84,14 @@ class WindowTarget:
     words: str = ""  # what was typed to find it; they find it again if it was closed
 
     def find(self, windows: Sequence[Window]) -> Window | None:
-        """The window now, or None. ``windows`` is in front-to-back order."""
+        """Find the window as it is now.
+
+        Args:
+            windows: The open windows, in front-to-back order.
+
+        Returns:
+            The window, or None if it is not there.
+        """
         for window in windows:
             if self.handle and window.handle == self.handle and self._same_program(window):
                 return window
@@ -66,6 +101,7 @@ class WindowTarget:
         return next((window for window in named if window.title.lower() == wanted), None)
 
     def _same_program(self, window: Window) -> bool:
+        """Whether ``window`` is of the program that was chosen."""
         return not self.program or window.program.lower() == self.program.lower()
 
 
@@ -89,6 +125,7 @@ def list_windows() -> list[Window]:
     found: list[Window] = []
 
     def look(handle: int, _: int) -> bool:
+        """Take one window for the list, if a user sees it in the taskbar. True goes on."""
         if not user32.IsWindowVisible(handle):
             return True
         length = user32.GetWindowTextLengthW(handle)
@@ -134,6 +171,8 @@ def list_displays() -> list[Display]:
         return []
 
     class MonitorInfo(ctypes.Structure):
+        """MONITORINFO of Windows: where a display is."""
+
         _fields_ = (
             ("size", wintypes.DWORD),
             ("monitor", wintypes.RECT),
@@ -146,6 +185,7 @@ def list_displays() -> list[Display]:
     found: list[Display] = []
 
     def look(handle: int, _dc: int, _rect: object, _data: int) -> bool:
+        """Take one display for the list. True goes on."""
         info = MonitorInfo(size=ctypes.sizeof(MonitorInfo))
         if user32.GetMonitorInfoW(handle, ctypes.byref(info)):
             area = info.monitor
@@ -187,15 +227,22 @@ def _real_sizes(user32: ctypes.CDLL) -> Generator[None, None, None]:
 
 
 def _pid_of(user32: ctypes.CDLL, handle: int) -> int:
+    """The process of a window."""
     pid = wintypes.DWORD()
     user32.GetWindowThreadProcessId(wintypes.HWND(handle), ctypes.byref(pid))
     return pid.value
 
 
 def _store_app_pid(user32: ctypes.CDLL, handle: int, frame_pid: int) -> int:
+    """The process of a Store app, whose window is in a frame of another program.
+
+    Returns:
+        The process of the app, or ``frame_pid`` if there is none.
+    """
     pids: list[int] = []
 
     def look(child: int, _: int) -> bool:
+        """Look for the first window inside that is of another process."""
         pid = _pid_of(user32, child)
         if pid != frame_pid:
             pids.append(pid)
@@ -231,12 +278,14 @@ def _program(pid: int) -> str:
 
 
 def window_exists(handle: int) -> bool:
+    """Whether a window is still open."""
     if sys.platform != "win32":
         return False
     return bool(ctypes.windll.user32.IsWindow(wintypes.HWND(handle)))
 
 
 def window_minimized(handle: int) -> bool:
+    """Whether a window is minimized."""
     if sys.platform != "win32":
         return False
     return bool(ctypes.windll.user32.IsIconic(wintypes.HWND(handle)))

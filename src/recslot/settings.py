@@ -49,7 +49,11 @@ class SettingsForm:
 
 
 def read_raw(path: Path) -> dict[str, object]:
-    """The file's data, or an empty dict if it does not exist. Raises ConfigError."""
+    """The file's data, or an empty dict if it does not exist.
+
+    Raises:
+        ConfigError: The file cannot be read.
+    """
     if not path.is_file():
         return {}
     try:
@@ -60,28 +64,36 @@ def read_raw(path: Path) -> dict[str, object]:
 
 
 def _discord_table(raw: Mapping[str, object]) -> dict[str, object]:
+    """The ``[notify.discord]`` table, or an empty dict."""
     notify = raw.get("notify")
     table = notify.get("discord") if isinstance(notify, dict) else None
     return table if isinstance(table, dict) else {}
 
 
 def _bot_table(raw: Mapping[str, object]) -> dict[str, object]:
+    """The ``[discord_bot]`` table, or an empty dict."""
     bot = raw.get("discord_bot")
     return bot if isinstance(bot, dict) else {}
 
 
 def _crop_table(raw: Mapping[str, object]) -> dict[str, object]:
+    """The ``[crop]`` table, or an empty dict."""
     crop = raw.get("crop")
     return crop if isinstance(crop, dict) else {}
 
 
 def _resize_table(raw: Mapping[str, object]) -> dict[str, object]:
+    """The ``[resize]`` table, or an empty dict."""
     resize = raw.get("resize")
     return resize if isinstance(resize, dict) else {}
 
 
 def _apply_resize(raw: Mapping[str, object], form: SettingsForm) -> dict[str, object]:
-    """The new ``[resize]`` table (empty if nothing is set). Raises ConfigError."""
+    """The new ``[resize]`` table (empty if nothing is set).
+
+    Raises:
+        ConfigError: The width is not a number.
+    """
     resize = dict(_resize_table(raw))
     width = form.resize_width.strip()
     if width:
@@ -95,7 +107,11 @@ def _apply_resize(raw: Mapping[str, object], form: SettingsForm) -> dict[str, ob
 
 
 def _apply_crop(raw: Mapping[str, object], form: SettingsForm) -> dict[str, object]:
-    """The new ``[crop]`` table (empty if nothing is set). Raises ConfigError."""
+    """The new ``[crop]`` table (empty if nothing is set).
+
+    Raises:
+        ConfigError: A row of the presets is not complete, or a name is there twice.
+    """
     crop = dict(_crop_table(raw))
     crop.pop("width", None)  # moved to [resize]
     presets: dict[str, str] = {}
@@ -116,7 +132,16 @@ def _apply_crop(raw: Mapping[str, object], form: SettingsForm) -> dict[str, obje
 
 
 def save_crop_preset(path: Path, name: str, rect: str) -> Config:
-    """Add or replace one crop preset in ``path``, keeping everything else."""
+    """Add or replace one crop preset in ``path``, keeping everything else.
+
+    Args:
+        path: The config file.
+        name: The name of the preset.
+        rect: The rectangle, as "W:H:X:Y".
+
+    Returns:
+        The values of the file as it is now.
+    """
     raw = read_raw(path)
     crop = dict(_crop_table(raw))
     presets = crop.get("presets")
@@ -127,7 +152,10 @@ def save_crop_preset(path: Path, name: str, rect: str) -> Config:
 
 
 def form_from_raw(raw: Mapping[str, object]) -> SettingsForm:
+    """What the settings screen shows for the data of a config file."""
+
     def text(value: object) -> str:
+        """The value as text; empty if it is not set."""
         return "" if value is None else str(value)
 
     discord = _discord_table(raw)
@@ -158,6 +186,7 @@ def apply_form(raw: Mapping[str, object], form: SettingsForm) -> dict[str, objec
     data = {key: value for key, value in raw.items() if key != "notify"}
 
     def put(key: str, value: object) -> None:
+        """Set ``key``, or remove it if ``value`` is empty."""
         if value in ("", None):
             data.pop(key, None)
         else:
@@ -217,6 +246,7 @@ def dump_toml(data: dict[str, object]) -> str:
     tables: list[tuple[str, dict[str, object]]] = []
 
     def walk(prefix: str, table: dict[str, object], out: list[str]) -> None:
+        """Add the lines of ``table`` to ``out``, and put the tables in it on the list."""
         for key, value in table.items():
             if isinstance(value, dict):
                 tables.append((f"{prefix}{key}", value))
@@ -235,6 +265,7 @@ def dump_toml(data: dict[str, object]) -> str:
 
 
 def _value(value: object) -> str:
+    """One value in the notation of TOML."""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int | float):
@@ -247,7 +278,14 @@ def _value(value: object) -> str:
 
 
 def save(path: Path, data: dict[str, object]) -> Config:
-    """Check ``data``, then write it to ``path`` (keeping the old file as .bak)."""
+    """Check ``data``, then write it to ``path`` (keeping the old file as .bak).
+
+    Returns:
+        The values as ``parse_config`` understands them.
+
+    Raises:
+        ConfigError: A value is wrong; nothing was written then.
+    """
     source = t("gui.settings.title")
     config = parse_config(data, source=source)
     text = dump_toml(data)
@@ -267,15 +305,16 @@ def save(path: Path, data: dict[str, object]) -> Config:
 
 @dataclass
 class UserEnvironment:
-    """Where the secrets of the user are kept, by the name of their environment variable.
+    r"""Where the secrets of the user are kept, by the name of their environment variable.
 
     Windows: the Credential Manager. Before 0.11 it was the user's environment variables
-    (HKCU\\Environment), which every program gets; a value left there is still used, and
+    (HKCU\Environment), which every program gets; a value left there is still used, and
     ``left_over`` finds it. On a Mac: the keychain. Linux has no such place that recslot could
     change: there the variables of this process are read, and saving is refused with a message.
     """
 
     def read(self, name: str) -> str | None:
+        """The secret saved as ``name``, or None if there is none."""
         if sys.platform == "darwin":
             return keychain.read(name)
         if sys.platform != "win32":
@@ -283,6 +322,11 @@ class UserEnvironment:
         return self.left_over(name) or credentials.read(name)
 
     def write(self, name: str, value: str | None) -> None:
+        """Save a secret, or remove it if ``value`` is None.
+
+        Raises:
+            ConfigError: It could not be saved, or this system has no place for it.
+        """
         if sys.platform == "darwin":
             keychain.write(name, value)
             return
@@ -326,6 +370,10 @@ def with_saved(names: Iterable[str], store: UserEnvironment | None = None) -> di
     """The environment, with the ones of ``names`` it lacks as they are saved for the user.
 
     A variable that is set wins, also an empty one: it turns the saved value off.
+
+    Args:
+        names: The names of the secrets to look up.
+        store: Where they are saved; None for the place of this system.
     """
     environ = dict(os.environ)
     store = store or UserEnvironment()
@@ -360,11 +408,22 @@ def update_webhook_env(
     store: UserEnvironment,
     environ: MutableMapping[str, str] | None = None,
 ) -> str | None:
-    """Save or remove the webhook URL. Returns a message for the log, or None.
+    """Save or remove the webhook URL.
 
-    ``new_url`` empty and ``remove`` false means "leave it as it is". The URL is checked
-    first, and never appears in messages or errors. It is taken out of the environment of this
-    process rather than put there: the programs recslot starts would get it.
+    The URL is checked first, and never appears in messages or errors. It is taken out of the
+    environment of this process rather than put there: the programs recslot starts would get it.
+
+    Args:
+        new_url: The URL to save. Empty, with ``remove`` false, means "leave it as it is".
+        remove: Whether to remove the saved URL.
+        store: Where the URL is saved.
+        environ: The environment of this process; None for the real one.
+
+    Returns:
+        A message for the log, or None if nothing changed.
+
+    Raises:
+        ConfigError: It is no webhook URL, or it could not be saved.
     """
     env: MutableMapping[str, str] = os.environ if environ is None else environ
     url = new_url.strip()
@@ -391,7 +450,17 @@ def update_bot_token_env(
 ) -> str | None:
     """Save or remove the bot token, like the webhook URL; the message never shows it.
 
-    Raises ConfigError for something that cannot be a token.
+    Args:
+        new_token: The token to save. Empty, with ``remove`` false, means "leave it as it is".
+        remove: Whether to remove the saved token.
+        store: Where the token is saved.
+        environ: The environment of this process; None for the real one.
+
+    Returns:
+        A message for the log, or None if nothing changed.
+
+    Raises:
+        ConfigError: It cannot be a token, or it could not be saved.
     """
     env: MutableMapping[str, str] = os.environ if environ is None else environ
     token = new_token.strip()
@@ -420,7 +489,13 @@ def settle_left_over(
 ) -> list[str]:
     """Move the secrets left in the environment variables, or only delete them there.
 
-    Returns messages for the log, without the secrets.
+    Args:
+        move: Whether to save them in the new place first.
+        store: Where the secrets are kept.
+        environ: The environment of this process; None for the real one.
+
+    Returns:
+        Messages for the log, without the secrets.
     """
     env: MutableMapping[str, str] = os.environ if environ is None else environ
     messages = []
@@ -438,7 +513,11 @@ def settle_left_over(
 
 
 def check_new_bot_user_id(new_user_id: str) -> None:
-    """Raise ConfigError unless ``new_user_id`` is empty or looks like a Discord user ID."""
+    """Check a Discord user ID before it is saved; an empty one is fine.
+
+    Raises:
+        ConfigError: ``new_user_id`` does not look like one.
+    """
     if new_user_id.strip():
         try:
             check_user_id(new_user_id.strip())
@@ -447,7 +526,11 @@ def check_new_bot_user_id(new_user_id: str) -> None:
 
 
 def check_new_bot_token(new_token: str) -> None:
-    """Raise ConfigError unless ``new_token`` is empty or looks like a bot token."""
+    """Check a bot token before it is saved; an empty one is fine.
+
+    Raises:
+        ConfigError: ``new_token`` does not look like one.
+    """
     if new_token.strip():
         try:
             check_bot_token(new_token.strip())

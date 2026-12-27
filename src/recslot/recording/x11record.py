@@ -38,7 +38,14 @@ _COLOR_NAMES = ("-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc
 
 
 def find_encoder(ffmpeg: str | None) -> tuple[str, bool]:
-    """The ffmpeg to use, and whether an NVIDIA GPU encodes. Raises CaptureError."""
+    """Find the ffmpeg to use.
+
+    Returns:
+        The path of ffmpeg, and whether an NVIDIA GPU encodes.
+
+    Raises:
+        CaptureError: ffmpeg is missing or cannot encode.
+    """
     ffmpeg = ffmpeg or shutil.which("ffmpeg")
     if ffmpeg is None:
         raise CaptureError("no_ffmpeg")
@@ -49,6 +56,7 @@ def find_encoder(ffmpeg: str | None) -> tuple[str, bool]:
 
 
 def picture_rate(gpu: bool) -> int:
+    """The pictures per second: fewer when the CPU encodes."""
     return FPS if gpu else CPU_FPS
 
 
@@ -59,6 +67,8 @@ def encode_args(gpu: bool, width: int) -> list[str]:
 
 
 class X11Recorder(FfmpegRecorder):
+    """Records on an X11 desktop."""
+
     def __init__(
         self,
         options: CaptureOptions,
@@ -73,6 +83,20 @@ class X11Recorder(FfmpegRecorder):
         started_by: Callable[[], frozenset[int]] = launchers,
         place: Callable[[int], tuple[int, int] | None] = x11.display_place,
     ) -> None:
+        """Set up a recording.
+
+        Args:
+            options: What to record.
+            folder: Where the file is made.
+            ffmpeg: Where ffmpeg is; None to look for it.
+            windows: Lists the windows.
+            displays: Lists the displays.
+            sound: Makes the capture of the sound; None for that of the sound server.
+            exists: Whether a window is still open.
+            minimized: Whether a window is minimized.
+            started_by: The programs that started recslot.
+            place: Where a display begins in the picture of the whole desktop.
+        """
         super().__init__(
             options,
             folder,
@@ -90,15 +114,26 @@ class X11Recorder(FfmpegRecorder):
 
     @property
     def _tool(self) -> str:
+        """The ffmpeg that captures the sound."""
         return self._ffmpeg or "ffmpeg"
 
     def _check_tools(self, ffmpeg: str | None) -> str:
+        """Find ffmpeg, and check that it can take pictures from X11.
+
+        Raises:
+            CaptureError: It is missing or cannot.
+        """
         ffmpeg, self._gpu = find_encoder(ffmpeg)
         if "x11grab" not in _output([ffmpeg, "-hide_banner", "-devices"]):
             raise CaptureError("no_x11grab")
         return ffmpeg
 
     def _source(self) -> _Source:
+        """Find the window or the display as it is now, and how ffmpeg reads it.
+
+        Raises:
+            CaptureError: It is not there, or the window is minimized.
+        """
         screen = os.environ.get("DISPLAY", "")
         target = self.options.window
         if target is not None:
@@ -119,19 +154,23 @@ class X11Recorder(FfmpegRecorder):
         return _Source("", display.width, display.height, None, where)
 
     def _keep_whole(self, handle: int) -> None:
+        """Have X11 keep the picture of the window complete, instead of the last one."""
         self._let_go()
         self._whole = x11.WholeWindow(handle)
 
     def _let_go(self) -> None:
+        """Stop keeping the picture of a window complete."""
         whole, self._whole = self._whole, None
         if whole is not None:
             whole.close()
 
     def _picture_args(self, source: _Source, rate: int | None) -> tuple[list[str], str]:
+        """The arguments that make ffmpeg take single pictures, without the mouse pointer."""
         grab = ["-f", "x11grab", *_AT_ONCE, "-draw_mouse", "0", "-framerate", str(rate or 10)]
         return [*grab, *source.inputs], "[0:v]format=bgra"
 
     def _record_args(self, source: _Source) -> list[str]:
+        """The arguments that make ffmpeg record the picture."""
         # An even size, as the encoder needs one.
         graph = f"[0:v]crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,{COLORS},showinfo=checksum=0"
         return [
@@ -148,4 +187,5 @@ class X11Recorder(FfmpegRecorder):
         ]
 
     def release(self) -> None:
+        """Let go of the window; also needed when nothing is recorded after ``prepare``."""
         self._let_go()

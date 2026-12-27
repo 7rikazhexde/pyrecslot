@@ -1,4 +1,4 @@
-"""The versions dialog: finding the ffmpeg version and the text copied from it."""
+"""Tests for the versions dialog: finding the ffmpeg version and the text copied from it."""
 
 import sys
 from pathlib import Path

@@ -1,6 +1,7 @@
-"""The GUI's logic without a window: links and levels in the log, the form turned into a run
-command, the recording folder shown, the confirm dialog, and a RunSession that runs a reservation
-in a thread.
+"""Tests for the GUI's logic without a window.
+
+They cover links and levels in the log, the form turned into a run command, the recording folder
+shown, the confirm dialog, and a RunSession that runs a reservation in a thread.
 """
 
 import os
@@ -47,6 +48,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class TestLogLinks:
+    """The paths in the log that become links."""
+
     @pytest.mark.parametrize(
         ("line", "parts"),
         [
@@ -146,6 +149,8 @@ class TestLogLinks:
 
 
 class TestLogLevels:
+    """The levels of the log and its filters."""
+
     @pytest.mark.parametrize(
         ("line", "level"),
         [
@@ -219,6 +224,8 @@ class TestLogLevels:
 
 
 class TestFormValues:
+    """The form as arguments of ``recslot run``."""
+
     def test_minimal_now_and_duration(self) -> None:
         """Checks: a form with only a duration.
         Expected: run --now --duration.
@@ -279,6 +286,8 @@ class TestFormValues:
 
 
 class TestDescribeWatchDir:
+    """The recording folder as the window shows it."""
+
     def test_nvidia(self) -> None:
         """Checks: the recording folder when NVIDIA App's can be read.
         Expected: that folder, from NVIDIA App's gallery location.
@@ -318,7 +327,10 @@ class TestDescribeWatchDir:
 
 
 class TestGuiPrompter:
+    """Asking the user through a dialog."""
+
     def make(self) -> tuple[GuiPrompter, list[ConfirmRequest], list[ConfirmRequest], list[float]]:
+        """A prompter with what it asked and dismissed, and its clock."""
         asked: list[ConfirmRequest] = []
         dismissed: list[ConfirmRequest] = []
         now = [0.0]
@@ -334,6 +346,7 @@ class TestGuiPrompter:
         prompter, asked, dismissed, _ = self.make()
 
         def answer_later() -> None:
+            """Answer once the question is there."""
             while not asked:
                 time.sleep(0.001)
             asked[0].answer(True)
@@ -352,6 +365,7 @@ class TestGuiPrompter:
         prompter, asked, dismissed, now = self.make()
 
         def later() -> bool:
+            """Let time pass, and do not abort."""
             now[0] += 30
             return False
 
@@ -368,6 +382,8 @@ class TestGuiPrompter:
 
 
 class TestRunSession:
+    """The reservation on its own thread."""
+
     def make(
         self, tmp_path: Path, clock: FakeClock | None = None, watch_dir: Path | None = None
     ) -> tuple[RunSession, list]:
@@ -412,6 +428,7 @@ class TestRunSession:
         """
 
         def blocked(self: object, hotkey: Hotkey) -> None:
+            """Stand in for a hotkey that is not let through."""
             raise HotkeyBlockedError(hotkey, program="Taskmgr.exe")
 
         monkeypatch.setattr(DryRunSender, "send", blocked)
@@ -508,12 +525,14 @@ class TestRunSession:
 
 
 def _alive_pid() -> int:
+    """The number of a process that runs: this one."""
     import os
 
     return os.getpid()
 
 
 def _state(pid: int) -> RunState:
+    """The state of a run that waits."""
     return RunState(
         pid=pid,
         status=Status.WAITING,
@@ -549,6 +568,7 @@ def test_gui_command_reports_missing_dependency(monkeypatch: pytest.MonkeyPatch,
     real_import = builtins.__import__
 
     def fake_import(name: str, *args, **kwargs):  # type: ignore[no-untyped-def]
+        """Import as if Flet were not installed."""
         if name == "recslot.gui.app":
             raise ModuleNotFoundError("No module named 'flet'", name="flet")
         return real_import(name, *args, **kwargs)
@@ -576,6 +596,8 @@ needs_hotkeys = pytest.mark.skipif(
 
 
 class TestRecordingFile:
+    """Finding the file of the running recording."""
+
     NAME = "Desktop 2026.12.19 - 21.00.00.01.mp4"
 
     def test_finds_the_new_recording_only(self, tmp_path: Path) -> None:
@@ -638,6 +660,7 @@ class TestRecordingFile:
         sent: list[str] = []
 
         def send(self: object, hotkey: Hotkey) -> None:
+            """Keep the hotkey, and create a file that is closed at once."""
             sent.append(hotkey.text)
             (tmp_path / TestRecordingFile.NAME).write_bytes(b"x")  # and closed at once
 
@@ -697,6 +720,8 @@ class TestRecordingFile:
 
 
 class TestReport:
+    """The report for ``/status``."""
+
     def test_an_idle_session(self, tmp_path: Path) -> None:
         """Checks: the report of a session with no reservation.
         Expected: the idle title and the last result.

@@ -1,5 +1,7 @@
-"""The settings dialog's form: reading config.toml into it, writing it back, and the webhook URL
-kept in the user environment. Webhook URLs here are made up.
+"""Tests for the settings dialog's form.
+
+They cover reading config.toml into it, writing it back, and the webhook URL kept in the user
+environment. Webhook URLs here are made up.
 """
 
 import sys
@@ -35,14 +37,19 @@ REAL_LEFT_OVER, REAL_FORGET = UserEnvironment.left_over, UserEnvironment.forget_
 
 
 class FakeEnvironment:
+    """Keeps the secrets in memory."""
+
     def __init__(self, **values: str) -> None:
+        """Set the saved secrets."""
         self.values = dict(values)
         self.left: dict[str, str] = {}
 
     def read(self, name: str) -> str | None:
+        """A saved secret."""
         return self.values.get(name)
 
     def write(self, name: str, value: str | None) -> None:
+        """Save or remove a secret."""
         if value is None:
             self.values.pop(name, None)
         else:
@@ -50,13 +57,17 @@ class FakeEnvironment:
         self.left.pop(name, None)
 
     def left_over(self, name: str) -> str | None:
+        """The value an older version left behind."""
         return self.left.get(name)
 
     def forget_left_over(self, name: str) -> None:
+        """Forget the value an older version left behind."""
         self.left.pop(name, None)
 
 
 class TestForm:
+    """The settings as the form shows them."""
+
     def test_missing_file_shows_defaults(self, tmp_path: Path) -> None:
         """Checks: the form for a config.toml that does not exist.
         Expected: an empty form with the defaults.
@@ -127,6 +138,8 @@ class TestForm:
 
 
 class TestSave:
+    """Saving the form."""
+
     def test_round_trip(self, tmp_path: Path) -> None:
         """Checks: saving a form with a Windows path and a quoted username, then reading it back.
         Expected: load_config gives the same values, and the form read again equals the one saved.
@@ -178,6 +191,8 @@ class TestSave:
 
 
 class TestWebhookEnvironment:
+    """The webhook URL where it is saved for the user."""
+
     def test_leave_unchanged(self) -> None:
         """Checks: an empty URL field with "remove" off.
         Expected: nothing changes and no message is returned.
@@ -217,6 +232,8 @@ class TestWebhookEnvironment:
 
 
 class TestLeftOver:
+    """Values that an older version left behind."""
+
     @pytest.mark.parametrize("move", [True, False])
     def test_settle(self, move: bool) -> None:
         """Checks: the webhook URL still in the environment variables, moved or only deleted.
@@ -238,6 +255,7 @@ class TestLeftOver:
         env.left[ENV_WEBHOOK_URL] = URL
 
         def fail(name: str, value: str | None) -> None:
+            """Fail to save."""
             raise ConfigError("no")
 
         env.write = fail  # type: ignore[method-assign]

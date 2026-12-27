@@ -1,6 +1,8 @@
-"""Recording a Mac with ScreenCaptureKit: what the recorder checks before, and what it makes of
-the end of a recording. No Mac is needed and nothing is recorded: a fake screen stands in. Only
-the last tests use the framework itself, on a Mac, and they capture nothing either.
+"""Tests for recording a Mac with ScreenCaptureKit.
+
+They cover what the recorder checks before, and what it makes of the end of a recording. No Mac
+is needed and nothing is recorded: a fake screen stands in. Only the last tests use the framework
+itself, on a Mac, and they capture nothing either.
 """
 
 import sys
@@ -44,7 +46,10 @@ LIGHT = Picture(100, 80, 400, b"\x80" * 400 * 80)
 
 
 class FakeStream:
+    """A recording that writes a small file."""
+
     def __init__(self, path: Path) -> None:
+        """Set up a recording that goes well."""
         self.path = path
         self.over = False
         self.trouble: str | None = None
@@ -53,23 +58,30 @@ class FakeStream:
         self.stops = 0
 
     def start(self) -> None:
+        """Write the file, or refuse."""
         self.path.write_bytes(b"video")
         if self.refuse:
             raise CaptureError(self.refuse)
 
     def ended(self) -> bool:
+        """Whether it ended by itself."""
         return self.over
 
     def problem(self) -> str | None:
+        """Why it ended."""
         return self.trouble
 
     def stop(self) -> bool:
+        """Count the stop; whether the file is complete."""
         self.stops += 1
         return self.complete
 
 
 class FakeScreen:
+    """A Mac's screen with given windows and pictures."""
+
     def __init__(self) -> None:
+        """Set up a Mac that can record."""
         self.macos = 15
         self.permission = True
         self.asked = 0
@@ -84,33 +96,42 @@ class FakeScreen:
         self.stream: FakeStream | None = None
 
     def version(self) -> int:
+        """The version of macOS."""
         return self.macos
 
     def allowed(self) -> bool:
+        """Whether recslot has the permission."""
         return self.permission
 
     def ask(self) -> None:
+        """Count how often the user is asked."""
         self.asked += 1
 
     def displays(self) -> list[Display]:
+        """Two displays, the main one second."""
         return [SIDE, MAIN]
 
     def windows(self) -> list[Window]:
+        """The open windows."""
         return self.open_windows
 
     def launchers(self) -> frozenset[int]:
+        """The programs that started recslot."""
         return self.started_by
 
     def hidden(self, handle: int) -> bool:
+        """Whether a window is not on the screen."""
         return handle in self.offscreen
 
     def picture(self, source: Window | Display) -> Picture:
+        """The next picture; the last one stays."""
         self.looked.append(source)
         if self.silent:
             raise CaptureError("no_answer")
         return self.pictures.pop(0) if len(self.pictures) > 1 else self.pictures[0]
 
     def open(self, source: Window | Display, path: Path, sound: bool) -> FakeStream:
+        """Keep what is recorded."""
         self.opened.append((source, sound))
         self.stream = FakeStream(path)
         self.stream.refuse = self.refuse
@@ -120,6 +141,7 @@ class FakeScreen:
 def make(
     folder: Path, options: CaptureOptions | None = None
 ) -> tuple[ScreenCaptureKitRecorder, FakeScreen]:
+    """A recorder and the screen it uses."""
     screen = FakeScreen()
     recorder = ScreenCaptureKitRecorder(
         options or CaptureOptions(), folder, screen=lambda: screen, sleep=lambda seconds: None
@@ -128,6 +150,8 @@ def make(
 
 
 class TestPicture:
+    """Whether a part of a picture is black."""
+
     def test_black_but_for_the_edge(self) -> None:
         """Checks: a black picture, also with bright dots at its very edge, and one dot inside.
         Expected: black, black, and not black; the bytes after each row and the opacity do not
@@ -147,6 +171,8 @@ class TestPicture:
 
 
 class TestBefore:
+    """The checks before a recording."""
+
     def test_ready(self, tmp_path: Path) -> None:
         """Checks: prepare on macOS 15 with the permission, for a folder that does not exist.
         Expected: the folder is made and macOS is not asked again.
@@ -249,6 +275,8 @@ class TestBefore:
 
 
 class TestAskAgain:
+    """Asking macOS again when no answer comes."""
+
     @pytest.mark.parametrize(
         ("answers", "asked", "came"), [(1, 1, True), (3, 3, True), (99, 4, False)]
     )
@@ -264,9 +292,12 @@ class TestAskAgain:
 
 
 class TestWhichWindow:
+    """Which window the choice means."""
+
     TERMINAL = Window(30, "recslot run --window demo", "Terminal", 300, 860, 500)
 
     def look(self, folder: Path, target: WindowTarget, *windows: Window) -> Window | Display:
+        """What is looked at for ``target`` when these windows are open."""
         recorder, screen = make(folder, CaptureOptions(target))
         screen.open_windows = list(windows)
         screen.started_by = frozenset({self.TERMINAL.pid})
@@ -303,6 +334,8 @@ class TestWhichWindow:
 
 
 class TestRecording:
+    """The recording from start to stop."""
+
     def test_a_window(self, tmp_path: Path) -> None:
         """Checks: a window without sound, recorded and stopped.
         Expected: the file grows under its final name, and that name is returned.
@@ -326,15 +359,20 @@ class TestRecording:
         calls: list[str] = []
 
         class Speakers:
+            """Speakers that note what is done to them."""
+
             def start(self) -> bool:
+                """Note the silence."""
                 calls.append("mute")
                 return True
 
             def stop(self) -> bool:
+                """Note that the sound is back, and that it did not work."""
                 calls.append("back")
                 return False
 
         def recorder(refuse: str | None = None, mute: bool = True) -> ScreenCaptureKitRecorder:
+            """A recorder with these speakers, which may be refused."""
             screen = FakeScreen()
             screen.refuse = refuse
             return ScreenCaptureKitRecorder(
@@ -406,11 +444,14 @@ class TestRecording:
 
 
 def parse(*argv: str) -> Namespace:
+    """Parse ``recslot run`` with more options."""
     return build_parser().parse_args(["run", "--now", "--duration", "10s", *argv])
 
 
 @pytest.mark.usefixtures("mac")
 class TestChoice:
+    """The choice of the recorder and its options on a Mac."""
+
     def test_the_only_recorder(self) -> None:
         """Checks: no option, a window and a display on a Mac, and the form of the GUI.
         Expected: ScreenCaptureKit each time, and recordings go to Movies.
@@ -436,6 +477,7 @@ class TestChoice:
         """
 
         def mutes(config: Config, *argv: str) -> bool:
+            """Whether the recorder for this command line silences the speakers."""
             args = parse("--watch-dir", str(tmp_path), *argv)
             store = StateStore(tmp_path / "state.json")
             runner = build_runner(args, config, store=store, clock=FakeClock(T0))
@@ -479,6 +521,8 @@ def test_not_offered_on_windows() -> None:
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="ScreenCaptureKit is macOS only")
 class TestFramework:
+    """The calls to ScreenCaptureKit itself."""
+
     def test_the_calls_exist(self) -> None:
         """Checks: every method of the framework that the recorder calls by name.
         Expected: this macOS knows them all.
@@ -520,6 +564,7 @@ class TestFramework:
         from recslot.recording import sck
 
         def lost() -> None:
+            """Fail if ScreenCaptureKit is asked."""
             raise AssertionError("ScreenCaptureKit was asked")
 
         monkeypatch.setattr(sck, "_shareable", lost)
@@ -557,9 +602,12 @@ class TestFramework:
         from recslot.recording.sck import MacStream, StreamWatcher
 
         class Stream:
+            """A stream that counts its stops."""
+
             stops = 0
 
             def stopCaptureWithCompletionHandler_(self, done: Any) -> None:
+                """Count the stop and answer at once."""
                 self.stops += 1
                 done(None)
 

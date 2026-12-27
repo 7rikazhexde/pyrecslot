@@ -125,18 +125,23 @@ CANCEL_WAIT_SECONDS = 10.0  # for the cancelled crop jobs to end their ffmpeg
 
 
 class UsageError(ValueError):
+    """The options of a command cannot be used as given."""
+
     pass
 
 
 def _on_a_mac() -> bool:
+    """Whether this is a Mac."""
     return recorders() == (SCREENCAPTUREKIT,)
 
 
 def _on_linux() -> bool:
+    """Whether this is Linux."""
     return recorders() == (FFMPEG,)
 
 
 def _with_hotkey() -> bool:
+    """Whether a recorder with a hotkey, that is NVIDIA App, can be chosen here."""
     return NVIDIA in recorders()
 
 
@@ -167,6 +172,7 @@ def _help_linux(name: str) -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the parser with the commands and their options."""
     description = t("cli.description") if _with_hotkey() else _help("description")
     parser = Parser(prog="recslot", description=description)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -260,6 +266,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _add_encode_arguments(parser: argparse.ArgumentParser, folder: str) -> None:
+    """Add the options that ``crop`` and ``resize`` share.
+
+    Args:
+        parser: The parser of the command.
+        folder: The name of the folder for the results, for the help.
+    """
     parser.add_argument(
         "-o",
         "--output",
@@ -286,7 +298,10 @@ def _add_encode_arguments(parser: argparse.ArgumentParser, folder: str) -> None:
 def resolve_hotkeys(
     cli_hotkey: str | None, cli_stop_hotkey: str | None, config: Config
 ) -> tuple[Hotkey, Hotkey]:
-    """Apply precedence: CLI over config; the stop key follows the start key unless set."""
+    """Find the start and the stop key: the command line wins over config.toml.
+
+    The stop key follows the start key unless it is set.
+    """
     hotkey_text = cli_hotkey or config.hotkey or DEFAULT_HOTKEY
     if cli_stop_hotkey:
         stop_text = cli_stop_hotkey
@@ -303,7 +318,11 @@ GalleryReader = Callable[[], Path | None]
 def resolve_watch_dir(
     cli_watch_dir: Path | None, config: Config, gallery_reader: GalleryReader
 ) -> tuple[Path | None, str]:
-    """Pick the recorder's folder: --watch-dir, then NVIDIA App's setting, then config.toml."""
+    """Pick the recorder's folder: --watch-dir, then NVIDIA App's setting, then config.toml.
+
+    Returns:
+        The folder, or None if it is not known, and where it came from.
+    """
     if cli_watch_dir is not None:
         return cli_watch_dir, "--watch-dir"
     gallery = gallery_reader()
@@ -318,6 +337,9 @@ def resolve_recorder(args: argparse.Namespace, config: Config) -> str:
     """Pick the recorder: --recorder, what only ffmpeg can do, then config.toml.
 
     A Mac and Linux have one recorder, which can record windows and displays.
+
+    Raises:
+        UsageError: The recorder cannot do what is asked.
     """
     only_ffmpeg = (
         args.window is not None or args.window_target is not None or args.display is not None
@@ -338,17 +360,23 @@ def resolve_recorder(args: argparse.Namespace, config: Config) -> str:
 
 
 def resolve_save_folder(cli_watch_dir: Path | None, config: Config) -> tuple[Path, str]:
-    """Where recslot saves what it records itself: --watch-dir, config.toml, then the default."""
+    """Where recslot saves what it records itself: --watch-dir, config.toml, then the default.
+
+    Returns:
+        The folder, and where it came from.
+    """
     if cli_watch_dir is not None:
         return cli_watch_dir, "--watch-dir"
     return config.recorder.save_folder, "config.toml" if config.recorder.folder else "default"
 
 
 def _no_gallery() -> Path | None:
+    """Stands in for NVIDIA App's setting where there is no NVIDIA App."""
     return None
 
 
 def _fmt(value: object) -> str:
+    """A time for the output, or "-" if there is none."""
     return value.strftime("%Y-%m-%d %H:%M:%S") if value else "-"  # type: ignore[attr-defined]
 
 
@@ -393,8 +421,20 @@ def build_runner(
 ) -> Runner:
     """Validate ``run`` arguments and build the Runner (shared by the CLI and the GUI).
 
-    The GUI passes its own long-lived ``crop_queue``; otherwise one is made when
-    cropping is asked for, and the caller waits for it (``runner.crop_queue``).
+    Args:
+        args: The arguments of ``recslot run``.
+        config: The settings.
+        clock: Tells the time and waits.
+        store: Holds the state of the run.
+        stdout: Where the log goes; None for the terminal.
+        prompter: Asks the user; None for the terminal.
+        gallery_reader: Reads the folder of NVIDIA App.
+        environ: The environment, for the secrets of Discord.
+        crop_queue: The long-lived queue of the GUI. Without it one is made when cropping is
+            asked for, and the caller waits for it (``runner.crop_queue``).
+
+    Raises:
+        UsageError: An argument is wrong.
     """
     duration = parse_duration(args.duration) if args.duration else None
     if args.margin is not None:
@@ -529,10 +569,18 @@ def build_runner(
 def resolve_crop_plan(
     preset: str | None, config: Config, width: int | None = None
 ) -> tuple[CropPlan | None, str]:
-    """Return (plan, why the crop is skipped) for ``--crop`` and ``--resize-width``.
+    """Find out how each recording is processed, for ``--crop`` and ``--resize-width``.
 
-    Each works alone or together. A crop with no presets registered is skipped (the
-    recording, and a resize if asked for, still run).
+    Each works alone or together. A crop with no presets registered is skipped (the recording,
+    and a resize if asked for, still run).
+
+    Args:
+        preset: The name of a preset, or None for no crop.
+        config: The settings, which hold the presets.
+        width: The new width, or None to keep the size.
+
+    Returns:
+        The plan, or None for nothing to do, and why the crop is skipped.
     """
     if width is not None and width < 2:
         raise UsageError(t("cli.error.resize_width"))
@@ -568,6 +616,7 @@ def open_windows() -> tuple[list[Window], frozenset[int]]:
 
 
 def open_displays() -> list[Display]:
+    """The displays that can be recorded."""
     if _on_a_mac():
         return mac_screen().displays()
     return x11.list_displays() if _on_linux() else list_displays()
@@ -581,7 +630,18 @@ def choose_window(
     interactive: bool | None = None,
     ask: Callable[[str], str] = input,
 ) -> bool:
-    """Settle which window ``--window`` means; False if the user chose none."""
+    """Settle which window ``--window`` means.
+
+    Args:
+        args: The arguments of ``recslot run``; the choice is put into them.
+        stdout: Where the list goes; None for the terminal.
+        look: Lists the windows.
+        interactive: Whether the user can be asked; None to find out.
+        ask: Asks for a number.
+
+    Returns:
+        False if the user chose none.
+    """
     words: str = args.window
     if on_wayland():
         args.window_target = WindowTarget("")  # the dialog of the desktop asks which one
@@ -594,6 +654,7 @@ def choose_window(
         return True  # it may be opened until the recording starts, and is looked for then
 
     def renewed(shown: Sequence[Window]) -> list[Window]:
+        """The list brought up to date while it stays open."""
         now, _ = look()
         return renew(shown, now, words, started_by)
 
@@ -622,6 +683,19 @@ def cmd_run(
     stdout: TextIO | None = None,
     gallery_reader: GalleryReader | None = None,
 ) -> int:
+    """Run ``recslot run``.
+
+    Args:
+        args: The arguments of the command.
+        config: The settings.
+        clock: Tells the time and waits.
+        store: Holds the state of the run.
+        stdout: Where the log goes; None for the terminal.
+        gallery_reader: Reads the folder of NVIDIA App.
+
+    Returns:
+        The exit code.
+    """
     clock = clock or SystemClock()
     store = store or StateStore()
     resolve_recorder(args, config)  # a wrong choice of recorder is reported before the list
@@ -664,6 +738,21 @@ def cmd_stop(
     monotonic: Callable[[], float] = time.monotonic,
     timeout: float = STOP_CONFIRM_TIMEOUT,
 ) -> int:
+    """Run ``recslot stop``.
+
+    Args:
+        args: The arguments of the command.
+        config: The settings.
+        store: Holds the state of the run.
+        is_alive: Whether a process still runs.
+        sender_factory: Makes what sends the hotkey for ``--force``.
+        sleep: Waits some seconds.
+        monotonic: A clock that never goes back.
+        timeout: The seconds to wait until the run has ended.
+
+    Returns:
+        The exit code.
+    """
     store = store or StateStore()
     state = store.active_state(is_alive)
     if state is None:
@@ -703,7 +792,7 @@ def cmd_stop(
 
 
 def cmd_windows() -> int:
-    """List what ``--window`` and ``--display`` can choose."""
+    """Run ``recslot windows``: list what ``--window`` and ``--display`` can choose."""
     if on_wayland():
         _echo(t("cli.windows.wayland"))
         return 0
@@ -731,6 +820,21 @@ def cmd_status(
     gallery_reader: GalleryReader | None = None,
     environ: Mapping[str, str] | None = None,
 ) -> int:
+    """Run ``recslot status``.
+
+    Args:
+        args: The arguments of the command.
+        config: The settings.
+        clock: Tells the time.
+        store: Holds the state of the run.
+        is_alive: Whether a process still runs.
+        detector: Checks whether something is being recorded.
+        gallery_reader: Reads the folder of NVIDIA App.
+        environ: The environment, for the secrets of Discord.
+
+    Returns:
+        The exit code.
+    """
     clock = clock or SystemClock()
     detector = detector or recording_detector(config)
     store = store or StateStore()
@@ -768,6 +872,7 @@ def _notify_environ() -> Mapping[str, str]:
 
 
 def describe_notifications(config: Config, environ: Mapping[str, str] | None = None) -> str:
+    """Where notifications go, with the URL masked, or why none are sent."""
     try:
         settings = resolve_settings(
             config.discord, _notify_environ() if environ is None else environ
@@ -786,6 +891,17 @@ def cmd_notify(
     environ: Mapping[str, str] | None = None,
     post: Poster | None = None,
 ) -> int:
+    """Run ``recslot notify``: send a test message.
+
+    Args:
+        args: The arguments of the command.
+        config: The settings.
+        environ: The environment, for the secrets of Discord.
+        post: Sends the message.
+
+    Returns:
+        The exit code.
+    """
     settings = resolve_settings(config.discord, _notify_environ() if environ is None else environ)
     if settings is None:
         _print_err(t("cli.error.no_webhook"))
@@ -809,7 +925,7 @@ def cmd_notify(
 
 
 def cmd_crop(args: argparse.Namespace, config: Config, *, cropper: Cropper | None = None) -> int:
-    """Crop only, unless -w asks for a resize in the same pass."""
+    """Run ``recslot crop``: crop only, unless -w asks for a resize in the same pass."""
     detect = args.crop == AUTO_CROP
     rect = None if detect else resolve_crop(args.crop, config.crop.presets)
     width = args.resize_width
@@ -824,6 +940,11 @@ def cmd_crop(args: argparse.Namespace, config: Config, *, cropper: Cropper | Non
 
 
 def cmd_resize(args: argparse.Namespace, config: Config, *, cropper: Cropper | None = None) -> int:
+    """Run ``recslot resize``.
+
+    Raises:
+        UsageError: There is no width, or it is too small.
+    """
     width = args.resize_width if args.resize_width is not None else config.resize.width
     if width is None:
         raise UsageError(t("cli.error.no_width"))
@@ -842,7 +963,10 @@ DETECT_PREVIEW_SUFFIX = "_detect"
 def cmd_detect_crop(
     args: argparse.Namespace, config: Config, *, detector: CropDetector | None = None
 ) -> int:
-    """Print the detected rectangle, how it was found, and write a preview image."""
+    """Run ``recslot detect-crop``.
+
+    It prints the detected rectangle and how it was found, and writes a preview image.
+    """
     if not args.input.is_file():
         raise UsageError(t("cli.error.not_a_file", path=args.input))
     if args.save_preset is not None:
@@ -894,6 +1018,19 @@ def _process(
     cropper: Cropper,
     detect: bool = False,
 ) -> int:
+    """Process videos one after another and print how each ended.
+
+    Args:
+        args: The arguments of the command.
+        pairs: Each video with its output.
+        rect: The part to keep, or None.
+        width: The new width, or None to keep the size.
+        cropper: Runs the jobs.
+        detect: Whether to find the part to keep in each video.
+
+    Returns:
+        The exit code.
+    """
     failed = 0
     for index, (source, output) in enumerate(pairs, start=1):
         prefix = f"[{index}/{len(pairs)}] " if len(pairs) > 1 else ""
@@ -916,9 +1053,10 @@ def _process(
 
 
 def cmd_show(*, store: StateStore | None = None) -> int:
-    """Open the folder of the last finished video with the video selected, as the GUI does.
+    """Run ``recslot show``: open the folder of the last finished video, as the GUI does.
 
-    On Linux only the folder is opened. The video itself is never opened.
+    The video is selected there; on Linux only the folder is opened. The video itself is never
+    opened.
     """
     from recslot.gui.session import reveal_command, start_file_manager  # needs no Flet
 
@@ -940,6 +1078,7 @@ def cmd_show(*, store: StateStore | None = None) -> int:
 
 
 def _describe_state(state: RunState, clock: Clock) -> str:
+    """The lines about a run that waits or records."""
     now = clock.now()
     if state.status is Status.WAITING:
         remaining = t("cli.state.starts_in", time=format_timedelta(state.start_at - now))
@@ -965,7 +1104,10 @@ def _describe_state(state: RunState, clock: Clock) -> str:
 def _echo(message: str, file: TextIO | None = None, link: Path | None = None) -> None:
     """``print`` with the home folder shown as %USERPROFILE% (paths are common here).
 
-    ``link`` is a path in ``message`` that a click in the terminal shows in its folder.
+    Args:
+        message: What to print.
+        file: Where to; None for the output.
+        link: A path in ``message`` that a click in the terminal shows in its folder.
     """
     print(with_link(hide_home(message), link, file or sys.stdout), file=file)
 
@@ -979,6 +1121,7 @@ def _is_inside(folder: Path, parent: Path) -> bool:
 
 
 def _print_err(message: str) -> None:
+    """Print to the error output."""
     _echo(message, file=sys.stderr)
 
 
@@ -1005,6 +1148,11 @@ def _startup_language(argv: list[str]) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command in ``argv``, or the one that recslot was started with.
+
+    Returns:
+        The exit code.
+    """
     argv = list(sys.argv[1:] if argv is None else argv)
     set_language(_startup_language(argv))
     parser = build_parser()

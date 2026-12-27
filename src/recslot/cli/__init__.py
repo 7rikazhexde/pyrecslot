@@ -1,4 +1,7 @@
-"""The command line. ``main`` is what ``recslot`` starts."""
+"""The command line.
+
+``main`` is what ``recslot`` starts.
+"""
 
 from collections.abc import Sequence
 

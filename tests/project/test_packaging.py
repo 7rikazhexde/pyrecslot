@@ -1,4 +1,4 @@
-"""The license pages of the Windows installer, and the modules that recslot starts by name."""
+"""Tests for the license pages of the installer, and the modules that recslot starts by name."""
 
 import re
 from importlib.util import find_spec

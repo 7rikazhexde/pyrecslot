@@ -49,6 +49,7 @@ class TrialError(Exception):
 
 
 def describe(error: Any) -> str:
+    """An error of macOS as a text."""
     return f"{error.domain()} {error.code()}: {error.localizedDescription()}"
 
 
@@ -56,20 +57,28 @@ class Answer:
     """Waits for a completion handler, which macOS calls on another thread."""
 
     def __init__(self, what: str) -> None:
+        """Set up for one question; ``what`` names it in an error."""
         self.what = what
         self.value: Any = None
         self.error: Any = None
         self.event = threading.Event()
 
     def done(self, error: Any) -> None:
+        """Take an answer that is only an error or None."""
         self.error = error
         self.event.set()
 
     def done_with(self, value: Any, error: Any) -> None:
+        """Take an answer with a value."""
         self.value = value
         self.done(error)
 
     def wait(self, timeout: float = ANSWER_TIMEOUT) -> Any:
+        """Wait for the answer.
+
+        Raises:
+            TrialError: It is an error, or did not come in time.
+        """
         if not self.event.wait(timeout):
             raise TrialError(f"{self.what}: no answer within {timeout:.0f} s")
         if self.error is not None:
@@ -87,6 +96,7 @@ class Watcher(  # pyright: ignore[reportGeneralTypeIssues]
     """Told by macOS when the recording starts, fails, is stopped or is finished."""
 
     def init(self) -> Any:
+        """Set up the events."""
         self = objc.super(Watcher, self).init()
         if self is not None:
             self.started = threading.Event()
@@ -96,22 +106,27 @@ class Watcher(  # pyright: ignore[reportGeneralTypeIssues]
         return self
 
     def recordingOutputDidStartRecording_(self, _output: Any) -> None:
+        """The recording has started."""
         self.started.set()
 
     def recordingOutput_didFailWithError_(self, _output: Any, error: Any) -> None:
+        """The recording has failed."""
         self.problem = self.problem or f"recording failed: {describe(error)}"
         self.ended.set()
         self.finished.set()
 
     def recordingOutputDidFinishRecording_(self, _output: Any) -> None:
+        """The file is complete."""
         self.finished.set()
 
     def stream_didStopWithError_(self, _stream: Any, error: Any) -> None:
+        """The stream was stopped by macOS."""
         self.problem = self.problem or f"stream stopped: {describe(error)}"
         self.ended.set()
 
 
 def say(text: str) -> None:
+    """Print a line with the time."""
     print(f"{datetime.now():%H:%M:%S}  {text}", flush=True)
 
 
@@ -124,6 +139,7 @@ def shareable() -> Any:
 
 
 def permission(_args: argparse.Namespace) -> int:
+    """Show whether recording is allowed, and ask for it."""
     allowed = bool(Quartz.CGPreflightScreenCaptureAccess())
     print(f"macOS {platform.mac_ver()[0]}, {platform.machine()}, Python {sys.version.split()[0]}")
     print(f"screen recording allowed: {'yes' if allowed else 'no'}")
@@ -134,6 +150,7 @@ def permission(_args: argparse.Namespace) -> int:
 
 
 def show_list(_args: argparse.Namespace) -> int:
+    """List the displays and windows."""
     content = shareable()
     for number, display in enumerate(content.displays(), 1):
         print(f"display {number}: {display.width()} x {display.height()} points")
@@ -150,6 +167,11 @@ def show_list(_args: argparse.Namespace) -> int:
 
 
 def content_filter(args: argparse.Namespace) -> Any:
+    """Choose the display or the window.
+
+    Raises:
+        TrialError: It is not there.
+    """
     content = shareable()
     if args.window is not None:
         for window in content.windows():
@@ -164,6 +186,7 @@ def content_filter(args: argparse.Namespace) -> Any:
 
 
 def configuration(chosen: Any, args: argparse.Namespace) -> Any:
+    """The size, the frame rate and the sound of the recording."""
     size, scale = chosen.contentRect().size, chosen.pointPixelScale()
     config = SCK.SCStreamConfiguration.alloc().init()
     # Sizes are given in points, but the picture is in pixels: without the scale a
@@ -180,6 +203,11 @@ def configuration(chosen: Any, args: argparse.Namespace) -> Any:
 
 
 def attach_file(stream: Any, watcher: Any, path: Path, width: int) -> Any:
+    """Have the stream write into a file.
+
+    Raises:
+        TrialError: macOS does not accept that.
+    """
     setup = SCK.SCRecordingOutputConfiguration.alloc().init()
     setup.setOutputURL_(Foundation.NSURL.fileURLWithPath_(str(path)))
     mp4 = path.suffix == ".mp4"
@@ -215,6 +243,7 @@ def follow(path: Path, seconds: float, ended: Callable[[], bool]) -> str:
 
 
 def record(args: argparse.Namespace) -> int:
+    """Record and report how it went; the exit code."""
     if int(platform.mac_ver()[0].split(".")[0]) < 15:
         raise TrialError("macOS 15 or later is needed")
     # A window filter needs a connection to the window server, which a program without
@@ -262,6 +291,7 @@ def record(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
+    """Run the command that was asked for."""
     parser = argparse.ArgumentParser(description="Record a Mac with ScreenCaptureKit (trial)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser(

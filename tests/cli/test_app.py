@@ -1,5 +1,7 @@
-"""The command line: parsing, the run, stop and status commands with fakes, the y/N prompt, and
-end-to-end runs of recslot in subprocesses (marked e2e). Output is checked in English.
+"""Tests for the commands and their options.
+
+They cover parsing, the run, stop and status commands with fakes, the y/N prompt, and end-to-end
+runs of recslot in subprocesses (marked e2e). Output is checked in English.
 """
 
 import io
@@ -28,10 +30,12 @@ pytestmark = pytest.mark.lang("en")
 
 
 def parse(*argv: str):
+    """Parse a command line."""
     return build_parser().parse_args(argv)
 
 
 def make_state(status: Status = Status.WAITING, pid: int = 4242) -> RunState:
+    """The state of a run that waits or records."""
     return RunState(
         pid=pid,
         status=status,
@@ -45,6 +49,8 @@ def make_state(status: Status = Status.WAITING, pid: int = 4242) -> RunState:
 
 
 class TestParser:
+    """The options of the commands."""
+
     def test_start_and_now_are_exclusive(self) -> None:
         """Checks: run with both --start and --now.
         Expected: argparse exits with an error.
@@ -68,6 +74,8 @@ class TestParser:
 
 
 class TestRunCommand:
+    """``recslot run``."""
+
     def test_dry_run_now(self, tmp_path: Path) -> None:
         """Checks: run --now --duration 10s --dry-run with a fake clock.
         Expected: exit code 0; the log says the start and stop keys were not sent, the stop at 10
@@ -197,14 +205,20 @@ class TestRunCommand:
 
 
 class RecordingKeySender:
+    """Keeps the hotkeys instead of sending them."""
+
     def __init__(self) -> None:
+        """Set up without a hotkey sent."""
         self.sent: list[str] = []
 
     def send(self, hotkey: Hotkey) -> None:
+        """Keep the hotkey."""
         self.sent.append(hotkey.text)
 
 
 class TestStopCommand:
+    """``recslot stop``."""
+
     def test_no_active_run(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         """Checks: stop with no run.
         Expected: exit code 1, a message that no run is active, and no key sent.
@@ -250,7 +264,10 @@ class TestStopCommand:
         calls: list[str] = []
 
         class Blocked:
+            """A sender whose hotkeys another program does not let through."""
+
             def send(self, hotkey: Hotkey) -> None:
+                """Keep the hotkey and refuse it."""
                 calls.append(hotkey.text)
                 raise HotkeyBlockedError(hotkey, program="Taskmgr.exe", key_reached=key_reached)
 
@@ -279,6 +296,7 @@ class TestStopCommand:
         sender = RecordingKeySender()
 
         def fake_run_finishes(seconds: float) -> None:
+            """Stand in for a run that ends once it is asked to."""
             assert store.consume_stop_request()
             store.remove()
 
@@ -315,6 +333,8 @@ class TestStopCommand:
 
 
 class TestStatusCommand:
+    """``recslot status``."""
+
     def test_no_active_run(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         """Checks: status with no run.
         Expected: "No recslot run is active."
@@ -398,6 +418,8 @@ class TestStatusCommand:
 
 
 class TestPrompt:
+    """Questions in the terminal."""
+
     @pytest.mark.parametrize(("text", "answer"), [("y", Answer.YES), ("YES\n", Answer.YES),
                                                   ("n", Answer.NO), ("", Answer.NO),
                                                   ("maybe", Answer.NO)])  # fmt: skip
@@ -427,6 +449,7 @@ class TestPrompt:
 
 
 def _env(tmp_path: Path) -> dict[str, str]:
+    """An environment for a process of its own, apart from the user's files and secrets."""
     env = dict(os.environ)
     env["LOCALAPPDATA"] = str(tmp_path / "local")
     env["APPDATA"] = str(tmp_path / "roaming")
@@ -451,6 +474,7 @@ sys.exit(cli.main())
 
 
 def _recslot(*args: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    """Run a command to its end."""
     return subprocess.run(
         [sys.executable, "-c", PATIENT, *args],
         capture_output=True, text=True, env=env, cwd=PROJECT_ROOT, timeout=60,
@@ -458,6 +482,7 @@ def _recslot(*args: str, env: dict[str, str]) -> subprocess.CompletedProcess[str
 
 
 def _start_run(env: dict[str, str], *args: str) -> subprocess.Popen[str]:
+    """Start a reservation that sends no hotkeys."""
     return subprocess.Popen(
         [sys.executable, "-m", "recslot", "run", "--dry-run",
          "--watch-dir", env["RECSLOT_TEST_WATCH"], *args],
@@ -467,6 +492,7 @@ def _start_run(env: dict[str, str], *args: str) -> subprocess.Popen[str]:
 
 
 def _wait_for_status(tmp_path: Path, status: str, timeout: float = 60) -> None:
+    """Wait until the state file shows ``status``."""
     state_path = tmp_path / "local" / "recslot" / "state.json"
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -485,6 +511,8 @@ WITH_HOTKEY = sys.platform == "win32"
 
 @pytest.mark.e2e
 class TestEndToEnd:
+    """The commands as processes of their own."""
+
     def test_stop_while_waiting_cancels(self, tmp_path: Path) -> None:
         """Checks: a reservation 5 minutes ahead in a subprocess, then status and stop in two more.
         Expected: status shows waiting; stop says it is cancelled, and
@@ -567,6 +595,8 @@ class TestEndToEnd:
 
 
 class TestHelpOnAMac:
+    """The help texts on a Mac."""
+
     @pytest.mark.parametrize("language", ["en", "ja"])
     def test_only_what_a_mac_has(
         self, mac: None, capsys: pytest.CaptureFixture[str], language: str

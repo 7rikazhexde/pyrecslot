@@ -1,4 +1,7 @@
-"""Optional GUI (``pip install recslot[gui]``). Flet is imported only when the GUI starts."""
+"""The optional GUI (``pip install recslot[gui]``).
+
+Flet is imported only when the GUI starts.
+"""
 
 import sys
 from pathlib import Path
@@ -9,7 +12,17 @@ INSTALL_HINT = "the GUI needs the optional 'gui' dependencies: pip install \"rec
 
 
 def main(config_path: Path | None = None, language: str | None = None) -> int:
-    """Open the GUI. ``recslot-gui`` calls it without arguments, but takes ``--lang``."""
+    """Open the GUI.
+
+    ``recslot-gui`` calls it without arguments, but takes ``--lang``.
+
+    Args:
+        config_path: The settings to use instead of the usual ones.
+        language: The language of the window.
+
+    Returns:
+        The exit code.
+    """
     if language is None:
         language = peek_language(sys.argv[1:])
     try:

@@ -1,5 +1,6 @@
-"""Sending a hotkey with SendInput, and what happens when Windows refuses it. SendInput is replaced
-by a fake that records the events.
+"""Tests for sending a hotkey with SendInput, and for what happens when Windows refuses it.
+
+SendInput is replaced by a fake that records the events.
 """
 
 import sys
@@ -21,12 +22,14 @@ class FakeSendInput:
     """Records (scan code, is key-up) and refuses the event numbered ``fail_at``."""
 
     def __init__(self, fail_at: int | None = None, fail_releases: bool = False) -> None:
+        """Set which key event is refused."""
         self.events: list[tuple[int, bool]] = []
         self.fail_at = fail_at
         self.fail_releases = fail_releases
         self.calls = 0
 
     def __call__(self, scan_code: int, flags: int) -> None:
+        """Keep the key event, or refuse it."""
         index = self.calls
         self.calls += 1
         refused = self.fail_at is not None and (
@@ -38,12 +41,15 @@ class FakeSendInput:
 
 
 def make_sender(send_one: FakeSendInput, blocker: str | None = None) -> SendInputSender:
+    """A sender that waits for nothing."""
     return SendInputSender(
         delay=0, sleep=lambda seconds: None, send_one=send_one, foreground_blocker=lambda: blocker
     )
 
 
 class TestSendInputSender:
+    """Sending the key events of a hotkey."""
+
     def test_sends_modifiers_key_and_releases(self) -> None:
         """Checks: sending alt+f9.
         Expected: Alt down, F9 down, F9 up, Alt up.
@@ -126,6 +132,8 @@ class TestSendInputSender:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows integrity levels")
 class TestForegroundBlocker:
+    """The program that keeps hotkeys away."""
+
     def test_reads_this_process_level(self) -> None:
         """Checks: _integrity_level of this process.
         Expected: a level of at least low (0x1000).

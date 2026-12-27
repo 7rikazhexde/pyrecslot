@@ -1,5 +1,6 @@
-"""Japanese and English messages: the catalogs, how the language is chosen, and messages that follow
-it.
+"""Tests for the Japanese and English messages.
+
+They cover the catalogs, how the language is chosen, and messages that follow it.
 """
 
 import re
@@ -32,6 +33,7 @@ _KEY = re.compile(r'\bt\(\s*(f?)"([a-z0-9_.{}]+)"')
 
 
 def _fields(text: str) -> set[str]:
+    """The names of the fields in a text."""
     return {name for _, name, _, _ in string.Formatter().parse(text) if name}
 
 

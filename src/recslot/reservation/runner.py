@@ -69,6 +69,12 @@ class DirectRecorder(Protocol):
     """A recorder that recslot starts and stops itself, instead of with a hotkey.
 
     ``prepare``, ``check``, ``start`` and ``stop`` raise CaptureError.
+
+    Attributes:
+        sound_problem: Why the sound is not recorded, or None.
+        unchecked: Why ``check`` could not look at the picture, or None.
+        speaker_problem: Why the speakers were not muted, or may still be; None if all is well.
+        black_part: The percent of the picture that stays black, also set while recording.
     """
 
     sound_problem: str | None
@@ -77,30 +83,67 @@ class DirectRecorder(Protocol):
     black_part: int | None  # percent of the picture that stays black; also set while recording
 
     @property
-    def name(self) -> str: ...  # for the log
-    @property
-    def chosen(self) -> str: ...  # the program and size it found, for the log; may be empty
-    @property
-    def source(self) -> str: ...  # "window" or "display"
-    @property
-    def sound(self) -> bool: ...
-    @property
-    def writing(self) -> Path | None: ...
+    def name(self) -> str:
+        """The recorder, for the log."""
+        ...  # for the log
 
-    def prepare(self) -> None: ...
-    def check(self) -> None: ...
-    def start(self, now: datetime) -> None: ...
-    def ended(self) -> bool: ...
-    def paused(self) -> bool: ...
-    def stop(self) -> Path: ...
-    def release(self) -> None: ...  # always the last call, also when nothing was recorded
+    @property
+    def chosen(self) -> str:
+        """The program and size it found, for the log; may be empty."""
+        ...  # the program and size it found, for the log; may be empty
+
+    @property
+    def source(self) -> str:
+        """What it records: "window" or "display"."""
+        ...  # "window" or "display"
+
+    @property
+    def sound(self) -> bool:
+        """Whether it records the sound."""
+        ...
+
+    @property
+    def writing(self) -> Path | None:
+        """The file it writes into now, or None."""
+        ...
+
+    def prepare(self) -> None:
+        """Find what will be recorded, when the reservation is made."""
+        ...
+
+    def check(self) -> None:
+        """Look at the picture shortly before the start."""
+        ...
+
+    def start(self, now: datetime) -> None:
+        """Start the recording at ``now``."""
+        ...
+
+    def ended(self) -> bool:
+        """Whether the recording ended by itself."""
+        ...
+
+    def paused(self) -> bool:
+        """Whether the picture stands still, as the window is not shown."""
+        ...
+
+    def stop(self) -> Path:
+        """End the recording, and return the finished file."""
+        ...
+
+    def release(self) -> None:
+        """Let go of everything. Always the last call, also when nothing was recorded."""
+        ...  # always the last call, also when nothing was recorded
 
 
 def _found(recorder: DirectRecorder) -> str:
+    """What the recorder found, as the end of a log line."""
     return f": {recorder.chosen}" if recorder.chosen else ""
 
 
 class Outcome(Enum):
+    """How a reservation ended."""
+
     COMPLETED = "completed"  # recorded until the scheduled stop time
     STOPPED = "stopped"  # recording stopped early by `recslot stop`
     CANCELLED = (
@@ -117,6 +160,7 @@ class Outcome(Enum):
 
     @property
     def exit_code(self) -> int:
+        """The exit code of ``recslot run`` for this result."""
         return {
             Outcome.COMPLETED: 0,
             Outcome.STOPPED: 0,
@@ -129,6 +173,23 @@ class Outcome(Enum):
 
 @dataclass(frozen=True)
 class RunOptions:
+    """What a reservation shall do.
+
+    Attributes:
+        schedule: When to start and stop.
+        hotkey: The hotkey that starts the recorder.
+        stop_hotkey: The hotkey that stops it.
+        watch_dir: The folder where the recorder saves; None if it is not known.
+        assume_yes: Whether to start without asking if something is being recorded already.
+        dry_run: Whether to only say what would happen.
+        lead: The seconds before the start in which the log counts down.
+        watch_dir_source: Where ``watch_dir`` came from, for the log.
+        output_dir: Where finished recordings are moved; None leaves them in place.
+        notify_target: The masked description of the notification target, for the log.
+        crop: How each finished recording is processed; None for not at all.
+        capture: What recslot itself will record, for the log.
+    """
+
     schedule: Schedule
     hotkey: Hotkey
     stop_hotkey: Hotkey
@@ -150,6 +211,8 @@ class RunOptions:
 
 
 class Runner:
+    """Runs one reservation from its start to the finished files."""
+
     def __init__(
         self,
         options: RunOptions,
@@ -174,6 +237,30 @@ class Runner:
         direct: DirectRecorder | None = None,
         check_lead: float = DEFAULT_CHECK_LEAD,
     ) -> None:
+        """Set up a reservation. Nothing happens before ``run``.
+
+        Args:
+            options: What to do.
+            sender: Sends the hotkeys.
+            clock: Tells the time and waits.
+            store: The files other recslot processes look at.
+            logger: Gets what happens.
+            prompter: Asks whether to start although something is being recorded.
+            detector: Tells whether something is being recorded.
+            is_alive: Tells whether a process is still running.
+            pid: The id of this process.
+            keep_awake: Keeps the computer awake while the reservation runs.
+            poll_interval: The seconds between two looks at the clock.
+            confirm_timeout: The seconds to wait for an answer.
+            detect_lead: The seconds before the start when recordings are looked for.
+            post_stop_delay: The seconds between the stop and the look at the files.
+            notifier: Sends the notifications; None for none.
+            notify_flush_timeout: The seconds to wait for the last notifications.
+            crop_queue: Processes the finished recordings.
+            watcher: Makes the watch that notices a recording that stops by itself.
+            direct: Records without another program; None for a recorder with a hotkey.
+            check_lead: The seconds before the start when ``direct`` checks its picture.
+        """
         self.options = options
         self._sender = sender
         self._clock = clock
@@ -224,7 +311,11 @@ class Runner:
     # ----------------------------------------------------------------- public
 
     def run(self) -> Outcome:
-        """Execute the reservation. Raises AlreadyRunningError if another run is active."""
+        """Execute the reservation.
+
+        Raises:
+            AlreadyRunningError: Another run is active.
+        """
         schedule = self.options.schedule
         now = self._clock.now()
         self._state = RunState(
@@ -290,6 +381,7 @@ class Runner:
     # ---------------------------------------------------------------- phases
 
     def _run_locked(self) -> Outcome:
+        """The reservation, once no other can start."""
         opts = self.options
         schedule = opts.schedule
         stop_text = (
@@ -380,6 +472,7 @@ class Runner:
         self._next_watch = started_at + FIRST_WATCH
 
         def tick(remaining: float) -> None:
+            """What to do at each look at the clock while a recorder with a hotkey records."""
             self._recording_status(stop_at)
             self._watch_recording(remaining)
             self._watch_space(remaining)
@@ -465,6 +558,7 @@ class Runner:
         self._notify_start(started_at, stop_at)
 
         def tick(remaining: float) -> None:
+            """What to do at each look at the clock while recslot itself records."""
             self._recording_status(stop_at)
             if not opts.dry_run:
                 self._watch_direct(recorder)
@@ -488,7 +582,10 @@ class Runner:
         return outcome
 
     def _report_black_part(self, recorder: DirectRecorder) -> None:
-        """Warn once: a protected video may be missing, but it may as well be a dark scene."""
+        """Warn once about a part of the picture that stays black.
+
+        A protected video may be missing, but it may as well be a dark scene.
+        """
         if recorder.black_part is None or self._black_reported:
             return
         self._black_reported = True
@@ -507,6 +604,7 @@ class Runner:
         )
 
     def _watch_direct(self, recorder: DirectRecorder) -> None:
+        """Notice when the recording of recslot itself ended or stands still."""
         self._report_black_part(recorder)
         if recorder.ended():
             self._ended_early = True
@@ -536,6 +634,7 @@ class Runner:
             self._pause_reported = False
 
     def _stop_direct(self, recorder: DirectRecorder) -> None:
+        """End the recording of recslot itself, and say where the file is."""
         self._stop_sent = True  # first: a second Ctrl+C must not stop it twice
         self._log.clear_status()
         self._stopped_at = self._stopped_at or self._clock.now()
@@ -554,21 +653,31 @@ class Runner:
         self._log.event("SAVED", f"{self.recorded} ({format_size(self.recorded)})", self.recorded)
 
     def _not_recorded(self, exc: CaptureError) -> Outcome:
+        """Report that the recording could not start."""
         self._log.clear_status()
         self._log.event("ERROR", f"{exc.reason_en()}; nothing was recorded")
         return self._capture_failed(t("notify.not_recorded.title"), exc, "start")
 
     def _not_saved(self, exc: CaptureError) -> Outcome:
+        """Report that the recording could not be saved."""
         self._log.event("ERROR", exc.reason_en())
         return self._capture_failed(t("notify.not_saved.title"), exc, "complete")
 
     def _capture_failed(self, title: str, exc: CaptureError, also_for: str) -> Outcome:
+        """Report a problem of the recording as the result of the reservation.
+
+        Args:
+            title: The title of the notification.
+            exc: What went wrong.
+            also_for: Whoever wants to hear about this event gets the error too.
+        """
         reason = hide_home(exc.reason())
         self.failure = t("notify.not_recorded.summary", title=title, reason=reason)
         self._notify("error", title, description=reason, also_for=frozenset({also_for}))
         return Outcome.FAILED
 
     def _after_stop(self) -> None:
+        """Look after the recording once it stopped: check, move and process it."""
         opts = self.options
         if opts.watch_dir is None:
             return
@@ -610,6 +719,7 @@ class Runner:
             self._crop_sources = _unique(self._find_recordings(opts.watch_dir))
 
     def _find_recordings(self, watch_dir: Path) -> list[Path]:
+        """Wait for the new recordings to be finished, and leave them where they are."""
         result = find_new_recordings(watch_dir, self._videos_before, self._clock)
         plan = self.options.crop
         action = plan.action if plan is not None else t("crop.action.process")
@@ -628,6 +738,7 @@ class Runner:
         return [path for path, _ in result.moved]
 
     def _queue_crops(self) -> None:
+        """Hand the finished recordings to the processing."""
         plan = self.options.crop
         if plan is None or self.crop_queue is None:
             return
@@ -639,7 +750,10 @@ class Runner:
             )
 
     def _report_crop(self, result: CropResult) -> None:
-        """Called on the crop thread when one job ends (possibly after run() returned)."""
+        """Tell how the processing of one video ended.
+
+        Called on the crop thread when one job ends (possibly after run() returned).
+        """
         job = result.job
         plan = self.options.crop
         action = plan.action if plan is not None else t("crop.action.process")
@@ -681,6 +795,7 @@ class Runner:
             self._notifier.close(self._notify_flush_timeout)
 
     def _move_recordings(self, watch_dir: Path, output_dir: Path) -> None:
+        """Move the new recordings to the output folder."""
         result = move_new_recordings(watch_dir, self._videos_before, output_dir, self._clock)
         for source, destination in result.moved:
             if destination == source:
@@ -706,6 +821,7 @@ class Runner:
             )
 
     def _initial_check(self) -> None:
+        """Look for a running recording when the reservation is made."""
         if self.options.watch_dir is None:
             self._log.event(
                 "DETECT",
@@ -727,7 +843,11 @@ class Runner:
             )
 
     def _pre_start_check(self) -> bool:
-        """Return False if the reservation was cancelled."""
+        """Look for a running recording shortly before the start, and ask if there is one.
+
+        Returns:
+            False if the reservation was cancelled.
+        """
         result = self._detect()
         if result is not Detection.RECORDING_LIKELY:
             return True
@@ -759,15 +879,16 @@ class Runner:
         return False
 
     def _cancel_waiting(self) -> Outcome:
+        """End the reservation because a stop was asked for before it started."""
         self._log.event("STOP_REQUEST", "stop requested while waiting")
         self._log.event("CANCEL", f"reservation cancelled; {self._nothing_done}")
         return Outcome.CANCELLED
 
     def _cancel_end_passed(self, end_at: datetime) -> Outcome:
-        """The check or the confirmation took until the end time.
+        """End the reservation, as the check or the confirmation took until the end time.
 
-        Starting now would send the stop key right after the start key, and a recorder
-        that is still starting may ignore it and go on recording.
+        Starting now would send the stop key right after the start key, and a recorder that is
+        still starting may ignore it and go on recording.
         """
         self._log.event("WARN", f"the end time {_fmt(end_at)} passed before the recording started")
         self._log.event("CANCEL", f"reservation cancelled; {self._nothing_done}")
@@ -782,9 +903,11 @@ class Runner:
 
     @property
     def _nothing_done(self) -> str:
+        """What the log says did not happen when a reservation is cancelled."""
         return "no hotkey sent" if self._direct is None else "nothing recorded"
 
     def _effective_detect_lead(self) -> timedelta:
+        """How long before the start to look for a running recording."""
         # A large watch folder can make the check slower than the default lead;
         # the startup check tells how long it really takes on this folder.
         if self._last_detect_duration is None:
@@ -792,6 +915,7 @@ class Runner:
         return max(self._detect_lead, self._last_detect_duration + DETECT_LEAD_SLACK)
 
     def _detect(self) -> Detection:
+        """Look for a running recording, and measure how long that takes."""
         began = self._clock.now()
         result = self._detector(self.options.watch_dir)
         self._last_detect_duration = self._clock.now() - began
@@ -811,10 +935,18 @@ class Runner:
         on_tick: Callable[[float], None],
         ended: Callable[[], bool] = lambda: False,
     ) -> bool:
-        """Wait until ``target``; return False if a stop was requested, or ``ended``, first.
+        """Wait until ``target``.
 
-        Polls the wall clock instead of sleeping once, so that resuming from
-        sleep or a clock adjustment cannot make the wait overshoot.
+        Polls the wall clock instead of sleeping once, so that resuming from sleep or a clock
+        adjustment cannot make the wait overshoot.
+
+        Args:
+            target: When to go on.
+            on_tick: Called at each look at the clock, with the seconds that are left.
+            ended: Tells whether there is nothing left to wait for.
+
+        Returns:
+            False if a stop was requested, or ``ended``, first.
         """
         while True:
             if self._store.consume_stop_request():
@@ -828,6 +960,7 @@ class Runner:
             self._clock.sleep(min(self._poll_interval, remaining))
 
     def _countdown(self, remaining: float) -> None:
+        """Show how long it is until the start."""
         if remaining <= self.options.lead:
             self._log.status(f"Starting in {int(remaining + 0.999)}s ...")
         else:
@@ -838,6 +971,7 @@ class Runner:
             )
 
     def _recording_status(self, stop_at: datetime) -> None:
+        """Show how long the recording goes on."""
         remaining = stop_at - self._clock.now()
         self._log.status(
             f"Recording: {format_timedelta(remaining)} remaining (stops at {_fmt(stop_at)})"
@@ -878,7 +1012,10 @@ class Runner:
         return self._direct is not None and self._direct.name == "ffmpeg"
 
     def _check_space(self) -> None:
-        """Warn when the reservation is made. Only an estimate, so it is not cancelled."""
+        """Warn when the reservation is made and the disk looks too small.
+
+        It is only an estimate, so the reservation is not cancelled.
+        """
         folder, schedule = self.options.watch_dir, self.options.schedule
         free = space.free_space(folder) if folder is not None else None
         if free is None:
@@ -958,6 +1095,7 @@ class Runner:
         return self._watch.check() is Watched.STOPPED
 
     def _end_early(self) -> None:
+        """Note that the recording stopped before recslot stopped it."""
         assert self._watch is not None
         self._ended_early = True
         self._recording = False
@@ -974,6 +1112,7 @@ class Runner:
         self.failure = t("notify.ended_early.summary", time=_hms(self._stopped_at))
 
     def _send(self, hotkey: Hotkey, kind: str) -> None:
+        """Send a hotkey, and log it as an event of ``kind``."""
         self._log.clear_status()
         self._sender.send(hotkey)
         if self.options.dry_run:
@@ -982,6 +1121,7 @@ class Runner:
             self._log.event(kind, f"hotkey sent ({hotkey.text})")
 
     def _start_blocked(self, exc: HotkeyBlockedError) -> Outcome:
+        """Report that the hotkey to start could not be sent."""
         if exc.key_reached:
             detail = (
                 "part of the hotkey went out: check whether the recorder started recording, "
@@ -996,6 +1136,7 @@ class Runner:
         return Outcome.FAILED
 
     def _stop_blocked(self, exc: HotkeyBlockedError) -> Outcome:
+        """Report that the hotkey to stop could not be sent."""
         # Sending again could toggle the recorder the wrong way, so leave it as
         # it is; a recording that may still be written is not moved or processed.
         if exc.key_reached:
@@ -1019,6 +1160,14 @@ class Runner:
     def _report_blocked(
         self, title: str, body: str, exc: HotkeyBlockedError, also_for: str
     ) -> None:
+        """Tell about a hotkey that was not sent.
+
+        Args:
+            title: The title of the notification.
+            body: What it means for the recording.
+            exc: Why it was not sent.
+            also_for: Whoever wants to hear about this event gets the error too.
+        """
         self.failure = t("notify.blocked.summary", title=title, reason=exc.reason(), body=body)
         self._notify(
             "error",
@@ -1029,6 +1178,7 @@ class Runner:
         )
 
     def _send_stop(self) -> None:
+        """Stop the recording, unless it already stopped."""
         if self._direct is not None:
             self._stop_direct(self._direct)
             return
@@ -1052,6 +1202,15 @@ class Runner:
         description: str = "",
         also_for: frozenset[str] = frozenset(),
     ) -> None:
+        """Send a notification, if there are any. It never disturbs the recording.
+
+        Args:
+            kind: The event it is about.
+            title: Its title.
+            fields: Names and values below it.
+            description: The text.
+            also_for: Other events whose recipients get it too.
+        """
         if self._notifier is None:
             return
         try:
@@ -1069,10 +1228,12 @@ class Runner:
             self._log.event("WARN", f"notification not sent: {type(exc).__name__}: {exc}")
 
     def _warn(self, message: str, title: str, description: str = "") -> None:
+        """Log a warning, and send it as a notification with its own words."""
         self._log.event("WARN", message)
         self._notify("warn", title, description=description)
 
     def _notify_start(self, started_at: datetime, stop_at: datetime) -> None:
+        """Notify that the recording started."""
         schedule = self.options.schedule
         if schedule.end_at is not None:
             length = t("notify.until", time=_hms(schedule.end_at))
@@ -1088,6 +1249,7 @@ class Runner:
         self._notify("start", t("notify.recording.started"), tuple(fields))
 
     def _notify_complete(self, outcome: "Outcome") -> None:
+        """Notify how the recording ended."""
         if self._started_at is None:
             return
         stopped = self._stopped_at or self._clock.now()
@@ -1126,6 +1288,7 @@ class Runner:
         self._notify("complete", title, tuple(fields))
 
     def _notify_already_recording(self, title: str) -> None:
+        """Notify that something was being recorded before the start."""
         self._notify(
             "warn",
             title,
@@ -1133,6 +1296,7 @@ class Runner:
         )
 
     def _update_state(self, **changes: object) -> None:
+        """Change fields of the stored state."""
         assert self._state is not None
         self._state = self._state.with_changes(updated_at=self._clock.now(), **changes)
         self._store.write(self._state)
@@ -1154,6 +1318,7 @@ def outcome_text(outcome: Outcome) -> str:
 
 
 def _changed_at(path: Path) -> float:
+    """When ``path`` was last changed; 0 if it is gone."""
     try:
         return path.stat().st_mtime
     except OSError:  # gone in the meantime
@@ -1161,7 +1326,10 @@ def _changed_at(path: Path) -> float:
 
 
 def _unique(paths: list[Path]) -> list[Path]:
-    """``paths`` in order, each once: a recording is never queued for processing twice."""
+    """Keep only the first of equal paths.
+
+    A recording is never queued for processing twice.
+    """
     return list(dict.fromkeys(paths))
 
 
@@ -1171,10 +1339,12 @@ def format_length(delta: timedelta) -> str:
 
 
 def _hms(value: datetime) -> str:
+    """The date and time, for a notification."""
     return value.strftime("%Y-%m-%d %H:%M:%S")
 
 
 def format_size(path: Path) -> str:
+    """The size of a file, or "?" if it cannot be read."""
     try:
         return format_bytes(path.stat().st_size)
     except OSError:
@@ -1182,6 +1352,7 @@ def format_size(path: Path) -> str:
 
 
 def format_bytes(count: int) -> str:
+    """A number of bytes with a unit that suits it."""
     size = float(count)
     for unit in ("B", "KB", "MB", "GB"):
         if size < 1024 or unit == "GB":
@@ -1191,4 +1362,5 @@ def format_bytes(count: int) -> str:
 
 
 def _fmt(value: datetime | None) -> str:
+    """The date and time, or "-" if there is none."""
     return value.strftime("%Y-%m-%d %H:%M:%S") if value else "-"

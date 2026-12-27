@@ -1,5 +1,6 @@
-"""The webhook URL and the bot token in the keychain of a Mac. The secrets here are made up, and
-the ``security`` command is a stand-in.
+"""Tests for the webhook URL and the bot token in the keychain of a Mac.
+
+The secrets here are made up, and the ``security`` command is a stand-in.
 """
 
 import shlex
@@ -22,11 +23,13 @@ class FakeSecurity:
     """Keeps items like the keychain; ``lines`` are the command lines others could read."""
 
     def __init__(self) -> None:
+        """Set up an empty keychain."""
         self.items: dict[str, str] = {}
         self.lines: list[str] = []
         self.code = 0
 
     def __call__(self, *args: str, commands: str | None = None) -> subprocess.CompletedProcess[str]:
+        """Do what the ``security`` tool would do."""
         self.lines.append(" ".join(args))
         words = shlex.split(commands) if commands else list(args)
         name = words[words.index("-a") + 1]
@@ -45,6 +48,7 @@ class FakeSecurity:
 
 @pytest.fixture
 def security(monkeypatch: pytest.MonkeyPatch) -> FakeSecurity:
+    """The keychain, replaced by one in memory."""
     fake = FakeSecurity()
     monkeypatch.setattr("recslot.discord.keychain._security", fake)
     return fake
@@ -77,6 +81,7 @@ def test_errors_do_not_show_the_secret(
         assert "webhooks" not in str(info.value)
 
     def hang(*args: str, commands: str | None = None) -> None:
+        """Stand in for a tool that does not answer."""
         raise subprocess.TimeoutExpired([commands or ""], 1)
 
     monkeypatch.setattr("recslot.discord.keychain._security", hang)

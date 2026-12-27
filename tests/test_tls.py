@@ -1,4 +1,4 @@
-"""The TLS settings recslot uses for Discord and the release check."""
+"""Tests for the TLS settings recslot uses for Discord and the release check."""
 
 import os
 import ssl

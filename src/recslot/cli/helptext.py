@@ -32,17 +32,25 @@ def wrap(text: str, width: int) -> list[str]:
 
 
 class HelpFormatter(argparse.HelpFormatter):
+    """Breaks the lines of the help by the width of the characters."""
+
     def _split_lines(self, text: str, width: int) -> list[str]:
+        """Break the help text of one argument."""
         return wrap(text, width)
 
     def _fill_text(self, text: str, width: int, indent: str) -> str:
+        """Break a description, and indent it."""
         return "\n".join(indent + line for line in wrap(text, width - len(indent)))
 
 
 class Parser(argparse.ArgumentParser):
-    """Its subcommands are of this class too, as argparse makes them like their parent."""
+    """The parser of the command line, with this help.
+
+    Its subcommands are of this class too, as argparse makes them like their parent.
+    """
 
     def __init__(self, **kwargs: object) -> None:
+        """Make a parser whose ``--help`` is translated too."""
         kwargs.setdefault("formatter_class", HelpFormatter)
         super().__init__(**{**kwargs, "add_help": False})  # type: ignore[arg-type]
         self.add_argument("-h", "--help", action="help", help=t("cli.help.help"))

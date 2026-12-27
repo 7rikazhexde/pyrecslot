@@ -21,6 +21,7 @@ RECORD = (229, 57, 53)
 
 
 def draw(size: int) -> Image.Image:
+    """Draw the icon at ``size``."""
     s = size * SUPERSAMPLE
     image = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(image)
@@ -50,6 +51,7 @@ def draw(size: int) -> Image.Image:
 
 
 def main() -> None:
+    """Draw and save the icon in all formats."""
     ASSETS.mkdir(parents=True, exist_ok=True)
     images = [draw(size) for size in SIZES]
     largest = images[-1]

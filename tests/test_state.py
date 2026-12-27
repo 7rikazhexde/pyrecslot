@@ -1,5 +1,6 @@
-"""The state file that run, stop, status and the GUI share, stop requests, and whether a process is
-still running.
+"""Tests for the state file that run, stop, status and the GUI share.
+
+They also cover stop requests, and whether a process is still running.
 """
 
 import contextlib
@@ -27,6 +28,7 @@ from tests.conftest import T0
 
 
 def make_state(pid: int = 1000, status: Status = Status.WAITING) -> RunState:
+    """The state of a run."""
     return RunState(
         pid=pid,
         status=status,
@@ -41,10 +43,13 @@ def make_state(pid: int = 1000, status: Status = Status.WAITING) -> RunState:
 
 @pytest.fixture
 def store(tmp_path: Path) -> StateStore:
+    """A state file in a folder of its own."""
     return StateStore(tmp_path / "recslot")
 
 
 class TestStateFile:
+    """Writing and reading the state."""
+
     def test_round_trip(self, store: StateStore) -> None:
         """Checks: writing a recording state and reading it back.
         Expected: the same state.
@@ -133,6 +138,8 @@ class TestStateFile:
 
 
 class TestBusyFiles:
+    """Files that another program holds for a moment."""
+
     def test_deleting_tries_again(self, store: StateStore, monkeypatch: pytest.MonkeyPatch) -> None:
         """Checks: the stop request and the state file deleted while another process has each of
             them open, so that the first try fails.
@@ -142,6 +149,7 @@ class TestBusyFiles:
         unlink, failed = Path.unlink, set[str]()
 
         def busy_once(path: Path, missing_ok: bool = False) -> None:
+            """Refuse the first try for each file."""
             if path.name not in failed:
                 failed.add(path.name)
                 raise PermissionError(13, "Access is denied")
@@ -163,6 +171,7 @@ class TestBusyFiles:
         done = threading.Event()
 
         def read_until_done() -> None:
+            """Read the request over and over."""
             while not done.is_set():
                 with contextlib.suppress(OSError):
                     store.stop_request_path.read_bytes()
@@ -179,6 +188,8 @@ class TestBusyFiles:
 
 
 class TestReplaceFile:
+    """Replacing a file that may be in use."""
+
     def test_tries_again_while_a_reader_holds_the_file(self, tmp_path: Path) -> None:
         """Checks: replace_file when the replace fails with PermissionError twice.
         Expected: the file is replaced on the third try, after two waits.
@@ -188,6 +199,7 @@ class TestReplaceFile:
         waits: list[float] = []
 
         def busy_twice(source: Path, destination: Path) -> None:
+            """Refuse the first two tries."""
             calls.append(1)
             if len(calls) <= 2:
                 raise PermissionError(13, "Access is denied")
@@ -208,9 +220,11 @@ class TestReplaceFile:
         now = [0.0]
 
         def always_busy(source: Path, destination: Path) -> None:
+            """Refuse every try."""
             raise PermissionError(13, "Access is denied")
 
         def wait(seconds: float) -> None:
+            """Let the time pass."""
             now[0] += seconds
 
         with pytest.raises(PermissionError):
@@ -241,6 +255,7 @@ class TestReplaceFile:
         done = threading.Event()
 
         def read_until_done() -> None:
+            """Read the state over and over."""
             while not done.is_set():
                 with contextlib.suppress(OSError):
                     store.state_path.read_bytes()
@@ -259,6 +274,8 @@ class TestReplaceFile:
 
 
 class TestAcquire:
+    """Taking the state file for a run."""
+
     def test_creates_state(self, store: StateStore) -> None:
         """Checks: acquire() with no state file.
         Expected: no warning, and the state is written.
@@ -286,6 +303,8 @@ class TestAcquire:
 
 
 class TestStopRequest:
+    """Asking a run to stop."""
+
     def test_request_and_consume(self, store: StateStore) -> None:
         """Checks: consuming with no request, then requesting and consuming.
         Expected: False first; then the request is seen, consumed once, and gone.
@@ -307,6 +326,8 @@ class TestStopRequest:
 
 
 class TestActiveState:
+    """The state of a run that is alive."""
+
     def test_returns_live_state(self, store: StateStore) -> None:
         """Checks: active_state when the owner is alive.
         Expected: the state.
@@ -325,6 +346,8 @@ class TestActiveState:
 
 
 class TestIsProcessAlive:
+    """Whether a process runs."""
+
     def test_current_process(self) -> None:
         """Checks: is_process_alive for this process.
         Expected: True.

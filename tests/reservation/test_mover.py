@@ -1,5 +1,6 @@
-"""Moving new recordings from the recording folder to the output folder after the stop. Time is a
-fake clock, so waits take no time.
+"""Tests for moving new recordings to the output folder after the stop.
+
+Time is a fake clock, so waits take no time.
 """
 
 from datetime import timedelta
@@ -10,6 +11,7 @@ from tests.conftest import FakeClock
 
 
 def make_dirs(tmp_path: Path) -> tuple[Path, Path]:
+    """A recording folder and an output folder."""
     watch = tmp_path / "Videos"
     (watch / "Desktop").mkdir(parents=True)
     return watch, tmp_path / "out"
@@ -68,6 +70,7 @@ def test_file_still_growing_at_timeout_is_reported(tmp_path: Path) -> None:
     original_sleep = clock.sleep
 
     def growing_sleep(seconds: float) -> None:
+        """Let the video grow during the wait."""
         original_sleep(seconds)
         _append(video)
 
@@ -129,6 +132,7 @@ def test_existing_name_in_output_is_not_overwritten(tmp_path: Path) -> None:
 
 
 def _append(path: Path) -> None:
+    """Let a file grow."""
     with path.open("ab") as file:
         file.write(b"x")
 

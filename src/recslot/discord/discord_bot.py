@@ -65,6 +65,8 @@ class BotError(Exception):
 
 
 class BotState(Enum):
+    """Whether the bot can answer."""
+
     OFF = "off"
     CONNECTING = "connecting"
     CONNECTED = "connected"
@@ -72,12 +74,21 @@ class BotState(Enum):
 
 
 def check_bot_token(token: str) -> None:
-    """Catch a pasted client secret or user ID. The message never contains the value."""
+    """Catch a pasted client secret or user ID.
+
+    Raises:
+        ValueError: It does not look like a bot token. The message never contains the value.
+    """
     if not _TOKEN.fullmatch(token):
         raise ValueError(t("error.bot.token"))
 
 
 def check_user_id(user_id: str) -> None:
+    """Check that the text looks like the ID of a Discord user.
+
+    Raises:
+        ValueError: It does not.
+    """
     if not _USER_ID.fullmatch(user_id):
         raise ValueError(t("error.bot.user_id"))
 
@@ -90,20 +101,32 @@ class BotConfig:
     user_id: str | None = None
 
     def __repr__(self) -> str:  # keep the secret out of tracebacks and debug output
+        """Show whether a token is set, but no secret."""
         return f"BotConfig(token={'****' if self.token else None!r}, user_id='****')"
 
 
 @dataclass(frozen=True)
 class BotSettings:
+    """What the bot needs to run."""
+
     token: str
     user_id: str
 
     def __repr__(self) -> str:
+        """Hide both values."""
         return "BotSettings(token='****', user_id='****')"
 
 
 def resolve_bot_settings(configured: BotConfig, environ: Mapping[str, str]) -> BotSettings | None:
-    """Combine the config file with the environment; None means the bot is off."""
+    """Combine the config file with the environment.
+
+    Args:
+        configured: The table of the config file.
+        environ: The environment variables, which win.
+
+    Returns:
+        The settings, or None if the bot is off.
+    """
     token = environ.get(ENV_BOT_TOKEN, "").strip() or configured.token
     if not token:
         if configured.user_id:  # half set up: say so, as for a token without a user ID
@@ -125,6 +148,11 @@ Requester = Callable[[str, str, bytes, Mapping[str, str], float], tuple[int, byt
 def urllib_request(
     method: str, url: str, body: bytes, headers: Mapping[str, str], timeout: float
 ) -> tuple[int, bytes]:
+    """Send one request to Discord.
+
+    Returns:
+        The status code and the body, also for an error of the server.
+    """
     request = urllib.request.Request(url, data=body, method=method, headers=dict(headers))
     try:
         with urllib.request.urlopen(request, timeout=timeout, context=tls_context()) as response:
@@ -134,14 +162,30 @@ def urllib_request(
 
 
 class Connection(Protocol):
-    def recv(self, timeout: float | None = None) -> str | bytes: ...
+    """What the bot needs of a WebSocket connection."""
 
-    def send(self, message: str) -> None: ...
+    def recv(self, timeout: float | None = None) -> str | bytes:
+        """The next message.
 
-    def close(self) -> None: ...
+        Args:
+            timeout: The seconds to wait; None for no limit.
+
+        Raises:
+            TimeoutError: None came.
+        """
+        ...
+
+    def send(self, message: str) -> None:
+        """Send a text message."""
+        ...
+
+    def close(self) -> None:
+        """End the connection."""
+        ...
 
 
 def connect_gateway() -> AbstractContextManager[Connection]:
+    """Open the connection to Discord's Gateway."""
     # Only the GUI has this package.
     from websockets.sync.client import connect
 
@@ -159,11 +203,7 @@ def connect_gateway() -> AbstractContextManager[Connection]:
 
 
 class DiscordBot:
-    """Keeps the bot connected until ``close``.
-
-    ``report`` is called for each ``/status``, on a thread of its own; it may take seconds.
-    ``on_event`` gets (message, level) with a level of the GUI's log.
-    """
+    """Keeps the bot connected until ``close``."""
 
     def __init__(
         self,
@@ -176,6 +216,17 @@ class DiscordBot:
         monotonic: Callable[[], float] = time.monotonic,
         wait: Callable[[float], object] | None = None,
     ) -> None:
+        """Set up the bot. It connects with ``start``.
+
+        Args:
+            settings: The token and the user who gets answers.
+            report: Called for each ``/status``, on a thread of its own; it may take seconds.
+            on_event: Gets a message and a level of the GUI's log.
+            connect: Opens the connection; None for the one to Discord.
+            request: Sends a request; None for the one to Discord.
+            monotonic: A clock that never goes back.
+            wait: Waits for a number of seconds, or until ``close``.
+        """
         self.settings = settings
         self.state = BotState.OFF
         self._report = report
@@ -193,11 +244,17 @@ class DiscordBot:
         self._answers = threading.BoundedSemaphore(MAX_ANSWERS)
 
     def start(self) -> None:
+        """Connect, on a thread of its own."""
         self.state = BotState.CONNECTING
         self._thread = threading.Thread(target=self.run, name="recslot-bot", daemon=True)
         self._thread.start()
 
     def close(self, timeout: float = 0.0) -> None:
+        """Disconnect.
+
+        Args:
+            timeout: The seconds to wait for the thread to end.
+        """
         self._closed.set()
         self.state = BotState.OFF
         connection = self._connection
@@ -284,6 +341,7 @@ class DiscordBot:
                     next_beat = self._monotonic() + interval
 
     def _login(self) -> dict[str, object]:
+        """The message that logs the bot in. It holds the token."""
         return {
             "op": 2,
             "d": {
@@ -295,6 +353,7 @@ class DiscordBot:
         }
 
     def _dispatch(self, event: str, data: dict[str, Any]) -> None:
+        """React to an event from Discord."""
         if event == "READY":
             self.state = BotState.CONNECTED
             self._event(t("bot.connected"), "info" if not self._registered else "debug")
@@ -311,6 +370,7 @@ class DiscordBot:
             return
 
         def guarded() -> None:
+            """Do the work, and log an error instead of raising it."""
             try:
                 work(argument)
             except Exception as exc:
@@ -343,6 +403,7 @@ class DiscordBot:
         self._registered = True
 
     def _answer(self, interaction: dict[str, Any]) -> None:
+        """Answer a command, if it is ``/status`` from the user of the settings."""
         if interaction.get("type") != 2 or interaction["data"].get("name") != COMMAND:
             return
         identity, token = _safe(interaction["id"]), _safe(interaction["token"])
@@ -366,7 +427,16 @@ class DiscordBot:
     def _call(
         self, method: str, path: str, data: object, headers: Mapping[str, str] | None = None
     ) -> None:
-        """One request to Discord. Errors name neither the path nor the token."""
+        """Send one request to Discord.
+
+        Errors name neither the path nor the token.
+
+        Args:
+            method: The HTTP method.
+            path: The address after that of the API.
+            data: What is sent, as JSON.
+            headers: More headers.
+        """
         status, response = self._request(
             method,
             API + path,
@@ -390,10 +460,12 @@ class DiscordBot:
     # ---------------------------------------------------------------- messages
 
     def _fail(self, message: str) -> None:
+        """Note an error that stays, and tell about it."""
         self.state = BotState.FAILED
         self._event(t("bot.stopped", error=message), "warn")
 
     def _event(self, message: str, level: str) -> None:
+        """Tell about something, with nothing in it that is private."""
         self._on_event(hide_home(self._clean(message)), level)
 
     def _clean(self, message: str) -> str:
@@ -405,6 +477,7 @@ class DiscordBot:
 
 
 def _close_quietly(connection: Connection) -> None:
+    """Close a connection, whatever its state is."""
     with contextlib.suppress(Exception):  # it is going away
         connection.close()
 
@@ -418,10 +491,12 @@ def _safe(value: object) -> str:
 
 
 def _message(content: dict[str, object]) -> dict[str, object]:
+    """A message that can ping nobody."""
     return {**content, "allowed_mentions": {"parse": []}}
 
 
 def _embed(report: Report) -> dict[str, object]:
+    """The report as Discord shows it."""
     return {
         "title": report.title,
         "color": COLORS[report.kind],

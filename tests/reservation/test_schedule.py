@@ -1,7 +1,9 @@
-# ruff: noqa: RUF001 - full-width text as a Japanese IME types it
-"""Reading times, durations and margins, and turning them into a reservation's start and stop. Now
-is 20:00:00 on 2026-12-11 (JST).
+"""Tests for reading times, durations and margins, and for a reservation's start and stop.
+
+Now is 20:00:00 on 2026-12-11 (JST).
 """
+
+# ruff: noqa: RUF001 - full-width text as a Japanese IME types it
 
 from datetime import datetime, time, timedelta
 
@@ -21,6 +23,8 @@ NOW = datetime(2026, 12, 11, 20, 0, 0, tzinfo=JST)
 
 
 class TestParseMargin:
+    """Reading a margin."""
+
     @pytest.mark.parametrize(
         ("text", "seconds"),
         [("2", 2), (" 1.5 ", 1.5), ("0", 0), ("2s", 2), ("1m", 60), ("1m30s", 90)],
@@ -44,6 +48,8 @@ class TestParseMargin:
 
 
 class TestParseTimeOfDay:
+    """Reading a time of day."""
+
     @pytest.mark.parametrize(
         ("text", "expected"),
         [
@@ -71,6 +77,8 @@ class TestParseTimeOfDay:
 
 
 class TestParseDuration:
+    """Reading a duration."""
+
     @pytest.mark.parametrize(
         ("text", "expected"),
         [
@@ -98,6 +106,8 @@ class TestParseDuration:
 
 
 class TestResolveSchedule:
+    """When a reservation starts and stops."""
+
     def test_start_and_end(self) -> None:
         """Checks: a start at 21:00 and an end at 22:30.
         Expected: both on today's date.
@@ -215,6 +225,8 @@ def test_format_timedelta() -> None:
 
 
 class TestMargin:
+    """The margin in a reservation."""
+
     MARGIN = timedelta(seconds=2)
 
     def test_start_key_is_sent_early_and_stop_key_late_with_end(self) -> None:
