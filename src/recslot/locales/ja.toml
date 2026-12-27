@@ -34,6 +34,7 @@ last = "{time} {result}"
 
 [gui.outcome]
 completed = "録画が終わりました"
+dry_run = "録画せずに試しました"
 stopped = "停止しました"
 cancelled = "取り消しました"
 interrupted = "中断しました"

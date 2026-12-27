@@ -600,6 +600,28 @@ class TestReservation:
         assert t("gui.outcome.completed") in app.shown_log
         assert not app.app.start_button.disabled and app.app.stop_button.disabled
 
+    def test_a_dry_run_does_not_say_that_it_recorded(self, app: App) -> None:
+        """Checks: the end of a dry run whose box is cleared meanwhile, then of a recording.
+        Expected: the first says that nothing was recorded; the second that it was.
+        """
+        gui = app.app
+        gui.dry_run.value = True
+        app.press(gui.start_button)
+        gui.dry_run.value = False
+        app.session.running = False
+        gui.finished.put((Outcome.COMPLETED, None))
+        gui._drain()
+        assert t("gui.outcome.dry_run") in app.shown_log
+        assert t("gui.outcome.completed") not in app.shown_log
+        assert t("gui.outcome.dry_run") in gui.last_result
+        assert gui.times.value == gui.last_result
+
+        app.press(gui.start_button)
+        app.session.running = False
+        gui.finished.put((Outcome.COMPLETED, None))
+        gui._drain()
+        assert t("gui.outcome.completed") in gui.last_result
+
     def test_a_failed_run_shows_its_error(self, app: App) -> None:
         """Checks: the end of a run with an error.
         Expected: the error is shown, and logged as a warning.

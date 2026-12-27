@@ -287,6 +287,7 @@ class RecslotApp:
         self.open_request: ConfirmRequest | None = None
         self.closing = False
         self.last_result = ""  # how the last run ended; the log may be closed
+        self.dry_running = False  # whether the run only tries, as chosen when it started
 
         self.session = RunSession(
             config,
@@ -1612,11 +1613,13 @@ class RecslotApp:
                 self._show_error(check.reason, from_field=field)
                 return
         try:
-            self.session.start(self.recorder_panel.fill(self._form()))
+            values = self.recorder_panel.fill(self._form())
+            self.session.start(values)
         except FormError as exc:
             self._show_error(str(exc))
             return
         self.last_result = ""
+        self.dry_running = values.dry_run
         self._set_running(True)
 
     def _on_process(self, e: ft.Event[ft.Button]) -> None:
@@ -2147,7 +2150,7 @@ class RecslotApp:
                 self._log(t("gui.log.error", error=error), "warn", "recording", notice=False)
             # A recording that stopped early has both: it was made, but not as planned.
             if outcome is not None and (not error or outcome is Outcome.ENDED_EARLY):
-                label = t(OUTCOME_KEYS[outcome]) if outcome in OUTCOME_KEYS else outcome.name
+                label = self._outcome_text(outcome)
                 self._log(f"— {label}", source="recording")
                 self.last_result = t(
                     "gui.status.last", time=f"{datetime.now():%H:%M:%S}", result=label
@@ -2162,6 +2165,12 @@ class RecslotApp:
         self.cancel_crops_button.disabled = not self.session.crop_queue.pending
         self._show_queue()
         self.page.update()
+
+    def _outcome_text(self, outcome: Outcome) -> str:
+        """How the run ended; a dry run that is complete has recorded nothing."""
+        if outcome is Outcome.COMPLETED and self.dry_running:
+            return t("gui.outcome.dry_run")
+        return t(OUTCOME_KEYS[outcome]) if outcome in OUTCOME_KEYS else outcome.name
 
     def _show_progress(self, progress: Progress) -> None:
         """Show the state and the countdown."""

@@ -35,6 +35,7 @@ last = "{time} {result}"
 
 [gui.outcome]
 completed = "Recording finished"
+dry_run = "Tried without recording"
 stopped = "Stopped"
 cancelled = "Cancelled"
 interrupted = "Interrupted"
