@@ -16,7 +16,7 @@ from recslot.reservation.runner import Outcome
 from recslot.reservation.schedule import Schedule
 from recslot.reservation.watch import RecordingWatch, Watched
 from tests.conftest import Harness
-from tests.test_runner_direct import START, Direct
+from tests.reservation.test_runner_direct import START, Direct
 
 GB = 1024**3
 MINUTE = timedelta(minutes=1)

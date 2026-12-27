@@ -8,7 +8,7 @@ import importlib.util
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
-    "check_test_docstrings", Path(__file__).parent.parent / "scripts" / "check_test_docstrings.py"
+    "check_test_docstrings", Path(__file__).parents[2] / "scripts" / "check_test_docstrings.py"
 )
 assert _spec and _spec.loader
 check_test_docstrings = importlib.util.module_from_spec(_spec)

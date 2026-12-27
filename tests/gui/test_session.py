@@ -43,7 +43,7 @@ from recslot.reservation.watch import Watched
 from recslot.state import RunState, StateStore, Status
 from tests.conftest import T0, FakeClock
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class TestLogLinks:

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 _spec = importlib.util.spec_from_file_location(
-    "check_secrets", Path(__file__).parent.parent / "scripts" / "check_secrets.py"
+    "check_secrets", Path(__file__).parents[2] / "scripts" / "check_secrets.py"
 )
 assert _spec and _spec.loader
 check_secrets = importlib.util.module_from_spec(_spec)

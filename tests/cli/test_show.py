@@ -12,8 +12,8 @@ from recslot.config import Config
 from recslot.gui import session
 from recslot.state import StateStore
 from tests.conftest import Harness
-from tests.test_crop_after_recording import PLAN, FakeQueue, record_on_start, schedule
-from tests.test_runner_direct import Direct
+from tests.cropping.test_crop_after_recording import PLAN, FakeQueue, record_on_start, schedule
+from tests.reservation.test_runner_direct import Direct
 
 
 @pytest.fixture

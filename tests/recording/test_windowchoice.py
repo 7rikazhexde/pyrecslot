@@ -19,7 +19,7 @@ from recslot.recording.captureerror import CaptureError
 from recslot.recording.ffrecord import CaptureOptions
 from recslot.recording.screens import Window, WindowTarget
 from recslot.recording.windowchoice import matching, renew, table
-from tests.test_sckrecord import FakeScreen, make
+from tests.recording.test_sckrecord import FakeScreen, make
 
 VIDEO = Window(1, "demo - video", "Safari", 100, 1470, 858)
 MUSIC = Window(2, "demo - music", "Music", 200, 980, 600)

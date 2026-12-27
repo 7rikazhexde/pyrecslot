@@ -22,7 +22,7 @@ from recslot.reservation.sender import HotkeyBlockedError
 from recslot.state import RunState, StateStore, Status
 from tests.conftest import PATIENCE, T0, TEST_HOME, FakeClock
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 # The CLI output these tests check is the English text.
 pytestmark = pytest.mark.lang("en")
 
