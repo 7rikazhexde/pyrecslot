@@ -167,3 +167,46 @@ No PyPI token is needed: PyPI accepts the upload from this workflow
 ([Trusted Publishing](https://docs.pypi.org/trusted-publishers/)).
 
 The files of a published release cannot be replaced. Release a new version instead.
+
+### Release notes
+
+The list of commits is made by the workflow. After the release, write above it what users need to know,
+on the page of the release and in `CHANGELOG.md`, with the same text:
+
+```markdown
+# [vX.Y.Z](…) (YYYY-MM-DD)
+
+## ⚠️ Before the update (macOS)
+
+What users must do.
+
+## 🌟 Highlights
+
+- **What changes:** what it means for users.
+
+## 🐛 Bug Fixes
+```
+
+Call the first section "After the update" if users must do it later, and name the system in brackets if it
+concerns only one. Leave the section out if there is nothing to do.
+
+From the first heading of the list on, leave the text as the workflow made it. ⚠️ and 🌟 mark only the two
+sections above. The other emoji mark the kind of a commit, as [gitmoji](https://gitmoji.dev) defines them.
+Do not use them in the sections above, so that each emoji has one meaning.
+
+| Emoji | Meaning | Next version |
+| --- | --- | --- |
+| ⚠️ | What users must do when they update | - |
+| 🌟 | The changes that matter to users | - |
+| 💥 | Breaking changes | X.0.0 |
+| ✨ | New features | 0.X.0 |
+| 🐛 | Bug fixes | 0.0.X |
+| 🔒 | Fixes for security or privacy | 0.0.X |
+| ⬆️ | Upgraded dependencies | 0.0.X |
+| 📝 | Documentation | - |
+| ✅ | Tests | - |
+| 👷 | CI | - |
+| 🚚 | Moved or renamed files | - |
+
+The highest change decides the version; "-" alone makes no new version. `.releaserc.cjs` has the rules for every emoji, and
+`.github/release-notes-template.hbs` the headings of the list.
