@@ -31,7 +31,7 @@ A Python tool for Windows, macOS and Linux that schedules screen recordings, the
 <img alt="recslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/demo-en.webp" width="960">
 </a>
 
-- **Features**: scheduled recording, crop, resize, Discord notifications (GUI / CLI), `/status` on Discord (GUI)
+- **Features**: scheduled recording, crop, resize, Discord notifications (GUI / CLI), status check (`/status` command on Discord, GUI)
 - **Workflow**: record with NVIDIA App or ffmpeg (Windows), ScreenCaptureKit (macOS), or ffmpeg (Linux) → crop and resize with ffmpeg
 - **Requirements (Windows)**: Windows 10 / 11, an NVIDIA GPU, ffmpeg, NVIDIA App (not needed to record with ffmpeg 8.1 or later; see [Choose the recorder](https://7rikazhexde.github.io/recslot/getting-started/recorders/))
 - **Requirements (macOS)**: Apple silicon, macOS 15 or later, ffmpeg to crop and resize; from version 0.9.0 (see [Overview](https://7rikazhexde.github.io/recslot/getting-started/overview/#on-macos))

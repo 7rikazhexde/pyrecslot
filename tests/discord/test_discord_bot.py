@@ -295,7 +295,7 @@ class TestConnection:
         assert headers["Authorization"] == f"Bot {TOKEN}"
         assert bot.gateway.connections == 2
         assert [e for e in bot.events if e[1] == "info"] == [
-            ("Discord の /status に答えられるようになりました", "info")
+            ("Discord の /status コマンドに答えられるようになりました", "info")
         ]
 
     def test_heartbeat(self) -> None:

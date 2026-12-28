@@ -10,7 +10,7 @@ It runs on Windows, macOS (from version 0.9.0) and Linux (Ubuntu, from version 0
 - **Scheduled recording**: records the screen at the times you set
 - **Crop and resize**: cuts the part you need out of a video and makes it smaller
 - **Discord notifications**: tells you when a recording starts and ends (optional)
-- **`/status` on Discord**: shows the state of a recording while you are away (optional, GUI only)
+- **Status check (`/status` command)**: shows the state of a recording on Discord while you are away (optional, GUI only)
 
 These are the main differences between the systems.
 

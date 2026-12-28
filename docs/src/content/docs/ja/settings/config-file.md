@@ -73,7 +73,7 @@ GUI の上部にある歯車のボタン（設定）を押すと、設定の画�
 
 **Windows の場合**：
 
-![設定の画面。上から表示、録画、Discord 通知、Discord の /status、crop処理・resize処理の欄が並ぶ。](../../../../assets/screenshots/settings-ja.png)
+![設定の画面。上から表示、録画、Discord 通知、状態確認（/status コマンド）、crop処理・resize処理の欄が並ぶ。](../../../../assets/screenshots/settings-ja.png)
 
 **macOS の場合**：
 
@@ -135,14 +135,16 @@ Webhook URL そのものは、この画面のどこにも表示しません。
 表示するのは `https://discord.com/api/webhooks/****/****` のような伏せ字だけです。
 `config.toml` にすでに `webhook_url` がある場合は、そのまま残します。
 
-### Discord の /status
+### 状態確認（/status コマンド）
+
+0.12.0 までは、欄の名前が「Discord の /status」です。
 
 - **状態**：bot が Discord に接続しているかを表示します。
 - **bot トークン**（Windows、macOS）：トークンを変えるときだけ入力します。
   設定済みなら `XXXX` のように表示します。
   保存すると、Windows の場合は資格情報マネージャー、macOS の場合はキーチェーンに書き込みます。
   Linux の場合は、環境変数 `RECSLOT_DISCORD_BOT_TOKEN` で設定します。
-- **Discord ユーザー ID**：`/status` を送る自分の Discord アカウントの ID です（`[discord_bot]` の `user_id`）。
+- **Discord ユーザー ID**：`/status` コマンドを送る自分の Discord アカウントの ID です（`[discord_bot]` の `user_id`）。
   変えるときだけ入力します。
   入力した ID も、設定済みの ID も、`XXXX` のように表示します。
 - **保存済みの bot トークンとユーザー ID を削除する**：チェックを入れて「保存」を押すと、両方を削除し、bot を使わない状態に戻ります。
@@ -150,7 +152,7 @@ Webhook URL そのものは、この画面のどこにも表示しません。
 
 設定済みのトークンと ID は画面に読み込まないため、この画面からはコピーできません。
 
-準備の手順は、[Discord の /status](/recslot/ja/settings/discord-status/)を参照してください。
+準備の手順は、[状態確認（`/status` コマンド）](/recslot/ja/settings/discord-status/)を参照してください。
 
 ### crop処理・resize処理
 

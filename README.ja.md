@@ -31,7 +31,7 @@
 <img alt="recslot が予約した録画の開始までカウントダウンし、録画のあとに動画をクロップしてリサイズする様子" src="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/demo-ja.webp" width="960">
 </a>
 
-- **機能**：予約録画、クロップ、リサイズ、Discord 通知（GUI / CLI）、Discord の `/status`（GUI）
+- **機能**：予約録画、クロップ、リサイズ、Discord 通知（GUI / CLI）、状態確認（Discord の `/status` コマンド、GUI）
 - **処理の流れ**：NVIDIA App か ffmpeg（Windows）、ScreenCaptureKit（macOS）、ffmpeg（Linux）で録画 → ffmpeg でクロップ、リサイズ
 - **動作環境（Windows）**：Windows 10 / 11、NVIDIA GPU、ffmpeg、NVIDIA App（8.1 以降の ffmpeg で録画するなら不要。[録画ソフトの選び方](https://7rikazhexde.github.io/recslot/ja/getting-started/recorders/)）
 - **動作環境（macOS）**：Apple シリコン、macOS 15 以降、ffmpeg（クロップとリサイズ）。0.9.0 以降で使えます（[概要](https://7rikazhexde.github.io/recslot/ja/getting-started/overview/#macos-の場合)）

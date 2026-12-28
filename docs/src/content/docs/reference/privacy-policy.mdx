@@ -9,13 +9,13 @@ It connects to the internet only in the cases below.
 
 <div class="dark:sl-hidden">
 
-![On your PC: the recorded videos, which are never sent, recording, crop and resize, and the settings and logs. Outside: GitHub for the update check and a part of the GUI, and Discord for notifications and /status only if you set them up.](../../../assets/diagrams/connections-en-light.svg)
+![On your PC: the recorded videos, which are never sent, recording, crop and resize, and the settings and logs. Outside: GitHub for the update check and a part of the GUI, and Discord for notifications and the status check (/status command) only if you set them up.](../../../assets/diagrams/connections-en-light.svg)
 
 </div>
 
 <div class="light:sl-hidden">
 
-![On your PC: the recorded videos, which are never sent, recording, crop and resize, and the settings and logs. Outside: GitHub for the update check and a part of the GUI, and Discord for notifications and /status only if you set them up.](../../../assets/diagrams/connections-en-dark.svg)
+![On your PC: the recorded videos, which are never sent, recording, crop and resize, and the settings and logs. Outside: GitHub for the update check and a part of the GUI, and Discord for notifications and the status check (/status command) only if you set them up.](../../../assets/diagrams/connections-en-dark.svg)
 
 </div>
 
@@ -26,7 +26,7 @@ It connects to the internet only in the cases below.
 | **[Update check](/recslot/gui/overview/#updates)** | GitHub | The GUI opens | A request for the latest release page.<br />No data about you or your recordings |
 | **Part of the GUI** | GitHub | The first start of a GUI installed with uv or pip.<br />Not with the Windows installer, which has this part | A request for the client of [Flet](https://flet.dev), which shows the window |
 | **[Notifications](/recslot/settings/notifications/)** | Discord | Only if you set up notifications | The messages, to your own webhook.<br />They include the file names of the videos |
-| **[/status](/recslot/settings/discord-status/)** | Discord | Only if you set up /status, while the GUI is open | The connection as your own bot, and the answers to `/status`.<br />They include no file names |
+| **[Status check (`/status` command)](/recslot/settings/discord-status/)** | Discord | Only if you set up the status check, while the GUI is open | The connection as your own bot, and the answers to the command.<br />They include no file names |
 
 </div>
 

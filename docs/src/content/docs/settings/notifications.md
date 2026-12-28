@@ -5,7 +5,7 @@ title: Discord notifications
 recslot can post to a Discord channel through an incoming webhook when a recording starts and
 when it is finished (with the recorded length and the moved file).
 
-To check the state whenever you need it, use [/status on Discord](/recslot/settings/discord-status/).
+To check the state whenever you need it, use the [status check (`/status` command)](/recslot/settings/discord-status/).
 
 :::caution[The webhook URL is a secret]
 Anyone who has it can post to the channel. Never put it in the project folder or commit it.

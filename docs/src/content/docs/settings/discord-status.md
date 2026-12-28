@@ -1,9 +1,9 @@
 ---
-title: /status on Discord
+title: "Status check (/status\u00a0command)"
 ---
 
-Send `/status` on Discord to see the state of recording and video processing, for example from a phone
-during a long recording.
+Send the `/status` command on Discord to check the state of recording and video processing in recslot,
+for example from a phone during a long recording.
 
 - **When**: while the GUI is open. It also covers a reservation made with `recslot run`
 - **What it does**: shows the state. It cannot start or stop a recording or any processing
@@ -51,7 +51,8 @@ leaked, reset it in the Developer Portal; the old one then stops working.
 
 ### Enter both in recslot
 
-1. Press the gear button in the GUI and scroll down to "/status on Discord".
+1. Press the gear button in the GUI and scroll down to "Status check (/status command)".
+   Up to version 0.12.0, it is named "/status on Discord".
 2. Paste them into "Bot token" and "Discord user ID", then press "Save".
    On Linux, first write the line `RECSLOT_DISCORD_BOT_TOKEN=<token>` in the
    [file for environment variables](/recslot/settings/notifications/#write-it-in-a-file-for-environment-variables-linux)
@@ -90,7 +91,7 @@ computer, for example for a Windows PC and a Mac.
 | --- | --- |
 | "The application did not respond" | Is recslot open? Is the PC asleep? |
 | The state stays "connecting" | Is the PC online? Without a network it tries every 30 seconds at most. Press Save in the settings to try at once |
-| `/status` is not suggested | Is the state in the settings "connected"? Reopening Discord can help |
+| The `/status` command is not suggested | Is the state in the settings "connected"? Reopening Discord can help |
 | "cannot connect" | Is the token right? After a reset, enter the new one |
 | "the bot token is not set" or "the Discord user ID is not set" | Set both. To stop using the bot, delete both with the checkbox |
 | "This bot answers only the user in its settings." | Is the user ID in the settings yours? |

@@ -75,7 +75,7 @@ The file name at the top is a link that shows the file in Explorer on Windows, i
 
 **On Windows**:
 
-![The settings screen: Display, Recording, Discord notifications, /status on Discord, and Crop and resize, from top to bottom.](../../../assets/screenshots/settings-en.png)
+![The settings screen: Display, Recording, Discord notifications, Status check (/status command), and Crop and resize, from top to bottom.](../../../assets/screenshots/settings-en.png)
 
 **On macOS**:
 
@@ -135,20 +135,22 @@ The webhook URL itself is never shown on this screen: only a masked form such as
 `https://discord.com/api/webhooks/****/****`. A `webhook_url` already in `config.toml` is kept
 as it is.
 
-### /status on Discord
+### Status check (/status command)
+
+Up to version 0.12.0, this section is named "/status on Discord".
 
 - **State**: whether the bot is connected to Discord.
 - **Bot token** (Windows, macOS): fill it in only to change the token. A saved one shows as `XXXX`. Saving writes it to the
   Credential Manager on Windows, and to the keychain on macOS. On Linux, set it
   in the environment variable `RECSLOT_DISCORD_BOT_TOKEN`.
-- **Discord user ID**: the ID of your own Discord account, which sends `/status` (`user_id` in
+- **Discord user ID**: the ID of your own Discord account, which sends the `/status` command (`user_id` in
   `[discord_bot]`). Fill it in only to change it. It always shows as `XXXX`.
 - **Delete the saved bot token and user ID**: tick it and press **Save** to delete both and turn the bot
   off. It is shown only when one of them is saved.
 
 A saved token or ID is never loaded into this screen, so it cannot be copied from it.
 
-See [/status on Discord](/recslot/settings/discord-status/) for the setup.
+See [Status check (`/status` command)](/recslot/settings/discord-status/) for the setup.
 
 ### Crop and resize
 

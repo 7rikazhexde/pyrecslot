@@ -10,13 +10,13 @@ recslot は、録画した動画を PC の外に送りません。
 
 <div class="dark:sl-hidden">
 
-![PC の中には、外に送らない録画した動画、録画とクロップとリサイズ、設定とログがある。外部には、更新の確認と GUI の部品の取得で接続する GitHub と、設定した場合だけ通知と /status で接続する Discord がある。](../../../../assets/diagrams/connections-ja-light.svg)
+![PC の中には、外に送らない録画した動画、録画とクロップとリサイズ、設定とログがある。外部には、更新の確認と GUI の部品の取得で接続する GitHub と、設定した場合だけ通知と状態確認（/status コマンド）で接続する Discord がある。](../../../../assets/diagrams/connections-ja-light.svg)
 
 </div>
 
 <div class="light:sl-hidden">
 
-![PC の中には、外に送らない録画した動画、録画とクロップとリサイズ、設定とログがある。外部には、更新の確認と GUI の部品の取得で接続する GitHub と、設定した場合だけ通知と /status で接続する Discord がある。](../../../../assets/diagrams/connections-ja-dark.svg)
+![PC の中には、外に送らない録画した動画、録画とクロップとリサイズ、設定とログがある。外部には、更新の確認と GUI の部品の取得で接続する GitHub と、設定した場合だけ通知と状態確認（/status コマンド）で接続する Discord がある。](../../../../assets/diagrams/connections-ja-dark.svg)
 
 </div>
 
@@ -27,7 +27,7 @@ recslot は、録画した動画を PC の外に送りません。
 | **[更新の確認](/recslot/ja/gui/overview/#更新の確認)** | GitHub | GUI を開いたとき | 最新のリリースのページへの要求。<br />利用者や録画の情報は含まない |
 | **部品の取得** | GitHub | uv か pip で入れた GUI を初めて開いたとき。<br />Windows のインストーラーには部品が入っているため、接続しない | 画面を表示する [Flet](https://flet.dev) のプログラムへの要求 |
 | **[通知](/recslot/ja/settings/notifications/)** | Discord | 通知を設定した場合のみ | 自分の Webhook への通知。<br />動画のファイル名を含む |
-| **[/status](/recslot/ja/settings/discord-status/)** | Discord | /status を設定した場合のみ、GUI を開いている間 | 自分の bot としての接続と、`/status` への返事。<br />ファイル名は含まない |
+| **[状態確認（`/status` コマンド）](/recslot/ja/settings/discord-status/)** | Discord | 状態確認を設定した場合のみ、GUI を開いている間 | 自分の bot としての接続と、コマンドへの返事。<br />ファイル名は含まない |
 
 </div>
 
