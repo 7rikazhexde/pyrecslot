@@ -21,8 +21,12 @@ export default defineConfig({
       title: "recslot",
       // Click an image (a screenshot) to see it full size.
       plugins: [starlightImageZoom()],
-      // Adds the privacy links, the consent banner and the analytics behind it.
-      components: { Footer: "./src/components/Footer.astro" },
+      components: {
+        // Adds the privacy links, the consent banner and the analytics behind it.
+        Footer: "./src/components/Footer.astro",
+        // Adds the day of the last change to every page.
+        MarkdownContent: "./src/components/MarkdownContent.astro",
+      },
       description:
         "Schedule screen recordings on Windows, macOS and Linux, then crop and resize them.",
       logo: { src: "./src/assets/recslot.png" },

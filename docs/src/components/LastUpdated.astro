@@ -1,0 +1,56 @@
+---
+// The day a page was last changed, read from Git so that nobody has to update it.
+// Both languages and their pictures and videos count, so the two pages always show the same day.
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+
+const PAGES = "src/content/docs/";
+const MEDIA = /\.\.\/(assets\/[\w./-]+)|\/recslot\/(videos\/[\w./-]+)/g;
+
+// The build runs in docs/.
+const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
+
+/** The pictures and videos that a page shows. */
+const mediaOf = (page: string) =>
+  [...readFileSync(page, "utf8").matchAll(MEDIA)].map(([, asset, video]) =>
+    asset ? `src/${asset}` : `public/${video}`,
+  );
+
+/** When a page was last changed, or nothing if it is not in Git yet. */
+function lastChange(page: string) {
+  // Without the whole history Git would name the wrong commit, so stop instead of showing its day.
+  if (git("rev-parse", "--is-shallow-repository") !== "false") {
+    throw new Error("The dates of the pages need the whole history: git fetch --unshallow");
+  }
+  const name = page.slice(PAGES.length).replace(/^ja\/|\.mdx?$/g, "");
+  const pages = ["", "ja/"].flatMap((folder) =>
+    [".md", ".mdx"].map((extension) => `${PAGES}${folder}${name}${extension}`),
+  );
+  const files = [...pages, ...pages.filter((path) => existsSync(path)).flatMap(mediaOf)];
+  const committed = git("log", "-1", "--format=%cI", "--", ...files);
+  if (committed) return new Date(committed);
+  // A new page can be looked at before its first commit, but not published without a date.
+  if (import.meta.env.DEV) return undefined;
+  throw new Error(`Git has no commit of ${page}`);
+}
+
+/** The line that readers see, with the day in Japan. */
+function label(date: Date, language: string | undefined) {
+  const day = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-US", { ...options, timeZone: "Asia/Tokyo" }).format(date);
+  if (language !== "ja") return `Last updated: ${day({ dateStyle: "long" })}`;
+  const [year, month, dayOfMonth] = [
+    day({ year: "numeric" }),
+    day({ month: "numeric" }),
+    day({ day: "numeric" }),
+  ];
+  return `最終更新日：${year} 年 ${month} 月 ${dayOfMonth} 日`;
+}
+
+// The page for a wrong address has no file.
+const { filePath } = Astro.locals.starlightRoute.entry;
+const date = filePath && existsSync(filePath) ? lastChange(filePath) : undefined;
+---
+
+{/* The search leaves the date out, or it would begin the text of many results. */}
+{date && <p data-pagefind-ignore>{label(date, Astro.currentLocale)}</p>}
