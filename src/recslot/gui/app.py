@@ -389,6 +389,9 @@ class RecslotApp:
             on_change=self._refresh_recorder,
             on_pick_folder=self._pick_save_folder,
         )
+        # The icons that empty a path field, by the id() of the field.
+        self.clear_icons: dict[int, ft.IconButton] = {}
+        self._add_clear_icon(self.recorder_panel.folder)
         # Where NVIDIA App saves; changed in NVIDIA App only (a hint says how).
         self.watch_dir_text = ft.Text(
             selectable=True, size=13, tooltip=t("gui.watch_dir.change_hint")
@@ -404,6 +407,7 @@ class RecslotApp:
             dense=True,
             expand=True,
         )
+        self._add_clear_icon(self.output_dir)
         self.assume_yes = ft.Checkbox(label=t("gui.form.assume_yes"), on_change=self._on_checkbox)
         self.dry_run = ft.Checkbox(label=t("gui.form.dry_run"), on_change=self._on_checkbox)
         self.crop = ft.Checkbox(label=t("gui.crop.crop"), on_change=self._on_crop_toggle)
@@ -442,6 +446,7 @@ class RecslotApp:
             dense=True,
             expand=True,
         )
+        self._add_clear_icon(self.video_target)
         self.process_button = ft.FilledTonalButton(
             t("gui.crop.process"),
             icon=ft.Icons.MOVIE_EDIT,
@@ -877,6 +882,48 @@ class RecslotApp:
             self.field_values[id(text_field)] = text_field.value or ""
             text_field.on_blur = self._on_field_blur
 
+    def _add_clear_icon(self, text_field: ft.TextField) -> None:
+        """Let an icon in a path field empty it. It shows only while there is a path."""
+
+        async def clear(e: ft.Event[ft.IconButton]) -> None:
+            """Empty the field, and put the cursor there for the next path."""
+            text_field.value = ""
+            self._field_changed(text_field)
+            await text_field.focus()
+
+        self.clear_icons[id(text_field)] = ft.IconButton(
+            ft.Icons.CLOSE,
+            icon_size=18,
+            tooltip=t("gui.clear_path"),
+            on_click=clear,
+            width=32,
+            height=32,
+            padding=0,
+        )
+        # The default of 48 x 48 pixels would make a dense field higher.
+        text_field.suffix_icon_size_constraints = ft.BoxConstraints(min_width=40, min_height=32)
+        text_field.on_change = self._on_path_change
+        self._show_clear_icon(text_field)
+
+    def _show_clear_icon(self, text_field: ft.TextField) -> bool:
+        """Show or hide the icon that empties a path field.
+
+        Returns:
+            Whether that changed, so that the page needs an update.
+        """
+        icon = self.clear_icons.get(id(text_field)) if text_field.value else None
+        if text_field.suffix_icon is icon:
+            return False
+        text_field.suffix_icon = icon
+        if text_field is self.recorder_panel.folder:
+            self.recorder_panel.show_folder_note()
+        return True
+
+    def _on_path_change(self, e: ft.Event[ft.TextField]) -> None:
+        """Show or hide the icon as the user types, with an update only when it changes."""
+        if self._show_clear_icon(e.control):
+            self.page.update()
+
     def _on_time_focus(self, e: ft.Event[ft.TextField]) -> None:
         """Remember the time being typed, which is not yet judged as wrong."""
         self.typing_in = e.control
@@ -890,7 +937,10 @@ class RecslotApp:
     def _field_changed(self, text_field: ft.TextField) -> None:
         """Log a field if its value has changed."""
         value = text_field.value or ""
+        icon_changed = self._show_clear_icon(text_field)
         if self.field_values.get(id(text_field)) == value:
+            if icon_changed:
+                self.page.update()
             return
         self.field_values[id(text_field)] = value
         self._event(f"{text_field.label}: {value or t('gui.empty')}")

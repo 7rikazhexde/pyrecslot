@@ -220,6 +220,9 @@ class RecorderPanel:
             dense=True,
             expand=True,
         )
+        self._usual_folder = config.save_folder  # recordings go there if the field is empty
+        self.folder_note = ft.Text(size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        self.show_folder_note()
         title = ft.Text(t("gui.recorder.source"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)
         # A row of its own for the name of the window, which is long.
         self.source = ft.Column(
@@ -233,15 +236,21 @@ class RecorderPanel:
             ],
             spacing=8,
         )
-        self.folder_row = ft.Row(
+        self.folder_row = ft.Column(
             [
-                self.folder,
-                ft.IconButton(
-                    ft.Icons.FOLDER_OPEN,
-                    tooltip=t("gui.pick_folder"),
-                    on_click=on_pick_folder,  # type: ignore[arg-type]
+                ft.Row(
+                    [
+                        self.folder,
+                        ft.IconButton(
+                            ft.Icons.FOLDER_OPEN,
+                            tooltip=t("gui.pick_folder"),
+                            on_click=on_pick_folder,  # type: ignore[arg-type]
+                        ),
+                    ]
                 ),
-            ]
+                self.folder_note,
+            ],
+            spacing=4,
         )
         self._refresh_displays()
         self._layout()
@@ -297,7 +306,15 @@ class RecorderPanel:
             self.mute.value = after.mute
         if self.folder.value == hide_home(str(before.save_folder)):
             self.folder.value = hide_home(str(after.save_folder))
+        self._usual_folder = after.save_folder
+        self.show_folder_note()
         self._layout()
+
+    def show_folder_note(self) -> None:
+        """Say below the field for the folder where recordings go while it is empty."""
+        path = hide_home(str(self._usual_folder))
+        self.folder_note.value = t("gui.form.recording_folder_empty", path=path)
+        self.folder_note.visible = not self.folder.value
 
     def refresh(self, force: bool = False) -> bool:
         """Follow windows being opened and closed.

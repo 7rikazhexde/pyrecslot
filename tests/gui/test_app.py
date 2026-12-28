@@ -18,7 +18,7 @@ pytest.importorskip("flet")
 
 import flet as ft
 
-from recslot.config import Config, parse_config
+from recslot.config import Config, RecorderConfig, parse_config
 from recslot.cropping.crop import (
     CropJob,
     Cropper,
@@ -444,6 +444,92 @@ class TestStartAndStopChoice:
         """
         # Without a width, the check mark makes them wider or narrower with the choice.
         assert app.app.start_mode.width == app.app.stop_mode.width == SELECTOR_WIDTH
+
+
+class TestClearPath:
+    """The icons that empty the fields for a path."""
+
+    @pytest.mark.parametrize("name", ["output_dir", "video_target"])
+    def test_the_icon_shows_only_while_there_is_a_path(self, app: App, name: str) -> None:
+        """The icon that empties a path field follows what is typed.
+
+        Checks: the icon at first, after a letter was typed, and after it was deleted.
+        Expected: no icon, the icon, and no icon again.
+        """
+        field = getattr(app.app, name)
+        assert field.suffix_icon is None
+        for text in ("D", ""):
+            field.value = text
+            field.on_change(SimpleNamespace(control=field))
+            assert (field.suffix_icon is not None) == bool(text)
+
+    @pytest.mark.parametrize(
+        ("name", "pick"), [("output_dir", "_pick_output"), ("video_target", "_pick_video_folder")]
+    )
+    def test_a_click_empties_a_chosen_path(
+        self, app: App, name: str, pick: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A path chosen in the dialog can be taken away again.
+
+        Checks: the field after a folder was chosen, and after a click on its icon.
+        Expected: the icon is there; then the field is empty with the cursor in it, the icon is
+        gone, and the other field keeps its path.
+        """
+
+        async def chosen_folder(**_: object) -> str:
+            """Answer as the dialog does."""
+            return "D:\\out"
+
+        focused: list[ft.TextField] = []
+
+        async def focus(field: ft.TextField) -> None:
+            """Note the field."""
+            focused.append(field)
+
+        monkeypatch.setattr(app.app, "picker", SimpleNamespace(get_directory_path=chosen_folder))
+        monkeypatch.setattr(ft.TextField, "focus", focus)
+        field: Any = getattr(app.app, name)
+        other = app.app.video_target if name == "output_dir" else app.app.output_dir
+        other.value = "D:\\other"
+        asyncio.run(getattr(app.app, pick)(None))
+        assert field.value == "D:\\out"
+        asyncio.run(field.suffix_icon.on_click(None))
+        assert (field.value, field.suffix_icon) == ("", None)
+        assert len(focused) == 1 and focused[0] is field
+        assert other.value == "D:\\other"
+
+    def test_an_empty_recording_folder_shows_where_recordings_go(
+        self, app: App, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The recording folder is filled at first, and can be emptied too.
+
+        Checks: the note below the field at first, after a click on the icon, after other settings,
+        and with a path again.
+        Expected: it is there only while the field is empty, and names the folder of the settings,
+        also a new one. The field stays empty after other settings.
+        """
+
+        async def focus(field: ft.TextField) -> None:
+            """Do nothing."""
+
+        monkeypatch.setattr(ft.TextField, "focus", focus)
+        panel = app.app.recorder_panel
+        field: Any = panel.folder
+        note = panel.folder_note
+        usual = field.value
+        assert not note.visible
+        asyncio.run(field.suffix_icon.on_click(None))
+        assert (field.value, field.suffix_icon) == ("", None)
+        assert note.visible
+        assert note.value == t("gui.form.recording_folder_empty", path=usual)
+        panel.apply_config(app.app.config.recorder, RecorderConfig(folder=Path("new")))
+        assert field.value == ""
+        assert note.visible
+        assert note.value == t("gui.form.recording_folder_empty", path="new")
+        field.value = "D"
+        field.on_change(SimpleNamespace(control=field))
+        assert not note.visible
+        assert field.suffix_icon is not None
 
 
 class TestUpdateLink:

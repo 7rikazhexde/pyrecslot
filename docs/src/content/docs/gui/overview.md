@@ -29,6 +29,11 @@ title: Using the GUI
     On macOS you can also mute the Mac while recording.
 - Click the recording folder to open it in Explorer on Windows, in the Finder on macOS, or in the file
   manager on Linux.
+- While "Recording folder", "Move to" or "Videos to process" holds a path, an × is shown at the right
+  end of the field. It empties the field.
+- While "Recording folder" is empty, recordings are saved in
+  [the folder of the config file or the default one](/recslot/settings/recording-folder/#change-the-folder).
+  The path is shown below the field.
 - The right-hand side counts down to the start, then to the stop, and shows the
   [list of videos](#the-list-of-videos). "Show log" opens the [log](/recslot/gui/log/).
 - Text that is no valid time or duration, such as `24:01`, turns the field red with "(invalid)" in its
