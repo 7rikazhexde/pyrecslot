@@ -1,3 +1,14 @@
+# [v0.12.0](https://github.com/7rikazhexde/recslot/compare/v0.11.2...v0.12.0) (2026-12-28)
+
+## ✨ New Features
+
+- ✨ [`473903a`](https://github.com/7rikazhexde/recslot/commit/473903a2516a75f1347c80cc6f5e0568336bb30c) Add recslot app install for the macOS Applications folder
+- ✨ [`c33ddf1`](https://github.com/7rikazhexde/recslot/commit/c33ddf159eb8dc145a5f5d90089f17022567145e) Add clear buttons to the GUI path fields
+
+## 📝 Documentation
+
+- 📝 [`835b679`](https://github.com/7rikazhexde/recslot/commit/835b679f5fa9113b66e02e448dca6ef8f729e6ee) Add 0.11.2 release notes to CHANGELOG
+
 # [v0.11.2](https://github.com/7rikazhexde/recslot/compare/v0.11.1...v0.11.2) (2026-12-27)
 
 ## ⚠️ Before the update (macOS, from 0.11.0 or earlier)
