@@ -56,7 +56,9 @@
 "recording/screens.py" = { ja = "Windows のウィンドウとディスプレイの一覧を作る。一覧の項目の形は全 OS で共通", en = "Lists the windows and displays of Windows. The data types are the same on all systems" }
 "recording/loopback.py" = { ja = "PC で鳴っている音を取り込む", en = "Takes the sound that the PC plays", system = "Windows" }
 "recording/sckrecord.py" = { ja = "OS の録画機能（ScreenCaptureKit）での録画を進める", en = "Runs a recording with ScreenCaptureKit, the recorder of the system", system = "macOS" }
-"recording/sckseveral.py" = { ja = "複数のウインドウを同時に録画し、1 つが終わっても残りを続ける", en = "Records several windows at the same time; one that ends does not end the others", system = "macOS" }
+"recording/severalwindows.py" = { ja = "複数のウインドウを同時に録画し、1 つが終わっても残りを続ける。録画方式によらない共通の部分", en = "Records several windows at the same time; one that ends does not end the others. The same for every recorder" }
+"recording/sckseveral.py" = { ja = "複数のウインドウを ScreenCaptureKit で録画する", en = "Records several windows with ScreenCaptureKit", system = "macOS" }
+"recording/ffseveral.py" = { ja = "複数のウインドウを、それぞれ別の ffmpeg で録画する", en = "Records several windows with an ffmpeg for each", system = "Windows" }
 "recording/sckshared.py" = { ja = "同時に動く予約の間で、録画のプロセスと消音を共有する", en = "Shares the recording process and the mute between reservations", system = "macOS" }
 "recording/sck.py" = { ja = "ScreenCaptureKit を直接呼び出す", en = "Makes the calls to ScreenCaptureKit", system = "macOS" }
 "recording/sckhelper.py" = { ja = "ScreenCaptureKit を別のプロセスで動かし、応答が止まるのを防ぐ", en = "Runs ScreenCaptureKit in a process of its own, so that it keeps answering", system = "macOS" }
@@ -110,6 +112,7 @@
 "recording/test_linux.py" = { ja = "Linux での録画（Wayland、X11、音）", en = "Recording on Linux: Wayland, X11 and the sound" }
 "recording/test_recorder_choice.py" = { ja = "録画方式と、録画する画面の選択", en = "Choosing the recorder and what to record" }
 
+"gui/test_reservations_ffmpeg.py" = { ja = "時間の重なる複数の予約（Windows の ffmpeg）", en = "Several reservations at overlapping times with ffmpeg on Windows" }
 "reservation/test_runner_direct.py" = { ja = "NVIDIA App を使わず、recslot 自身が録画する予約", en = "A reservation that recslot records itself, without NVIDIA App" }
 "reservation/test_runner_several.py" = { ja = "ほかの予約と並行して動く予約", en = "A reservation that runs next to others" }
 

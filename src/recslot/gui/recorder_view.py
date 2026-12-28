@@ -21,7 +21,6 @@ from recslot.recording import x11
 from recslot.recording.captureerror import CaptureError
 from recslot.recording.portal import TokenStore, on_wayland
 from recslot.recording.sckrecord import check_allowed, mac_screen
-from recslot.recording.sckseveral import MOST_WINDOWS, programs_twice
 from recslot.recording.screens import (
     Display,
     Displays,
@@ -31,6 +30,7 @@ from recslot.recording.screens import (
     list_displays,
     list_windows,
 )
+from recslot.recording.severalwindows import MOST_WINDOWS, mixed_programs
 
 # How often the list of windows is read again.
 REFRESH_SECONDS = 1.0
@@ -352,8 +352,7 @@ class RecorderPanel:
     @property
     def _with_several(self) -> bool:
         """Whether several windows can be recorded at the same time."""
-        mac = config_module.on_mac() and self.recorder.value == SCREENCAPTUREKIT
-        return mac and self._with_window
+        return self._with_window and self.recorder.value == config_module.several_recorder()
 
     @property
     def records_itself(self) -> bool:
@@ -397,7 +396,9 @@ class RecorderPanel:
                 continue
             if choice.closed:
                 raise FormError(t("gui.recorder.closed"))
-            targets.append(WindowTarget(window.title, window.program, window.handle))
+            targets.append(
+                WindowTarget(window.title, window.program, window.handle, pid=window.pid)
+            )
         if not targets:
             raise FormError(t("form.error.no_window"))
         if len({target.handle for target in targets}) < len(targets):
@@ -527,21 +528,18 @@ class RecorderPanel:
         return f"{names}: {note}"
 
     def _show_mixed_sound(self) -> None:
-        """Warn of windows of the same program, whose sound macOS mixes."""
-        programs = [choice.chosen.program for choice in self._choices if choice.chosen]
-        twice = programs_twice(programs)
+        """Warn of windows of the same program, whose sound is mixed."""
+        mixed = mixed_programs([choice.chosen for choice in self._choices if choice.chosen])
         self.mixed_note.value = "\n".join(
             t(
-                "gui.recorder.mixed_two"
-                if programs.count(program) == 2
-                else "gui.recorder.mixed_more",
-                program=program,
-                count=programs.count(program),
+                "gui.recorder.mixed_two" if count == 2 else "gui.recorder.mixed_more",
+                program=program.removesuffix(".exe"),
+                count=count,
             )
-            for program in twice
+            for program, count in mixed.items()
         )
         with_sound = self.sound.value != SOUND_OFF
-        self.mixed_row.visible = bool(twice) and with_sound and self._with_several
+        self.mixed_row.visible = bool(mixed) and with_sound and self._with_several
 
     def _show_choices(self) -> None:
         """Name the lists of windows, and show the buttons that they need."""

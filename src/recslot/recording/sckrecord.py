@@ -22,6 +22,7 @@ from recslot.recording.ffrecord import (
     PART_LOOKS,
     PART_PAUSE,
     CaptureOptions,
+    program_in_name,
 )
 from recslot.recording.macmute import Mute
 from recslot.recording.screens import Display, Window
@@ -34,7 +35,6 @@ OLDEST_MACOS = 15  # the first with SCRecordingOutput
 BLACK_LEVEL = 2
 LOOK_AGAIN = 0.5
 ASK_AGAIN = 3.0  # seconds
-PROGRAM_LENGTH = 40  # in the name of a file
 
 
 @dataclass(frozen=True)
@@ -181,12 +181,6 @@ def ask_again(
         if answered(every):
             return True
     return False
-
-
-def program_in_name(program: str) -> str:
-    """The name of a program as a part of a file name."""
-    kept = "".join(c if c.isprintable() and c not in '/\\:*?"<>|' else " " for c in program)
-    return " ".join(kept.split())[:PROGRAM_LENGTH].strip(" .")
 
 
 def check_allowed(screen: Screen) -> None:

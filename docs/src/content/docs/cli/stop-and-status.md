@@ -16,7 +16,7 @@ recslot stop
   - **ffmpeg on Windows, macOS and Linux**: recslot stops the recording and saves it.
 - `stop` waits up to 5 seconds for `run` to exit and reports the result.
 
-If the GUI on macOS holds [several reservations](/recslot/gui/several-recordings/), all of them stop.
+If the GUI holds [several reservations](/recslot/gui/several-recordings/), all of them stop.
 
 Ctrl+C in the terminal running `run` does the same.
 
@@ -63,7 +63,7 @@ remaining time and the PID. Depending on the recorder, it also shows:
 - **ffmpeg on Windows, macOS and Linux**: whether a window or the whole screen is recorded, and the sound. The title
   of the window is not shown.
 
-If the GUI on macOS holds several reservations, one of them is shown, with the number of the others.
+If the GUI holds several reservations, one of them is shown, with the number of the others.
 
 ### Check another folder (Windows)
 

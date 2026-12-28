@@ -5,7 +5,7 @@ import sys
 from collections.abc import Callable, Generator, Sequence
 from contextlib import contextmanager
 from ctypes import wintypes
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import PureWindowsPath
 
 _GWL_EXSTYLE = -20
@@ -76,12 +76,14 @@ class WindowTarget:
         program: The name of its program.
         handle: What the system calls it.
         words: What was typed to find it; they find it again if it was closed.
+        pid: The process whose sound it was; two targets are the same without it.
     """
 
     title: str
     program: str = ""
     handle: int = 0
     words: str = ""  # what was typed to find it; they find it again if it was closed
+    pid: int = field(default=0, compare=False)
 
     def find(self, windows: Sequence[Window]) -> Window | None:
         """Find the window as it is now.

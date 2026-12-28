@@ -6,13 +6,9 @@ import pytest
 
 from recslot.recording.captureerror import CaptureError
 from recslot.recording.ffrecord import CaptureOptions
-from recslot.recording.sckseveral import (
-    PartEvent,
-    PartState,
-    SeveralWindowsRecorder,
-    programs_twice,
-)
+from recslot.recording.sckseveral import ScreenCaptureKitWindows
 from recslot.recording.screens import Display, Window, WindowTarget
+from recslot.recording.severalwindows import PartEvent, PartState, SeveralWindowsRecorder
 from tests.conftest import T0
 from tests.recording.test_sckrecord import FakeScreen, FakeStream
 
@@ -43,7 +39,7 @@ def make(folder: Path, *windows: Window) -> tuple[SeveralWindowsRecorder, Screen
     """A recorder of ``windows`` and the screen it uses."""
     screen = Screen()
     options = [CaptureOptions(window=WindowTarget(w.title, w.program, w.handle)) for w in windows]
-    recorder = SeveralWindowsRecorder(
+    recorder = ScreenCaptureKitWindows(
         options, folder, screen=lambda: screen, sleep=lambda seconds: None
     )
     return recorder, screen
@@ -175,10 +171,3 @@ def test_what_leaves_the_mac(tmp_path: Path) -> None:
     recorder.stop()
     shown = recorder.public_name(f"saved {recorder.saved[1].name}")
     assert shown == f"saved {STEM} 2.mp4"
-
-
-def test_programs_twice() -> None:
-    """Checks: programs that are there once, twice and three times, and an unknown one.
-    Expected: those that are there more than once, each once.
-    """
-    assert programs_twice(["A", "B", "A", "", "", "C", "C", "C"]) == ["A", "C"]

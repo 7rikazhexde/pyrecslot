@@ -168,7 +168,7 @@ def build_several_report(
     file_state: Callable[[Path, Recorder], tuple[Detection, int | None]] = recording_file_state,
     free_space: Callable[[Path], int] = lambda path: shutil.disk_usage(path).free,
 ) -> Report:
-    """Like ``build_report``, for several reservations of the GUI on a Mac.
+    """Like ``build_report``, for several reservations of the GUI.
 
     Args:
         reservations: All that wait or record.

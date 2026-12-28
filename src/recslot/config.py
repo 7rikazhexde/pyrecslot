@@ -50,6 +50,13 @@ def with_hotkey() -> bool:
     return NVIDIA in recorders()
 
 
+def several_recorder() -> str:
+    """The recorder that can record several windows at the same time here; "" if there is none."""
+    if on_mac():
+        return SCREENCAPTUREKIT
+    return "" if on_linux() else FFMPEG
+
+
 def default_recorder() -> str:
     """The recorder used when none is chosen."""
     return recorders()[0]

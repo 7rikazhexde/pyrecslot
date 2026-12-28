@@ -65,8 +65,7 @@ H264_MAX_WIDTH = 4096
 SOUND_TOLERANCE = 0.05
 # Sound kept until the first picture tells where the recording begins.
 SOUND_KEPT_SECONDS = 10.0
-# The times of so many pictures are kept, more than can come while the recording ends.
-PICTURES_KEPT = 20 * FPS
+PROGRAM_LENGTH = 40  # in the name of a file
 # Not extensions of videos, so nothing takes the parts for finished recordings.
 VIDEO_PART = ".recslot-video"
 SOUND_PART = ".recslot-sound"
@@ -298,6 +297,8 @@ class FfmpegRecorder:
         options: What is recorded.
         folder: Where the file is made.
         path: The finished recording.
+        number: Which one of several it is; the name of the file gets it. 0 for the only one.
+        window: The window, once it was looked for.
         chosen: The program and size, without the title, which may be private.
         sound_problem: Why there is no sound, or None.
         unchecked: Always None: ffmpeg gives a picture or an error.
@@ -319,6 +320,7 @@ class FfmpegRecorder:
         exists: Callable[[int], bool] = window_exists,
         minimized: Callable[[int], bool] = window_minimized,
         started_by: Callable[[], frozenset[int]] = launchers,
+        number: int = 0,
     ) -> None:
         """Set up a recording.
 
@@ -332,10 +334,13 @@ class FfmpegRecorder:
             exists: Tells whether a window is still there.
             minimized: Tells whether a window is minimized.
             started_by: The programs that started recslot, whose windows are not meant.
+            number: Which one of several windows it records at the same time; 0 for the only one.
         """
         self.options = options
         self.folder = folder
         self.path: Path | None = None  # the finished recording
+        self.number = number
+        self.window: Window | None = None
         self.chosen = ""  # the program and size, without the title, which may be private
         self.sound_problem: str | None = None  # why there is no sound
         self.unchecked: str | None = None  # ffmpeg always gives a picture or an error
@@ -358,7 +363,6 @@ class FfmpegRecorder:
         self._first = threading.Event()
         self._origin: float | None = None
         self._first_time = 0.0
-        self._pictures: deque[float] = deque(maxlen=PICTURES_KEPT)  # seconds from the start
         self._errors: deque[str] = deque(maxlen=3)
         self._over = threading.Event()  # no more looks for a black part
 
@@ -385,6 +389,10 @@ class FfmpegRecorder:
             self.folder.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
             raise CaptureError("no_folder", folder=self.folder) from exc
+
+    def use_tools_of(self, other: "FfmpegRecorder") -> None:
+        """Use what ``other`` found in ``prepare``, instead of looking for it again."""
+        self._ffmpeg = other._ffmpeg
 
     def _check_tools(self, ffmpeg: str | None) -> str:
         """The ffmpeg to use; other systems need other tools."""
@@ -565,6 +573,7 @@ class FfmpegRecorder:
             window = find(target, self._windows(), self._started_by)
             if window.minimized or self._minimized(window.handle):
                 raise CaptureError("window_minimized")
+            self.window = window
             self.chosen = f"{window.program}, {window.width} x {window.height}"
             return _Source(f"gfxcapture=hwnd={window.handle}", window.width, window.height, window)
         display = _pick_display(self._displays(), self.options.display)
@@ -587,7 +596,23 @@ class FfmpegRecorder:
         assert self._ffmpeg is not None
         source = self._source()
         self._handle = source.window.handle if source.window is not None else 0
-        self._stem = _free_stem(self.folder, f"recslot {now:%Y-%m-%d %H.%M.%S}")
+        self._stem = _claimed_stem(self.folder, self._name(now))
+        try:
+            self._begin(source)
+        except BaseException:
+            self._abandon()  # also the file that holds the name
+            raise
+        threading.Thread(
+            target=self._keep_looking, args=(source,), name="recslot-black-part", daemon=True
+        ).start()
+
+    def _begin(self, source: _Source) -> None:
+        """Start ffmpeg, and wait for the first picture.
+
+        Raises:
+            CaptureError: No picture came.
+        """
+        assert self._ffmpeg is not None
         if self.options.sound:
             self._start_sound(source)
         self._video = subprocess.Popen(
@@ -617,13 +642,18 @@ class FfmpegRecorder:
             if self._video.poll() is not None or time.monotonic() >= deadline:
                 break
         if not self._first.is_set():
-            self._abandon()
+            self._abandon()  # ffmpeg tells the reason until its end
             if self._errors:
                 raise CaptureError("ffmpeg_failed", error=self._errors[-1])
             raise CaptureError("no_picture")
-        threading.Thread(
-            target=self._keep_looking, args=(source,), name="recslot-black-part", daemon=True
-        ).start()
+
+    def _name(self, now: datetime) -> str:
+        """The name of the file, which tells several recordings of the same time apart."""
+        name = f"recslot {now:%Y-%m-%d %H.%M.%S}"
+        if not self.number:
+            return name
+        program = self.window.program if self.window is not None else ""
+        return f"{name} {self.number} {program_in_name(program)}".rstrip()
 
     def _record_args(self, source: _Source) -> list[str]:
         """What to capture, and how to encode it."""
@@ -693,7 +723,6 @@ class FfmpegRecorder:
             if self._origin is None:
                 self._first_time = at  # not 0 with GStreamer; in the MP4 it is
             at -= self._first_time
-            self._pictures.append(at)
             if self._origin is None:
                 self._origin = now - at
                 if self._track is not None:
@@ -785,11 +814,10 @@ class FfmpegRecorder:
         with_sound = self._capture is not None and _size(sound) > 0
         if with_sound:
             command += ["-f", "matroska", "-i", str(sound), "-map", "0:v:0", "-map", "1:a:0"]
-        # The last picture stays until the end of the recording. That is not always the last one
-        # that came: ffmpeg takes a moment to end, and a window can change meanwhile.
-        last = max((at for at in list(self._pictures) if at < length - 0.002), default=0.0)
-        still = f"if(gte(PTS*TB,{last - 0.002:.4f}),max(1,{length:.4f}/TB-PTS),DURATION)"
-        command += ["-c", "copy", "-bsf:v", f"setts=duration='{still}'"]
+        # The last picture stays until the end of the recording. Which one is the last in the file
+        # is not known: ffmpeg may tell of one that it never writes, and others come while it ends.
+        # So each is to stay until the end. The next one ends it before, and "-t" drops late ones.
+        command += ["-c", "copy", "-bsf:v", f"setts=duration='max(1,{length:.4f}/TB-PTS)'"]
         command += ["-t", f"{length:.3f}"]  # without the pictures that came while ending
         # No time limit: a long recording takes as long as copying the file.
         result = _run([*command, "-f", "mp4", str(whole)], timeout=None)
@@ -806,8 +834,9 @@ class FfmpegRecorder:
 
     def _abandon(self) -> None:
         """End everything and leave no file."""
-        if self._capture is not None:
-            self._capture.stop()
+        capture, self._capture = self._capture, None
+        if capture is not None:
+            capture.stop()
         self._end_video()
         self._end_encoder()
         for suffix in (VIDEO_PART, SOUND_PART):
@@ -842,13 +871,36 @@ def _fits(region: CropRect, source: _Source) -> bool:
     )
 
 
-def _free_stem(folder: Path, stem: str) -> str:
-    """A file name, without its ending, that no recording has yet."""
+def program_in_name(program: str) -> str:
+    """The name of a program as a part of a file name."""
+    if program.lower().endswith(".exe"):
+        program = program[:-4]
+    kept = "".join(c if c.isprintable() and c not in '/\\:*?"<>|' else " " for c in program)
+    return " ".join(kept.split())[:PROGRAM_LENGTH].strip(" .")
+
+
+def _claimed_stem(folder: Path, stem: str) -> str:
+    """A file name, without its ending, that no recording has yet, nor gets from now on.
+
+    The file for the picture is made at once, empty: another reservation may start in the same
+    second.
+
+    Raises:
+        CaptureError: Nothing can be saved in the folder.
+    """
     free, index = stem, 1
-    while any((folder / f"{free}{s}").exists() for s in (".mp4", VIDEO_PART, SOUND_PART)):
+    while True:
+        if not any((folder / f"{free}{s}").exists() for s in (".mp4", SOUND_PART)):
+            try:
+                (folder / f"{free}{VIDEO_PART}").open("xb").close()
+            except FileExistsError:
+                pass
+            except OSError as exc:
+                raise CaptureError("no_folder", folder=folder) from exc
+            else:
+                return free
         free = f"{stem} ({index})"
         index += 1
-    return free
 
 
 def _size(path: Path) -> int:

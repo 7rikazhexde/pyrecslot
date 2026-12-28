@@ -140,7 +140,7 @@ recslot run --start 21:00 --end 22:30 --margin 1s
 | `--now` | すぐに録画を開始する |
 | `--end HH:MM[:SS]` | 録画停止時刻。`--duration` と同時には指定できない |
 | `--duration` | 録画時間。`90m`、`1h30m`、`45s`、`2h` の形式で書く |
-| `--window [TITLE]` | 録画するウインドウの題名（一部でもよい）。題名を省略すると一覧から選ぶ。macOS では、繰り返すと [4 つまで同時に録画する](/recslot/ja/gui/several-recordings/#cli-で録画する)。`--display` と同時には指定できない |
+| `--window [TITLE]` | 録画するウインドウの題名（一部でもよい）。題名を省略すると一覧から選ぶ。Windows と macOS では、繰り返すと [4 つまで同時に録画する](/recslot/ja/gui/several-recordings/#cli-で録画する)。`--display` と同時には指定できない |
 | `--display NUMBER` | 録画するディスプレイの番号（省略時はメイン） |
 | `--sound`、`--no-sound` | 音を録るかどうか（省略時は設定ファイルの値、なければ録る）。NVIDIA App では使わない |
 | `--watch-dir PATH` | 録画の保存先フォルダ。NVIDIA App では、NVIDIA App の保存先を recslot に教える（[録画の保存先](/recslot/ja/settings/recording-folder/)を参照） |

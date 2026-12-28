@@ -9,6 +9,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Protocol
 
+from recslot import config
 from recslot.clock import Clock
 from recslot.console.log import EventLogger
 from recslot.console.prompt import Answer, Prompter
@@ -17,11 +18,11 @@ from recslot.discord.notify import Notification, Notifier
 from recslot.home import hide_home
 from recslot.i18n import t
 from recslot.recording.captureerror import CaptureError
-from recslot.recording.sckseveral import (
+from recslot.recording.severalwindows import (
     Part,
     PartEvent,
     SeveralWindowsRecorder,
-    programs_twice,
+    mixed_programs,
 )
 from recslot.reservation import space
 from recslot.reservation.detect import Detection
@@ -640,12 +641,12 @@ class Runner:
         """Say once for each program that the sound of its windows is mixed."""
         if self._several is None or not self._several.sound:
             return
-        for program in programs_twice([part.program for part in self.parts]):
+        for program in mixed_programs([part.window for part in self.parts]):
             if program not in self._mixed_reported:
                 self._mixed_reported.append(program)
                 self._log.event(
                     "WARN",
-                    f"more than one window of {program}: macOS mixes the sound of a program, so "
+                    f"more than one window of {program}: their sound cannot be told apart, so "
                     "each of these videos gets the sound of all of them",
                 )
 
@@ -664,7 +665,7 @@ class Runner:
     def _report_part(self, event: PartEvent, part: Part) -> None:
         """Say what happened to one of several windows.
 
-        A notification has only its number: the program does not leave the Mac.
+        A notification has only its number: the program does not leave the computer.
         """
         name = f"window {part.number}" + (f" ({part.program})" if part.program else "")
         if event is PartEvent.SAVED and part.file is not None:
@@ -676,12 +677,14 @@ class Runner:
             self._log.event("WARN", f"{name} was not checked: {reason}; recording it anyway")
             return
         reason = part.problem.reason_en() if part.problem is not None else ""
+        away = "minimized or on another desktop" if config.on_mac() else "minimized"
         lines = {
             PartEvent.LOST: f"{name} is not recorded: {reason}",
             PartEvent.NOT_SAVED: f"{name} was not saved: {reason}",
             PartEvent.ENDED: f"{name} already ended: it was closed, or {part.recorder.name} "
             "stopped; saving what was recorded",
-            PartEvent.HIDDEN: f"{name} is not on the screen (minimized or on another desktop): "
+            PartEvent.SILENT: f"{name} is recorded without sound: {part.recorder.sound_problem}",
+            PartEvent.HIDDEN: f"{name} is not on the screen ({away}): "
             "its picture may stand still until it is shown again",
             PartEvent.BLACK: f"{name}: about {part.recorder.black_part}% of the picture is black "
             "in one place: a protected video is recorded as black, but it can also be a dark "
@@ -845,11 +848,11 @@ class Runner:
     def _own_files(self) -> list[Path] | None:
         """The finished files of this reservation, or None if only the folder can tell.
 
-        On a Mac another reservation may record into the same folder.
+        Another reservation may record into the same folder.
         """
         if self._several is not None:
             return self._several.saved
-        if self._direct is None or self._direct.name != "screencapturekit":
+        if self._direct is None:
             return None
         return [self.recorded] if self.recorded is not None else []
 

@@ -454,7 +454,7 @@ finished = "完了: 成功 {done} 本、失敗 {failed} 本"
 saved = "保存しました: {path}"
 
 [cli.error]
-several_windows = "複数のウインドウを同時に録画できるのは、Mac のみです。--window は 1 つだけ指定してください"
+several_windows = "Linux では、複数のウインドウを同時に録画できません。--window は 1 つだけ指定してください"
 most_windows = "同時に録画できるウインドウは {count} つまでです"
 same_window = "--window の 2 つが、同じウインドウを指しています"
 needs_ffmpeg = "--window と --display は、--recorder ffmpeg のときだけ使えます"
@@ -529,7 +529,7 @@ saved = "プリセット {name} を保存しました: {path}"
 [cli.help]
 help = "この説明を表示します"
 recorder = "録画ソフト（既定: config.toml の [recorder] name、なければ nvidia）"
-window = "録画するウインドウ。題名の一部を書く。題名なし、または複数が一致したときは一覧から選ぶ（Windows では ffmpeg で録画）"
+window = "録画するウインドウ。題名の一部を書く。題名なし、または複数が一致したときは一覧から選ぶ（Windows では ffmpeg で録画）。繰り返すと、4 つまで同時に録画する"
 display = "ffmpeg で録画するディスプレイの番号（既定: メイン）"
 sound = "ffmpeg で音を録るかどうか（既定: 録る）"
 windows = "録画できるウインドウとディスプレイの一覧"
@@ -809,11 +809,13 @@ body = "予定どおりに録画できたウインドウ: {count}。理由はロ
 lost = "ウインドウ {number} を録画できません"
 lost_body = "ほかのウインドウの録画は続けます。理由はログで確認できます。"
 ended = "ウインドウ {number} の録画が途中で終わりました"
-ended_body = "ウインドウが閉じられたか、macOS が録画を止めました。そこまでの録画を保存します。"
+ended_body = "ウインドウが閉じられたか、ffmpeg が止まりました。そこまでの録画を保存します。"
+silent = "ウインドウ {number} は音なしで録画しています"
+silent_body = "映像は録画しています。音が入らない理由はログで確認できます。"
 not_saved = "ウインドウ {number} の録画を保存できませんでした"
 not_saved_body = "理由はログで確認できます。"
-hidden = "ウインドウ {number} が画面に表示されていません"
-hidden_body = "最小化中か、別のデスクトップにあります。表示し直すまで、映像が止まることがあります。音は録画されます。"
+hidden = "ウインドウ {number} が最小化されました"
+hidden_body = "元に戻すまで、映像が止まることがあります。音は録画されます。"
 black = "ウインドウ {number} の一部が黒くなっています"
 black_body = "約 {percent}% が、ひとかたまりで黒くなっています。保護された動画は録画できず、黒く映ります。暗い場面や黒い背景のこともあります。録画は続けます。"
 
@@ -946,6 +948,11 @@ cancelled = "録画の前に予約を取り消しました。"
 [mac.notify.ended_early]
 direct = "{time} に録画が途中で終わりました。ウインドウが閉じられたか、macOS が録画を止めました。そこまでの録画は保存しました"
 direct_body = "ウインドウが閉じられたか、macOS が録画を止めました。そこまでの録画は保存しました。"
+
+[mac.notify.part]
+ended_body = "ウインドウが閉じられたか、macOS が録画を止めました。そこまでの録画を保存します。"
+hidden = "ウインドウ {number} が画面に表示されていません"
+hidden_body = "最小化中か、別のデスクトップにあります。表示し直すまで、映像が止まることがあります。音は録画されます。"
 
 [mac.settings]
 env_set = "キーチェーンに {name} を保存しました（{url}）"

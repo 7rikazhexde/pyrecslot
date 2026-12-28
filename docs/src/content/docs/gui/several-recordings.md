@@ -1,9 +1,9 @@
 ---
-title: Record several windows (macOS)
+title: Record several windows (Windows, macOS)
 ---
 
-On macOS, recslot can record several windows at the same time (0.13.0 or later). They can share their times, or
-each can have its own.
+On Windows with ffmpeg and on macOS, recslot can record several windows at the same time (0.13.0 or later). They can
+share their times, or each can have its own.
 
 | Times | How |
 | --- | --- |
@@ -12,17 +12,19 @@ each can have its own.
 
 Either way, each window gets a video of its own. At most 4 windows can be recorded at the same time.
 
-On Windows and Linux, one window can be recorded, with one reservation.
+With NVIDIA App on Windows, and on Linux, there is one recording at a time, with one reservation.
 
 ## Record at the same times
 
-1. Choose **Window** under **What to record**, and the first window from the list.
-2. Press **Add a window** and choose the second window in the new list.
-3. Set the times and press **Start reservation**.
+1. On Windows, choose **ffmpeg** under **Recorder**.
+2. Choose **Window** under **What to record**, and the first window from the list.
+3. Press **Add a window** and choose the second window in the new list.
+4. Set the times and press **Start reservation**.
 
 The × beside a list removes its window. Lists without a choice are ignored: only the chosen windows are recorded.
 
-The names of the files have a number and the name of the app.
+The names of the files have a number and the name of the app. This example is from macOS. On Windows, the name is that of
+the program file, such as `1 chrome.mp4`.
 
 ```text
 recslot 2026-12-28 21.00.00 1 Safari.mp4
@@ -35,7 +37,13 @@ recslot 2026-12-28 21.00.00 2 Google Chrome.mp4
 2. Press **Add a window** and choose the window to record next.
 3. Set the times of the next reservation and press **Add reservation**.
 
-![The recslot window with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/mac-several-en.png)
+**On Windows**:
+
+![The recslot window on Windows with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/win-several-en.png)
+
+**On macOS**:
+
+![The recslot window on macOS with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/mac-several-en.png)
 
 - **Reserved windows**: they turn gray and say, for example, "Recording (reservation 1)". They cannot be changed or
   removed until that reservation ends, and the next reservation does not include them.
@@ -68,11 +76,19 @@ A reservation that starts when another one stops does not overlap it.
 ## The sound
 
 - **Windows of different apps**: each video has only the sound of its app.
-- **Windows of the same app**: the pictures are separate, but every video has the sound of all windows of that app. If
+- **Windows of the same app (macOS)**: the pictures are separate, but every video has the sound of all windows of that app. If
   you record two windows of Safari, both videos have the sound of both. To keep the sound apart, open one of them in
   another app, such as Google Chrome.
+- **Windows of the same app (Windows)**: if you record two windows of Google Chrome, both videos have the sound of both.
+  The form warns you when you choose windows whose sound is mixed like this. To keep the sound apart, open one of them
+  in another app, such as Microsoft Edge.
 - **With "Mute the Mac while recording"**: the speakers are silent until all reservations with this choice have ended.
   The videos have the sound.
+
+## Place the windows (Windows)
+
+When you record Google Chrome or Microsoft Edge, do not cover the window completely. While it is covered, the picture
+stands still (see [When the window changes during a recording](/recslot/getting-started/recorders/#when-the-window-changes-during-a-recording)).
 
 ## When a window is closed
 

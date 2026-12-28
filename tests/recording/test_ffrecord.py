@@ -5,6 +5,8 @@ when something is wrong. No ffmpeg runs: a small Python program stands in for it
 are only looked at.
 """
 
+import re
+import shutil
 import subprocess
 import sys
 import time
@@ -22,6 +24,7 @@ from recslot.recording.ffrecord import (
     CaptureOptions,
     FfmpegRecorder,
     SoundTrack,
+    can_encode,
     check_tools,
 )
 from recslot.recording.loopback import FRAME_BYTES, RATE
@@ -448,44 +451,25 @@ class TestStart:
 class TestJoin:
     """Joining the picture and the sound."""
 
-    @pytest.mark.parametrize(
-        ("pictures", "last"),
-        [
-            ([0.0, 0.1, 1.0], 1.0),
-            ([0.0, 0.1, 1.0, 5.4, 5.5], 1.0),
-            ([0.0, 0.1, 1.0, 4.9995], 1.0),
-            ([0.0, 5.3], 0.0),
-        ],
-    )
-    def test_the_last_picture_is_held(
-        self,
-        tmp_path: Path,
-        monkeypatch: pytest.MonkeyPatch,
-        pictures: list[float],
-        last: float,
-    ) -> None:
-        """Checks: a still picture until the stop after 5 s, also when others came while ffmpeg
-            ended or right at the stop.
-        Expected: the last picture before the stop is held until 5 s, not one that came later;
-            otherwise the recording would end where the picture began to stand still.
+    @pytest.mark.parametrize("length", [5.0, 1.55, 1.02])
+    def test_the_last_picture_is_held(self, tmp_path: Path, length: float) -> None:
+        """Checks: pictures for 1 s, a still picture until 1.5 s, then a few late ones; stopped long
+            after them, among them, and while the picture stood still.
+        Expected: the video is as long as the recording each time.
         """
-        commands: list[list[str]] = []
-
-        def run(command: list[str], timeout: float | None) -> "subprocess.CompletedProcess[str]":
-            """Keep the command and write its output."""
-            commands.append(command)
-            Path(command[-1]).write_bytes(b"mp4")
-            return subprocess.CompletedProcess(command, 0, "", "")
-
-        monkeypatch.setattr("recslot.recording.ffrecord._run", run)
+        ffmpeg = shutil.which("ffmpeg")
+        if ffmpeg is None or not can_encode(ffmpeg, "libx264"):
+            pytest.skip("needs ffmpeg with libx264")
         made = recorder(tmp_path, CaptureOptions(sound=False))
-        made._stem = "demo"
-        made._pictures.extend(pictures)
-        assert made._join(5.0) == tmp_path / "demo.mp4"
-        [command] = commands
-        held = command[command.index("-bsf:v") + 1]
-        assert f"gte(PTS*TB,{last - 0.002:.4f}),max(1,5.0000/TB-PTS)" in held
-        assert command[command.index("-t") + 1] == "5.000"
+        made._ffmpeg, made._stem = ffmpeg, "demo"
+        source = "testsrc=size=64x64:rate=25:duration=1.7,select='lt(t,1.05)+gte(t,1.45)'"
+        command = [ffmpeg, "-v", "error", "-f", "lavfi", "-i", source, "-fps_mode", "passthrough"]
+        command += ["-c:v", "libx264", "-bf", "0", "-f", "mpegts", str(made._part(VIDEO_PART))]
+        subprocess.run(command, check=True)
+        video = made._join(length)
+        told = subprocess.run([ffmpeg, "-i", str(video)], capture_output=True, text=True).stderr
+        match = re.search(r"Duration: 00:00:([\d.]+)", told)
+        assert match is not None and float(match[1]) == pytest.approx(length, abs=0.03)
 
 
 class TestTools:

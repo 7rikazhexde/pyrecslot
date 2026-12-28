@@ -14,6 +14,7 @@ from recslot.config import Config, RecorderConfig, parse_config
 from recslot.gui.session import FormError, FormValues
 from recslot.i18n import t
 from recslot.recording.ffrecord import FfmpegRecorder
+from recslot.recording.ffseveral import FfmpegWindows
 from recslot.recording.screens import Display, Window, WindowTarget
 from recslot.state import StateStore
 from tests.conftest import FakeClock
@@ -385,16 +386,28 @@ class TestSeveralWindowsOption:
         with pytest.raises(UsageError, match="4"):
             resolve_recorder(parse(*(["--window", "x"] * 5)), Config())
 
-    def test_elsewhere(self) -> None:
-        """Checks: --window twice on Windows.
+    def test_on_windows(self, tmp_path: Path) -> None:
+        """Checks: --window twice on Windows, without a recorder and with NVIDIA App.
+        Expected: both are recorded by ffmpeg; NVIDIA App is refused.
+        """
+        twice = ("--window", "one", "--window", "two", "--watch-dir", str(tmp_path))
+        runner = build_runner(
+            parse(*twice), Config(), clock=FakeClock(), store=StateStore(tmp_path / "state")
+        )
+        assert isinstance(runner._direct, FfmpegWindows) and len(runner.parts) == 2
+        with pytest.raises(UsageError):
+            resolve_recorder(parse(*twice, "--recorder", "nvidia"), Config())
+
+    def test_on_linux(self, linux: None) -> None:
+        """Checks: --window twice on Linux.
         Expected: refused with a reason.
         """
-        with pytest.raises(UsageError, match="Mac"):
+        with pytest.raises(UsageError, match="Linux"):
             resolve_recorder(parse("--window", "one", "--window", "two"), Config())
 
 
 class TestSeveralWindowsInTheForm:
-    """The windows that are recorded at the same time on a Mac."""
+    """The windows that are recorded at the same time."""
 
     @staticmethod
     def press(control: object) -> None:
@@ -427,12 +440,37 @@ class TestSeveralWindowsInTheForm:
         values = panel.fill(FormValues())
         assert values.window is not None and values.more_windows == []
 
-    def test_not_on_windows(self) -> None:
-        """Checks: ffmpeg with a window on Windows.
-        Expected: no button to add one.
+    def test_where_it_is_offered(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Checks: ffmpeg with a window on Windows, then NVIDIA App; ffmpeg on Linux.
+        Expected: a button to add a window only for ffmpeg on Windows.
         """
         panel = Panel().choose_ffmpeg(PLAYER)
+        assert panel.add_row.visible
+        self.choose(panel, PLAYER, NOTES)
+        assert [target.pid for target in panel.fill(FormValues()).windows] == [100, 200]
+        panel.recorder.value = "nvidia"
+        panel._select_recorder(None)  # type: ignore[arg-type]
+        assert not panel.add_row.visible and len(panel._choices) == 1
+        monkeypatch.setattr("recslot.config.on_linux", lambda: True)
+        panel.recorder.value = "ffmpeg"
+        panel._select_recorder(None)  # type: ignore[arg-type]
         assert panel.window.visible and not panel.add_row.visible
+
+    def test_two_windows_of_a_program_on_windows(self) -> None:
+        """Checks: two windows of one program, in one process, then each in one of its own.
+        Expected: the note only for the same process, with the name without ".exe".
+        """
+        made = Panel()
+        panel = made.choose_ffmpeg()
+        same = Window(11, "other", PLAYER.program, PLAYER.pid, 640, 360)
+        apart = Window(12, "third", PLAYER.program, 999, 640, 360)
+        made.windows += [same, apart]
+        self.choose(panel, PLAYER, same)
+        assert panel.mixed_row.visible
+        note = str(panel.mixed_note.value)
+        assert "player" in note and ".exe" not in note
+        self.choose(panel, PLAYER, apart)
+        assert not panel.mixed_row.visible
 
     def test_add_and_take_away(self, mac: None) -> None:
         """Checks: three windows, the first taken away, then one more; the whole screen and back.
@@ -574,7 +612,7 @@ class TestSeveralWindowsInTheForm:
         other = Window(11, "other", PLAYER.program, PLAYER.pid, 640, 360)
         made.windows.append(other)
         self.choose(panel, PLAYER, other)
-        assert panel.mixed_row.visible and PLAYER.program in str(panel.mixed_note.value)
+        assert panel.mixed_row.visible and "player" in str(panel.mixed_note.value)
         panel.sound.value = "off"
         panel._select_sound(None)  # type: ignore[arg-type]
         assert not panel.mixed_row.visible

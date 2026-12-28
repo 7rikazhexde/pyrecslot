@@ -1,4 +1,4 @@
-"""The reservations of the window: one, or on a Mac several with times of their own.
+"""The reservations of the window: one, or several with times of their own.
 
 Nothing here imports Flet, so it can be tested without the GUI package.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 from recslot import config as config_module
 from recslot.cli.app import GalleryReader
 from recslot.clock import Clock, SystemClock
-from recslot.config import SCREENCAPTUREKIT, Config
+from recslot.config import Config
 from recslot.cropping.crop import CropQueue
 from recslot.discord.notify import Notifier
 from recslot.discord.report import Active, Report, build_several_report
@@ -29,9 +29,9 @@ from recslot.gui.session import (
     plan_video_jobs,
 )
 from recslot.i18n import t
-from recslot.recording.sckseveral import MOST_WINDOWS, programs_twice
 from recslot.recording.sckshared import SharedMac
 from recslot.recording.screens import WindowTarget
+from recslot.recording.severalwindows import MOST_WINDOWS, sound_source
 from recslot.reservation.runner import Outcome, Runner
 from recslot.reservation.several import SharedSpace, SharedStore
 from recslot.state import StateStore, Status
@@ -99,7 +99,7 @@ class _Reservation:
     @property
     def shareable(self) -> bool:
         """Whether others may run at the same time."""
-        return config_module.on_mac() and self.form.recorder == SCREENCAPTUREKIT
+        return self.form.recorder == config_module.several_recorder()
 
     @property
     def programs(self) -> tuple[str, ...]:
@@ -288,17 +288,18 @@ class Reservations:
 
     @staticmethod
     def _mixed_sound(one: _Reservation, others: list[_Reservation]) -> str:
-        """Say which programs others record too, as macOS mixes the sound of a program."""
-        own = set(one.programs)
-        programs = [
-            program
+        """Say which programs others record too, if the sound of their windows is mixed."""
+        own = {sound_source(target) for target in one.form.windows} - {""}
+        both = [
+            target.program.removesuffix(".exe")
             for other in others
             if one.form.sound or other.form.sound
-            for program in dict.fromkeys(other.programs)
-            if program in own
+            for target in other.form.windows
+            if sound_source(target) in own
         ]
-        both = programs_twice([*dict.fromkeys(programs), *dict.fromkeys(programs)])
-        return "\n".join(t("gui.log.mixed_sound", program=program) for program in both)
+        return "\n".join(
+            t("gui.log.mixed_sound", program=program) for program in dict.fromkeys(both)
+        )
 
     @staticmethod
     def _marked(one: _Reservation, line: str) -> str:

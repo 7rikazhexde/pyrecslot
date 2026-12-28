@@ -8,7 +8,7 @@ title: Choose the recorder
 
 | | Windows: NVIDIA App | Windows: ffmpeg | macOS: ScreenCaptureKit | Linux: ffmpeg |
 | --- | --- | --- | --- | --- |
-| What is recorded | As set in NVIDIA App | A whole display, or one window | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or one window |
+| What is recorded | As set in NVIDIA App | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or one window |
 | Sound | As set in NVIDIA App | The whole PC for a display, that program only for a window | The whole Mac for a display, that app only for a window | Always the whole PC |
 | Start and stop | Sends the recording hotkey | recslot does it itself | recslot does it itself | recslot does it itself |
 | Saved to at first | NVIDIA App's gallery location | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/Videos/recslot` (the name of `Videos` follows the language of Ubuntu) |
@@ -146,6 +146,11 @@ To use the same choice every time, set it in the [configuration file](/recslot/s
   recslot run --now --duration 30m --mute
   ```
 
+## The volume of an app and the recording (ffmpeg on Windows)
+
+When you record a window, the volume of its app in the volume mixer of Windows also applies to the recording. If the
+sound of a recording is too quiet or missing, raise the volume of the app in the volume mixer.
+
 ## When it cannot record
 
 About 10 seconds before the start (at once with **Now**), recslot looks at the picture. In these cases
@@ -179,10 +184,13 @@ starts, and recslot warns in the GUI, in the log and, if it is set up, on Discor
 
 | The window is | The recording |
 | --- | --- |
-| Covered by another window | Goes on |
+| Covered by another window | Goes on. On Windows, the picture of Google Chrome and Microsoft Edge stands still while they are covered completely |
 | Resized | The video keeps the size it had at the start |
 | Minimized (Windows, macOS) | Goes on, but the picture may stand still until the window is restored. A warning is shown |
 | Closed | Ends, and what was recorded is saved |
+
+The picture of Google Chrome and Microsoft Edge goes on when the window is visible again. The sound is recorded also while
+it is covered.
 
 On macOS, moving the window to another desktop shows the same warning as minimizing it.
 

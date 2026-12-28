@@ -101,7 +101,7 @@ def find(
 
 def target_of(window: Window, words: str) -> WindowTarget:
     """Keep ``window`` as the choice, with the words that found it."""
-    return WindowTarget(window.title, window.program, window.handle, words)
+    return WindowTarget(window.title, window.program, window.handle, words, window.pid)
 
 
 def choose(

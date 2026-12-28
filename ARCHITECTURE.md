@@ -83,25 +83,27 @@ Click a file name to open the file.
 <summary><b>recording</b>: recording picture and sound</summary>
 
 <pre>src/recslot/recording/
-├── <a id="user-content-source-recording-__init__.py" href="src/recslot/recording/__init__.py">__init__.py</a>       # Makes the folder a Python package
-├── <a id="user-content-source-recording-windowchoice.py" href="src/recslot/recording/windowchoice.py">windowchoice.py</a>   # Finds the window to record by a part of its title or its number
-├── <a id="user-content-source-recording-captureerror.py" href="src/recslot/recording/captureerror.py">captureerror.py</a>   # The error that says why nothing can be recorded
-├── <a id="user-content-source-recording-blackpart.py" href="src/recslot/recording/blackpart.py">blackpart.py</a>      # Finds a large black area, a sign that a protected video was recorded black
-├── <a id="user-content-source-recording-ffrecord.py" href="src/recslot/recording/ffrecord.py">ffrecord.py</a>       # Records with ffmpeg into an MP4. macOS uses its options too
-├── <a id="user-content-source-recording-childjob.py" href="src/recslot/recording/childjob.py">childjob.py</a>       # Ends ffmpeg together with recslot when recslot is killed (Windows and Linux only)
-├── <a id="user-content-source-recording-screens.py" href="src/recslot/recording/screens.py">screens.py</a>        # Lists the windows and displays of Windows. The data types are the same on all systems
-├── <a id="user-content-source-recording-loopback.py" href="src/recslot/recording/loopback.py">loopback.py</a>       # Takes the sound that the PC plays (Windows only)
-├── <a id="user-content-source-recording-sckrecord.py" href="src/recslot/recording/sckrecord.py">sckrecord.py</a>      # Runs a recording with ScreenCaptureKit, the recorder of the system (macOS only)
-├── <a id="user-content-source-recording-sckseveral.py" href="src/recslot/recording/sckseveral.py">sckseveral.py</a>     # Records several windows at the same time; one that ends does not end the others (macOS only)
-├── <a id="user-content-source-recording-sckshared.py" href="src/recslot/recording/sckshared.py">sckshared.py</a>      # Shares the recording process and the mute between reservations (macOS only)
-├── <a id="user-content-source-recording-sck.py" href="src/recslot/recording/sck.py">sck.py</a>            # Makes the calls to ScreenCaptureKit (macOS only)
-├── <a id="user-content-source-recording-sckhelper.py" href="src/recslot/recording/sckhelper.py">sckhelper.py</a>      # Runs ScreenCaptureKit in a process of its own, so that it keeps answering (macOS only)
-├── <a id="user-content-source-recording-macmute.py" href="src/recslot/recording/macmute.py">macmute.py</a>        # Mutes the speakers during a recording and restores them afterwards (macOS only)
-├── <a id="user-content-source-recording-waylandrecord.py" href="src/recslot/recording/waylandrecord.py">waylandrecord.py</a>  # Records a Wayland desktop (Linux only)
-├── <a id="user-content-source-recording-portal.py" href="src/recslot/recording/portal.py">portal.py</a>         # Asks the desktop to let recslot record on Wayland, and to stay awake (Linux only)
-├── <a id="user-content-source-recording-x11record.py" href="src/recslot/recording/x11record.py">x11record.py</a>      # Records an X11 desktop (Linux only)
-├── <a id="user-content-source-recording-x11.py" href="src/recslot/recording/x11.py">x11.py</a>            # Lists the windows and displays of an X11 desktop (Linux only)
-└── <a id="user-content-source-recording-pulse.py" href="src/recslot/recording/pulse.py">pulse.py</a>          # Takes the sound that the PC plays (Linux only)</pre>
+├── <a id="user-content-source-recording-__init__.py" href="src/recslot/recording/__init__.py">__init__.py</a>        # Makes the folder a Python package
+├── <a id="user-content-source-recording-windowchoice.py" href="src/recslot/recording/windowchoice.py">windowchoice.py</a>    # Finds the window to record by a part of its title or its number
+├── <a id="user-content-source-recording-captureerror.py" href="src/recslot/recording/captureerror.py">captureerror.py</a>    # The error that says why nothing can be recorded
+├── <a id="user-content-source-recording-blackpart.py" href="src/recslot/recording/blackpart.py">blackpart.py</a>       # Finds a large black area, a sign that a protected video was recorded black
+├── <a id="user-content-source-recording-ffrecord.py" href="src/recslot/recording/ffrecord.py">ffrecord.py</a>        # Records with ffmpeg into an MP4. macOS uses its options too
+├── <a id="user-content-source-recording-childjob.py" href="src/recslot/recording/childjob.py">childjob.py</a>        # Ends ffmpeg together with recslot when recslot is killed (Windows and Linux only)
+├── <a id="user-content-source-recording-screens.py" href="src/recslot/recording/screens.py">screens.py</a>         # Lists the windows and displays of Windows. The data types are the same on all systems
+├── <a id="user-content-source-recording-loopback.py" href="src/recslot/recording/loopback.py">loopback.py</a>        # Takes the sound that the PC plays (Windows only)
+├── <a id="user-content-source-recording-sckrecord.py" href="src/recslot/recording/sckrecord.py">sckrecord.py</a>       # Runs a recording with ScreenCaptureKit, the recorder of the system (macOS only)
+├── <a id="user-content-source-recording-severalwindows.py" href="src/recslot/recording/severalwindows.py">severalwindows.py</a>  # Records several windows at the same time; one that ends does not end the others. The same for every recorder
+├── <a id="user-content-source-recording-sckseveral.py" href="src/recslot/recording/sckseveral.py">sckseveral.py</a>      # Records several windows with ScreenCaptureKit (macOS only)
+├── <a id="user-content-source-recording-ffseveral.py" href="src/recslot/recording/ffseveral.py">ffseveral.py</a>       # Records several windows with an ffmpeg for each (Windows only)
+├── <a id="user-content-source-recording-sckshared.py" href="src/recslot/recording/sckshared.py">sckshared.py</a>       # Shares the recording process and the mute between reservations (macOS only)
+├── <a id="user-content-source-recording-sck.py" href="src/recslot/recording/sck.py">sck.py</a>             # Makes the calls to ScreenCaptureKit (macOS only)
+├── <a id="user-content-source-recording-sckhelper.py" href="src/recslot/recording/sckhelper.py">sckhelper.py</a>       # Runs ScreenCaptureKit in a process of its own, so that it keeps answering (macOS only)
+├── <a id="user-content-source-recording-macmute.py" href="src/recslot/recording/macmute.py">macmute.py</a>         # Mutes the speakers during a recording and restores them afterwards (macOS only)
+├── <a id="user-content-source-recording-waylandrecord.py" href="src/recslot/recording/waylandrecord.py">waylandrecord.py</a>   # Records a Wayland desktop (Linux only)
+├── <a id="user-content-source-recording-portal.py" href="src/recslot/recording/portal.py">portal.py</a>          # Asks the desktop to let recslot record on Wayland, and to stay awake (Linux only)
+├── <a id="user-content-source-recording-x11record.py" href="src/recslot/recording/x11record.py">x11record.py</a>       # Records an X11 desktop (Linux only)
+├── <a id="user-content-source-recording-x11.py" href="src/recslot/recording/x11.py">x11.py</a>             # Lists the windows and displays of an X11 desktop (Linux only)
+└── <a id="user-content-source-recording-pulse.py" href="src/recslot/recording/pulse.py">pulse.py</a>           # Takes the sound that the PC plays (Linux only)</pre>
 
 </details>
 
@@ -184,19 +186,20 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>gui</b>: the window of recslot</summary>
 
 <pre>tests/gui/
-├── __init__.py              # Makes the folder a Python package
-├── test_app.py              # Tests <a href="#user-content-source-gui-app.py">app.py</a>
-├── test_cropselect_view.py  # Tests <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a>
-├── test_macapp.py           # Tests <a href="#user-content-source-gui-macapp.py">macapp.py</a>
-├── test_macinstall.py       # Tests <a href="#user-content-source-gui-macinstall.py">macinstall.py</a>
-├── test_macpicker.py        # Tests <a href="#user-content-source-gui-macpicker.py">macpicker.py</a>
-├── test_reservations.py     # Tests <a href="#user-content-source-gui-reservations.py">reservations.py</a>
-├── test_session.py          # Tests <a href="#user-content-source-gui-session.py">session.py</a>
-├── test_taskbar.py          # Tests <a href="#user-content-source-gui-taskbar.py">taskbar.py</a>
-├── test_timecheck.py        # Tests <a href="#user-content-source-gui-timecheck.py">timecheck.py</a>
-├── test_update.py           # Tests <a href="#user-content-source-gui-update.py">update.py</a>
-├── test_versions.py         # Tests <a href="#user-content-source-gui-versions.py">versions.py</a>
-└── test_window.py           # Tests <a href="#user-content-source-gui-window.py">window.py</a></pre>
+├── __init__.py                  # Makes the folder a Python package
+├── test_reservations_ffmpeg.py  # Several reservations at overlapping times with ffmpeg on Windows
+├── test_app.py                  # Tests <a href="#user-content-source-gui-app.py">app.py</a>
+├── test_cropselect_view.py      # Tests <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a>
+├── test_macapp.py               # Tests <a href="#user-content-source-gui-macapp.py">macapp.py</a>
+├── test_macinstall.py           # Tests <a href="#user-content-source-gui-macinstall.py">macinstall.py</a>
+├── test_macpicker.py            # Tests <a href="#user-content-source-gui-macpicker.py">macpicker.py</a>
+├── test_reservations.py         # Tests <a href="#user-content-source-gui-reservations.py">reservations.py</a>
+├── test_session.py              # Tests <a href="#user-content-source-gui-session.py">session.py</a>
+├── test_taskbar.py              # Tests <a href="#user-content-source-gui-taskbar.py">taskbar.py</a>
+├── test_timecheck.py            # Tests <a href="#user-content-source-gui-timecheck.py">timecheck.py</a>
+├── test_update.py               # Tests <a href="#user-content-source-gui-update.py">update.py</a>
+├── test_versions.py             # Tests <a href="#user-content-source-gui-versions.py">versions.py</a>
+└── test_window.py               # Tests <a href="#user-content-source-gui-window.py">window.py</a></pre>
 
 </details>
 
@@ -242,11 +245,13 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 ├── test_recorder_choice.py  # Choosing the recorder and what to record
 ├── test_blackpart.py        # Tests <a href="#user-content-source-recording-blackpart.py">blackpart.py</a>
 ├── test_ffrecord.py         # Tests <a href="#user-content-source-recording-ffrecord.py">ffrecord.py</a>
+├── test_ffseveral.py        # Tests <a href="#user-content-source-recording-ffseveral.py">ffseveral.py</a>
 ├── test_macmute.py          # Tests <a href="#user-content-source-recording-macmute.py">macmute.py</a>
 ├── test_sckhelper.py        # Tests <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a>
 ├── test_sckrecord.py        # Tests <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a>
 ├── test_sckseveral.py       # Tests <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a>
 ├── test_sckshared.py        # Tests <a href="#user-content-source-recording-sckshared.py">sckshared.py</a>
+├── test_severalwindows.py   # Tests <a href="#user-content-source-recording-severalwindows.py">severalwindows.py</a>
 └── test_windowchoice.py     # Tests <a href="#user-content-source-recording-windowchoice.py">windowchoice.py</a></pre>
 
 </details>

@@ -83,25 +83,27 @@
 <summary><b>recording</b>（映像と音の録画）</summary>
 
 <pre>src/recslot/recording/
-├── <a id="user-content-source-recording-__init__.py" href="src/recslot/recording/__init__.py">__init__.py</a>       # フォルダを Python のパッケージにする
-├── <a id="user-content-source-recording-windowchoice.py" href="src/recslot/recording/windowchoice.py">windowchoice.py</a>   # 題名の一部や番号から、録画するウィンドウを決める
-├── <a id="user-content-source-recording-captureerror.py" href="src/recslot/recording/captureerror.py">captureerror.py</a>   # 録画できない理由を伝えるエラー
-├── <a id="user-content-source-recording-blackpart.py" href="src/recslot/recording/blackpart.py">blackpart.py</a>      # 大きな黒い部分を見つける。保護された動画が黒く録画されていないかの目安
-├── <a id="user-content-source-recording-ffrecord.py" href="src/recslot/recording/ffrecord.py">ffrecord.py</a>       # ffmpeg で録画し、音と合わせて MP4 にする。録画の設定項目は macOS の録画も使う
-├── <a id="user-content-source-recording-childjob.py" href="src/recslot/recording/childjob.py">childjob.py</a>       # recslot が強制終了したとき、録画中の ffmpeg も終了させる（Windows と Linux のみ）
-├── <a id="user-content-source-recording-screens.py" href="src/recslot/recording/screens.py">screens.py</a>        # Windows のウィンドウとディスプレイの一覧を作る。一覧の項目の形は全 OS で共通
-├── <a id="user-content-source-recording-loopback.py" href="src/recslot/recording/loopback.py">loopback.py</a>       # PC で鳴っている音を取り込む（Windows のみ）
-├── <a id="user-content-source-recording-sckrecord.py" href="src/recslot/recording/sckrecord.py">sckrecord.py</a>      # OS の録画機能（ScreenCaptureKit）での録画を進める（macOS のみ）
-├── <a id="user-content-source-recording-sckseveral.py" href="src/recslot/recording/sckseveral.py">sckseveral.py</a>     # 複数のウインドウを同時に録画し、1 つが終わっても残りを続ける（macOS のみ）
-├── <a id="user-content-source-recording-sckshared.py" href="src/recslot/recording/sckshared.py">sckshared.py</a>      # 同時に動く予約の間で、録画のプロセスと消音を共有する（macOS のみ）
-├── <a id="user-content-source-recording-sck.py" href="src/recslot/recording/sck.py">sck.py</a>            # ScreenCaptureKit を直接呼び出す（macOS のみ）
-├── <a id="user-content-source-recording-sckhelper.py" href="src/recslot/recording/sckhelper.py">sckhelper.py</a>      # ScreenCaptureKit を別のプロセスで動かし、応答が止まるのを防ぐ（macOS のみ）
-├── <a id="user-content-source-recording-macmute.py" href="src/recslot/recording/macmute.py">macmute.py</a>        # 録画の間だけスピーカーを消音し、後で元に戻す（macOS のみ）
-├── <a id="user-content-source-recording-waylandrecord.py" href="src/recslot/recording/waylandrecord.py">waylandrecord.py</a>  # Wayland の画面を録画する（Linux のみ）
-├── <a id="user-content-source-recording-portal.py" href="src/recslot/recording/portal.py">portal.py</a>         # Wayland での録画の許可と、スリープの防止をデスクトップに頼む（Linux のみ）
-├── <a id="user-content-source-recording-x11record.py" href="src/recslot/recording/x11record.py">x11record.py</a>      # X11 の画面を録画する（Linux のみ）
-├── <a id="user-content-source-recording-x11.py" href="src/recslot/recording/x11.py">x11.py</a>            # X11 のウィンドウとディスプレイの一覧を作る（Linux のみ）
-└── <a id="user-content-source-recording-pulse.py" href="src/recslot/recording/pulse.py">pulse.py</a>          # PC で鳴っている音を取り込む（Linux のみ）</pre>
+├── <a id="user-content-source-recording-__init__.py" href="src/recslot/recording/__init__.py">__init__.py</a>        # フォルダを Python のパッケージにする
+├── <a id="user-content-source-recording-windowchoice.py" href="src/recslot/recording/windowchoice.py">windowchoice.py</a>    # 題名の一部や番号から、録画するウィンドウを決める
+├── <a id="user-content-source-recording-captureerror.py" href="src/recslot/recording/captureerror.py">captureerror.py</a>    # 録画できない理由を伝えるエラー
+├── <a id="user-content-source-recording-blackpart.py" href="src/recslot/recording/blackpart.py">blackpart.py</a>       # 大きな黒い部分を見つける。保護された動画が黒く録画されていないかの目安
+├── <a id="user-content-source-recording-ffrecord.py" href="src/recslot/recording/ffrecord.py">ffrecord.py</a>        # ffmpeg で録画し、音と合わせて MP4 にする。録画の設定項目は macOS の録画も使う
+├── <a id="user-content-source-recording-childjob.py" href="src/recslot/recording/childjob.py">childjob.py</a>        # recslot が強制終了したとき、録画中の ffmpeg も終了させる（Windows と Linux のみ）
+├── <a id="user-content-source-recording-screens.py" href="src/recslot/recording/screens.py">screens.py</a>         # Windows のウィンドウとディスプレイの一覧を作る。一覧の項目の形は全 OS で共通
+├── <a id="user-content-source-recording-loopback.py" href="src/recslot/recording/loopback.py">loopback.py</a>        # PC で鳴っている音を取り込む（Windows のみ）
+├── <a id="user-content-source-recording-sckrecord.py" href="src/recslot/recording/sckrecord.py">sckrecord.py</a>       # OS の録画機能（ScreenCaptureKit）での録画を進める（macOS のみ）
+├── <a id="user-content-source-recording-severalwindows.py" href="src/recslot/recording/severalwindows.py">severalwindows.py</a>  # 複数のウインドウを同時に録画し、1 つが終わっても残りを続ける。録画方式によらない共通の部分
+├── <a id="user-content-source-recording-sckseveral.py" href="src/recslot/recording/sckseveral.py">sckseveral.py</a>      # 複数のウインドウを ScreenCaptureKit で録画する（macOS のみ）
+├── <a id="user-content-source-recording-ffseveral.py" href="src/recslot/recording/ffseveral.py">ffseveral.py</a>       # 複数のウインドウを、それぞれ別の ffmpeg で録画する（Windows のみ）
+├── <a id="user-content-source-recording-sckshared.py" href="src/recslot/recording/sckshared.py">sckshared.py</a>       # 同時に動く予約の間で、録画のプロセスと消音を共有する（macOS のみ）
+├── <a id="user-content-source-recording-sck.py" href="src/recslot/recording/sck.py">sck.py</a>             # ScreenCaptureKit を直接呼び出す（macOS のみ）
+├── <a id="user-content-source-recording-sckhelper.py" href="src/recslot/recording/sckhelper.py">sckhelper.py</a>       # ScreenCaptureKit を別のプロセスで動かし、応答が止まるのを防ぐ（macOS のみ）
+├── <a id="user-content-source-recording-macmute.py" href="src/recslot/recording/macmute.py">macmute.py</a>         # 録画の間だけスピーカーを消音し、後で元に戻す（macOS のみ）
+├── <a id="user-content-source-recording-waylandrecord.py" href="src/recslot/recording/waylandrecord.py">waylandrecord.py</a>   # Wayland の画面を録画する（Linux のみ）
+├── <a id="user-content-source-recording-portal.py" href="src/recslot/recording/portal.py">portal.py</a>          # Wayland での録画の許可と、スリープの防止をデスクトップに頼む（Linux のみ）
+├── <a id="user-content-source-recording-x11record.py" href="src/recslot/recording/x11record.py">x11record.py</a>       # X11 の画面を録画する（Linux のみ）
+├── <a id="user-content-source-recording-x11.py" href="src/recslot/recording/x11.py">x11.py</a>             # X11 のウィンドウとディスプレイの一覧を作る（Linux のみ）
+└── <a id="user-content-source-recording-pulse.py" href="src/recslot/recording/pulse.py">pulse.py</a>           # PC で鳴っている音を取り込む（Linux のみ）</pre>
 
 </details>
 
@@ -184,19 +186,20 @@
 <summary><b>gui</b>（recslot の画面）</summary>
 
 <pre>tests/gui/
-├── __init__.py              # フォルダを Python のパッケージにする
-├── test_app.py              # <a href="#user-content-source-gui-app.py">app.py</a> のテスト
-├── test_cropselect_view.py  # <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a> のテスト
-├── test_macapp.py           # <a href="#user-content-source-gui-macapp.py">macapp.py</a> のテスト
-├── test_macinstall.py       # <a href="#user-content-source-gui-macinstall.py">macinstall.py</a> のテスト
-├── test_macpicker.py        # <a href="#user-content-source-gui-macpicker.py">macpicker.py</a> のテスト
-├── test_reservations.py     # <a href="#user-content-source-gui-reservations.py">reservations.py</a> のテスト
-├── test_session.py          # <a href="#user-content-source-gui-session.py">session.py</a> のテスト
-├── test_taskbar.py          # <a href="#user-content-source-gui-taskbar.py">taskbar.py</a> のテスト
-├── test_timecheck.py        # <a href="#user-content-source-gui-timecheck.py">timecheck.py</a> のテスト
-├── test_update.py           # <a href="#user-content-source-gui-update.py">update.py</a> のテスト
-├── test_versions.py         # <a href="#user-content-source-gui-versions.py">versions.py</a> のテスト
-└── test_window.py           # <a href="#user-content-source-gui-window.py">window.py</a> のテスト</pre>
+├── __init__.py                  # フォルダを Python のパッケージにする
+├── test_reservations_ffmpeg.py  # 時間の重なる複数の予約（Windows の ffmpeg）
+├── test_app.py                  # <a href="#user-content-source-gui-app.py">app.py</a> のテスト
+├── test_cropselect_view.py      # <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a> のテスト
+├── test_macapp.py               # <a href="#user-content-source-gui-macapp.py">macapp.py</a> のテスト
+├── test_macinstall.py           # <a href="#user-content-source-gui-macinstall.py">macinstall.py</a> のテスト
+├── test_macpicker.py            # <a href="#user-content-source-gui-macpicker.py">macpicker.py</a> のテスト
+├── test_reservations.py         # <a href="#user-content-source-gui-reservations.py">reservations.py</a> のテスト
+├── test_session.py              # <a href="#user-content-source-gui-session.py">session.py</a> のテスト
+├── test_taskbar.py              # <a href="#user-content-source-gui-taskbar.py">taskbar.py</a> のテスト
+├── test_timecheck.py            # <a href="#user-content-source-gui-timecheck.py">timecheck.py</a> のテスト
+├── test_update.py               # <a href="#user-content-source-gui-update.py">update.py</a> のテスト
+├── test_versions.py             # <a href="#user-content-source-gui-versions.py">versions.py</a> のテスト
+└── test_window.py               # <a href="#user-content-source-gui-window.py">window.py</a> のテスト</pre>
 
 </details>
 
@@ -242,11 +245,13 @@
 ├── test_recorder_choice.py  # 録画方式と、録画する画面の選択
 ├── test_blackpart.py        # <a href="#user-content-source-recording-blackpart.py">blackpart.py</a> のテスト
 ├── test_ffrecord.py         # <a href="#user-content-source-recording-ffrecord.py">ffrecord.py</a> のテスト
+├── test_ffseveral.py        # <a href="#user-content-source-recording-ffseveral.py">ffseveral.py</a> のテスト
 ├── test_macmute.py          # <a href="#user-content-source-recording-macmute.py">macmute.py</a> のテスト
 ├── test_sckhelper.py        # <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a> のテスト
 ├── test_sckrecord.py        # <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a> のテスト
 ├── test_sckseveral.py       # <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a> のテスト
 ├── test_sckshared.py        # <a href="#user-content-source-recording-sckshared.py">sckshared.py</a> のテスト
+├── test_severalwindows.py   # <a href="#user-content-source-recording-severalwindows.py">severalwindows.py</a> のテスト
 └── test_windowchoice.py     # <a href="#user-content-source-recording-windowchoice.py">windowchoice.py</a> のテスト</pre>
 
 </details>

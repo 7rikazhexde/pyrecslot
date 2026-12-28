@@ -42,9 +42,9 @@ from recslot.discord.notify import Notification, Notifier
 from recslot.discord.report import Report, build_report
 from recslot.home import expand, hide_home
 from recslot.i18n import t
-from recslot.recording.sckseveral import PartState
 from recslot.recording.sckshared import SharedMac
 from recslot.recording.screens import WindowTarget
+from recslot.recording.severalwindows import PartState
 from recslot.reservation import capture
 from recslot.reservation.detect import (
     NVIDIA_RECORDER,
@@ -750,7 +750,8 @@ class RunSession:
             if part.file is None or part.state is PartState.LOST:
                 continue
             if part.state is not PartState.SAVED:
-                found.append(Video(part.file, growing=part.file))
+                # ffmpeg writes into a file with another ending until the end.
+                found.append(Video(part.file.with_suffix(".mp4"), growing=part.file))
                 continue
             outcome = Outcome.ENDED_EARLY if part.early else self._outcome
             if outcome is Outcome.PARTIAL:  # this one is as planned

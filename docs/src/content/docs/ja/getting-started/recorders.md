@@ -8,7 +8,7 @@ title: 録画ソフトの選び方
 
 | | Windows：NVIDIA App | Windows：ffmpeg | macOS：ScreenCaptureKit | Linux：ffmpeg |
 | --- | --- | --- | --- | --- |
-| 録画する範囲 | NVIDIA App の設定による | 画面全体、または 1 つのウインドウ | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または 1 つのウインドウ |
+| 録画する範囲 | NVIDIA App の設定による | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または 1 つのウインドウ |
 | 音 | NVIDIA App の設定による | 画面全体なら PC 全体の音、ウインドウならそのアプリの音 | 画面全体なら Mac 全体の音、ウインドウならそのアプリの音 | 常に PC 全体の音 |
 | 開始と停止 | 録画のホットキーを送る | recslot が直接行う | recslot が直接行う | recslot が直接行う |
 | 最初の保存先 | NVIDIA App のギャラリーの場所 | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/ビデオ/recslot`（英語の環境では `$HOME/Videos/recslot`） |
@@ -146,6 +146,11 @@ recslot run --now --duration 30m --choose-screen
   recslot run --now --duration 30m --mute
   ```
 
+## アプリの音量と録画の音（Windows の ffmpeg）
+
+ウインドウを録画する場合、Windows の音量ミキサーで設定したアプリの音量が、録画の音にも反映されます。
+録画の音が小さい、または聞こえないときは、音量ミキサーでそのアプリの音量を上げてください。
+
 ## 録画できないとき
 
 recslot は、開始の約 10 秒前（「今すぐ」ならすぐ）に画面を調べます。
@@ -177,10 +182,12 @@ recslot は、開始の約 10 秒前（「今すぐ」ならすぐ）に画面�
 
 | ウインドウ | 録画 |
 | --- | --- |
-| ほかのウインドウに隠れた | そのまま続く |
+| ほかのウインドウに隠れた | そのまま続く。Windows の Google Chrome と Microsoft Edge は、完全に隠れると映像が止まる |
 | 大きさが変わった | 動画の大きさは開始時のまま |
 | 最小化した（Windows、macOS） | 録画は続くが、元に戻すまで映像が止まることがある。警告を表示する |
 | 閉じた | そこまでの録画を保存して終わる |
+
+Google Chrome と Microsoft Edge の映像は、また見えるようになると元に戻ります。隠れている間も、音は録画されます。
 
 macOS の場合は、ウインドウを別のデスクトップに移したときも、最小化したときと同じ警告を表示します。
 

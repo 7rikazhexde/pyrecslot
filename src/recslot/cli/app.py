@@ -28,6 +28,7 @@ from recslot.config import (
     default_config_path,
     load_config,
     recorders,
+    several_recorder,
 )
 from recslot.console.links import with_link
 from recslot.console.log import EventLogger
@@ -81,11 +82,13 @@ from recslot.processes import launchers
 from recslot.recording import x11
 from recslot.recording.captureerror import CaptureError
 from recslot.recording.ffrecord import CaptureOptions, FfmpegRecorder
+from recslot.recording.ffseveral import FfmpegWindows
 from recslot.recording.portal import TokenStore, on_wayland
 from recslot.recording.sckrecord import ScreenCaptureKitRecorder, check_allowed, mac_screen
-from recslot.recording.sckseveral import MOST_WINDOWS, SeveralWindowsRecorder
+from recslot.recording.sckseveral import ScreenCaptureKitWindows
 from recslot.recording.sckshared import SharedMac
 from recslot.recording.screens import Display, Window, WindowTarget, list_displays, list_windows
+from recslot.recording.severalwindows import MOST_WINDOWS
 from recslot.recording.waylandrecord import WaylandRecorder
 from recslot.recording.windowchoice import choose, matching, renew, table, target_of
 from recslot.recording.x11record import X11Recorder
@@ -385,7 +388,7 @@ def resolve_recorder(args: argparse.Namespace, config: Config) -> str:
     if args.choose_screen and not on_wayland():
         raise UsageError(t("cli.error.choose_screen"))
     count = 1 + max(len(args.more_windows), len(args.more_targets))
-    if count > 1 and not _on_a_mac():
+    if count > 1 and not several_recorder():
         raise UsageError(t("cli.error.several_windows"))
     if count > MOST_WINDOWS:
         raise UsageError(t("cli.error.most_windows", count=MOST_WINDOWS))
@@ -562,7 +565,11 @@ def build_runner(
         more = args.more_targets or [WindowTarget(words) for words in args.more_windows]
         if more:
             each = [wanted, *(replace(wanted, window=target) for target in more)]
-            direct = SeveralWindowsRecorder(each, watch_dir, screen=mac.screen, mute=mac.mute)
+            direct = (
+                ScreenCaptureKitWindows(each, watch_dir, screen=mac.screen, mute=mac.mute)
+                if recorder == SCREENCAPTUREKIT
+                else FfmpegWindows(each, watch_dir)
+            )
         elif recorder == SCREENCAPTUREKIT:
             direct = ScreenCaptureKitRecorder(wanted, watch_dir, screen=mac.screen, mute=mac.mute)
         elif on_wayland():
@@ -696,7 +703,7 @@ def choose_window(
     """
     if not args.more_windows:
         chosen = _choose_windows(
-            args.window, args, stdout, look, interactive, ask, several=_on_a_mac()
+            args.window, args, stdout, look, interactive, ask, several=bool(several_recorder())
         )
         if chosen is None:
             return False

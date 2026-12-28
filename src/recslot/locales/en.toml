@@ -455,7 +455,7 @@ finished = "Finished: {done} done, {failed} failed"
 saved = "Saved: {path}"
 
 [cli.error]
-several_windows = "several windows at the same time can be recorded on a Mac only; give --window once"
+several_windows = "several windows at the same time cannot be recorded on Linux; give --window once"
 most_windows = "at most {count} windows can be recorded at the same time"
 same_window = "two of the --window options mean the same window"
 needs_ffmpeg = "--window and --display need --recorder ffmpeg"
@@ -530,7 +530,7 @@ saved = "Saved preset {name} to {path}"
 [cli.help]
 help = "show this help message and exit"
 recorder = "recorder (default: name in [recorder] of config.toml, else nvidia)"
-window = "window to record: a part of its title. Without a title, or if several windows have it, choose it from a list (on Windows with ffmpeg)"
+window = "window to record: a part of its title. Without a title, or if several windows have it, choose it from a list (on Windows with ffmpeg). Repeat it to record up to 4 windows at the same time"
 display = "number of the display to record with ffmpeg (default: the main one)"
 sound = "whether ffmpeg records the sound (default: yes)"
 windows = "list the windows and displays that can be recorded"
@@ -810,11 +810,13 @@ body = "Windows recorded as planned: {count}. The log tells why."
 lost = "Window {number} cannot be recorded"
 lost_body = "The other windows are recorded. The log tells why."
 ended = "The recording of window {number} ended early"
-ended_body = "The window was closed, or macOS stopped the recording. What was recorded is being saved."
+ended_body = "The window was closed, or ffmpeg stopped. What was recorded is being saved."
+silent = "Window {number} is recorded without sound"
+silent_body = "The picture is recorded. The log tells why the sound is missing."
 not_saved = "The recording of window {number} could not be saved"
 not_saved_body = "The log tells why."
-hidden = "Window {number} is not on the screen"
-hidden_body = "It is minimized or on another desktop. Its picture may stand still until it is shown again. The sound is recorded."
+hidden = "Window {number} is minimized"
+hidden_body = "Its picture may stand still until the window is restored. The sound is recorded."
 black = "A part of window {number} is black"
 black_body = "About {percent}% of it is black in one place. Protected videos cannot be recorded and are black. It can also be a dark scene or a black background. The recording goes on."
 
@@ -947,6 +949,11 @@ cancelled = "Reservation cancelled before recording."
 [mac.notify.ended_early]
 direct = "The recording ended early at {time}: the window was closed, or macOS stopped it. What was recorded is saved"
 direct_body = "The window was closed, or macOS stopped the recording. What was recorded is saved."
+
+[mac.notify.part]
+ended_body = "The window was closed, or macOS stopped the recording. What was recorded is being saved."
+hidden = "Window {number} is not on the screen"
+hidden_body = "It is minimized or on another desktop. Its picture may stand still until it is shown again. The sound is recorded."
 
 [mac.settings]
 env_set = "Saved {name} in the keychain ({url})"
