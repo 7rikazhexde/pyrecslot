@@ -4,7 +4,7 @@ title: Privacy Policy
 
 Last updated: December 24, 2026
 
-## The recslot application
+## How recslot handles information
 
 recslot never sends your recorded videos off your PC. It has no analytics.
 It connects to the internet only in the cases below.
