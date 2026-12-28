@@ -25,3 +25,55 @@
 .sl-markdown-content code.one-line {
   white-space: nowrap;
 }
+
+/* A table with four columns of text: fixed widths, and one block for each row where the page is
+   narrow. The labels in the blocks come from the page, as --label-2 to --label-4. */
+.stacked-table {
+  container-type: inline-size;
+}
+.stacked-table table {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  font-size: var(--sl-text-sm);
+}
+.stacked-table th:nth-child(1) {
+  width: 17%;
+}
+.stacked-table th:nth-child(2) {
+  width: 22%;
+}
+@container (max-width: 38rem) {
+  .stacked-table :is(table, tbody, tr, td) {
+    display: block;
+  }
+  .stacked-table thead {
+    display: none;
+  }
+  .stacked-table tr {
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .stacked-table tr td {
+    margin: 0;
+    padding: 0.25rem 0;
+    border: 0;
+  }
+  .stacked-table td:first-child {
+    font-size: var(--sl-text-base);
+  }
+  .stacked-table td:not(:first-child)::before {
+    display: block;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+  }
+  .stacked-table td:nth-child(2)::before {
+    content: var(--label-2);
+  }
+  .stacked-table td:nth-child(3)::before {
+    content: var(--label-3);
+  }
+  .stacked-table td:nth-child(4)::before {
+    content: var(--label-4);
+  }
+}

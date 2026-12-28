@@ -18,7 +18,7 @@ NETWORK = {
     "xmlrpc",
 }  # fmt: skip
 
-# The Privacy Policy (docs/src/content/docs/**/privacy-policy.md) has a row for each of these.
+# The Privacy Policy (docs/src/content/docs/**/privacy-policy.mdx) has a row for each of these.
 CONNECTING = {"discord/discord_bot.py", "discord/notify.py", "gui/update.py"}
 
 

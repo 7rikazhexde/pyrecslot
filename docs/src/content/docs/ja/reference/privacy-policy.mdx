@@ -2,7 +2,9 @@
 title: プライバシーポリシー
 ---
 
-最終更新日：2026 年 12 月 24 日
+import PrivacyPolicyDate from "../../../../components/PrivacyPolicyDate.astro";
+
+<PrivacyPolicyDate />
 
 ## recslot での情報の取り扱い
 
@@ -22,12 +24,16 @@ recslot は、録画した動画を PC の外に送りません。
 
 </div>
 
-| | 接続するとき | 送る内容 |
-| --- | --- | --- |
-| GitHub | GUI を開いたとき（[更新の確認](/recslot/ja/gui/overview/#更新の確認)） | 最新のリリースのページへの要求。利用者や録画の情報は含まない |
-| GitHub | uv か pip で入れた GUI を初めて開いたとき。Windows のインストーラーには部品が入っているため、接続しない | 画面を表示する [Flet](https://flet.dev) のプログラムへの要求 |
-| Discord | [通知](/recslot/ja/settings/notifications/)を設定した場合だけ | 自分の Webhook への通知。動画のファイル名を含む |
-| Discord | [/status](/recslot/ja/settings/discord-status/) を設定した場合だけ、GUI を開いている間 | 自分の bot としての接続と、`/status` への返事。ファイル名は含まない |
+<div class="stacked-table" style="--label-2: '関連コンポーネント'; --label-3: '接続するとき'; --label-4: '送る内容'">
+
+| 目的 | 関連<wbr />コンポーネント | 接続するとき | 送る内容 |
+| --- | --- | --- | --- |
+| **[更新の確認](/recslot/ja/gui/overview/#更新の確認)** | GitHub | GUI を開いたとき | 最新のリリースのページへの要求。<br />利用者や録画の情報は含まない |
+| **部品の取得** | GitHub | uv か pip で入れた GUI を初めて開いたとき。<br />Windows のインストーラーには部品が入っているため、接続しない | 画面を表示する [Flet](https://flet.dev) のプログラムへの要求 |
+| **[通知](/recslot/ja/settings/notifications/)** | Discord | 通知を設定した場合のみ | 自分の Webhook への通知。<br />動画のファイル名を含む |
+| **[/status](/recslot/ja/settings/discord-status/)** | Discord | /status を設定した場合のみ、GUI を開いている間 | 自分の bot としての接続と、`/status` への返事。<br />ファイル名は含まない |
+
+</div>
 
 - **CLI**：通知を設定しなければ、どこにも接続しない
 - **Webhook URL と bot のトークン**：Discord への接続だけに使う

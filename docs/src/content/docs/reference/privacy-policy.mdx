@@ -2,7 +2,9 @@
 title: Privacy Policy
 ---
 
-Last updated: December 24, 2026
+import PrivacyPolicyDate from "../../../components/PrivacyPolicyDate.astro";
+
+<PrivacyPolicyDate />
 
 ## How recslot handles information
 
@@ -21,12 +23,16 @@ It connects to the internet only in the cases below.
 
 </div>
 
-| | When | What is sent |
-| --- | --- | --- |
-| GitHub | The GUI opens ([update check](/recslot/gui/overview/#updates)) | A request for the latest release page. No data about you or your recordings |
-| GitHub | The first start of a GUI installed with uv or pip. Not with the Windows installer, which has this part | A request for the client of [Flet](https://flet.dev), which shows the window |
-| Discord | Only if you set up [notifications](/recslot/settings/notifications/) | The messages, to your own webhook. They include the file names of the videos |
-| Discord | Only if you set up [/status](/recslot/settings/discord-status/), while the GUI is open | The connection as your own bot, and the answers to `/status`. They include no file names |
+<div class="stacked-table" style="--label-2: 'Related component'; --label-3: 'When'; --label-4: 'What is sent'">
+
+| Purpose | Related component | When | What is sent |
+| --- | --- | --- | --- |
+| **[Update check](/recslot/gui/overview/#updates)** | GitHub | The GUI opens | A request for the latest release page.<br />No data about you or your recordings |
+| **Part of the GUI** | GitHub | The first start of a GUI installed with uv or pip.<br />Not with the Windows installer, which has this part | A request for the client of [Flet](https://flet.dev), which shows the window |
+| **[Notifications](/recslot/settings/notifications/)** | Discord | Only if you set up notifications | The messages, to your own webhook.<br />They include the file names of the videos |
+| **[/status](/recslot/settings/discord-status/)** | Discord | Only if you set up /status, while the GUI is open | The connection as your own bot, and the answers to `/status`.<br />They include no file names |
+
+</div>
 
 - **CLI**: connects to nothing unless you set up notifications.
 - **Webhook URL and bot token**: used only to connect to Discord.

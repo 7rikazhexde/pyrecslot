@@ -1,0 +1,32 @@
+---
+// The day the Privacy Policy was last changed, read from Git so that nobody has to update it.
+// Both languages and the diagram count, so the two pages always show the same day.
+import { execFileSync } from "node:child_process";
+
+// The build runs in docs/. The names without an extension also find the commits before .mdx.
+const FILES = [
+  "src/content/docs/reference/privacy-policy.*",
+  "src/content/docs/ja/reference/privacy-policy.*",
+  "src/assets/diagrams/connections-*",
+];
+
+const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
+
+// Without the whole history Git would name the wrong commit, so stop instead of showing its day.
+if (git("rev-parse", "--is-shallow-repository") !== "false") {
+  throw new Error("The date of the Privacy Policy needs the whole history: git fetch --unshallow");
+}
+const committed = git("log", "-1", "--format=%cI", "--", ...FILES);
+if (!committed) throw new Error("Git has no commit of the Privacy Policy");
+
+const date = new Date(committed);
+const timeZone = "Asia/Tokyo";
+const part = (type: "year" | "month" | "day") =>
+  new Intl.DateTimeFormat("en-US", { [type]: "numeric", timeZone }).format(date);
+const text =
+  Astro.currentLocale === "ja"
+    ? `最終更新日：${part("year")} 年 ${part("month")} 月 ${part("day")} 日`
+    : `Last updated: ${new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone }).format(date)}`;
+---
+
+<p>{text}</p>

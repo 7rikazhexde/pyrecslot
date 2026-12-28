@@ -131,7 +131,8 @@ export const codeLineBreaks = {
       }
 
       const text = textOf(code);
-      const isPath = /[/\\]./.test(text);
+      // A command such as "/status" is no path.
+      const isPath = /.[/\\]./.test(text);
       if (text.length <= LONGEST_KEPT_CODE && !(inTable && isPath)) {
         ctx.setProperty(code, "className", ["one-line"]);
       } else if (inTable) {
