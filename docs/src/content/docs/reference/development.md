@@ -102,13 +102,15 @@ X11, before a release.
 
 ## Checks for secrets and personal data
 
-`scripts/check_secrets.py` reads the files and the message of every commit, and CI reads every
-file. A finding names the file, the line and the kind, never the value, as CI logs are public.
+`scripts/check_secrets.py` reads the files, the message and the author of every commit, and CI reads
+every file. A finding names the file, the line and the kind, never the value, as CI logs are public.
 
 - **Stopped**: Discord bot tokens, webhook URLs and numbers that look like user IDs, PyPI and GitHub
-  tokens, private keys, and Windows user names in paths
+  tokens, private keys, user names in paths (Windows, Mac, Linux), mail addresses, and links to a
+  Claude session or project. Addresses that hide the person, such as those of `users.noreply.github.com`,
+  pass
 - **Stopped files**: `config.toml`, `config.toml.bak`, `state.json`, `.env`, logs and work notes
-- **Words of this PC**: words in `.git/info/private-words`, one per line, are stopped too. That file
+- **Words of this PC**: the name of the PC and of its user, and the words in `.git/info/private-words`, one per line, are stopped too. That file
   is never committed
 - **Pictures and videos**: a check cannot read them, so only those looked at and recorded pass
 
@@ -124,6 +126,9 @@ go through the hooks, so check it before creating the pull request:
 ```sh
 uv run python scripts/check_secrets.py --message PR_BODY.md
 ```
+
+The `Pull request text` workflow checks the title, the description and the commits again, also after an
+edit. By then they are public, so a finding there means: remove it, and treat it as published.
 
 ## Release
 

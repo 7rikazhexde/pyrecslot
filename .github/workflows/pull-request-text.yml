@@ -1,0 +1,33 @@
+name: Pull request text
+
+# The commit hooks never see the title and the description of a pull request, nor commits
+# made without the hooks. This reads them all, again after every edit.
+# It only reports: by then the text is public.
+# Dependabot is left out: its descriptions quote the release notes of others.
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  text:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commits of the pull request, not only the last one.
+          fetch-depth: 0
+          persist-credentials: false
+      # The script reads the text from the event file, so no text of others enters a command.
+      - name: Check the title, the description and the commits
+        run: python3 scripts/check_secrets.py --pull-request "$GITHUB_EVENT_PATH"

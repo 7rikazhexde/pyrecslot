@@ -16,16 +16,18 @@ repos:
         args: ["--maxkb=1024"]
       - id: detect-private-key
 
-  # Secrets and personal data: Discord tokens and IDs, the Windows user name, private files,
-  # and pictures nobody has looked at. See scripts/check_secrets.py.
+  # Secrets and personal data: Discord tokens and IDs, user and PC names, mail addresses,
+  # links to Claude, private files, and pictures nobody has looked at. See scripts/check_secrets.py.
   - repo: local
     hooks:
       - id: check-secrets
         name: secrets and personal data
         entry: uv run --no-sync python scripts/check_secrets.py
         language: system
+        # Stop here: a later check could quote the line, value included.
+        fail_fast: true
       - id: check-secrets-message
-        name: secrets in the commit message
+        name: secrets in the commit message and its author
         entry: uv run --no-sync python scripts/check_secrets.py --message
         language: system
         stages: [commit-msg]
