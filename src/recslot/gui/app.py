@@ -1576,7 +1576,7 @@ class RecslotApp:
         """Have the user choose the folder that recordings are moved to."""
         path = await self.picker.get_directory_path(dialog_title=t("gui.dialog.output"))
         if path:
-            self.output_dir.value = path
+            self.output_dir.value = hide_home(path)
             self._field_changed(self.output_dir)
 
     async def _pick_save_folder(self, e: ft.Event[ft.IconButton]) -> None:
@@ -1594,13 +1594,13 @@ class RecslotApp:
             allowed_extensions=["mp4", "mov"],
         )
         if files and files[0].path:
-            self.video_target.value = files[0].path
+            self.video_target.value = hide_home(files[0].path)
             self._field_changed(self.video_target)
 
     async def _open_crop_select(self, e: ft.Event[ft.TextButton] | None) -> None:
         """Open the dialog for drawing the crop area, after a video is chosen if none is."""
         self._event("button: select crop")
-        target = Path(typed_path(self.video_target.value or "").strip())
+        target = Path(typed_path(self.video_target.value or ""))
         if not (target.is_file() and target.suffix.lower() in (".mp4", ".mov")):
             files = await self.picker.pick_files(
                 dialog_title=t("gui.dialog.select_video"),
@@ -1638,7 +1638,7 @@ class RecslotApp:
         """Have the user choose a folder of videos to process."""
         path = await self.picker.get_directory_path(dialog_title=t("gui.dialog.video_folder"))
         if path:
-            self.video_target.value = path
+            self.video_target.value = hide_home(path)
             self._field_changed(self.video_target)
 
     def _is_dark(self) -> bool:

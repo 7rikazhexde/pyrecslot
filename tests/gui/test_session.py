@@ -42,7 +42,7 @@ from recslot.reservation.runner import Outcome
 from recslot.reservation.sender import DryRunSender, HotkeyBlockedError
 from recslot.reservation.watch import Watched
 from recslot.state import RunState, StateStore, Status
-from tests.conftest import T0, FakeClock
+from tests.conftest import T0, TEST_HOME, FakeClock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -756,8 +756,19 @@ def test_typed_path_knows_home_on_a_mac(monkeypatch: pytest.MonkeyPatch, tmp_pat
     assert typed_path("") == ""
 
 
-def test_typed_path_is_left_alone_on_windows() -> None:
-    """Checks: a path with a variable typed into a field on Windows.
-    Expected: unchanged, as before.
+@pytest.mark.parametrize(
+    ("typed", "expected"),
+    [
+        ("%USERPROFILE%\\Videos", f"{TEST_HOME}\\Videos"),
+        (" %userprofile%/Videos ", f"{TEST_HOME}/Videos"),
+        ("%USERPROFILE%", TEST_HOME),
+        ("%USERPROFILE%2\\Videos", "%USERPROFILE%2\\Videos"),
+        ("D:\\100%%\\$HOME\\'a'.mp4", "D:\\100%%\\$HOME\\'a'.mp4"),
+        ("", ""),
+    ],
+)
+def test_typed_path_knows_home_on_windows(typed: str, expected: str) -> None:
+    """Checks: paths typed into a field on Windows, with the variable and with other signs.
+    Expected: only the variable at the beginning becomes the home folder; the rest stays as it is.
     """
-    assert typed_path("%USERPROFILE%/Videos") == "%USERPROFILE%/Videos"
+    assert typed_path(typed) == expected

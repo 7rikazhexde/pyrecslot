@@ -40,7 +40,7 @@ from recslot.cropping.crop import (
 )
 from recslot.discord.notify import Notification, Notifier
 from recslot.discord.report import Report, build_report
-from recslot.home import expand, hide_home
+from recslot.home import expand, expand_home, hide_home
 from recslot.i18n import t
 from recslot.recording.sckshared import SharedMac
 from recslot.recording.screens import WindowTarget
@@ -412,11 +412,14 @@ def start_file_manager(command: str | list[str]) -> None:
 
 
 def typed_path(text: str) -> str:
-    """The path typed into a field.
+    """The path typed into a field, or chosen for it.
 
-    It may begin with $HOME, as the window shows it elsewhere than on Windows.
+    It may begin with the variable that the window shows for the home folder.
     """
-    return expand(text.strip()) if not config_module.with_hotkey() and text.strip() else text
+    text = text.strip()
+    if not text:
+        return text
+    return expand_home(text) if config_module.with_hotkey() else expand(text)
 
 
 def open_folder_command(shown_path: str) -> str | list[str] | None:

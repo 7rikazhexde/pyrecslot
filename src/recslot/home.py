@@ -66,6 +66,17 @@ def expand(path: str) -> str:
     return os.path.expanduser(path)
 
 
+def expand_home(path: str) -> str:
+    """The path with a leading %USERPROFILE% replaced by the home folder.
+
+    For names that Windows gave out: everything else stays as it is, since ``%`` and ``$`` are
+    allowed in the names of files.
+    """
+    home, size = home_dir(), len(WINDOWS_VARIABLE)
+    begins = path[:size].upper() == WINDOWS_VARIABLE and path[size : size + 1] in ("", "\\", "/")
+    return home + path[size:] if home and begins else path
+
+
 def show(text: str) -> None:
     """``print`` for messages that may contain paths."""
     print(hide_home(text))

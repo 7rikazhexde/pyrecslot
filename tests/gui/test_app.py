@@ -41,11 +41,19 @@ from recslot.gui.queue_view import (
     state_text,
 )
 from recslot.gui.reservations import Entry, Finished
-from recslot.gui.session import ConfirmRequest, FormError, FormValues, Progress, Video
+from recslot.gui.session import (
+    ConfirmRequest,
+    FormError,
+    FormValues,
+    Progress,
+    Video,
+    typed_path,
+)
 from recslot.home import hide_home
 from recslot.i18n import t
 from recslot.reservation.runner import Outcome
 from recslot.state import Status
+from tests.conftest import TEST_HOME
 
 CONFIG = parse_config(
     {"crop": {"presets": {"player": "640:360:100:50"}}, "resize": {"width": 640}},
@@ -540,6 +548,39 @@ class TestClearPath:
         assert (field.value, field.suffix_icon) == ("", None)
         assert len(focused) == 1 and focused[0] is field
         assert other.value == "D:\\other"
+
+    @pytest.mark.parametrize(
+        ("name", "pick"),
+        [
+            ("output_dir", "_pick_output"),
+            ("video_target", "_pick_video_folder"),
+            ("video_target", "_pick_video_file"),
+        ],
+    )
+    def test_a_chosen_path_hides_the_home_folder(
+        self, app: App, name: str, pick: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The name of the user must not be seen in the window.
+
+        Checks: the field after something in the home folder was chosen with each button.
+        Expected: it shows the variable, and recslot still works with the real path.
+        """
+        chosen = f"{TEST_HOME}\\Videos\\a.mp4"
+
+        async def folder(**_: object) -> str:
+            """Answer as the dialog for folders does."""
+            return chosen
+
+        async def files(**_: object) -> list[SimpleNamespace]:
+            """Answer as the dialog for files does."""
+            return [SimpleNamespace(path=chosen)]
+
+        picker = SimpleNamespace(get_directory_path=folder, pick_files=files)
+        monkeypatch.setattr(app.app, "picker", picker)
+        asyncio.run(getattr(app.app, pick)(None))
+        shown = getattr(app.app, name).value
+        assert shown == "%USERPROFILE%\\Videos\\a.mp4"
+        assert typed_path(shown) == chosen
 
     def test_an_empty_recording_folder_shows_where_recordings_go(
         self, app: App, monkeypatch: pytest.MonkeyPatch

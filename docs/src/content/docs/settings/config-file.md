@@ -38,7 +38,8 @@ Supported hotkeys: modifiers `ctrl`, `alt`, `shift`, `win` combined with `f1`-`f
 
 A folder may contain environment variables. Everything recslot prints (the console, `--log-file`, the GUI log
 and Discord notifications) shows the home folder as a variable too, so a pasted log does not reveal your user
-name.
+name. In the GUI, "Recording folder", "Move to" and "Videos to process" show what you choose with a button
+in this form too, and you can type a path in this form.
 
 | | On Windows | On macOS and Linux |
 | --- | --- | --- |
