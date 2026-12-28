@@ -51,10 +51,8 @@ def with_hotkey() -> bool:
 
 
 def several_recorder() -> str:
-    """The recorder that can record several windows at the same time here; "" if there is none."""
-    if on_mac():
-        return SCREENCAPTUREKIT
-    return "" if on_linux() else FFMPEG
+    """The recorder that can record several windows at the same time here."""
+    return SCREENCAPTUREKIT if on_mac() else FFMPEG
 
 
 def default_recorder() -> str:

@@ -100,9 +100,11 @@ class CaptureOptions:
     def describe(self) -> str:
         """What is recorded, for the log."""
         if self.window is not None:
-            # Without a title it is chosen in the dialog of a Wayland desktop.
+            # Without a title it is chosen in the dialog of a Wayland desktop, which does not tell
+            # the program: then the sound is that of the PC, unless a program was named.
             where = f"window {self.window.title!r}" if self.window.title else "window"
-            what = "sound of the PC" if config.on_linux() else "sound of the program"
+            known = self.window.title or self.window.program
+            what = "sound of the program" if known else "sound of the PC"
         else:
             where = f"display {self.display}" if self.display else "main display"
             what = "sound of the Mac" if config.on_mac() else "sound of the PC"
@@ -378,20 +380,26 @@ class FfmpegRecorder:
 
     # ---------------------------------------------------------------- before
 
-    def prepare(self) -> None:
+    def prepare(self, like: "FfmpegRecorder | None" = None) -> None:
         """Check that ffmpeg can record here at all.
+
+        Args:
+            like: One that is prepared already: what it found is used, instead of looking again.
 
         Raises:
             CaptureError: It cannot.
         """
-        self._ffmpeg = self._check_tools(self._ffmpeg)
+        if like is None:
+            self._ffmpeg = self._check_tools(self._ffmpeg)
+        else:
+            self._use_tools_of(like)
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
             raise CaptureError("no_folder", folder=self.folder) from exc
 
-    def use_tools_of(self, other: "FfmpegRecorder") -> None:
-        """Use what ``other`` found in ``prepare``, instead of looking for it again."""
+    def _use_tools_of(self, other: "FfmpegRecorder") -> None:
+        """Use what ``other`` found in ``prepare``."""
         self._ffmpeg = other._ffmpeg
 
     def _check_tools(self, ffmpeg: str | None) -> str:
@@ -652,7 +660,8 @@ class FfmpegRecorder:
         name = f"recslot {now:%Y-%m-%d %H.%M.%S}"
         if not self.number:
             return name
-        program = self.window.program if self.window is not None else ""
+        window = self.window or self.options.window
+        program = window.program if window is not None else ""
         return f"{name} {self.number} {program_in_name(program)}".rstrip()
 
     def _record_args(self, source: _Source) -> list[str]:

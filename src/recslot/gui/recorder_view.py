@@ -20,6 +20,7 @@ from recslot.i18n import t
 from recslot.recording import x11
 from recslot.recording.captureerror import CaptureError
 from recslot.recording.portal import TokenStore, on_wayland
+from recslot.recording.programsound import playing_programs
 from recslot.recording.sckrecord import check_allowed, mac_screen
 from recslot.recording.screens import (
     Display,
@@ -39,6 +40,7 @@ DISPLAY = "display"
 WINDOW = "window"
 SOUND_ON = "on"
 SOUND_OFF = "off"
+WHOLE_PC = "*"  # no program has this name
 OWN_PROGRAMS = ("flet.exe", "flet", "recslot")  # Windows, then macOS
 RECORDER_NAMES = {
     NVIDIA: "NVIDIA App",
@@ -190,6 +192,33 @@ class _Choice:
         self.dropdown.options = options
 
 
+class _SoundChoice(_Choice):
+    """A window that the dialog of a Wayland desktop asks for: only its sound is chosen here."""
+
+    def __init__(
+        self, on_select: Callable[["_Choice"], None], on_remove: Callable[["_Choice"], None]
+    ) -> None:
+        """Build the list with the sound of the whole PC chosen."""
+        super().__init__(on_select, on_remove)
+        self.chosen = _named("")
+        self.dropdown.value = WHOLE_PC
+        self.dropdown.tooltip = t("gui.recorder.window_sound_hint")
+
+    def offer_programs(self, programs: Sequence[str]) -> None:
+        """Offer the programs that play something, and keep the chosen one."""
+        chosen = self.chosen.program if self.chosen is not None else ""
+        names = sorted({*programs, chosen} - {""}, key=str.lower)
+        self.dropdown.options = [
+            ft.DropdownOption(key=WHOLE_PC, text=t("gui.recorder.sound_pc")),
+            *(ft.DropdownOption(key=name, text=name) for name in names),
+        ]
+
+
+def _named(program: str) -> Window:
+    """A window of which only the program is known, or not even that."""
+    return Window(0, "", program, 0)
+
+
 class RecorderPanel:
     """The controls that choose the recorder and what it records, and their state."""
 
@@ -205,6 +234,7 @@ class RecorderPanel:
         displays: Displays | None = None,
         monotonic: Callable[[], float] = time.monotonic,
         tokens: TokenStore | None = None,
+        playing: Callable[[], list[str]] = playing_programs,
     ) -> None:
         """Build the controls.
 
@@ -218,6 +248,7 @@ class RecorderPanel:
             displays: Lists the displays; None for those of this system.
             monotonic: A clock that never goes back.
             tokens: Keeps what was chosen in the dialog of a Linux desktop.
+            playing: Lists the programs that play something, for a Linux desktop with the dialog.
         """
         self._on_event = on_event
         self._on_change = on_change
@@ -231,6 +262,8 @@ class RecorderPanel:
         self._monotonic = monotonic
         self._next_refresh = 0.0
         self._shown: list[Window] | None = None
+        self._playing = playing
+        self._programs: list[str] | None = None  # as shown
 
         self.recorder = ft.Dropdown(
             label=t("gui.recorder.recorder"),
@@ -256,7 +289,7 @@ class RecorderPanel:
             label=t("gui.recorder.display"), dense=True, expand=True, text_size=13
         )
         # The windows of the next reservation, and those that reservations have, by their number.
-        self._choices = [_Choice(self._select_window, self._remove_window)]
+        self._choices = [self._new_choice()]
         self._reserved: dict[int, list[_Choice]] = {}
         self._choice_rows = ft.Column([self._choices[0].control], spacing=8)
         self.mixed_note = ft.Text("", size=12, color=ft.Colors.TERTIARY, expand=True)
@@ -338,6 +371,11 @@ class RecorderPanel:
         self._refresh_displays()
         self._layout()
 
+    def _new_choice(self) -> _Choice:
+        """An empty list for one more window."""
+        kind = _SoundChoice if self._by_dialog else _Choice
+        return kind(self._select_window, self._remove_window)
+
     @property
     def window(self) -> ft.Dropdown:
         """The list of the first window."""
@@ -377,7 +415,11 @@ class RecorderPanel:
         values.mute = bool(self.mute.value) if config_module.on_mac() else None
         values.save_dir = self.folder.value or ""
         if self._by_dialog:
-            values.window = WindowTarget("") if self._with_window else None
+            if self._with_window:
+                if not self._choices:
+                    raise FormError(t("form.error.add_window"))
+                programs = [choice.chosen.program for choice in self._choices if choice.chosen]
+                values.window, *values.more_windows = [WindowTarget("", p) for p in programs]
             return values
         if not self._with_window:
             if self._problem:
@@ -478,7 +520,7 @@ class RecorderPanel:
         if self._by_dialog:  # a screen may have been chosen since
             before_note = self.dialog_note.value
             self._show_dialog_note()
-            return self.dialog_note.value != before_note
+            return self._refresh_programs(force) or self.dialog_note.value != before_note
         if not self.records_itself or not self._with_window:
             return False
         now = self._monotonic()
@@ -500,6 +542,21 @@ class RecorderPanel:
         for choice in self._all_choices:
             choice.offer(windows)
         self._show_note()
+        return True
+
+    def _refresh_programs(self, force: bool) -> bool:
+        """Follow which programs play something, where only their sound is chosen."""
+        now = self._monotonic()
+        if not self._with_window or (not force and now < self._next_refresh):
+            return False
+        self._next_refresh = now + REFRESH_SECONDS
+        programs = self._playing()
+        if programs == self._programs and not force:
+            return False
+        self._programs = programs
+        for choice in self._all_choices:
+            if isinstance(choice, _SoundChoice):
+                choice.offer_programs(programs)
         return True
 
     def _show_note(self) -> None:
@@ -545,10 +602,11 @@ class RecorderPanel:
         """Name the lists of windows, and show the buttons that they need."""
         several = len(self._choices) > 1
         for number, choice in enumerate(self._choices, 1):
+            name = "window_sound" if self._by_dialog else "window"
             choice.dropdown.label = (
-                t("gui.recorder.window_number", number=number)
+                t(f"gui.recorder.{name}_number", number=number)
                 if several
-                else t("gui.recorder.window")
+                else t(f"gui.recorder.{name}")
             )
             choice.remove.visible = several or bool(self._reserved)
         rows = [choice.control for choice in self._all_choices]
@@ -591,8 +649,7 @@ class RecorderPanel:
             control.visible = self.records_itself
         self.display.visible = not self._with_window and not self._by_dialog
         self.display_row.visible = self.display.visible
-        with_list = self._with_window and not self._by_dialog
-        self.window.visible = self.windows_box.visible = with_list
+        self.window.visible = self.windows_box.visible = self._with_window
         if not self._with_several:
             del self._choices[1:]
         self._show_choices()
@@ -600,10 +657,12 @@ class RecorderPanel:
             self._show_dialog_note()
         self._show_note()
         self._show_sound_hint()
-        # Linux has no sound per program here.
-        per_program = self._with_window and not config_module.on_linux()
-        several = "sound_programs" if len(self._choices) > 1 else "sound_program"
-        what = several if per_program else "sound_pc"
+        self._follow_sound()
+        what = "sound_programs" if len(self._choices) > 1 else "sound_program"
+        if not self._with_window:
+            what = "sound_pc"
+        elif self._by_dialog:
+            what = "sound_chosen"
         self.sound.options = [
             ft.DropdownOption(key=SOUND_ON, text=t(f"gui.recorder.{what}")),
             ft.DropdownOption(key=SOUND_OFF, text=t("gui.recorder.no_sound")),
@@ -612,7 +671,9 @@ class RecorderPanel:
     def _show_dialog_note(self) -> None:
         """When the dialog of the desktop asks what to record."""
         known = not self._with_window and bool(self._tokens.read())
-        which = "window" if self._with_window else "same_screen" if known else "screen"
+        which = "same_screen" if known else "screen"
+        if self._with_window:
+            which = "windows" if len(self._choices) > 1 else "window"
         self.dialog_note.value = t(f"gui.recorder.dialog_{which}")
         self.dialog_note.visible = True
         self.choose_again.visible = known
@@ -627,9 +688,9 @@ class RecorderPanel:
     def _show_sound_hint(self) -> None:
         """Explain which sound is recorded where that is not obvious."""
         # Windows gives the sound per program, which nobody would guess from "This program".
-        # On Linux it is always the sound of everything.
-        everything = config_module.on_mac() or config_module.on_linux()
-        per_program = self._with_window and not config_module.on_linux()
+        # With the dialog of a Linux desktop, each window has a hint of its own.
+        everything = not self._with_window and not config_module.with_hotkey()
+        per_program = self._with_window and not self._by_dialog
         hint = t("gui.recorder.sound_hint") if per_program else None
         if hint is None and everything and self.sound.value == SOUND_ON:
             hint = t("gui.recorder.sound_all_hint")
@@ -639,7 +700,14 @@ class RecorderPanel:
         """Follow the choice of the sound."""
         self._show_mixed_sound()
         self._show_sound_hint()
+        self._follow_sound()
         self._on_change()
+
+    def _follow_sound(self) -> None:
+        """Gray out the lists that choose a sound while none is recorded."""
+        if self._by_dialog:
+            for choice in self._choices:
+                choice.dropdown.disabled = self.sound.value == SOUND_OFF
 
     def _changed(self) -> None:
         """Follow another recorder or another kind of source."""
@@ -662,6 +730,11 @@ class RecorderPanel:
     def _select_window(self, choice: _Choice) -> None:
         """Follow the choice of a window."""
         handle = choice.dropdown.value
+        if self._by_dialog:
+            choice.chosen = _named("" if handle in (None, WHOLE_PC) else str(handle))
+            self._show_mixed_sound()
+            self._on_change()
+            return
         choice.chosen = next(
             (w for w in self._shown or [] if str(w.handle) == handle), choice.chosen
         )
@@ -674,7 +747,7 @@ class RecorderPanel:
         if len(self._choices) >= MOST_WINDOWS:
             return
         self._on_event("button: add window")
-        self._choices.append(_Choice(self._select_window, self._remove_window))
+        self._choices.append(self._new_choice())
         self._choices_changed()
 
     def _remove_window(self, choice: _Choice) -> None:

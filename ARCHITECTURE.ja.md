@@ -94,7 +94,7 @@
 ├── <a id="user-content-source-recording-sckrecord.py" href="src/recslot/recording/sckrecord.py">sckrecord.py</a>       # OS の録画機能（ScreenCaptureKit）での録画を進める（macOS のみ）
 ├── <a id="user-content-source-recording-severalwindows.py" href="src/recslot/recording/severalwindows.py">severalwindows.py</a>  # 複数のウインドウを同時に録画し、1 つが終わっても残りを続ける。録画方式によらない共通の部分
 ├── <a id="user-content-source-recording-sckseveral.py" href="src/recslot/recording/sckseveral.py">sckseveral.py</a>      # 複数のウインドウを ScreenCaptureKit で録画する（macOS のみ）
-├── <a id="user-content-source-recording-ffseveral.py" href="src/recslot/recording/ffseveral.py">ffseveral.py</a>       # 複数のウインドウを、それぞれ別の ffmpeg で録画する（Windows のみ）
+├── <a id="user-content-source-recording-ffseveral.py" href="src/recslot/recording/ffseveral.py">ffseveral.py</a>       # 複数のウインドウを、それぞれ別の ffmpeg で録画する（Windows と Linux のみ）
 ├── <a id="user-content-source-recording-sckshared.py" href="src/recslot/recording/sckshared.py">sckshared.py</a>       # 同時に動く予約の間で、録画のプロセスと消音を共有する（macOS のみ）
 ├── <a id="user-content-source-recording-sck.py" href="src/recslot/recording/sck.py">sck.py</a>             # ScreenCaptureKit を直接呼び出す（macOS のみ）
 ├── <a id="user-content-source-recording-sckhelper.py" href="src/recslot/recording/sckhelper.py">sckhelper.py</a>       # ScreenCaptureKit を別のプロセスで動かし、応答が止まるのを防ぐ（macOS のみ）
@@ -103,7 +103,8 @@
 ├── <a id="user-content-source-recording-portal.py" href="src/recslot/recording/portal.py">portal.py</a>          # Wayland での録画の許可と、スリープの防止をデスクトップに頼む（Linux のみ）
 ├── <a id="user-content-source-recording-x11record.py" href="src/recslot/recording/x11record.py">x11record.py</a>       # X11 の画面を録画する（Linux のみ）
 ├── <a id="user-content-source-recording-x11.py" href="src/recslot/recording/x11.py">x11.py</a>             # X11 のウィンドウとディスプレイの一覧を作る（Linux のみ）
-└── <a id="user-content-source-recording-pulse.py" href="src/recslot/recording/pulse.py">pulse.py</a>           # PC で鳴っている音を取り込む（Linux のみ）</pre>
+├── <a id="user-content-source-recording-pulse.py" href="src/recslot/recording/pulse.py">pulse.py</a>           # PC で鳴っている音を取り込む（Linux のみ）
+└── <a id="user-content-source-recording-programsound.py" href="src/recslot/recording/programsound.py">programsound.py</a>    # 録画するウインドウのアプリの音を、PipeWire から取り込む（Linux のみ）</pre>
 
 </details>
 
@@ -247,6 +248,7 @@
 ├── test_ffrecord.py         # <a href="#user-content-source-recording-ffrecord.py">ffrecord.py</a> のテスト
 ├── test_ffseveral.py        # <a href="#user-content-source-recording-ffseveral.py">ffseveral.py</a> のテスト
 ├── test_macmute.py          # <a href="#user-content-source-recording-macmute.py">macmute.py</a> のテスト
+├── test_programsound.py     # <a href="#user-content-source-recording-programsound.py">programsound.py</a> のテスト
 ├── test_sckhelper.py        # <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a> のテスト
 ├── test_sckrecord.py        # <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a> のテスト
 ├── test_sckseveral.py       # <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a> のテスト

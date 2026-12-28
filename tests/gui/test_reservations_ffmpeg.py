@@ -78,7 +78,7 @@ def made(tmp_path: Path, desk: Pc, monkeypatch: pytest.MonkeyPatch) -> Made:
     monkeypatch.setattr("recslot.cli.app.FfmpegRecorder", desk.make)
     monkeypatch.setattr(
         "recslot.cli.app.FfmpegWindows",
-        lambda options, folder: FfmpegWindows(options, folder, make=desk.make),
+        lambda options, folder, make: FfmpegWindows(options, folder, make=desk.make),
     )
     return Made(tmp_path, desk)
 

@@ -454,7 +454,8 @@ finished = "完了: 成功 {done} 本、失敗 {failed} 本"
 saved = "保存しました: {path}"
 
 [cli.error]
-several_windows = "Linux では、複数のウインドウを同時に録画できません。--window は 1 つだけ指定してください"
+sound_app = "--sound-app は、Wayland の Linux デスクトップで --window と一緒に使います。指定できる数は、--window の数までです"
+sound_app_silent = "--sound-app と --no-sound は一緒に使えません"
 most_windows = "同時に録画できるウインドウは {count} つまでです"
 same_window = "--window の 2 つが、同じウインドウを指しています"
 needs_ffmpeg = "--window と --display は、--recorder ffmpeg のときだけ使えます"
@@ -615,9 +616,10 @@ encode_method = "auto: NVIDIA GPU、だめなら legacy（既定）。gpu: NVIDI
 description = "画面の録画を予約します。指定した時刻に ffmpeg で録画します。"
 run = "録画を予約して、終わるまで待ちます"
 recorder = "録画ソフト（Linux ではこれだけです）"
-window = "録画するウインドウ。題名の一部を書く。題名なし、または複数が一致したときは一覧から選ぶ。Wayland では題名を付けず、システムのダイアログで選ぶ"
+window = "録画するウインドウ。題名の一部を書く。題名なし、または複数が一致したときは一覧から選ぶ。Wayland では題名を付けず、システムのダイアログで選ぶ。繰り返すと、4 つまで同時に録画する"
 display = "録画するディスプレイの番号（既定: メイン。Wayland ではシステムのダイアログで選ぶ）"
-sound = "音を録るかどうか。録るのは常に PC 全体の音（既定: 録る）"
+sound = "音を録るかどうか。ウインドウではそのアプリの音、画面では PC 全体の音（既定: 録る）"
+sound_app = "音を録るアプリの名前（Wayland でウインドウを録画する場合。既定: PC 全体の音）。繰り返すと、--window と同じ順に対応する"
 config = "設定ファイル（既定: {path}）"
 lang = "表示言語（既定: 環境変数 RECSLOT_LANG、config.toml の language、システムの言語の順）"
 watch_dir = "保存先フォルダ（既定: config.toml の [recorder] folder、なければ {path}）"
@@ -883,6 +885,7 @@ windows = "ウインドウ:"
 size = "{width}x{height}"
 minimized = "最小化中"
 wayland = "このデスクトップ（Wayland）では、開いているウインドウの一覧を取得できません。recslot run を始めたときに、システムのダイアログで録画する対象を選びます。"
+playing = "音を出しているアプリ（--sound-app で指定できます）:"
 
 [gui.recorder]
 most_windows = "同時に録画できるウインドウは {count} つまでです"
@@ -893,6 +896,10 @@ reserved_recording = "予約 {number} で録画中"
 reserved_hint = "予約が終わるまで変更できません。次の予約には含まれません"
 remove_window = "このウインドウを外す"
 sound_programs = "各アプリの音"
+sound_chosen = "個別に選ぶ"
+window_sound = "ウインドウの音"
+window_sound_number = "ウインドウ {number} の音"
+window_sound_hint = "音を出しているアプリが並びます。\n一覧にない場合は、アプリで再生を始めてください"
 mixed_two = "{program} のウインドウを 2 つ選んでいます。\n映像は分かれますが、どちらの動画にも両方の音が入ります。"
 mixed_more = "{program} のウインドウを {count} つ選んでいます。\n映像は分かれますが、どの動画にもすべての音が入ります。"
 recorder = "録画ソフト"
@@ -919,6 +926,7 @@ mute_hint = "スピーカーやイヤホンの音だけを消します。録画�
 dialog_screen = "予約すると、録画する画面を選ぶダイアログが開きます。"
 dialog_same_screen = "前回選んだ画面を録画します。"
 dialog_window = "予約すると、録画するウインドウを選ぶダイアログが開きます。"
+dialog_windows = "予約すると、ウインドウを選ぶダイアログが 1 つずつ開きます。上から順に選んでください。"
 choose_again = "画面を選び直す"
 
 # The words for a Mac: used there in place of the message with the same key.
@@ -990,7 +998,7 @@ remove_bot = "保存済みの Discord ユーザー ID を削除する（「保�
 language_auto = "自動（システムの言語）"
 
 [linux.recorder.sound]
-window = "PC 全体の音"
+window = "音あり"
 
 [linux.cli.stop]
 cancelled = "録画の前に予約を取り消しました。"

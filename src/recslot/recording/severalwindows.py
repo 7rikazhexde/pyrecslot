@@ -24,15 +24,18 @@ MOST_WINDOWS = 4
 def sound_source(window: Window | WindowTarget) -> str:
     """What gives the sound of a window: windows with the same one cannot be told apart.
 
-    macOS gives the sound of a program. Windows gives that of a process and those it started, so
-    two windows of a program are apart if each has a process of its own.
+    macOS gives the sound of a program. On Windows and X11 it is that of a process and those it
+    started, so two windows of a program are apart if each has a process of its own. On Wayland
+    the user names the program.
 
     Returns:
         A name for it, or "" if it is not known.
     """
     if config.on_mac():
         return window.program
-    return str(window.pid) if window.pid else ""
+    if window.pid:
+        return str(window.pid)
+    return window.program if config.on_linux() else ""
 
 
 def mixed_programs(windows: Sequence[Window | WindowTarget]) -> dict[str, int]:
@@ -188,6 +191,7 @@ class SeveralWindowsRecorder:
         self._speakers = speakers
         self._news: deque[tuple[PartEvent, Part]] = deque()
         self._saving: list[threading.Thread] = []
+        self._over = threading.Event()
 
     def _with(self, *states: PartState) -> list[Part]:
         """The recordings in one of ``states``."""
@@ -339,7 +343,8 @@ class SeveralWindowsRecorder:
                 part.file, part.state = part.recorder.writing, PartState.RECORDING
                 self._tell_flaws(part)
 
-        _at_once(begin, self._with(PartState.WAITING))
+        # Linux ends ffmpeg together with the thread that started it, so these threads stay.
+        _at_once(begin, self._with(PartState.WAITING), stay_until=self._over)
         self._need_one()
         if self._speakers is not None and not self._speakers.start():
             self.speaker_problem = "the speakers could not be muted; recording anyway"
@@ -407,12 +412,33 @@ class SeveralWindowsRecorder:
         """Give back what was held for the recordings."""
         for part in self.parts:
             part.recorder.release()
+        self._over.set()
 
 
-def _at_once(work: Callable[[Part], None], parts: Sequence[Part]) -> None:
-    """Do ``work`` for all ``parts`` at the same time, and wait for the last one."""
-    threads = [threading.Thread(target=work, args=(part,), daemon=True) for part in parts]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
+def _at_once(
+    work: Callable[[Part], None],
+    parts: Sequence[Part],
+    stay_until: threading.Event | None = None,
+) -> None:
+    """Do ``work`` for all ``parts`` at the same time, and wait for the last one.
+
+    Args:
+        work: What to do; it raises nothing.
+        parts: The recordings.
+        stay_until: Keeps the threads until it is set, although the work is done.
+    """
+    done = [threading.Event() for _ in parts]
+
+    def run(part: Part, finished: threading.Event) -> None:
+        """Work for one of them."""
+        try:
+            work(part)
+        finally:
+            finished.set()
+        if stay_until is not None:
+            stay_until.wait()
+
+    for part, finished in zip(parts, done, strict=True):
+        threading.Thread(target=run, args=(part, finished), daemon=True).start()
+    for finished in done:
+        finished.wait()

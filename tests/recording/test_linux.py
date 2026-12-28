@@ -26,10 +26,14 @@ from recslot.recording import portal, waylandrecord, x11, x11record
 from recslot.recording.captureerror import CaptureError
 from recslot.recording.childjob import tied
 from recslot.recording.ffrecord import CaptureOptions
+from recslot.recording.ffseveral import FfmpegWindows
 from recslot.recording.portal import SCREEN, WINDOW, Cast, TokenStore, on_wayland, open_cast
+from recslot.recording.programsound import ProgramCapture
+from recslot.recording.pulse import PulseCapture
 from recslot.recording.screens import Display, Window, WindowTarget
 from recslot.recording.waylandrecord import Area, WaylandRecorder, filled, window_area
 from recslot.recording.x11record import X11Recorder
+from tests.conftest import T0
 
 PLAYER = Window(10, "demo.mp4 - Player", "player", 100, 1281, 721)
 MAIN = Display(1, 1920, 1080, True)
@@ -347,6 +351,24 @@ class TestX11:
         recorder.release()
         assert not kept[0].open
 
+    def test_whose_sound(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Checks: the sound for a display, for a window, and for one without PipeWire's tools.
+        Expected: that of everything, of the program, and of everything with a word in the log.
+        """
+        monkeypatch.setattr(x11record.x11, "WholeWindow", FakeWhole)
+        monkeypatch.setattr(x11record, "available", lambda: True)
+        recorder = self.recorder(tmp_path, CaptureOptions(WindowTarget("demo.mp4 - Player")))
+        recorder._source()
+
+        def kind(everything: bool) -> type:
+            """What takes the sound."""
+            return type(recorder._sound_of(100, lambda when, sound: None, everything))
+
+        assert kind(True) is PulseCapture and kind(False) is ProgramCapture
+        assert recorder.speaker_problem is None
+        monkeypatch.setattr(x11record, "available", lambda: False)
+        assert kind(False) is PulseCapture and "pipewire-bin" in str(recorder.speaker_problem)
+
     def test_tools(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Checks: no ffmpeg; one that can encode nothing; one with NVENC; one without.
         Expected: an error for the first two; the GPU only where it works.
@@ -455,6 +477,53 @@ class TestWayland:
             recorder.release()
         assert desktop.asked == [(WINDOW, "")] * 2
         assert TokenStore(tmp_path / "state").read() == ""
+
+    def test_several_windows(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Checks: two windows at the same time, one with a program for the sound; then the user
+            chooses nothing for the second one.
+        Expected: one dialog for each, and the tools are looked for once; the names of the files
+            have the program where it is known; all is given back, also after the error.
+        """
+        desktop, looked = Desktop(), []
+        monkeypatch.setattr(
+            WaylandRecorder, "_check_tools", lambda self, ffmpeg: looked.append(1) or "ffmpeg"
+        )
+
+        def make(options: CaptureOptions, folder: Path, number: int) -> WaylandRecorder:
+            """What records one window."""
+            return WaylandRecorder(options, folder, choose=desktop.choose, number=number)
+
+        options = [CaptureOptions(WindowTarget("", program)) for program in ("vlc", "")]
+        both = FfmpegWindows(options, tmp_path, make=make)
+        both.prepare()
+        assert desktop.asked == [(WINDOW, "")] * 2 and looked == [1]
+        names = [part.recorder._name(T0) for part in both.parts]  # type: ignore[attr-defined]
+        assert [name.split()[3:] for name in names] == [["1", "vlc"], ["2"]]
+        both.release()
+        assert not any(cast.open for cast in desktop.casts)
+
+        choose = desktop.choose
+
+        def once(kind: int, token: str) -> Cast:
+            """Stand in for a user who closes the second dialog."""
+            if len(desktop.asked) == 3:
+                raise CaptureError("not_chosen")
+            return choose(kind, token)
+
+        desktop.choose = once  # type: ignore[method-assign]
+        both = FfmpegWindows(options, tmp_path, make=make)
+        with pytest.raises(CaptureError):
+            both.prepare()
+        both.release()
+        assert len(desktop.casts) == 3 and not desktop.casts[2].open
+
+    def test_whose_sound(self, tmp_path: Path) -> None:
+        """Checks: a window with a program for the sound, and one without.
+        Expected: the sound of the program, or that of everything.
+        """
+        for program, kind in (("vlc", ProgramCapture), ("", PulseCapture)):
+            recorder = WaylandRecorder(CaptureOptions(WindowTarget("", program)), tmp_path)
+            assert type(recorder._sound_of(0, lambda when, sound: None, False)) is kind
 
     def test_the_window_in_a_larger_picture(self) -> None:
         """Checks: a picture as GNOME sends it for a window: the rest is transparent.
@@ -608,6 +677,39 @@ class TestCommands:
         assert choose_window(args, look=lambda: pytest.fail("there is no list"))
         assert args.window_target == WindowTarget("")
 
+    def test_the_sound_of_programs(self, wayland: None, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Checks: two windows on Wayland with one program named, and with two; a program too
+            many, for a screen, without sound, and on X11; two titles.
+        Expected: each window gets the program at its place, or none; the others are refused.
+        """
+        twice = ("--window", "--window", "--sound-app", "vlc")
+        for more, programs in (((), ["vlc", ""]), (("--sound-app", "firefox"), ["vlc", "firefox"])):
+            args = arguments(*twice, *more)
+            assert resolve_recorder(args, Config()) == "ffmpeg" and choose_window(args)
+            assert [one.program for one in (args.window_target, *args.more_targets)] == programs
+        for words in (
+            ("--window", "--sound-app", "a", "--sound-app", "b"),
+            ("--sound-app", "a"),
+            ("--window", "--sound-app", "a", "--no-sound"),
+        ):
+            with pytest.raises(ValueError, match="--sound-app"):
+                resolve_recorder(arguments(*words), Config())
+        with pytest.raises(ValueError, match="Wayland"):
+            resolve_recorder(arguments("--window", "--window", "demo"), Config())
+        monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+        with pytest.raises(ValueError, match="--sound-app"):
+            resolve_recorder(arguments("--window", "demo", "--sound-app", "a"), Config())
+
+    def test_windows_on_wayland(
+        self, wayland: None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """Checks: ``recslot windows`` on Wayland while a program plays.
+        Expected: the program is listed, as --sound-app takes it.
+        """
+        monkeypatch.setattr("recslot.cli.app.playing_programs", lambda: ["firefox"])
+        assert cmd_windows() == 0
+        assert "  firefox\n" in capsys.readouterr().out
+
     def test_choose_screen(self, linux: None, monkeypatch: pytest.MonkeyPatch) -> None:
         """Checks: --choose-screen on X11 and on Wayland.
         Expected: refused where there is no dialog.
@@ -631,11 +733,11 @@ class TestCommands:
 
     def test_words(self, linux: None) -> None:
         """Checks: messages with words of their own for Linux.
-        Expected: they say how Ubuntu installs ffmpeg; the sound of a window is that of the PC.
+        Expected: they say how Ubuntu installs ffmpeg; the sound of a window may be either one.
         """
         set_language("en")
         assert "apt install" in t("error.capture.no_ffmpeg")
-        assert t("recorder.sound.window") == "sound of the PC"
+        assert t("recorder.sound.window") == "with sound"
 
 
 class TestPanel:
@@ -658,13 +760,14 @@ class TestPanel:
         """Checks: the form on Wayland: a screen, the same after one was chosen before, chosen
             anew and recorded, and a window.
         Expected: no lists, but what the dialog will ask; the button only where a choice is kept,
-            also right after the first recording, and pressing it forgets that.
+            also right after the first recording, and pressing it forgets that. For the window
+            only the sound can be chosen, at first that of the whole PC.
         """
         from recslot.gui.session import FormValues
 
         tokens = TokenStore(tmp_path)
         tokens.write("kept")
-        panel = self.panel(tokens)
+        panel = self.panel(tokens, playing=list)
         assert not panel.display.visible and panel.choose_again.visible
         assert panel.dialog_note.value == t("gui.recorder.dialog_same_screen")
         panel._forget_screen(None)
@@ -676,13 +779,52 @@ class TestPanel:
         assert panel.refresh() and panel.choose_again.visible
         panel.kind.selected = ["window"]
         panel._select_kind(None)
-        assert not panel.window.visible
+        assert [option.key for option in panel.window.options] == ["*"]
         assert panel.dialog_note.value == t("gui.recorder.dialog_window")
         assert panel.fill(FormValues()).window == WindowTarget("")
 
+    def test_several_on_wayland(self, wayland: None, tmp_path: Path) -> None:
+        """Checks: two windows on Wayland: the sound of one program chosen, which then stops
+            playing; the same program for both; no sound; a reservation of both.
+        Expected: the targets have the programs in the order of the lists; a program that plays no
+            more stays chosen; a note tells of the mixed sound; without sound the lists are gray;
+            after the reservation, a window must be added.
+        """
+        from recslot.gui.session import FormError, FormValues
+
+        playing = ["firefox", "vlc"]
+        panel = self.panel(TokenStore(tmp_path), playing=lambda: list(playing))
+        panel.kind.selected = ["window"]
+        panel._select_kind(None)
+        panel._add_window(None)
+        assert panel.dialog_note.value == t("gui.recorder.dialog_windows")
+        first, second = panel._choices
+        assert first.dropdown.label == t("gui.recorder.window_sound_number", number=1)
+
+        def choose(choice: Any, program: str) -> None:
+            """Choose the sound of a window."""
+            choice.dropdown.value = program
+            choice.dropdown.on_select(None)
+
+        choose(second, "vlc")
+        playing.remove("vlc")
+        assert panel.refresh(force=True)
+        assert [option.key for option in second.dropdown.options] == ["*", "firefox", "vlc"]
+        targets = [WindowTarget(""), WindowTarget("", "vlc")]
+        assert panel.fill(FormValues()).windows == targets
+        assert not panel.mixed_row.visible
+        choose(first, "vlc")
+        assert panel.mixed_row.visible and "vlc" in panel.mixed_note.value
+        panel.sound.value = "off"
+        panel._select_sound(None)
+        assert first.dropdown.disabled and not panel.mixed_row.visible
+        panel.reserve(1)
+        with pytest.raises(FormError):
+            panel.fill(FormValues())
+
     def test_x11(self, linux: None, tmp_path: Path) -> None:
         """Checks: the form on X11 with a window.
-        Expected: the lists are there; the sound is called that of the whole PC.
+        Expected: the lists are there; the sound is that of the program.
         """
         panel = self.panel(
             TokenStore(tmp_path), windows=lambda: [PLAYER], displays=lambda: [MAIN, SIDE]
@@ -691,7 +833,7 @@ class TestPanel:
         panel.kind.selected = ["window"]
         panel._select_kind(None)
         assert panel.window.visible and len(panel.window.options) == 1
-        assert panel.sound.options[0].text == t("gui.recorder.sound_pc")
+        assert panel.sound.options[0].text == t("gui.recorder.sound_program")
 
 
 class TestPicker:

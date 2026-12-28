@@ -455,7 +455,8 @@ finished = "Finished: {done} done, {failed} failed"
 saved = "Saved: {path}"
 
 [cli.error]
-several_windows = "several windows at the same time cannot be recorded on Linux; give --window once"
+sound_app = "--sound-app is for --window on a Linux desktop with Wayland, and can be given at most as often as --window"
+sound_app_silent = "--sound-app and --no-sound do not go together"
 most_windows = "at most {count} windows can be recorded at the same time"
 same_window = "two of the --window options mean the same window"
 needs_ffmpeg = "--window and --display need --recorder ffmpeg"
@@ -616,9 +617,10 @@ encode_method = "auto: NVIDIA GPU, falling back to legacy (default); gpu: NVIDIA
 description = "Schedule screen recordings. recslot records with ffmpeg from the given time on."
 run = "schedule a recording and wait for it"
 recorder = "recorder (Linux has only this one)"
-window = "window to record: a part of its title. Without a title, or if several windows have it, choose it from a list. On Wayland give no title: a dialog of the system asks for the window"
+window = "window to record: a part of its title. Without a title, or if several windows have it, choose it from a list. On Wayland give no title: a dialog of the system asks for the window. Repeat it to record up to 4 at the same time"
 display = "number of the display to record (default: the main one; on Wayland a dialog of the system asks for it)"
-sound = "whether the sound is recorded, always that of the whole PC (default: yes)"
+sound = "record the sound or not: that of the program for a window, that of the whole PC for a screen (default: record it)"
+sound_app = "name of the program whose sound is recorded, for a window on Wayland (default: the sound of the whole PC). Repeat it in the order of --window"
 config = "config file (default: {path})"
 lang = "display language (default: the RECSLOT_LANG environment variable, then language in config.toml, then the language of the system)"
 watch_dir = "folder to save to (default: folder in [recorder] of config.toml, then {path})"
@@ -884,6 +886,7 @@ windows = "Windows:"
 size = "{width}x{height}"
 minimized = "minimized"
 wayland = "This desktop (Wayland) does not tell programs which windows there are. A dialog of the system asks what to record when recslot run starts."
+playing = "Programs that play sound (for --sound-app):"
 
 [gui.recorder]
 most_windows = "At most {count} windows can be recorded at the same time"
@@ -894,6 +897,10 @@ reserved_recording = "Recording (reservation {number})"
 reserved_hint = "It cannot be changed until the reservation ends. The next reservation does not include it"
 remove_window = "Remove this window"
 sound_programs = "Each program"
+sound_chosen = "Per window"
+window_sound = "Sound of the window"
+window_sound_number = "Sound of window {number}"
+window_sound_hint = "Programs that play sound are listed.\nIf one is missing, start playing in it"
 mixed_two = "Two windows of {program} are chosen.\nTheir pictures are separate, but both videos get the sound of both."
 mixed_more = "{count} windows of {program} are chosen.\nTheir pictures are separate, but each video gets the sound of all of them."
 recorder = "Recorder"
@@ -920,6 +927,7 @@ mute_hint = "Only the speakers or headphones are silent: the recording has the s
 dialog_screen = "A dialog of the system asks which screen to record when you make the reservation."
 dialog_same_screen = "The screen chosen last is recorded."
 dialog_window = "A dialog of the system asks which window to record when you make the reservation."
+dialog_windows = "When you make the reservation, a dialog asks for each window, one after the other. Choose them from top to bottom."
 choose_again = "Choose another screen"
 
 # The words for a Mac: used there in place of the message with the same key.
@@ -991,7 +999,7 @@ remove_bot = "Delete the saved Discord user ID (when you press Save)"
 language_auto = "Automatic (the system)"
 
 [linux.recorder.sound]
-window = "sound of the PC"
+window = "with sound"
 
 [linux.cli.stop]
 cancelled = "Reservation cancelled before recording."

@@ -28,7 +28,6 @@ from recslot.config import (
     default_config_path,
     load_config,
     recorders,
-    several_recorder,
 )
 from recslot.console.links import with_link
 from recslot.console.log import EventLogger
@@ -84,6 +83,7 @@ from recslot.recording.captureerror import CaptureError
 from recslot.recording.ffrecord import CaptureOptions, FfmpegRecorder
 from recslot.recording.ffseveral import FfmpegWindows
 from recslot.recording.portal import TokenStore, on_wayland
+from recslot.recording.programsound import playing_programs
 from recslot.recording.sckrecord import ScreenCaptureKitRecorder, check_allowed, mac_screen
 from recslot.recording.sckseveral import ScreenCaptureKitWindows
 from recslot.recording.sckshared import SharedMac
@@ -227,6 +227,13 @@ def build_parser() -> argparse.ArgumentParser:
     what.add_argument("--display", type=int, metavar="NUMBER", help=_help("display"))
     run.add_argument("--sound", action=argparse.BooleanOptionalAction, help=_help("sound"))
     run.add_argument("--mute", action=argparse.BooleanOptionalAction, help=_help_mac("mute"))
+    run.add_argument(
+        "--sound-app",
+        metavar="NAME",
+        action="append",
+        default=[],
+        help=_help_linux("sound_app"),
+    )
     run.add_argument("--choose-screen", action="store_true", help=_help_linux("choose_screen"))
     # The GUI sets it to the window chosen from its list, which a title may not tell apart.
     run.set_defaults(window_target=None, more_windows=[], more_targets=[])
@@ -388,16 +395,19 @@ def resolve_recorder(args: argparse.Namespace, config: Config) -> str:
     if args.choose_screen and not on_wayland():
         raise UsageError(t("cli.error.choose_screen"))
     count = 1 + max(len(args.more_windows), len(args.more_targets))
-    if count > 1 and not several_recorder():
-        raise UsageError(t("cli.error.several_windows"))
     if count > MOST_WINDOWS:
         raise UsageError(t("cli.error.most_windows", count=MOST_WINDOWS))
     if _on_a_mac():
         return SCREENCAPTUREKIT
     if args.mute:
         raise UsageError(t("cli.error.mute"))
-    if on_wayland() and (args.window or args.display is not None):
+    if on_wayland() and (args.window or any(args.more_windows) or args.display is not None):
         raise UsageError(t("cli.error.wayland"))
+    if args.sound_app:
+        if not on_wayland() or args.window is None or len(args.sound_app) > count:
+            raise UsageError(t("cli.error.sound_app"))
+        if args.sound is False:
+            raise UsageError(t("cli.error.sound_app_silent"))
     return args.recorder or (FFMPEG if only_ffmpeg else config.recorder.name)
 
 
@@ -568,18 +578,14 @@ def build_runner(
             direct = (
                 ScreenCaptureKitWindows(each, watch_dir, screen=mac.screen, mute=mac.mute)
                 if recorder == SCREENCAPTUREKIT
-                else FfmpegWindows(each, watch_dir)
+                else FfmpegWindows(each, watch_dir, make=_with_ffmpeg())
             )
         elif recorder == SCREENCAPTUREKIT:
             direct = ScreenCaptureKitRecorder(wanted, watch_dir, screen=mac.screen, mute=mac.mute)
-        elif on_wayland():
+        else:
             if args.choose_screen:
                 TokenStore().forget()
-            direct = WaylandRecorder(wanted, watch_dir)
-        elif _on_linux():
-            direct = X11Recorder(wanted, watch_dir)
-        else:
-            direct = FfmpegRecorder(wanted, watch_dir)
+            direct = _with_ffmpeg()(wanted, watch_dir)
         capture_text = "; ".join(one.describe() for one in (each if more else [wanted]))
     options = RunOptions(
         schedule=schedule,
@@ -623,6 +629,13 @@ def build_runner(
         shared_space=shared_space,
         label=label,
     )
+
+
+def _with_ffmpeg() -> type[FfmpegRecorder]:
+    """What records with ffmpeg on this desktop."""
+    if on_wayland():
+        return WaylandRecorder
+    return X11Recorder if _on_linux() else FfmpegRecorder
 
 
 def resolve_crop_plan(
@@ -701,10 +714,13 @@ def choose_window(
     Returns:
         False if the user chose none.
     """
+    if on_wayland():  # the dialog of the desktop asks which ones
+        apps = [*args.sound_app, *([""] * (1 + len(args.more_windows)))]
+        args.window_target = WindowTarget("", apps[0])
+        args.more_targets = [WindowTarget("", app) for app in apps[1 : 1 + len(args.more_windows)]]
+        return True
     if not args.more_windows:
-        chosen = _choose_windows(
-            args.window, args, stdout, look, interactive, ask, several=bool(several_recorder())
-        )
+        chosen = _choose_windows(args.window, args, stdout, look, interactive, ask, several=True)
         if chosen is None:
             return False
         if chosen:
@@ -746,8 +762,6 @@ def _choose_windows(
     Returns:
         The windows, none if they are looked for at the start, or None if the user chose none.
     """
-    if on_wayland():
-        return [WindowTarget("")]  # the dialog of the desktop asks which one
     if words and args.dry_run:
         return []
     windows, started_by = look()
@@ -901,6 +915,9 @@ def cmd_windows() -> int:
     """Run ``recslot windows``: list what ``--window`` and ``--display`` can choose."""
     if on_wayland():
         _echo(t("cli.windows.wayland"))
+        _echo(t("cli.windows.playing"))
+        for program in playing_programs():
+            _echo(f"  {program}")
         return 0
     windows, _ = open_windows()
     displays = open_displays()

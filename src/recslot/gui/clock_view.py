@@ -103,10 +103,11 @@ class _Row:
         programs = t("gui.status.programs_separator").join(
             program.removesuffix(".exe") for program in dict.fromkeys(entry.programs)
         )
+        without = t("gui.recorder.window" if entry.unnamed else "gui.status.whole_screen")
         self.programs.value = t(
             "gui.status.row",
             number=entry.number,
-            programs=programs or t("gui.status.whole_screen"),
+            programs=programs or without,
         )
         self.programs.tooltip = self.programs.value
         self.button.icon = ft.Icons.STOP if recording else ft.Icons.CLOSE

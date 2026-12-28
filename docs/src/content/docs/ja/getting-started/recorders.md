@@ -8,8 +8,8 @@ title: 録画ソフトの選び方
 
 | | Windows：NVIDIA App | Windows：ffmpeg | macOS：ScreenCaptureKit | Linux：ffmpeg |
 | --- | --- | --- | --- | --- |
-| 録画する範囲 | NVIDIA App の設定による | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または 1 つのウインドウ |
-| 音 | NVIDIA App の設定による | 画面全体なら PC 全体の音、ウインドウならそのアプリの音 | 画面全体なら Mac 全体の音、ウインドウならそのアプリの音 | 常に PC 全体の音 |
+| 録画する範囲 | NVIDIA App の設定による | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) |
+| 音 | NVIDIA App の設定による | 画面全体なら PC 全体の音、ウインドウならそのアプリの音 | 画面全体なら Mac 全体の音、ウインドウならそのアプリの音 | 画面全体なら PC 全体の音、ウインドウならそのアプリの音 |
 | 開始と停止 | 録画のホットキーを送る | recslot が直接行う | recslot が直接行う | recslot が直接行う |
 | 最初の保存先 | NVIDIA App のギャラリーの場所 | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/ビデオ/recslot`（英語の環境では `$HOME/Videos/recslot`） |
 | 必要なもの | NVIDIA App、NVIDIA GPU | `gfxcapture` を含む ffmpeg 8.1 以降、NVIDIA GPU | [画面の録画の許可](/recslot/ja/getting-started/installation/#画面の録画の許可) | [ffmpeg](/recslot/ja/getting-started/installation/#ffmpeg)、Wayland では [GStreamer](/recslot/ja/getting-started/installation/#gstreamer) も |
@@ -49,12 +49,13 @@ NVIDIA App については、[録画の保存先](/recslot/ja/settings/recording
 Wayland では、アプリからほかのウインドウの一覧を読み取れません。
 そのため recslot のフォームに一覧はなく、予約したあとに、Ubuntu のダイアログで選びます。
 
-![Ubuntu で「録画する範囲」に「ウインドウ」を選んだフォーム。予約するとダイアログが開くことが書かれている。](../../../../assets/screenshots/linux-window-ja.png)
+![Ubuntu で「録画する範囲」に「ウインドウ」を選んだフォーム。「ウインドウの音」に firefox を選んでいる。](../../../../assets/screenshots/linux-window-ja.png)
 
 1. 「録画する範囲」で「全画面」か「ウインドウ」を選びます。
-2. 時刻を設定し、「予約を開始」を押します。
-3. ダイアログで、録画する画面かウインドウを選びます。
-4. 「共有」を押します。ダイアログが閉じ、開始時刻まで待ちます。
+2. 「ウインドウ」の場合は、「ウインドウの音」で、そのウインドウの音を出すアプリを選びます。
+3. 時刻を設定し、「予約を開始」を押します。
+4. ダイアログで、録画する画面かウインドウを選びます。
+5. 「共有」を押します。ダイアログが閉じ、開始時刻まで待ちます。
 
 ![Ubuntu の「画面を共有」のダイアログ。一覧で「recslot sample」のウインドウを選んでいる。](../../../../assets/screenshots/linux-choose-window-ja.png)
 
@@ -63,6 +64,7 @@ Wayland では、アプリからほかのウインドウの一覧を読み取れ
 | ダイアログが開くとき | 最初の予約。「この選択を記憶する」をオンにすると、次からは開かない | 毎回 |
 | 選び直す方法 | フォームの「画面を選び直す」を押す | 次の予約で選ぶ |
 
+- **「ウインドウの音」の一覧**：音を出しているアプリが並びます。録画するアプリがない場合は、アプリで再生を始めてください。「PC 全体の音」のままにすると、PC で鳴っているすべての音が入ります。
 - **3 分以内に選んでください**：選ばないと、録画せずに予約を終わります。
 - **トップバーの印**：待機中と録画中は、画面を共有していることを示すオレンジ色のボタンが右上に出ます。これを押すと共有が止まります。録画中に押すと、そこまでの録画を保存して終わります。
 
@@ -108,14 +110,17 @@ recslot run --now --duration 30m --display 2 --no-sound
 
 ### Linux の Wayland の場合（CLI）
 
-`recslot windows` の一覧、`--window` への題名の指定、`--display` は使えません。
+`--window` への題名の指定と `--display` は使えません。
 録画する対象は、予約のあとに開く Ubuntu のダイアログで選びます。
 
-ウインドウを 30 分録画します。
+ウインドウを、Firefox の音と一緒に 30 分録画します。
+`--sound-app` を付けなければ、PC 全体の音を録ります。
 
 ```sh
-recslot run --now --duration 30m --window
+recslot run --now --duration 30m --window --sound-app firefox
 ```
+
+`--sound-app` に書く名前は、アプリで再生しているときに `recslot windows` で確認できます。
 
 画面全体を 30 分録画します。
 2 回目からは、記憶した画面を録画します。
@@ -146,10 +151,13 @@ recslot run --now --duration 30m --choose-screen
   recslot run --now --duration 30m --mute
   ```
 
-## アプリの音量と録画の音（Windows の ffmpeg）
+## アプリの音量と録画の音（Windows の ffmpeg、Linux）
 
-ウインドウを録画する場合、Windows の音量ミキサーで設定したアプリの音量が、録画の音にも反映されます。
-録画の音が小さい、または聞こえないときは、音量ミキサーでそのアプリの音量を上げてください。
+アプリの音を録画する場合、OS で設定したアプリごとの音量が、録画の音にも反映されます。
+録画の音が小さい、または聞こえないときは、そのアプリの音量を上げてください。
+
+- **Windows の場合**：音量ミキサーで設定します。
+- **Linux の場合**：Ubuntu の「設定」の「サウンド」で設定します。スピーカーの音量を下げても、アプリの音はそのままの大きさで録画します。
 
 ## 録画できないとき
 
@@ -202,12 +210,12 @@ Linux の場合は、次の点が違います。
 ## 制限事項
 
 - **ウインドウごとの音**：同じアプリのウインドウを 2 つ以上開いている場合、選んだウインドウの音だけを録ることはできません。映像は選んだウインドウだけですが、音はアプリ全体のものが入ります。たとえばブラウザーでは、同じブラウザーの別のウインドウやタブの音も入ります。録画しないほうは、ミュートするか別のブラウザーで開いてください。
-- **Linux の音**：ウインドウを録画しても、音はそのアプリだけでなく PC 全体のものが入ります。
 - **画面共有のボタン（macOS の場合）**：ウインドウを録画すると、macOS がそのウインドウの左上に出すボタンも録画に写ります。タイトルバーごと除くには、[crop処理](/recslot/ja/gui/crop-and-resize/)を使います。
 - **黒い四隅（macOS の場合）**：ウインドウを録画すると、四隅が黒くなります。録画は四角い映像で、macOS のウインドウは角が丸いためです。これは macOS の仕様です。[crop処理](/recslot/ja/gui/crop-and-resize/#四隅が黒くなる理由)で、枠を内側に取って除きます。
 - **画面のロック（macOS の場合）**：ロック中は録画できないことがあります。録画が終わるまでロックしないでください。
 - **黒い角（Linux の Wayland の場合）**：ウインドウを録画すると、タイトルバーの角の外側が黒くなります。タイトルバーごと除くには、[crop処理](/recslot/ja/gui/crop-and-resize/#linux-の場合)を使います。
 - **画面のロック（Linux の Wayland の場合）**：ロックすると、Ubuntu が画面の共有を止めるため、そこまでの録画を保存して終わります。録画が終わるまでロックしないでください。録画中は、操作しない時間が続いても自動ではロックしません。
+- **Linux の音**：0.12.0 までは、ウインドウを録画しても、そのアプリだけでなく PC 全体の音が入ります。
 
 ## 録画中のファイル
 

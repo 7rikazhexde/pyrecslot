@@ -1,9 +1,9 @@
 ---
-title: Record several windows (Windows, macOS)
+title: Record several windows
 ---
 
-On Windows with ffmpeg and on macOS, recslot can record several windows at the same time (0.13.0 or later). They can
-share their times, or each can have its own.
+On Windows with ffmpeg, on macOS and on Linux, recslot can record several windows at the same time (0.13.0 or later).
+They can share their times, or each can have its own.
 
 | Times | How |
 | --- | --- |
@@ -12,7 +12,7 @@ share their times, or each can have its own.
 
 Either way, each window gets a video of its own. At most 4 windows can be recorded at the same time.
 
-With NVIDIA App on Windows, and on Linux, there is one recording at a time, with one reservation.
+With NVIDIA App on Windows, there is one recording at a time, with one reservation.
 
 ## Record at the same times
 
@@ -21,15 +21,34 @@ With NVIDIA App on Windows, and on Linux, there is one recording at a time, with
 3. Press **Add a window** and choose the second window in the new list.
 4. Set the times and press **Start reservation**.
 
+On Linux with Wayland, the windows are chosen in another way (see [On Linux with Wayland](#on-linux-with-wayland)).
+
 The × beside a list removes its window. Lists without a choice are ignored: only the chosen windows are recorded.
 
-The names of the files have a number and the name of the app. This example is from macOS. On Windows, the name is that of
-the program file, such as `1 chrome.mp4`.
+The names of the files have a number and the name of the app. This example is from macOS. On Windows and Linux, the
+name is that of the program, such as `1 chrome.mp4`.
 
 ```text
 recslot 2026-12-28 21.00.00 1 Safari.mp4
 recslot 2026-12-28 21.00.00 2 Google Chrome.mp4
 ```
+
+### On Linux with Wayland
+
+On Wayland, a program cannot read the list of the other windows. In the form you choose the sound of each window. The
+windows themselves are chosen in a dialog of Ubuntu, which opens after the reservation.
+
+![The form on Ubuntu for two windows: firefox is chosen as the sound of window 1, and vlc as the sound of window 2.](../../../assets/screenshots/linux-two-windows-en.png)
+
+1. Choose **Window** under **What to record**.
+2. Press **Add a window** until there is a list for each window that you want to record.
+3. In each list, choose the app that plays the sound of that window.
+4. Set the times and press **Start reservation**.
+5. The dialog opens once for each window. Choose the windows in the order of the lists, and press **Share** each time.
+
+- **The apps in the list** are those that play sound. If yours is missing, start playing in it.
+- **Without an app**: if you leave a list at **The whole PC**, that video has everything that the PC plays, and the name
+  of its file has no app.
 
 ## Record at different times
 
@@ -44,6 +63,10 @@ recslot 2026-12-28 21.00.00 2 Google Chrome.mp4
 **On macOS**:
 
 ![The recslot window on macOS with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/mac-several-en.png)
+
+**On Linux**:
+
+![The recslot window on Ubuntu with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/linux-several-en.png)
 
 - **Reserved windows**: they turn gray and say, for example, "Recording (reservation 1)". They cannot be changed or
   removed until that reservation ends, and the next reservation does not include them.
@@ -82,6 +105,9 @@ A reservation that starts when another one stops does not overlap it.
 - **Windows of the same app (Windows)**: if you record two windows of Google Chrome, both videos have the sound of both.
   The form warns you when you choose windows whose sound is mixed like this. To keep the sound apart, open one of them
   in another app, such as Microsoft Edge.
+- **Windows of the same app (Linux)**: if you record two windows of Google Chrome, both videos have the sound of both.
+  On Wayland, the sound is mixed when you choose the same app in two lists. The form warns you in both cases. To keep
+  the sound apart, open one of them in another app, such as Firefox.
 - **With "Mute the Mac while recording"**: the speakers are silent until all reservations with this choice have ended.
   The videos have the sound.
 
@@ -103,5 +129,14 @@ one with "News".
 ```sh
 recslot run --start 21:00 --end 22:00 --window "Lecture" --window "News"
 ```
+
+On Linux with Wayland, repeat `--window` without a title, and name the apps with `--sound-app` in the same order. Here
+you choose a window of Firefox first, then one of VLC.
+
+```sh
+recslot run --start 21:00 --end 22:00 --window --window --sound-app firefox --sound-app vlc
+```
+
+`recslot windows` lists the names for `--sound-app` while the apps play.
 
 The CLI holds one reservation. Use the GUI to record at different times.

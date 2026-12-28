@@ -23,6 +23,7 @@ from recslot.recording.ffrecord import (
     nvenc_args,
 )
 from recslot.recording.loopback import OnSound
+from recslot.recording.programsound import ProgramCapture, available, of_window
 from recslot.recording.pulse import PulseCapture
 from recslot.recording.screens import Displays, Windows
 from recslot.recording.windowchoice import find
@@ -82,6 +83,7 @@ class X11Recorder(FfmpegRecorder):
         minimized: Callable[[int], bool] = x11.window_minimized,
         started_by: Callable[[], frozenset[int]] = launchers,
         place: Callable[[int], tuple[int, int] | None] = x11.display_place,
+        number: int = 0,
     ) -> None:
         """Set up a recording.
 
@@ -96,6 +98,7 @@ class X11Recorder(FfmpegRecorder):
             minimized: Whether a window is minimized.
             started_by: The programs that started recslot.
             place: Where a display begins in the picture of the whole desktop.
+            number: Which one of several windows it records at the same time; 0 for the only one.
         """
         super().__init__(
             options,
@@ -103,19 +106,33 @@ class X11Recorder(FfmpegRecorder):
             ffmpeg=ffmpeg,
             windows=windows,
             displays=displays,
-            sound=sound or (lambda pid, on_sound, exclude: PulseCapture(self._tool, on_sound)),
+            sound=sound or self._sound_of,
             exists=exists,
             minimized=minimized,
             started_by=started_by,
+            number=number,
         )
         self._place = place
         self._gpu = False
         self._whole: x11.WholeWindow | None = None
 
-    @property
-    def _tool(self) -> str:
-        """The ffmpeg that captures the sound."""
-        return self._ffmpeg or "ffmpeg"
+    def _sound_of(self, pid: int, on_sound: OnSound, everything: bool) -> SoundCapture:
+        """The capture of the sound: that of the program, or of everything for a display."""
+        window = self.window
+        if not everything and window is not None:
+            if available():
+                return ProgramCapture(of_window(pid, window.program), on_sound)
+            self.speaker_problem = (
+                "PipeWire's tools were not found (package pipewire-bin): "
+                "the sound of the whole PC is recorded, not only that of the program"
+            )
+        return PulseCapture(self._ffmpeg or "ffmpeg", on_sound)
+
+    def _use_tools_of(self, other: FfmpegRecorder) -> None:
+        """Use what ``other`` found in ``prepare``."""
+        super()._use_tools_of(other)
+        assert isinstance(other, X11Recorder)
+        self._gpu = other._gpu
 
     def _check_tools(self, ffmpeg: str | None) -> str:
         """Find ffmpeg, and check that it can take pictures from X11.
@@ -140,6 +157,7 @@ class X11Recorder(FfmpegRecorder):
             window = find(target, self._windows(), self._started_by)
             if window.minimized or self._minimized(window.handle):
                 raise CaptureError("window_minimized")
+            self.window = window
             self.chosen = f"{window.program}, {window.width} x {window.height}"
             where = ("-window_id", str(window.handle), "-i", screen)
             self._keep_whole(window.handle)

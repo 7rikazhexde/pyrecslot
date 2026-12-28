@@ -140,7 +140,7 @@ recslot run --start 21:00 --end 22:30 --margin 1s
 | `--now` | すぐに録画を開始する |
 | `--end HH:MM[:SS]` | 録画停止時刻。`--duration` と同時には指定できない |
 | `--duration` | 録画時間。`90m`、`1h30m`、`45s`、`2h` の形式で書く |
-| `--window [TITLE]` | 録画するウインドウの題名（一部でもよい）。題名を省略すると一覧から選ぶ。Windows と macOS では、繰り返すと [4 つまで同時に録画する](/recslot/ja/gui/several-recordings/#cli-で録画する)。`--display` と同時には指定できない |
+| `--window [TITLE]` | 録画するウインドウの題名（一部でもよい）。題名を省略すると一覧から選ぶ。NVIDIA App 以外では、繰り返すと [4 つまで同時に録画する](/recslot/ja/gui/several-recordings/#cli-で録画する)。`--display` と同時には指定できない |
 | `--display NUMBER` | 録画するディスプレイの番号（省略時はメイン） |
 | `--sound`、`--no-sound` | 音を録るかどうか（省略時は設定ファイルの値、なければ録る）。NVIDIA App では使わない |
 | `--watch-dir PATH` | 録画の保存先フォルダ。NVIDIA App では、NVIDIA App の保存先を recslot に教える（[録画の保存先](/recslot/ja/settings/recording-folder/)を参照） |
@@ -172,6 +172,7 @@ recslot run --start 21:00 --end 22:30 --margin 1s
 
 | オプション | 説明 |
 | --- | --- |
+| `--sound-app NAME` | 音を録るアプリの名前。省略すると PC 全体の音。`--window` を繰り返す場合は、同じ順に繰り返す（[Linux の Wayland の場合（CLI）](/recslot/ja/getting-started/recorders/#linux-の-wayland-の場合cli)を参照）。Wayland 用 |
 | `--choose-screen` | 前回選んだ画面を使わず、録画する画面を選び直す。Wayland 用 |
 
 Wayland では、`--window` に題名を付けることと `--display` はできません（[CLI で録画する範囲を選ぶ](/recslot/ja/getting-started/recorders/#cli-で録画する範囲を選ぶ)を参照）。

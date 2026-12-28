@@ -43,8 +43,8 @@ title: Using the GUI
   not be captured accurately. The reservation can still be started.
 - **Stop** stops the reservation or the recording (the same as `recslot stop`). A run started
   from the GUI can also be checked and stopped with `recslot status` and `recslot stop`.
-- With ffmpeg on Windows, and on macOS, you can record several windows at the same time, and add reservations with other times (see
-  [Record several windows](/recslot/gui/several-recordings/)).
+- With ffmpeg on Windows, on macOS and on Linux, you can record several windows at the same time, and add
+  reservations with other times (see [Record several windows](/recslot/gui/several-recordings/)).
 - With NVIDIA App on Windows, if a recording seems to be in progress already, a dialog asks whether to continue.
 - If a recording stops early, the reservation ends and the time it stopped is shown in red (see
   [When a recording stops early](/recslot/reference/notes/#when-a-recording-stops-early)).

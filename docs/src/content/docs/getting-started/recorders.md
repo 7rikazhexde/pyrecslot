@@ -8,8 +8,8 @@ title: Choose the recorder
 
 | | Windows: NVIDIA App | Windows: ffmpeg | macOS: ScreenCaptureKit | Linux: ffmpeg |
 | --- | --- | --- | --- | --- |
-| What is recorded | As set in NVIDIA App | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or one window |
-| Sound | As set in NVIDIA App | The whole PC for a display, that program only for a window | The whole Mac for a display, that app only for a window | Always the whole PC |
+| What is recorded | As set in NVIDIA App | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) |
+| Sound | As set in NVIDIA App | The whole PC for a display, that program only for a window | The whole Mac for a display, that app only for a window | The whole PC for a display, that program only for a window |
 | Start and stop | Sends the recording hotkey | recslot does it itself | recslot does it itself | recslot does it itself |
 | Saved to at first | NVIDIA App's gallery location | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/Videos/recslot` (the name of `Videos` follows the language of Ubuntu) |
 | Needs | NVIDIA App and an NVIDIA GPU | ffmpeg 8.1 or later with `gfxcapture`, and an NVIDIA GPU | [Permission to record the screen](/recslot/getting-started/installation/#permission-to-record-the-screen) | [ffmpeg](/recslot/getting-started/installation/#ffmpeg), and [GStreamer](/recslot/getting-started/installation/#gstreamer) on Wayland |
@@ -50,12 +50,13 @@ like this:
 On Wayland, a program cannot read the list of the other windows. So the form of recslot has no list, and you choose
 in a dialog of Ubuntu after you make the reservation.
 
-![The form on Ubuntu with Window chosen under What to record. It says that a dialog opens with the reservation.](../../../assets/screenshots/linux-window-en.png)
+![The form on Ubuntu with Window chosen under What to record, and firefox as the sound of the window.](../../../assets/screenshots/linux-window-en.png)
 
 1. Choose **Screen** or **Window** under **What to record**.
-2. Set the times and press **Start reservation**.
-3. Choose the screen or the window to record in the dialog.
-4. Press **Share**. The dialog closes, and recslot waits for the start time.
+2. For a window, choose the app that plays its sound under **Sound of the window**.
+3. Set the times and press **Start reservation**.
+4. Choose the screen or the window to record in the dialog.
+5. Press **Share**. The dialog closes, and recslot waits for the start time.
 
 ![The Share Screen dialog of Ubuntu. The window "recslot sample" is chosen in the list.](../../../assets/screenshots/linux-choose-window-en.png)
 
@@ -64,6 +65,8 @@ in a dialog of Ubuntu after you make the reservation.
 | The dialog opens | For the first reservation. With **Remember this selection** on, not again | Each time |
 | To choose another one | Press **Choose another screen** in the form | Choose it for the next reservation |
 
+- **The list "Sound of the window"** has the apps that play sound. If yours is missing, start playing in it. If you
+  leave it at **The whole PC**, the video has everything that the PC plays.
 - **Choose within 3 minutes**: if you do not, the reservation ends without a recording.
 - **The mark in the top bar**: while recslot waits and records, an orange button at the top right shows that the
   screen is shared. Pressing it stops the sharing. During a recording, the recording then ends, and what was recorded
@@ -111,14 +114,17 @@ To record the whole main display from 21:00 to 22:30:
 
 ### On Linux with Wayland (CLI)
 
-The list of `recslot windows`, a title after `--window`, and `--display` cannot be used. You choose what to record in
-the dialog of Ubuntu that opens after the reservation.
+A title after `--window`, and `--display`, cannot be used. You choose what to record in the dialog of Ubuntu that opens
+after the reservation.
 
-This records a window for 30 minutes.
+This records a window for 30 minutes, with the sound of Firefox. Without `--sound-app`, it records the sound of the
+whole PC.
 
 ```sh
-recslot run --now --duration 30m --window
+recslot run --now --duration 30m --window --sound-app firefox
 ```
+
+`recslot windows` lists the names for `--sound-app` while the apps play.
 
 This records a whole screen for 30 minutes. From the second time on, it records the remembered screen.
 
@@ -146,10 +152,14 @@ To use the same choice every time, set it in the [configuration file](/recslot/s
   recslot run --now --duration 30m --mute
   ```
 
-## The volume of an app and the recording (ffmpeg on Windows)
+## The volume of an app and the recording (ffmpeg on Windows, Linux)
 
-When you record a window, the volume of its app in the volume mixer of Windows also applies to the recording. If the
-sound of a recording is too quiet or missing, raise the volume of the app in the volume mixer.
+When the sound of an app is recorded, the volume that the system has for that app also applies to the recording. If the
+sound of a recording is too quiet or missing, raise the volume of the app.
+
+- **On Windows**: set it in the volume mixer.
+- **On Linux**: set it under **Sound** in the settings of Ubuntu. The volume of the speakers does not change the sound of
+  the app in the recording.
 
 ## When it cannot record
 
@@ -208,7 +218,6 @@ On Linux, these are different:
   alone cannot be recorded. The picture is of the chosen window only, but the sound is that of the whole
   program. With a browser, for example, the other windows and tabs of that browser are heard too. Mute the
   other one, or open it in a different browser.
-- **Sound on Linux**: a recording of a window has the sound of the whole PC too, not only that of the program.
 - **Button for screen sharing (macOS)**: a recording of a window also shows the button that macOS puts at the
   top left of that window. To remove it together with the title bar, [crop](/recslot/gui/crop-and-resize/) the
   recording.
@@ -221,6 +230,8 @@ On Linux, these are different:
 - **Locked screen (Linux with Wayland)**: when the screen is locked, Ubuntu stops sharing it, so the recording ends and
   what was recorded is saved. Do not lock the screen until the recording has ended. During a recording, the screen
   does not lock by itself when the PC is left alone.
+- **Sound on Linux**: up to 0.12.0, a recording of a window has the sound of the whole PC, not only that of the
+  program.
 
 ## Files during a recording
 

@@ -94,7 +94,7 @@ Click a file name to open the file.
 ├── <a id="user-content-source-recording-sckrecord.py" href="src/recslot/recording/sckrecord.py">sckrecord.py</a>       # Runs a recording with ScreenCaptureKit, the recorder of the system (macOS only)
 ├── <a id="user-content-source-recording-severalwindows.py" href="src/recslot/recording/severalwindows.py">severalwindows.py</a>  # Records several windows at the same time; one that ends does not end the others. The same for every recorder
 ├── <a id="user-content-source-recording-sckseveral.py" href="src/recslot/recording/sckseveral.py">sckseveral.py</a>      # Records several windows with ScreenCaptureKit (macOS only)
-├── <a id="user-content-source-recording-ffseveral.py" href="src/recslot/recording/ffseveral.py">ffseveral.py</a>       # Records several windows with an ffmpeg for each (Windows only)
+├── <a id="user-content-source-recording-ffseveral.py" href="src/recslot/recording/ffseveral.py">ffseveral.py</a>       # Records several windows with an ffmpeg for each (Windows and Linux only)
 ├── <a id="user-content-source-recording-sckshared.py" href="src/recslot/recording/sckshared.py">sckshared.py</a>       # Shares the recording process and the mute between reservations (macOS only)
 ├── <a id="user-content-source-recording-sck.py" href="src/recslot/recording/sck.py">sck.py</a>             # Makes the calls to ScreenCaptureKit (macOS only)
 ├── <a id="user-content-source-recording-sckhelper.py" href="src/recslot/recording/sckhelper.py">sckhelper.py</a>       # Runs ScreenCaptureKit in a process of its own, so that it keeps answering (macOS only)
@@ -103,7 +103,8 @@ Click a file name to open the file.
 ├── <a id="user-content-source-recording-portal.py" href="src/recslot/recording/portal.py">portal.py</a>          # Asks the desktop to let recslot record on Wayland, and to stay awake (Linux only)
 ├── <a id="user-content-source-recording-x11record.py" href="src/recslot/recording/x11record.py">x11record.py</a>       # Records an X11 desktop (Linux only)
 ├── <a id="user-content-source-recording-x11.py" href="src/recslot/recording/x11.py">x11.py</a>             # Lists the windows and displays of an X11 desktop (Linux only)
-└── <a id="user-content-source-recording-pulse.py" href="src/recslot/recording/pulse.py">pulse.py</a>           # Takes the sound that the PC plays (Linux only)</pre>
+├── <a id="user-content-source-recording-pulse.py" href="src/recslot/recording/pulse.py">pulse.py</a>           # Takes the sound that the PC plays (Linux only)
+└── <a id="user-content-source-recording-programsound.py" href="src/recslot/recording/programsound.py">programsound.py</a>    # Takes the sound of the program of the recorded window from PipeWire (Linux only)</pre>
 
 </details>
 
@@ -247,6 +248,7 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 ├── test_ffrecord.py         # Tests <a href="#user-content-source-recording-ffrecord.py">ffrecord.py</a>
 ├── test_ffseveral.py        # Tests <a href="#user-content-source-recording-ffseveral.py">ffseveral.py</a>
 ├── test_macmute.py          # Tests <a href="#user-content-source-recording-macmute.py">macmute.py</a>
+├── test_programsound.py     # Tests <a href="#user-content-source-recording-programsound.py">programsound.py</a>
 ├── test_sckhelper.py        # Tests <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a>
 ├── test_sckrecord.py        # Tests <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a>
 ├── test_sckseveral.py       # Tests <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a>

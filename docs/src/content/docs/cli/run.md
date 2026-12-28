@@ -140,7 +140,7 @@ in `recslot.log` in your home folder.
 | `--now` | Start recording immediately |
 | `--end HH:MM[:SS]` | Stop time. Mutually exclusive with `--duration` |
 | `--duration` | Recording length: `90m`, `1h30m`, `45s`, `2h` |
-| `--window [TITLE]` | Title of the window to record; a part is enough. Without a title, choose it from a list. On Windows and macOS, repeat it to [record up to 4 windows](/recslot/gui/several-recordings/#record-in-the-cli). Mutually exclusive with `--display` |
+| `--window [TITLE]` | Title of the window to record; a part is enough. Without a title, choose it from a list. Except with NVIDIA App, repeat it to [record up to 4 windows](/recslot/gui/several-recordings/#record-in-the-cli). Mutually exclusive with `--display` |
 | `--display NUMBER` | Number of the display to record (default: the main one) |
 | `--sound`, `--no-sound` | Whether the sound is recorded (default: the configuration file, else yes). Not used with NVIDIA App |
 | `--watch-dir PATH` | Folder to save recordings in. With NVIDIA App, it tells recslot where NVIDIA App saves (see [Recording folder](/recslot/settings/recording-folder/)) |
@@ -172,6 +172,7 @@ in `recslot.log` in your home folder.
 
 | Option | Description |
 | --- | --- |
+| `--sound-app NAME` | Name of the app whose sound is recorded (default: the sound of the whole PC). If `--window` is repeated, repeat it in the same order (see [On Linux with Wayland (CLI)](/recslot/getting-started/recorders/#on-linux-with-wayland-cli)). For Wayland |
 | `--choose-screen` | Ask again which screen to record, instead of taking the one chosen last. For Wayland |
 
 On Wayland, `--window` takes no title and `--display` cannot be used (see [Choose what to record in the CLI](/recslot/getting-started/recorders/#choose-what-to-record-in-the-cli)).

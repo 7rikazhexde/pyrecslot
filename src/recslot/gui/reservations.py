@@ -64,12 +64,14 @@ class Entry:
     Attributes:
         number: Its number, from 1.
         progress: Where it is.
-        programs: The programs of its windows; empty for a whole screen.
+        programs: The programs of its windows, as far as they are known.
+        unnamed: Whether it has windows of which no program is known.
     """
 
     number: int
     progress: Progress
     programs: tuple[str, ...] = ()
+    unnamed: bool = False
 
 
 def _window_name(target: WindowTarget) -> str:
@@ -103,8 +105,8 @@ class _Reservation:
 
     @property
     def programs(self) -> tuple[str, ...]:
-        """The programs of its windows."""
-        return tuple(target.program for target in self.form.windows)
+        """The programs of its windows, as far as they are known."""
+        return tuple(target.program for target in self.form.windows if target.program)
 
     def times(self) -> tuple[datetime, datetime] | None:
         """When it starts and stops, as far as that is known."""
@@ -326,7 +328,15 @@ class Reservations:
 
     def entries(self) -> list[Entry]:
         """The reservations for the card: those that record first, by their next time."""
-        found = [Entry(one.number, one.session.progress(), one.programs) for one in self._active]
+        found = [
+            Entry(
+                one.number,
+                one.session.progress(),
+                one.programs,
+                unnamed=bool(one.form.windows) and not one.programs,
+            )
+            for one in self._active
+        ]
 
         def order(entry: Entry) -> tuple[int, float, int]:
             """Recording by the stop, then waiting by the start."""

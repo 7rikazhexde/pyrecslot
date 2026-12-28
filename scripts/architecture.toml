@@ -58,7 +58,7 @@
 "recording/sckrecord.py" = { ja = "OS の録画機能（ScreenCaptureKit）での録画を進める", en = "Runs a recording with ScreenCaptureKit, the recorder of the system", system = "macOS" }
 "recording/severalwindows.py" = { ja = "複数のウインドウを同時に録画し、1 つが終わっても残りを続ける。録画方式によらない共通の部分", en = "Records several windows at the same time; one that ends does not end the others. The same for every recorder" }
 "recording/sckseveral.py" = { ja = "複数のウインドウを ScreenCaptureKit で録画する", en = "Records several windows with ScreenCaptureKit", system = "macOS" }
-"recording/ffseveral.py" = { ja = "複数のウインドウを、それぞれ別の ffmpeg で録画する", en = "Records several windows with an ffmpeg for each", system = "Windows" }
+"recording/ffseveral.py" = { ja = "複数のウインドウを、それぞれ別の ffmpeg で録画する", en = "Records several windows with an ffmpeg for each", system = "Windows and Linux" }
 "recording/sckshared.py" = { ja = "同時に動く予約の間で、録画のプロセスと消音を共有する", en = "Shares the recording process and the mute between reservations", system = "macOS" }
 "recording/sck.py" = { ja = "ScreenCaptureKit を直接呼び出す", en = "Makes the calls to ScreenCaptureKit", system = "macOS" }
 "recording/sckhelper.py" = { ja = "ScreenCaptureKit を別のプロセスで動かし、応答が止まるのを防ぐ", en = "Runs ScreenCaptureKit in a process of its own, so that it keeps answering", system = "macOS" }
@@ -68,6 +68,7 @@
 "recording/x11record.py" = { ja = "X11 の画面を録画する", en = "Records an X11 desktop", system = "Linux" }
 "recording/x11.py" = { ja = "X11 のウィンドウとディスプレイの一覧を作る", en = "Lists the windows and displays of an X11 desktop", system = "Linux" }
 "recording/pulse.py" = { ja = "PC で鳴っている音を取り込む", en = "Takes the sound that the PC plays", system = "Linux" }
+"recording/programsound.py" = { ja = "録画するウインドウのアプリの音を、PipeWire から取り込む", en = "Takes the sound of the program of the recorded window from PipeWire", system = "Linux" }
 
 "cropping/crop.py" = { ja = "ffmpeg でクロップとリサイズを行い、順番待ちの動画も処理する", en = "Crops and resizes with ffmpeg, one queued video after another" }
 "cropping/cropdetect.py" = { ja = "動画の中で動いている部分を探し、残す範囲を自動で決める", en = "Finds the area to keep by looking for the part that moves" }

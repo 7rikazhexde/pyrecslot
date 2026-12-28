@@ -23,6 +23,7 @@ from recslot.recording.childjob import tied
 from recslot.recording.ffrecord import CaptureOptions, FfmpegRecorder, SoundCapture, _Source
 from recslot.recording.loopback import OnSound
 from recslot.recording.portal import SCREEN, WINDOW, Cast, TokenStore, open_cast
+from recslot.recording.programsound import ProgramCapture, of_program
 from recslot.recording.pulse import PulseCapture
 from recslot.recording.x11record import encode_args, find_encoder, picture_rate
 
@@ -116,6 +117,7 @@ class WaylandRecorder(FfmpegRecorder):
         sound: Callable[[int, OnSound, bool], SoundCapture] | None = None,
         choose: Callable[[int, str], Cast] = open_cast,
         tokens: TokenStore | None = None,
+        number: int = 0,
     ) -> None:
         """Set up a recording.
 
@@ -126,15 +128,16 @@ class WaylandRecorder(FfmpegRecorder):
             sound: Makes the capture of the sound; None for that of the sound server.
             choose: Has the user choose a screen or a window.
             tokens: Keeps the token of the last choice.
+            number: Which one of several windows it records at the same time; 0 for the only one.
         """
         super().__init__(
             options,
             folder,
             ffmpeg=ffmpeg,
-            sound=sound
-            or (lambda pid, on_sound, exclude: PulseCapture(self._ffmpeg or "ffmpeg", on_sound)),
+            sound=sound or self._sound_of,
             exists=lambda handle: True,
             minimized=lambda handle: False,  # Wayland does not tell
+            number=number,
         )
         self._choose = choose
         self._tokens = tokens or TokenStore()
@@ -145,7 +148,23 @@ class WaylandRecorder(FfmpegRecorder):
         self._area: Area | None = None
         self._sender: subprocess.Popen[bytes] | None = None
 
+    def _sound_of(self, pid: int, on_sound: OnSound, everything: bool) -> SoundCapture:
+        """The capture of the sound: that of the program the user named, else of everything.
+
+        The desktop does not tell whose window was chosen.
+        """
+        window = self.options.window
+        if window is not None and window.program:
+            return ProgramCapture(of_program(window.program), on_sound)
+        return PulseCapture(self._ffmpeg or "ffmpeg", on_sound)
+
     # ---------------------------------------------------------------- before
+
+    def _use_tools_of(self, other: FfmpegRecorder) -> None:
+        """Use what ``other`` found in ``prepare``."""
+        super()._use_tools_of(other)
+        assert isinstance(other, WaylandRecorder)
+        self._gpu, self._gst = other._gpu, other._gst
 
     def _check_tools(self, ffmpeg: str | None) -> str:
         """Find ffmpeg and GStreamer.
@@ -164,9 +183,9 @@ class WaylandRecorder(FfmpegRecorder):
         self._gst = gst
         return ffmpeg
 
-    def prepare(self) -> None:
+    def prepare(self, like: FfmpegRecorder | None = None) -> None:
         """Look for the tools, then have the user choose what to record."""
-        super().prepare()
+        super().prepare(like)
         self._open_cast()
 
     def release(self) -> None:

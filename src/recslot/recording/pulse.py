@@ -62,12 +62,18 @@ class PulseCapture:
             target=self._read, args=(self._process,), name="recslot-sound", daemon=True
         )
         self._thread.start()
-        # The server may send nothing while nothing plays. That is no error.
-        self._first.wait(START_TIMEOUT)
+        self._wait_for_start()
         if self._process.poll() is not None:
             _, errors = self._process.communicate()
             lines = errors.decode("utf-8", "replace").strip().splitlines()
-            raise LoopbackError(lines[-1] if lines else "ffmpeg ended")
+            raise LoopbackError(lines[-1] if lines else f"{self._command[0]} ended")
+
+    def _wait_for_start(self) -> None:
+        """Wait for the first sound.
+
+        The server may send nothing while nothing plays. That is no error.
+        """
+        self._first.wait(START_TIMEOUT)
 
     def stop(self) -> None:
         """End the capture."""

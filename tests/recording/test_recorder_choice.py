@@ -400,10 +400,10 @@ class TestSeveralWindowsOption:
 
     def test_on_linux(self, linux: None) -> None:
         """Checks: --window twice on Linux.
-        Expected: refused with a reason.
+        Expected: ffmpeg records both.
         """
-        with pytest.raises(UsageError, match="Linux"):
-            resolve_recorder(parse("--window", "one", "--window", "two"), Config())
+        args = parse("--window", "one", "--window", "two")
+        assert resolve_recorder(args, Config()) == "ffmpeg"
 
 
 class TestSeveralWindowsInTheForm:
@@ -442,7 +442,7 @@ class TestSeveralWindowsInTheForm:
 
     def test_where_it_is_offered(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Checks: ffmpeg with a window on Windows, then NVIDIA App; ffmpeg on Linux.
-        Expected: a button to add a window only for ffmpeg on Windows.
+        Expected: a button to add a window for ffmpeg only, on both.
         """
         panel = Panel().choose_ffmpeg(PLAYER)
         assert panel.add_row.visible
@@ -454,7 +454,7 @@ class TestSeveralWindowsInTheForm:
         monkeypatch.setattr("recslot.config.on_linux", lambda: True)
         panel.recorder.value = "ffmpeg"
         panel._select_recorder(None)  # type: ignore[arg-type]
-        assert panel.window.visible and not panel.add_row.visible
+        assert panel.window.visible and panel.add_row.visible
 
     def test_two_windows_of_a_program_on_windows(self) -> None:
         """Checks: two windows of one program, in one process, then each in one of its own.
