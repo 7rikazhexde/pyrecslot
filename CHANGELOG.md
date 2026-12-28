@@ -1,5 +1,14 @@
 # [v0.12.0](https://github.com/7rikazhexde/recslot/compare/v0.11.2...v0.12.0) (2026-12-28)
 
+## ⚠️ Before the update (macOS, from 0.11.0 or earlier)
+
+Update recslot only while no reservation is waiting. A reservation that an earlier version has started cannot find the program that records after the update.
+
+## 🌟 Highlights
+
+- **Open recslot from Applications (macOS):** run `recslot app install` once, and recslot opens from the Applications folder and Spotlight, without the terminal. macOS asks for the permission to record the screen again, because it is separate from that of the terminal. `recslot app uninstall` removes the app.
+- **Empty a path with one click:** in the window, "Recording folder", "Move to" and "Videos to process" show an × while they hold a path. While "Recording folder" is empty, a line below it says where recordings are saved.
+
 ## ✨ New Features
 
 - ✨ [`473903a`](https://github.com/7rikazhexde/recslot/commit/473903a2516a75f1347c80cc6f5e0568336bb30c) Add recslot app install for the macOS Applications folder
