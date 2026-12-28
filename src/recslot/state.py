@@ -55,6 +55,9 @@ class RunState:
         source: What recslot records itself, "window" or "display"; empty with NVIDIA App.
         sound: Whether the sound is recorded.
         recorder: What records, if it is recslot itself; empty with NVIDIA App.
+        windows: How many windows are recorded at the same time.
+        windows_left: How many of them are recorded now; 0 before the recording.
+        others: How many more reservations the same process has.
     """
 
     pid: int
@@ -69,6 +72,9 @@ class RunState:
     source: str = ""
     sound: bool = True
     recorder: str = ""  # what records then; empty with NVIDIA App
+    windows: int = 1
+    windows_left: int = 0
+    others: int = 0
 
     @property
     def records_itself(self) -> bool:
@@ -89,9 +95,13 @@ class RunState:
             return "ffmpeg"
         name = "screencapturekit" if self.recorder == "screencapturekit" else "ffmpeg"
         sound = self.source if self.sound else "none"
+        several = self.windows > 1
         return t(
             f"recorder.{name}",
-            source=t(f"recorder.source.{self.source}"),
+            source=t(
+                "recorder.source.windows" if several else f"recorder.source.{self.source}",
+                count=self.windows,
+            ),
             sound=t(f"recorder.sound.{sound}"),
         )
 
@@ -118,6 +128,9 @@ class RunState:
             "source": self.source,
             "sound": self.sound,
             "recorder": self.recorder,
+            "windows": self.windows,
+            "windows_left": self.windows_left,
+            "others": self.others,
         }
 
     @classmethod
@@ -141,6 +154,9 @@ class RunState:
                 source=str(data.get("source") or ""),
                 sound=data.get("sound") is not False,
                 recorder=str(data.get("recorder") or ""),
+                windows=int(data.get("windows") or 1),  # type: ignore[call-overload]
+                windows_left=int(data.get("windows_left") or 0),  # type: ignore[call-overload]
+                others=int(data.get("others") or 0),  # type: ignore[call-overload]
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise StateError(t("error.state.malformed", error=exc)) from exc

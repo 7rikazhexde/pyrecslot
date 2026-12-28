@@ -1,7 +1,7 @@
 """The part of the form that chooses the recorder, and what recslot itself records and where."""
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 
 import flet as ft
 
@@ -21,6 +21,7 @@ from recslot.recording import x11
 from recslot.recording.captureerror import CaptureError
 from recslot.recording.portal import TokenStore, on_wayland
 from recslot.recording.sckrecord import check_allowed, mac_screen
+from recslot.recording.sckseveral import MOST_WINDOWS, programs_twice
 from recslot.recording.screens import (
     Display,
     Displays,
@@ -117,6 +118,78 @@ def system_sources() -> tuple[Windows, Displays]:
     return list_windows, list_displays
 
 
+class _Choice:
+    """One of the windows to record: its list, and the button that takes it away."""
+
+    def __init__(
+        self, on_select: Callable[["_Choice"], None], on_remove: Callable[["_Choice"], None]
+    ) -> None:
+        """Build the list without a choice."""
+        self.chosen: Window | None = None
+        self.closed = False
+        self.dropdown = ft.Dropdown(
+            label=t("gui.recorder.window"),
+            dense=True,
+            expand=True,
+            text_size=13,
+            tooltip=t("gui.recorder.window_hint"),
+            on_select=lambda e: on_select(self),
+        )
+        self.remove = ft.IconButton(
+            ft.Icons.CLOSE,
+            icon_size=18,
+            tooltip=t("gui.recorder.remove_window"),
+            visible=False,
+            on_click=lambda e: on_remove(self),
+        )
+        self.control = ft.Row([self.dropdown, self.remove], spacing=4)
+
+    def show_reserved(self, number: int, waiting: bool) -> bool:
+        """Gray the list out, as a reservation has the window.
+
+        Returns:
+            Whether anything changed.
+        """
+        label = t(f"gui.recorder.reserved_{'waiting' if waiting else 'recording'}", number=number)
+        if self.dropdown.disabled and self.dropdown.label == label:
+            return False
+        self.dropdown.label = label
+        self.dropdown.disabled = self.remove.disabled = self.remove.visible = True
+        self.remove.icon = ft.Icons.LOCK_OUTLINE
+        self.remove.tooltip = t("gui.recorder.reserved_hint")
+        return True
+
+    def release(self) -> None:
+        """Make the list usable again."""
+        self.dropdown.disabled = self.remove.disabled = False
+        self.remove.icon = ft.Icons.CLOSE
+        self.remove.tooltip = t("gui.recorder.remove_window")
+
+    def offer(self, windows: Sequence[Window]) -> None:
+        """Offer the open windows, and follow the chosen one."""
+        options = [
+            ft.DropdownOption(
+                key=str(window.handle),
+                text=window_text(window),
+                # On a Mac it may be a window in full screen, which has a desktop of its own.
+                disabled=window.minimized and not config_module.on_mac(),
+            )
+            for window in windows
+        ]
+        chosen = self.chosen
+        if chosen is not None:
+            now_there = next((w for w in windows if w.handle == chosen.handle), None)
+            self.closed = now_there is None
+            if now_there is not None:
+                self.chosen = now_there  # its title may have changed
+            else:
+                name = window_text(chosen)
+                options.insert(
+                    0, ft.DropdownOption(key=str(chosen.handle), text=name, disabled=True)
+                )
+        self.dropdown.options = options
+
+
 class RecorderPanel:
     """The controls that choose the recorder and what it records, and their state."""
 
@@ -157,9 +230,7 @@ class RecorderPanel:
         self._problem = ""  # why nothing can be listed
         self._monotonic = monotonic
         self._next_refresh = 0.0
-        self._chosen: Window | None = None
         self._shown: list[Window] | None = None
-        self._closed = False
 
         self.recorder = ft.Dropdown(
             label=t("gui.recorder.recorder"),
@@ -184,14 +255,24 @@ class RecorderPanel:
         self.display = ft.Dropdown(
             label=t("gui.recorder.display"), dense=True, expand=True, text_size=13
         )
-        self.window = ft.Dropdown(
-            label=t("gui.recorder.window"),
-            dense=True,
-            expand=True,
-            text_size=13,
+        # The windows of the next reservation, and those that reservations have, by their number.
+        self._choices = [_Choice(self._select_window, self._remove_window)]
+        self._reserved: dict[int, list[_Choice]] = {}
+        self._choice_rows = ft.Column([self._choices[0].control], spacing=8)
+        self.mixed_note = ft.Text("", size=12, color=ft.Colors.TERTIARY, expand=True)
+        self.mixed_row = ft.Row(
+            [ft.Icon(ft.Icons.WARNING_AMBER, size=18, color=ft.Colors.TERTIARY), self.mixed_note],
+            spacing=8,
             visible=False,
-            tooltip=t("gui.recorder.window_hint"),
-            on_select=self._select_window,
+        )
+        self.add_window = ft.TextButton(
+            t("gui.recorder.add_window"), icon=ft.Icons.ADD, on_click=self._add_window
+        )
+        self.add_row = ft.Row([self.add_window])
+        self.windows_box = ft.Column(
+            [self._choice_rows, self.mixed_row, self.add_row],
+            spacing=8,
+            visible=False,
         )
         self.dialog_note = ft.Text(
             size=12, color=ft.Colors.ON_SURFACE_VARIANT, expand=True, visible=False
@@ -223,13 +304,15 @@ class RecorderPanel:
         self._usual_folder = config.save_folder  # recordings go there if the field is empty
         self.folder_note = ft.Text(size=12, color=ft.Colors.ON_SURFACE_VARIANT)
         self.show_folder_note()
+        self.display_row = ft.Row([self.display])
         title = ft.Text(t("gui.recorder.source"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)
         # A row of its own for the name of the window, which is long.
         self.source = ft.Column(
             [
                 title,
                 ft.Row([self.kind, self.sound], spacing=12),
-                ft.Row([self.display, self.window]),
+                self.display_row,
+                self.windows_box,
                 ft.Row([self.dialog_note, self.choose_again], visible=self._by_dialog),
                 self.window_error,
                 self.mute,
@@ -254,6 +337,23 @@ class RecorderPanel:
         )
         self._refresh_displays()
         self._layout()
+
+    @property
+    def window(self) -> ft.Dropdown:
+        """The list of the first window."""
+        return self._all_choices[0].dropdown
+
+    @property
+    def _all_choices(self) -> list[_Choice]:
+        """The lists of all windows, those of reservations first."""
+        reserved = [choice for choices in self._reserved.values() for choice in choices]
+        return [*reserved, *self._choices]
+
+    @property
+    def _with_several(self) -> bool:
+        """Whether several windows can be recorded at the same time."""
+        mac = config_module.on_mac() and self.recorder.value == SCREENCAPTUREKIT
+        return mac and self._with_window
 
     @property
     def records_itself(self) -> bool:
@@ -288,13 +388,62 @@ class RecorderPanel:
         self.refresh(force=True)
         if self._problem:
             raise FormError(self._problem)
-        if self._chosen is None:
+        if not self._choices:
+            raise FormError(t("form.error.add_window"))
+        targets = []
+        for choice in self._choices:
+            window = choice.chosen
+            if window is None:  # an empty list; it can stay for the next reservation
+                continue
+            if choice.closed:
+                raise FormError(t("gui.recorder.closed"))
+            targets.append(WindowTarget(window.title, window.program, window.handle))
+        if not targets:
             raise FormError(t("form.error.no_window"))
-        if self._closed:
-            raise FormError(t("gui.recorder.closed"))
-        chosen = self._chosen
-        values.window = WindowTarget(chosen.title, chosen.program, chosen.handle)
+        if len({target.handle for target in targets}) < len(targets):
+            raise FormError(t("form.error.same_window"))
+        values.window, *values.more_windows = targets
         return values
+
+    def reserve(self, number: int) -> None:
+        """Gray out the chosen windows, as a reservation has them now.
+
+        They stay in sight, and the next reservation is made without them. Empty lists are left
+        for the next one.
+
+        Args:
+            number: The number of the reservation.
+        """
+        taken = [choice for choice in self._choices if choice.chosen is not None]
+        if not self._with_several or not taken:
+            return
+        self._reserved[number] = taken
+        self._choices = [choice for choice in self._choices if choice.chosen is None]
+        for choice in self._reserved[number]:
+            choice.show_reserved(number, waiting=True)
+        self._choices_changed()
+
+    def follow(self, waiting: Mapping[int, bool]) -> None:
+        """Show how far the reservations are, and let go of the windows of those that ended.
+
+        The windows of an ended one can be chosen again if no others are chosen for the next
+        reservation; else their lists go away.
+
+        Args:
+            waiting: For each reservation whether it still waits for its start, by its number.
+        """
+        ended = [number for number in self._reserved if number not in waiting]
+        for number in ended:
+            choices = self._reserved.pop(number)
+            if not self._choices:
+                self._choices = choices
+                for choice in choices:
+                    choice.release()
+        if ended:
+            self._choices_changed()
+        for number, choices in self._reserved.items():
+            for choice in choices:
+                choice.show_reserved(number, waiting[number])
 
     def apply_config(self, before: RecorderConfig, after: RecorderConfig) -> None:
         """Follow new settings where the form still shows the old ones."""
@@ -347,41 +496,72 @@ class RecorderPanel:
         if windows == self._shown and not before:
             return False
         self._shown = windows
-        options = [
-            ft.DropdownOption(
-                key=str(window.handle),
-                text=window_text(window),
-                # On a Mac it may be a window in full screen, which has a desktop of its own.
-                disabled=window.minimized and not config_module.on_mac(),
-            )
-            for window in windows
-        ]
-        chosen = self._chosen
-        if chosen is not None:
-            now_there = next((w for w in windows if w.handle == chosen.handle), None)
-            self._closed = now_there is None
-            if now_there is not None:
-                self._chosen = now_there  # its title may have changed
-            else:
-                name = window_text(chosen)
-                options.insert(
-                    0, ft.DropdownOption(key=str(chosen.handle), text=name, disabled=True)
-                )
-        self.window.options = options
+        for choice in self._all_choices:
+            choice.offer(windows)
         self._show_note()
         return True
 
     def _show_note(self) -> None:
         """What stands in the way of recording the choice, if anything does."""
         note, color = self._problem, ft.Colors.ERROR
-        if not note and self._with_window and self._chosen is not None:
-            if self._closed:
-                note = t("gui.recorder.closed")
-            elif self._chosen.minimized and config_module.on_mac():
-                note, color = t("gui.recorder.show_it"), ft.Colors.TERTIARY
+        chosen = [c for c in self._choices if c.chosen is not None] if self._with_window else []
+        if not note and any(choice.closed for choice in chosen):
+            note = self._about([c for c in chosen if c.closed], t("gui.recorder.closed"))
+        elif not note and config_module.on_mac():
+            hidden = [c for c in chosen if c.chosen is not None and c.chosen.minimized]
+            if hidden:
+                note = self._about(hidden, t("gui.recorder.show_it"))
+                color = ft.Colors.TERTIARY
         self.window_error.value = note
         self.window_error.color = color
         self.window_error.visible = bool(note)
+        self._show_mixed_sound()
+
+    def _about(self, choices: list[_Choice], note: str) -> str:
+        """``note`` with the names of the lists it is about, if there are several."""
+        if len(self._choices) == 1:
+            return note
+        names = t("gui.status.programs_separator").join(
+            choice.dropdown.label for choice in choices if isinstance(choice.dropdown.label, str)
+        )
+        return f"{names}: {note}"
+
+    def _show_mixed_sound(self) -> None:
+        """Warn of windows of the same program, whose sound macOS mixes."""
+        programs = [choice.chosen.program for choice in self._choices if choice.chosen]
+        twice = programs_twice(programs)
+        self.mixed_note.value = "\n".join(
+            t(
+                "gui.recorder.mixed_two"
+                if programs.count(program) == 2
+                else "gui.recorder.mixed_more",
+                program=program,
+                count=programs.count(program),
+            )
+            for program in twice
+        )
+        with_sound = self.sound.value != SOUND_OFF
+        self.mixed_row.visible = bool(twice) and with_sound and self._with_several
+
+    def _show_choices(self) -> None:
+        """Name the lists of windows, and show the buttons that they need."""
+        several = len(self._choices) > 1
+        for number, choice in enumerate(self._choices, 1):
+            choice.dropdown.label = (
+                t("gui.recorder.window_number", number=number)
+                if several
+                else t("gui.recorder.window")
+            )
+            choice.remove.visible = several or bool(self._reserved)
+        rows = [choice.control for choice in self._all_choices]
+        if self._choice_rows.controls != rows:
+            self._choice_rows.controls = list(rows)
+        self.add_row.visible = self.add_window.visible = self._with_several
+        full = len(self._choices) >= MOST_WINDOWS
+        self.add_window.disabled = full
+        self.add_window.tooltip = (
+            t("gui.recorder.most_windows", count=MOST_WINDOWS) if full else None
+        )
 
     def _refresh_displays(self) -> None:
         """Bring the list of displays up to date."""
@@ -412,14 +592,20 @@ class RecorderPanel:
         for control in (self.source, self.folder_row):
             control.visible = self.records_itself
         self.display.visible = not self._with_window and not self._by_dialog
-        self.window.visible = self._with_window and not self._by_dialog
+        self.display_row.visible = self.display.visible
+        with_list = self._with_window and not self._by_dialog
+        self.window.visible = self.windows_box.visible = with_list
+        if not self._with_several:
+            del self._choices[1:]
+        self._show_choices()
         if self._by_dialog:
             self._show_dialog_note()
         self._show_note()
         self._show_sound_hint()
         # Linux has no sound per program here.
         per_program = self._with_window and not config_module.on_linux()
-        what = "sound_program" if per_program else "sound_pc"
+        several = "sound_programs" if len(self._choices) > 1 else "sound_program"
+        what = several if per_program else "sound_pc"
         self.sound.options = [
             ft.DropdownOption(key=SOUND_ON, text=t(f"gui.recorder.{what}")),
             ft.DropdownOption(key=SOUND_OFF, text=t("gui.recorder.no_sound")),
@@ -453,6 +639,7 @@ class RecorderPanel:
 
     def _select_sound(self, e: ft.Event[ft.Dropdown]) -> None:
         """Follow the choice of the sound."""
+        self._show_mixed_sound()
         self._show_sound_hint()
         self._on_change()
 
@@ -474,11 +661,36 @@ class RecorderPanel:
         self._on_event(f"record: {chosen(self.kind)}")
         self._changed()
 
-    def _select_window(self, e: ft.Event[ft.Dropdown]) -> None:
-        """Follow the choice of the window."""
-        handle = self.window.value
-        self._chosen = next((w for w in self._shown or [] if str(w.handle) == handle), self._chosen)
+    def _select_window(self, choice: _Choice) -> None:
+        """Follow the choice of a window."""
+        handle = choice.dropdown.value
+        choice.chosen = next(
+            (w for w in self._shown or [] if str(w.handle) == handle), choice.chosen
+        )
         self._shown = None  # drops the entry of a closed window
+        self.refresh(force=True)
+        self._on_change()
+
+    def _add_window(self, e: ft.Event[ft.TextButton]) -> None:
+        """Offer one more window to record at the same time."""
+        if len(self._choices) >= MOST_WINDOWS:
+            return
+        self._on_event("button: add window")
+        self._choices.append(_Choice(self._select_window, self._remove_window))
+        self._choices_changed()
+
+    def _remove_window(self, choice: _Choice) -> None:
+        """Take one of several windows away."""
+        if choice not in self._choices or len(self._all_choices) == 1:
+            return
+        self._on_event("button: remove window")
+        self._choices.remove(choice)
+        self._choices_changed()
+
+    def _choices_changed(self) -> None:
+        """Lay the lists of windows out anew."""
+        self._shown = None
+        self._layout()
         self.refresh(force=True)
         self._on_change()
 

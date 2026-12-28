@@ -58,7 +58,9 @@ def pick(
 ) -> tuple[bool, Namespace, str]:
     """Choose a window, and return whether one was chosen, the arguments and the output."""
     out, found = io.StringIO(), (list(windows), frozenset({TERMINAL.pid}))
-    args = Namespace(window=window, window_target=None, dry_run=False)
+    args = Namespace(
+        window=window, window_target=None, more_windows=[], more_targets=[], dry_run=False
+    )
     chosen = choose_window(
         args, stdout=out, look=lambda: found, interactive=interactive, ask=answers(*given)
     )
@@ -177,7 +179,9 @@ class TestChoose:
         Notes: on Windows, isatty() is true for NUL, so only there can this fail.
         """
         out = io.StringIO()
-        args = Namespace(window="demo", window_target=None, dry_run=False)
+        args = Namespace(
+            window="demo", window_target=None, more_windows=[], more_targets=[], dry_run=False
+        )
         with open(os.devnull) as null:
             monkeypatch.setattr(sys, "stdin", null)
             with pytest.raises(CaptureError) as info:

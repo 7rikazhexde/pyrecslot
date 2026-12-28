@@ -12,7 +12,7 @@ import pytest
 
 from recslot.recording.captureerror import CaptureError
 from recslot.recording.sckhelper import Helper, HelperScreen, serve
-from tests.recording.test_sckrecord import BROWSER, FakeScreen
+from tests.recording.test_sckrecord import BROWSER, HIDDEN, FakeScreen
 
 # A helper in a real process, whose screen is made up. "hang" never answers.
 PROGRAM = """
@@ -32,13 +32,17 @@ def helper(kind: str = "good") -> Helper:
 
 def talk(screen: FakeScreen, *requests: tuple[object, ...]) -> list[tuple[object, ...]]:
     """Send requests to the helper's loop and return its answers."""
-    sent, got = io.BytesIO(b"".join(pickle.dumps(r) for r in requests)), io.BytesIO()
+    sent, got = (
+        io.BytesIO(b"".join(pickle.dumps((n, *r)) for n, r in enumerate(requests, 1))),
+        io.BytesIO(),
+    )
     serve(screen, sent, got, 5.0)
     got.seek(0)
     answers = []
     while got.tell() < len(got.getvalue()):
         answers.append(pickle.load(got))
-    return answers
+    # Whatever takes a while is answered when it is done; here in the order of the questions.
+    return [tuple(rest) for _, *rest in sorted(answers, key=lambda answer: answer[0])]
 
 
 class TestServe:
@@ -50,7 +54,7 @@ class TestServe:
         """
         screen = FakeScreen()
         path = tmp_path / "a.mp4"
-        answers = talk(screen, ("start", BROWSER, path, True), ("ended",), ("stop",))
+        answers = talk(screen, ("start", 7, BROWSER, path, True), ("ended", 7), ("stop", 7))
         assert answers == [(True, None), (True, False), (True, (True, None))]
         assert screen.stream is not None and screen.stream.stops == 1
 
@@ -59,7 +63,7 @@ class TestServe:
         Expected: the recording is stopped, so that its file is complete.
         """
         screen = FakeScreen()
-        talk(screen, ("start", BROWSER, tmp_path / "a.mp4", True))
+        talk(screen, ("start", 7, BROWSER, tmp_path / "a.mp4", True))
         assert screen.stream is not None and screen.stream.stops == 1
 
     def test_an_error_comes_back(self, tmp_path: Path) -> None:
@@ -68,7 +72,7 @@ class TestServe:
         """
         screen = FakeScreen()
         screen.refuse = "no_permission"
-        assert talk(screen, ("start", BROWSER, tmp_path / "a", True)) == [
+        assert talk(screen, ("start", 7, BROWSER, tmp_path / "a", True)) == [
             (False, "no_permission", {})
         ]
 
@@ -137,3 +141,52 @@ class TestHelperScreen:
         made[0].close()
         assert stream.ended() and stream.problem()
         assert not stream.stop()
+
+    def test_one_begins_as_the_other_ends(self, tmp_path: Path) -> None:
+        """Checks: a second recording is looked at, then the first ends, then the second begins;
+            again the other way: the first ends while the second is about to begin.
+        Expected: the helper stays for the second one both times, and ends with it.
+        """
+        made: list[Helper] = []
+
+        def make() -> Helper:
+            """Start a helper and keep it."""
+            made.append(helper())
+            return made[-1]
+
+        screen = HelperScreen(FakeScreen(), make)
+        first, second = (screen.open(w, tmp_path / w.title, True) for w in (BROWSER, HIDDEN))
+        first.start()
+        screen.picture(HIDDEN)
+        assert first.stop() and made[0].alive()
+        second.start()
+        assert second.stop() and len(made) == 1 and not made[0].alive()
+
+        third, fourth = (screen.open(w, tmp_path / w.title, True) for w in (BROWSER, HIDDEN))
+        third.start()
+        made[1].asking += 1  # the request of the fourth is on its way
+        assert third.stop() and made[1].alive()
+        made[1].asking -= 1
+        fourth.start()
+        assert fourth.stop() and len(made) == 2 and not made[1].alive()
+
+    def test_three_at_different_times(self, tmp_path: Path) -> None:
+        """Checks: three recordings through one real process, which begin and end apart.
+        Expected: one process for all; each file is there, and the end of one leaves the others.
+        """
+        made: list[Helper] = []
+
+        def make() -> Helper:
+            """Start a helper and keep it."""
+            made.append(helper())
+            return made[-1]
+
+        screen = HelperScreen(FakeScreen(), make)
+        one, two, three = (screen.open(BROWSER, tmp_path / name, True) for name in "abc")
+        one.start()
+        two.start()
+        assert one.stop() and one.ended()
+        three.start()
+        assert not two.ended() and two.stop() and not three.ended() and three.stop()
+        assert len(made) == 1 and not made[0].alive()
+        assert sorted(path.name for path in tmp_path.iterdir()) == ["a", "b", "c"]

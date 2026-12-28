@@ -7,6 +7,7 @@ import contextlib
 import shutil
 import time
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -15,8 +16,8 @@ from recslot.cropping.crop import JobState, JobStatus, format_duration
 from recslot.i18n import t
 from recslot.reservation.detect import DEFAULT_INTERVAL, Detection, Recorder, detect_recording
 from recslot.reservation.holders import file_holders
-from recslot.reservation.runner import format_bytes
 from recslot.reservation.schedule import format_timedelta
+from recslot.reservation.space import format_bytes
 from recslot.state import RunState, Status
 
 
@@ -33,6 +34,21 @@ class Report:
     kind: str  # a kind of recslot.discord.notify, for the colour
     title: str
     fields: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class Active:
+    """One of several reservations.
+
+    Attributes:
+        number: Its number, the only name that leaves the PC.
+        state: Where it is.
+        files: What it records into now.
+    """
+
+    number: int
+    state: RunState
+    files: tuple[Path, ...] = ()
 
 
 def recording_file_state(
@@ -76,6 +92,7 @@ def build_report(
     *,
     recorder: Recorder,
     recording_file: Path | None = None,
+    recording_files: Sequence[Path] = (),
     watch_dir: Path | None = None,
     jobs: Sequence[JobStatus] = (),
     last_result: str = "",
@@ -90,6 +107,7 @@ def build_report(
         now: The current time.
         recorder: Which programs and file names count as a recording.
         recording_file: The file being recorded, if it is known.
+        recording_files: All of them, if several windows are recorded at the same time.
         watch_dir: The folder where the recorder saves.
         jobs: The videos being processed.
         last_result: How the last reservation ended.
@@ -114,7 +132,12 @@ def build_report(
             fields.append((t(f"report.{key}"), format_timedelta(target - now)))
     if state is not None and state.status is Status.RECORDING:
         size: int | None = None
-        if recording_file is not None:
+        if state.windows > 1:
+            left = f"{state.windows_left} / {state.windows}"
+            fields.append((t("report.windows"), left))
+        if len(recording_files) > 1:
+            detection, size = _files_state(recording_files, recorder, file_state)
+        elif recording_file is not None:
             detection, size = file_state(recording_file, recorder)
         elif state.records_itself:  # started with `recslot run`, which watches the recorder
             detection = Detection.UNKNOWN
@@ -133,6 +156,91 @@ def build_report(
         with contextlib.suppress(OSError):  # a drive that is away now
             fields.append((t("report.free"), format_bytes(free_space(folder))))
     return Report(kind, title, tuple(fields))
+
+
+def build_several_report(
+    reservations: Sequence[Active],
+    now: datetime,
+    *,
+    recorder: Recorder,
+    watch_dir: Path | None = None,
+    jobs: Sequence[JobStatus] = (),
+    file_state: Callable[[Path, Recorder], tuple[Detection, int | None]] = recording_file_state,
+    free_space: Callable[[Path], int] = lambda path: shutil.disk_usage(path).free,
+) -> Report:
+    """Like ``build_report``, for several reservations of the GUI on a Mac.
+
+    Args:
+        reservations: All that wait or record.
+        now: The current time.
+        recorder: Which programs count as recording.
+        watch_dir: The folder whose free space is told.
+        jobs: The videos being processed.
+        file_state: Looks at a file.
+        free_space: Tells the free space of a folder.
+    """
+    kind = "start"
+    with ThreadPoolExecutor(len(reservations)) as pool:  # each look takes a few seconds
+        looks = list(
+            pool.map(
+                lambda one: _files_state(one.files, recorder, file_state) if one.files else None,
+                reservations,
+            )
+        )
+    fields: list[tuple[str, str]] = []
+    for one, look in zip(reservations, looks, strict=True):
+        state = one.state
+        waiting = state.status is Status.WAITING
+        lines = [t(f"report.{state.status}")]
+        if state.status is not Status.STOPPING:
+            left = format_timedelta((state.start_at if waiting else state.stop_at) - now)
+            lines[0] = t(f"report.several.{state.status}", left=left)
+        begin = state.recording_started_at or state.start_at
+        lines.append(t("report.several.times", start=_time(begin), stop=_time(state.stop_at)))
+        if state.windows > 1:
+            count = state.windows if waiting else state.windows_left
+            lines.append(f"{t('report.several.windows')}: {count} / {state.windows}")
+        if state.status is Status.RECORDING:
+            detection, size = look if look is not None else (Detection.UNKNOWN, None)
+            if detection is Detection.NOT_DETECTED:
+                kind = "warn"
+            text = t(f"report.file.{detection}")
+            if size is not None:
+                text = t("report.file.size", text=text, size=format_bytes(size))
+            lines.append(f"{t('report.file.name')}: {text}")
+        fields.append((t("reservation.name", number=one.number), "\n".join(lines)))
+    processing = _processing(jobs)
+    if processing:
+        fields.append((t("report.processing"), processing))
+    if watch_dir is not None:
+        with contextlib.suppress(OSError):  # a drive that is away now
+            fields.append((t("report.free"), format_bytes(free_space(watch_dir))))
+    waiting_count = sum(one.state.status is Status.WAITING for one in reservations)
+    title = t(
+        "reservation.count",
+        count=len(reservations),
+        recording=len(reservations) - waiting_count,
+        waiting=waiting_count,
+    )
+    return Report(kind, title, tuple(fields))
+
+
+def _files_state(
+    paths: Sequence[Path],
+    recorder: Recorder,
+    file_state: Callable[[Path, Recorder], tuple[Detection, int | None]],
+) -> tuple[Detection, int | None]:
+    """Look at several files at the same time.
+
+    Returns:
+        What the worst of them says, and the size of all.
+    """
+    with ThreadPoolExecutor(len(paths)) as pool:
+        found = list(pool.map(lambda path: file_state(path, recorder), paths))
+    seen = {detection for detection, _ in found}
+    worst = (Detection.NOT_DETECTED, Detection.UNKNOWN, Detection.RECORDING_LIKELY)
+    sizes = [size for _, size in found if size is not None]
+    return next(one for one in worst if one in seen), sum(sizes) if sizes else None
 
 
 def _time(value: datetime) -> str:

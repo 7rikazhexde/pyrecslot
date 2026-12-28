@@ -24,6 +24,15 @@ nvidia = "NVIDIA App から自動"
 config = "config.toml"
 
 [gui.status]
+until_start = "開始まで"
+until_stop = "停止まで"
+range = "{start} → {stop}"
+whole_screen = "全画面"
+programs_separator = "、"
+row = "予約 {number}・{programs}"
+row_saving = "保存中"
+stop_one = "この録画を停止"
+cancel_one = "この予約を取り消す"
 idle = "待機していません"
 waiting = "開始まで"
 recording = "停止まで"
@@ -34,6 +43,7 @@ next_day = "翌日 {time}"
 last = "{time} {result}"
 
 [gui.outcome]
+partial = "一部のウインドウは録画できませんでした"
 completed = "録画が終わりました"
 dry_run = "録画せずに試しました"
 stopped = "停止しました"
@@ -99,6 +109,8 @@ test_hint = "右クリックでテスト送信できます"
 hint = "設定画面の Webhook URL か、環境変数 RECSLOT_DISCORD_WEBHOOK_URL で設定します"
 
 [gui.button]
+add = "予約を追加"
+stop_all = "すべて停止"
 start = "予約を開始"
 stop = "停止"
 cancel = "キャンセル"
@@ -108,6 +120,7 @@ yes = "はい"
 no = "いいえ"
 
 [gui.log]
+mixed_sound = "{program} は、同じ時間のほかの予約でも録画します。映像は分かれますが、重なっている間は、どちらの動画にも両方の音が入ります"
 secrets_left = "{names} が Windows のユーザー環境変数に残っていて、起動したほかのプログラムにも渡ります。設定画面の「環境変数に残っている値」で移すか消してください"
 show = "ログを表示"
 hide = "ログを隠す"
@@ -261,7 +274,8 @@ save_folder = "録画の保存先フォルダ"
 output = "移動先"
 video = "処理する動画"
 video_folder = "処理する動画のフォルダ"
-select_video = "範囲を選ぶ動画"
+select_video = "crop処理の範囲を選ぶために、動画を 1 つ選んでください（mp4、mov）"
+no_video = "動画を選ばなかったため、範囲を選ぶ画面は開いていません"
 
 [gui.confirm]
 title = "すでに録画中かもしれません"
@@ -307,7 +321,14 @@ x = "左上 X"
 y = "左上 Y"
 
 [form.error]
+too_many_windows = "同時に録画できるウインドウは {count} つまでです"
+windows_at_once = "{time} に、録画するウインドウが {count} つになります。同時に録画できるのは {most} つまでです。時刻をずらすか、ウインドウを減らしてください"
+whole_screen = "全画面の録画は、ほかの予約と同じ時間にはできません（予約 {number} と重なっています）"
+window_taken = "{window} は、予約 {number} が同じ時間に録画します。別のウインドウを選ぶか、時刻をずらしてください"
+window_taken_of_several = "{window} は、予約 {number} が同じ時間に録画します。ウインドウの欄の右の × で外すか、時刻をずらしてください"
+same_window = "同じウインドウを 2 回選んでいます。片方を外すか、別のウインドウを選んでください"
 no_window = "録画するウインドウを選んでください"
+add_window = "「ウインドウを追加」を押して、次の予約で録画するウインドウを選んでください"
 required = "{name}を入力してください"
 no_target = "処理する動画ファイルかフォルダを選んでください"
 no_action = "crop処理か resize処理を選んでください"
@@ -331,6 +352,7 @@ preset_duplicate = "プリセット名「{name}」が重複しています"
 lead = "秒読みは 0 以上の整数（秒）で入力してください"
 
 [notify]
+reservation = "{name}：{title}"
 seconds = "{seconds} 秒"
 count = "{count} 本"
 processing = "{count} 本を処理中"
@@ -339,6 +361,7 @@ locked = "書き込み中かロックされています: {name}"
 not_started = "録画が始まっていなかった可能性があります。"
 
 [notify.field]
+windows = "録画したウインドウ"
 start = "開始"
 stop = "停止"
 stop_at = "停止予定"
@@ -364,6 +387,7 @@ completed = "録画が完了しました"
 stopped = "録画を停止しました"
 
 [notify.outcome]
+partial = "一部のウインドウは予定どおりに録画できず"
 completed = "予定どおり終了"
 stopped = "途中で停止（recslot stop）"
 interrupted = "中断（Ctrl+C）"
@@ -430,6 +454,9 @@ finished = "完了: 成功 {done} 本、失敗 {failed} 本"
 saved = "保存しました: {path}"
 
 [cli.error]
+several_windows = "複数のウインドウを同時に録画できるのは、Mac のみです。--window は 1 つだけ指定してください"
+most_windows = "同時に録画できるウインドウは {count} つまでです"
+same_window = "--window の 2 つが、同じウインドウを指しています"
 needs_ffmpeg = "--window と --display は、--recorder ffmpeg のときだけ使えます"
 mute = "--mute は Mac だけで使えます"
 display = "--display は 1 以上の番号にしてください"
@@ -467,6 +494,8 @@ notifications = "通知: {value}"
 notify_off = "オフ（GUI の設定画面か、環境変数 RECSLOT_DISCORD_WEBHOOK_URL で設定します）"
 
 [cli.state]
+others = "ほかの予約: {count} 件"
+windows = "録画中:     {count} つのうち {left} つ"
 status = "状態:       {value}"
 recorder = "録画ソフト: {value}"
 pid = "PID:        {value}"
@@ -567,7 +596,7 @@ encode_method = "auto: VideoToolbox、だめなら legacy（既定）。gpu: Vid
 description = "画面の録画を予約します。指定した時刻に、macOS の ScreenCaptureKit で録画します。"
 run = "録画を予約して、終わるまで待ちます"
 recorder = "録画ソフト（Mac ではこれだけです）"
-window = "録画するウインドウ。題名の一部を書く。題名なし、または複数が一致したときは一覧から選ぶ"
+window = "録画するウインドウ。題名の一部を書く。題名なし、または複数が一致したときは一覧から選ぶ。繰り返すと、4 つまで同時に録画する"
 display = "録画するディスプレイの番号（既定: メイン）"
 sound = "音を録るかどうか（既定: 録る）"
 mute = "録画中は Mac のスピーカーを消音し、終わったら戻します。録画には音が入ります（既定: しない）"
@@ -695,6 +724,7 @@ ffmpeg = "ffmpeg（{source}、{sound}）"
 screencapturekit = "ScreenCaptureKit（{source}、{sound}）"
 
 [recorder.source]
+windows = "ウインドウ {count} つ"
 window = "ウインドウ"
 display = "全画面"
 
@@ -703,7 +733,23 @@ window = "アプリの音"
 display = "PC 全体の音"
 none = "音なし"
 
+[reservation]
+name = "予約 {number}"
+count = "予約 {count} 件（録画中 {recording}、待機 {waiting}）"
+
+[report.several]
+waiting = "開始待ち（開始まで {left}）"
+recording = "録画中（残り {left}）"
+times = "{start} → {stop}"
+windows = "ウインドウ"
+
+[gui.stop_all]
+title = "すべての予約を停止しますか？"
+body = "録画中の {recording} 件は、ここまでの録画を保存します。\n待機中の {waiting} 件は、録画せずに取り消します。"
+go = "すべて停止"
+
 [report]
+windows = "録画中のウインドウ"
 idle = "予約はありません"
 waiting = "録画の開始待ち"
 recording = "録画中"
@@ -726,6 +772,7 @@ not_detected = "書き込みが止まっています。録画が止まった可�
 unknown = "確認できません"
 
 [error.capture]
+same_window = "同じウインドウを 2 回選んでいます"
 window_ambiguous = "この題名のウインドウが {count} 個あります。題名をもっと詳しく書くか、--window だけを指定して一覧から選んでください"
 no_ffmpeg = "ffmpeg が見つかりません。ffmpeg 8.1 以降をインストールしてください"
 no_gfxcapture = "この ffmpeg では画面を録画できません。gfxcapture を含む ffmpeg 8.1 以降が必要です"
@@ -753,6 +800,22 @@ no_portal = "デスクトップから画面の録画を許可してもらえま�
 not_chosen = "録画する対象が、システムのダイアログで選ばれませんでした"
 cast_ended = "デスクトップが画面の共有を終了しました"
 cast_kind = "このデスクトップでは、この種類の録画ができません。ウインドウの代わりに全画面、またはその逆を試してください"
+
+[notify.partial]
+title = "一部のウインドウは予定どおりに録画できませんでした"
+body = "予定どおりに録画できたウインドウ: {count}。理由はログで確認できます。"
+
+[notify.part]
+lost = "ウインドウ {number} を録画できません"
+lost_body = "ほかのウインドウの録画は続けます。理由はログで確認できます。"
+ended = "ウインドウ {number} の録画が途中で終わりました"
+ended_body = "ウインドウが閉じられたか、macOS が録画を止めました。そこまでの録画を保存します。"
+not_saved = "ウインドウ {number} の録画を保存できませんでした"
+not_saved_body = "理由はログで確認できます。"
+hidden = "ウインドウ {number} が画面に表示されていません"
+hidden_body = "最小化中か、別のデスクトップにあります。表示し直すまで、映像が止まることがあります。音は録画されます。"
+black = "ウインドウ {number} の一部が黒くなっています"
+black_body = "約 {percent}% が、ひとかたまりで黒くなっています。保護された動画は録画できず、黒く映ります。暗い場面や黒い背景のこともあります。録画は続けます。"
 
 [notify.not_recorded]
 title = "録画できませんでした"
@@ -783,6 +846,7 @@ title = "録画中のウインドウが最小化されています"
 body = "元に戻すまで、映像は止まったままになります。音は録っています。"
 
 [cli.choose]
+keys_several = "↑↓ 移動   スペース 複数選択   Enter 決定   Esc 取り消し"
 tabs = "ブラウザーの題名は表示中のタブのものです。録画されるのも、そのタブだけです"
 title = "録画するウインドウを選択"
 by_number = "録画するウインドウを番号で選んでください（何も入力せず Enter で取り消し）:"
@@ -819,6 +883,16 @@ minimized = "最小化中"
 wayland = "このデスクトップ（Wayland）では、開いているウインドウの一覧を取得できません。recslot run を始めたときに、システムのダイアログで録画する対象を選びます。"
 
 [gui.recorder]
+most_windows = "同時に録画できるウインドウは {count} つまでです"
+window_number = "ウインドウ {number}"
+add_window = "ウインドウを追加"
+reserved_waiting = "予約 {number} で待機中"
+reserved_recording = "予約 {number} で録画中"
+reserved_hint = "予約が終わるまで変更できません。次の予約には含まれません"
+remove_window = "このウインドウを外す"
+sound_programs = "各アプリの音"
+mixed_two = "{program} のウインドウを 2 つ選んでいます。\n映像は分かれますが、どちらの動画にも両方の音が入ります。"
+mixed_more = "{program} のウインドウを {count} つ選んでいます。\n映像は分かれますが、どの動画にもすべての音が入ります。"
 recorder = "録画ソフト"
 source = "録画する範囲"
 whole_screen = "全画面"

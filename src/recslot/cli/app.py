@@ -7,6 +7,7 @@ import shutil
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from typing import TextIO
@@ -82,6 +83,8 @@ from recslot.recording.captureerror import CaptureError
 from recslot.recording.ffrecord import CaptureOptions, FfmpegRecorder
 from recslot.recording.portal import TokenStore, on_wayland
 from recslot.recording.sckrecord import ScreenCaptureKitRecorder, check_allowed, mac_screen
+from recslot.recording.sckseveral import MOST_WINDOWS, SeveralWindowsRecorder
+from recslot.recording.sckshared import SharedMac
 from recslot.recording.screens import Display, Window, WindowTarget, list_displays, list_windows
 from recslot.recording.waylandrecord import WaylandRecorder
 from recslot.recording.windowchoice import choose, matching, renew, table, target_of
@@ -105,6 +108,7 @@ from recslot.reservation.sender import (
     UnsupportedPlatformError,
     create_sender,
 )
+from recslot.reservation.several import SharedSpace
 from recslot.reservation.watch import RecordingWatch
 from recslot.reveal import select_in_explorer
 from recslot.settings import save_crop_preset, with_saved
@@ -171,6 +175,23 @@ def _help_linux(name: str) -> str:
     return _help(name) if _on_linux() else argparse.SUPPRESS
 
 
+class _WindowAction(argparse.Action):
+    """Takes ``--window``, which can be given again for more windows at the same time."""
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: object,
+        option_string: str | None = None,
+    ) -> None:
+        """Keep the first title in ``window`` and the others in ``more_windows``."""
+        if getattr(namespace, self.dest, None) is None:
+            setattr(namespace, self.dest, values)
+        else:
+            namespace.more_windows = [*namespace.more_windows, values]
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the parser with the commands and their options."""
     description = t("cli.description") if _with_hotkey() else _help("description")
@@ -192,13 +213,20 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--recorder", choices=recorders(), help=_help("recorder"))
     what = run.add_mutually_exclusive_group()
     # Without a title the window is chosen from a list.
-    what.add_argument("--window", metavar="TITLE", nargs="?", const="", help=_help("window"))
+    what.add_argument(
+        "--window",
+        metavar="TITLE",
+        nargs="?",
+        const="",
+        action=_WindowAction,
+        help=_help("window"),
+    )
     what.add_argument("--display", type=int, metavar="NUMBER", help=_help("display"))
     run.add_argument("--sound", action=argparse.BooleanOptionalAction, help=_help("sound"))
     run.add_argument("--mute", action=argparse.BooleanOptionalAction, help=_help_mac("mute"))
     run.add_argument("--choose-screen", action="store_true", help=_help_linux("choose_screen"))
     # The GUI sets it to the window chosen from its list, which a title may not tell apart.
-    run.set_defaults(window_target=None)
+    run.set_defaults(window_target=None, more_windows=[], more_targets=[])
     run.add_argument("--watch-dir", type=Path, metavar="PATH", help=_help("watch_dir"))
     run.add_argument("--output", type=Path, metavar="DIR", help=_help("output"))
     run.add_argument("--yes", action="store_true", help=_help_windows("yes"))
@@ -356,6 +384,11 @@ def resolve_recorder(args: argparse.Namespace, config: Config) -> str:
         raise UsageError(t("cli.error.display"))
     if args.choose_screen and not on_wayland():
         raise UsageError(t("cli.error.choose_screen"))
+    count = 1 + max(len(args.more_windows), len(args.more_targets))
+    if count > 1 and not _on_a_mac():
+        raise UsageError(t("cli.error.several_windows"))
+    if count > MOST_WINDOWS:
+        raise UsageError(t("cli.error.most_windows", count=MOST_WINDOWS))
     if _on_a_mac():
         return SCREENCAPTUREKIT
     if args.mute:
@@ -424,6 +457,9 @@ def build_runner(
     gallery_reader: GalleryReader | None = None,
     environ: Mapping[str, str] | None = None,
     crop_queue: CropQueue | None = None,
+    mac: SharedMac | None = None,
+    shared_space: SharedSpace | None = None,
+    label: Callable[[], str] = lambda: "",
 ) -> Runner:
     """Validate ``run`` arguments and build the Runner (shared by the CLI and the GUI).
 
@@ -438,10 +474,14 @@ def build_runner(
         environ: The environment, for the secrets of Discord.
         crop_queue: The long-lived queue of the GUI. Without it one is made when cropping is
             asked for, and the caller waits for it (``runner.crop_queue``).
+        mac: What several reservations on a Mac share; None if there is only one.
+        shared_space: Knows what the other reservations need on the disk.
+        label: Tells what the notifications call the reservation; empty if it is the only one.
 
     Raises:
         UsageError: An argument is wrong.
     """
+    mac = mac or SharedMac()
     duration = parse_duration(args.duration) if args.duration else None
     if args.margin is not None:
         margin = parse_margin(args.margin)
@@ -519,8 +559,12 @@ def build_runner(
             mute=config.recorder.mute if args.mute is None else args.mute,
             region=crop_plan.rect if crop_plan is not None else None,
         )
-        if recorder == SCREENCAPTUREKIT:
-            direct = ScreenCaptureKitRecorder(wanted, watch_dir)
+        more = args.more_targets or [WindowTarget(words) for words in args.more_windows]
+        if more:
+            each = [wanted, *(replace(wanted, window=target) for target in more)]
+            direct = SeveralWindowsRecorder(each, watch_dir, screen=mac.screen, mute=mac.mute)
+        elif recorder == SCREENCAPTUREKIT:
+            direct = ScreenCaptureKitRecorder(wanted, watch_dir, screen=mac.screen, mute=mac.mute)
         elif on_wayland():
             if args.choose_screen:
                 TokenStore().forget()
@@ -529,7 +573,7 @@ def build_runner(
             direct = X11Recorder(wanted, watch_dir)
         else:
             direct = FfmpegRecorder(wanted, watch_dir)
-        capture_text = wanted.describe()
+        capture_text = "; ".join(one.describe() for one in (each if more else [wanted]))
     options = RunOptions(
         schedule=schedule,
         hotkey=hotkey,
@@ -569,6 +613,8 @@ def build_runner(
         crop_queue=crop_queue,
         watcher=functools.partial(RecordingWatch, recorder=config.detect.recorder()),
         direct=direct,
+        shared_space=shared_space,
+        label=label,
     )
 
 
@@ -648,21 +694,71 @@ def choose_window(
     Returns:
         False if the user chose none.
     """
-    words: str = args.window
+    if not args.more_windows:
+        chosen = _choose_windows(
+            args.window, args, stdout, look, interactive, ask, several=_on_a_mac()
+        )
+        if chosen is None:
+            return False
+        if chosen:
+            args.window_target, *args.more_targets = chosen
+        return True
+    targets: list[WindowTarget] = []
+    for words in (args.window, *args.more_windows):
+        chosen = _choose_windows(words, args, stdout, look, interactive, ask)
+        if chosen is None:
+            return False
+        targets += chosen or [WindowTarget(words)]
+    handles = [target.handle for target in targets if target.handle]
+    if len(set(handles)) < len(handles):
+        raise UsageError(t("cli.error.same_window"))
+    args.window_target, *args.more_targets = targets
+    return True
+
+
+def _choose_windows(
+    words: str,
+    args: argparse.Namespace,
+    stdout: TextIO | None,
+    look: Callable[[], tuple[list[Window], frozenset[int]]],
+    interactive: bool | None,
+    ask: Callable[[str], str],
+    several: bool = False,
+) -> list[WindowTarget] | None:
+    """Settle which window one ``--window`` means; see ``choose_window``.
+
+    Args:
+        words: What the title has, or "" for a choice from all windows.
+        args: The arguments of ``recslot run``.
+        stdout: Where the list goes; None for the terminal.
+        look: Lists the windows.
+        interactive: Whether the user can be asked; None to find out.
+        ask: Asks for a number.
+        several: Whether more than one can be marked in the list.
+
+    Returns:
+        The windows, none if they are looked for at the start, or None if the user chose none.
+    """
     if on_wayland():
-        args.window_target = WindowTarget("")  # the dialog of the desktop asks which one
-        return True
+        return [WindowTarget("")]  # the dialog of the desktop asks which one
     if words and args.dry_run:
-        return True
+        return []
     windows, started_by = look()
     found = matching(windows, words, started_by)
     if words and not found:
-        return True  # it may be opened until the recording starts, and is looked for then
+        return []  # it may be opened until the recording starts, and is looked for then
 
     def renewed(shown: Sequence[Window]) -> list[Window]:
         """The list brought up to date while it stays open."""
         now, _ = look()
         return renew(shown, now, words, started_by)
+
+    marked: list[Window] = []
+
+    def pick(shown: Sequence[Window]) -> Window | None:
+        """Have the user choose in the list, and keep all that are marked."""
+        marked[:] = picker.pick(shown, renewed, MOST_WINDOWS if several else 1)
+        return marked[0] if marked else None
 
     chosen = choose(
         found,
@@ -670,14 +766,11 @@ def choose_window(
         interactive=ConsolePrompter().interactive if interactive is None else interactive,
         ask=ask,
         echo=functools.partial(_echo, file=stdout or sys.stdout),
-        pick=functools.partial(picker.pick, renew=renewed)
-        if interactive is None and picker.available()
-        else None,
+        pick=pick if interactive is None and picker.available() else None,
     )
     if chosen is None:
-        return False
-    args.window_target = target_of(chosen, words)
-    return True
+        return None
+    return [target_of(window, words) for window in marked or [chosen]]
 
 
 def cmd_run(
@@ -1119,6 +1212,12 @@ def _describe_state(state: RunState, clock: Clock) -> str:
     lines = [
         t("cli.state.status", value=state.status),
         t("cli.state.recorder", value=state.describe_recorder()),
+        *(
+            [t("cli.state.windows", left=state.windows_left, count=state.windows)]
+            if state.windows > 1 and state.status is Status.RECORDING
+            else []
+        ),
+        *([t("cli.state.others", count=state.others)] if state.others else []),
         t("cli.state.pid", value=state.pid),
         t("cli.state.start_at", value=_fmt(state.start_at)),
     ]

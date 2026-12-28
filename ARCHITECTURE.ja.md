@@ -26,7 +26,9 @@
 ├── <a id="user-content-source-gui-__init__.py" href="src/recslot/gui/__init__.py">__init__.py</a>         # 画面を起動する入り口
 ├── <a id="user-content-source-gui-app.py" href="src/recslot/gui/app.py">app.py</a>              # 予約の入力欄、ボタン、ログなど、画面全体を組み立てる
 ├── <a id="user-content-source-gui-session.py" href="src/recslot/gui/session.py">session.py</a>          # 入力内容の確認と、予約の実行。画面の描画は含まない
+├── <a id="user-content-source-gui-reservations.py" href="src/recslot/gui/reservations.py">reservations.py</a>     # 1 件、または複数の予約を並行して動かし、時間の重なりを確認する
 ├── <a id="user-content-source-gui-recorder_view.py" href="src/recslot/gui/recorder_view.py">recorder_view.py</a>    # 録画方式と、録画するウィンドウやディスプレイを選ぶ欄
+├── <a id="user-content-source-gui-clock_view.py" href="src/recslot/gui/clock_view.py">clock_view.py</a>       # 予約の時刻と残り時間の欄。複数の予約は一覧で示す
 ├── <a id="user-content-source-gui-timecheck.py" href="src/recslot/gui/timecheck.py">timecheck.py</a>        # 入力した時刻や録画時間が正しいかを、入力中に示す
 ├── <a id="user-content-source-gui-queue_view.py" href="src/recslot/gui/queue_view.py">queue_view.py</a>       # 録画中、処理中、完了した動画の一覧
 ├── <a id="user-content-source-gui-cropselect_view.py" href="src/recslot/gui/cropselect_view.py">cropselect_view.py</a>  # 動画の 1 コマの上で、残す範囲を囲む画面
@@ -67,6 +69,7 @@
 ├── <a id="user-content-source-reservation-watch.py" href="src/recslot/reservation/watch.py">watch.py</a>       # 録画が途中で止まっていないかを見張る
 ├── <a id="user-content-source-reservation-mover.py" href="src/recslot/reservation/mover.py">mover.py</a>       # 録画の終わったファイルを見つけ、保存先へ移す
 ├── <a id="user-content-source-reservation-space.py" href="src/recslot/reservation/space.py">space.py</a>       # ディスクの空きが録画に足りるかを計算する
+├── <a id="user-content-source-reservation-several.py" href="src/recslot/reservation/several.py">several.py</a>     # 同時に動く予約の間で、状態、停止の依頼、必要なディスク容量を共有する
 ├── <a id="user-content-source-reservation-power.py" href="src/recslot/reservation/power.py">power.py</a>       # 予約の間、PC がスリープしないようにする
 ├── <a id="user-content-source-reservation-hotkey.py" href="src/recslot/reservation/hotkey.py">hotkey.py</a>      # 「alt+f9」のような文字を、送るキーに直す
 ├── <a id="user-content-source-reservation-sender.py" href="src/recslot/reservation/sender.py">sender.py</a>      # NVIDIA App の録画を操作するキーを送る（Windows のみ）
@@ -89,6 +92,8 @@
 ├── <a id="user-content-source-recording-screens.py" href="src/recslot/recording/screens.py">screens.py</a>        # Windows のウィンドウとディスプレイの一覧を作る。一覧の項目の形は全 OS で共通
 ├── <a id="user-content-source-recording-loopback.py" href="src/recslot/recording/loopback.py">loopback.py</a>       # PC で鳴っている音を取り込む（Windows のみ）
 ├── <a id="user-content-source-recording-sckrecord.py" href="src/recslot/recording/sckrecord.py">sckrecord.py</a>      # OS の録画機能（ScreenCaptureKit）での録画を進める（macOS のみ）
+├── <a id="user-content-source-recording-sckseveral.py" href="src/recslot/recording/sckseveral.py">sckseveral.py</a>     # 複数のウインドウを同時に録画し、1 つが終わっても残りを続ける（macOS のみ）
+├── <a id="user-content-source-recording-sckshared.py" href="src/recslot/recording/sckshared.py">sckshared.py</a>      # 同時に動く予約の間で、録画のプロセスと消音を共有する（macOS のみ）
 ├── <a id="user-content-source-recording-sck.py" href="src/recslot/recording/sck.py">sck.py</a>            # ScreenCaptureKit を直接呼び出す（macOS のみ）
 ├── <a id="user-content-source-recording-sckhelper.py" href="src/recslot/recording/sckhelper.py">sckhelper.py</a>      # ScreenCaptureKit を別のプロセスで動かし、応答が止まるのを防ぐ（macOS のみ）
 ├── <a id="user-content-source-recording-macmute.py" href="src/recslot/recording/macmute.py">macmute.py</a>        # 録画の間だけスピーカーを消音し、後で元に戻す（macOS のみ）
@@ -185,6 +190,7 @@
 ├── test_macapp.py           # <a href="#user-content-source-gui-macapp.py">macapp.py</a> のテスト
 ├── test_macinstall.py       # <a href="#user-content-source-gui-macinstall.py">macinstall.py</a> のテスト
 ├── test_macpicker.py        # <a href="#user-content-source-gui-macpicker.py">macpicker.py</a> のテスト
+├── test_reservations.py     # <a href="#user-content-source-gui-reservations.py">reservations.py</a> のテスト
 ├── test_session.py          # <a href="#user-content-source-gui-session.py">session.py</a> のテスト
 ├── test_taskbar.py          # <a href="#user-content-source-gui-taskbar.py">taskbar.py</a> のテスト
 ├── test_timecheck.py        # <a href="#user-content-source-gui-timecheck.py">timecheck.py</a> のテスト
@@ -210,18 +216,20 @@
 <summary><b>reservation</b>（予約の待機、録画の開始と停止、ファイルの移動）</summary>
 
 <pre>tests/reservation/
-├── __init__.py            # フォルダを Python のパッケージにする
-├── test_runner_direct.py  # NVIDIA App を使わず、recslot 自身が録画する予約
-├── test_capture.py        # <a href="#user-content-source-reservation-capture.py">capture.py</a> のテスト
-├── test_detect.py         # <a href="#user-content-source-reservation-detect.py">detect.py</a> のテスト
-├── test_hotkey.py         # <a href="#user-content-source-reservation-hotkey.py">hotkey.py</a> のテスト
-├── test_mover.py          # <a href="#user-content-source-reservation-mover.py">mover.py</a> のテスト
-├── test_power.py          # <a href="#user-content-source-reservation-power.py">power.py</a> のテスト
-├── test_runner.py         # <a href="#user-content-source-reservation-runner.py">runner.py</a> のテスト
-├── test_schedule.py       # <a href="#user-content-source-reservation-schedule.py">schedule.py</a> のテスト
-├── test_sender.py         # <a href="#user-content-source-reservation-sender.py">sender.py</a> のテスト
-├── test_space.py          # <a href="#user-content-source-reservation-space.py">space.py</a> のテスト
-└── test_watch.py          # <a href="#user-content-source-reservation-watch.py">watch.py</a> のテスト</pre>
+├── __init__.py             # フォルダを Python のパッケージにする
+├── test_runner_direct.py   # NVIDIA App を使わず、recslot 自身が録画する予約
+├── test_runner_several.py  # ほかの予約と並行して動く予約
+├── test_capture.py         # <a href="#user-content-source-reservation-capture.py">capture.py</a> のテスト
+├── test_detect.py          # <a href="#user-content-source-reservation-detect.py">detect.py</a> のテスト
+├── test_hotkey.py          # <a href="#user-content-source-reservation-hotkey.py">hotkey.py</a> のテスト
+├── test_mover.py           # <a href="#user-content-source-reservation-mover.py">mover.py</a> のテスト
+├── test_power.py           # <a href="#user-content-source-reservation-power.py">power.py</a> のテスト
+├── test_runner.py          # <a href="#user-content-source-reservation-runner.py">runner.py</a> のテスト
+├── test_schedule.py        # <a href="#user-content-source-reservation-schedule.py">schedule.py</a> のテスト
+├── test_sender.py          # <a href="#user-content-source-reservation-sender.py">sender.py</a> のテスト
+├── test_several.py         # <a href="#user-content-source-reservation-several.py">several.py</a> のテスト
+├── test_space.py           # <a href="#user-content-source-reservation-space.py">space.py</a> のテスト
+└── test_watch.py           # <a href="#user-content-source-reservation-watch.py">watch.py</a> のテスト</pre>
 
 </details>
 
@@ -237,6 +245,8 @@
 ├── test_macmute.py          # <a href="#user-content-source-recording-macmute.py">macmute.py</a> のテスト
 ├── test_sckhelper.py        # <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a> のテスト
 ├── test_sckrecord.py        # <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a> のテスト
+├── test_sckseveral.py       # <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a> のテスト
+├── test_sckshared.py        # <a href="#user-content-source-recording-sckshared.py">sckshared.py</a> のテスト
 └── test_windowchoice.py     # <a href="#user-content-source-recording-windowchoice.py">windowchoice.py</a> のテスト</pre>
 
 </details>

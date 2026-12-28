@@ -8,7 +8,7 @@ title: 録画ソフトの選び方
 
 | | Windows：NVIDIA App | Windows：ffmpeg | macOS：ScreenCaptureKit | Linux：ffmpeg |
 | --- | --- | --- | --- | --- |
-| 録画する範囲 | NVIDIA App の設定による | 画面全体、または 1 つのウインドウ | 画面全体、または 1 つのウインドウ | 画面全体、または 1 つのウインドウ |
+| 録画する範囲 | NVIDIA App の設定による | 画面全体、または 1 つのウインドウ | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または 1 つのウインドウ |
 | 音 | NVIDIA App の設定による | 画面全体なら PC 全体の音、ウインドウならそのアプリの音 | 画面全体なら Mac 全体の音、ウインドウならそのアプリの音 | 常に PC 全体の音 |
 | 開始と停止 | 録画のホットキーを送る | recslot が直接行う | recslot が直接行う | recslot が直接行う |
 | 最初の保存先 | NVIDIA App のギャラリーの場所 | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/ビデオ/recslot`（英語の環境では `$HOME/Videos/recslot`） |

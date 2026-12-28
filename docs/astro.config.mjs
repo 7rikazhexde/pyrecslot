@@ -59,7 +59,12 @@ export default defineConfig({
         },
         {
           label: "GUI",
-          items: [{ slug: "gui/overview" }, { slug: "gui/crop-and-resize" }, { slug: "gui/log" }],
+          items: [
+            { slug: "gui/overview" },
+            { slug: "gui/several-recordings" },
+            { slug: "gui/crop-and-resize" },
+            { slug: "gui/log" },
+          ],
         },
         {
           label: "CLI",

@@ -25,6 +25,15 @@ nvidia = "From NVIDIA App"
 config = "config.toml"
 
 [gui.status]
+until_start = "Starts in"
+until_stop = "Stops in"
+range = "{start} → {stop}"
+whole_screen = "Whole screen"
+programs_separator = ", "
+row = "Reservation {number}: {programs}"
+row_saving = "Saving"
+stop_one = "Stop this recording"
+cancel_one = "Cancel this reservation"
 idle = "Not waiting"
 waiting = "Until start"
 recording = "Until stop"
@@ -35,6 +44,7 @@ next_day = "{time} (next day)"
 last = "{time} {result}"
 
 [gui.outcome]
+partial = "Some windows were not recorded"
 completed = "Recording finished"
 dry_run = "Tried without recording"
 stopped = "Stopped"
@@ -100,6 +110,8 @@ test_hint = "Right-click to send a test notification"
 hint = "Set the webhook URL in the settings, or the RECSLOT_DISCORD_WEBHOOK_URL environment variable"
 
 [gui.button]
+add = "Add reservation"
+stop_all = "Stop all"
 start = "Start reservation"
 stop = "Stop"
 cancel = "Cancel"
@@ -109,6 +121,7 @@ yes = "Yes"
 no = "No"
 
 [gui.log]
+mixed_sound = "{program} is also recorded by another reservation at the same time. The pictures are separate, but while both record, each video gets the sound of both"
 secrets_left = "{names} is still in your Windows user environment variables, which every program you start gets. Move or delete it in the settings, under \"Values left in environment variables\""
 show = "Show log"
 hide = "Hide log"
@@ -262,7 +275,8 @@ save_folder = "Folder to save recordings in"
 output = "Move to"
 video = "Video to process"
 video_folder = "Folder of videos to process"
-select_video = "Video to select the area in"
+select_video = "Choose a video (mp4, mov) to select the crop area in"
+no_video = "The screen to select the area was not opened, as no video was chosen"
 
 [gui.confirm]
 title = "A recording may already be running"
@@ -308,7 +322,14 @@ x = "Left X"
 y = "Top Y"
 
 [form.error]
+too_many_windows = "At most {count} windows can be recorded at the same time"
+windows_at_once = "At {time}, {count} windows would be recorded. At most {most} can be recorded at the same time. Choose another time or fewer windows"
+whole_screen = "The whole screen cannot be recorded at the same time as another reservation (it overlaps reservation {number})"
+window_taken = "Reservation {number} records {window} at the same time. Choose another window or another time"
+window_taken_of_several = "Reservation {number} records {window} at the same time. Remove it with the × beside the window, or choose another time"
+same_window = "The same window is chosen twice. Remove one of them, or choose another window"
 no_window = "Choose the window to record"
+add_window = "Press \"Add a window\" and choose the window to record in the next reservation"
 required = "Enter the {name}"
 no_target = "Choose a video file or folder to process"
 no_action = "Choose crop or resize"
@@ -332,6 +353,7 @@ preset_duplicate = "The preset name \"{name}\" is used twice"
 lead = "Enter the countdown as a whole number of seconds, 0 or more"
 
 [notify]
+reservation = "{name}: {title}"
 seconds = "{seconds} s"
 count = "{count}"
 processing = "{count} in progress"
@@ -340,6 +362,7 @@ locked = "Still being written or locked: {name}"
 not_started = "The recording may not have started."
 
 [notify.field]
+windows = "Windows recorded"
 start = "Start"
 stop = "Stop"
 stop_at = "Stops at"
@@ -365,6 +388,7 @@ completed = "Recording completed"
 stopped = "Recording stopped"
 
 [notify.outcome]
+partial = "Some windows were not recorded as planned"
 completed = "Finished as scheduled"
 stopped = "Stopped early (recslot stop)"
 interrupted = "Interrupted (Ctrl+C)"
@@ -431,6 +455,9 @@ finished = "Finished: {done} done, {failed} failed"
 saved = "Saved: {path}"
 
 [cli.error]
+several_windows = "several windows at the same time can be recorded on a Mac only; give --window once"
+most_windows = "at most {count} windows can be recorded at the same time"
+same_window = "two of the --window options mean the same window"
 needs_ffmpeg = "--window and --display need --recorder ffmpeg"
 mute = "--mute works on a Mac only"
 display = "--display must be 1 or higher"
@@ -468,6 +495,8 @@ notifications = "Notifications: {value}"
 notify_off = "off (set the webhook URL in the settings of the GUI, or RECSLOT_DISCORD_WEBHOOK_URL)"
 
 [cli.state]
+others = "Others:     {count} more reservations"
+windows = "Recording:  {left} of {count} windows"
 status = "Status:     {value}"
 recorder = "Recorder:   {value}"
 pid = "PID:        {value}"
@@ -568,7 +597,7 @@ encode_method = "auto: VideoToolbox, falling back to legacy (default); gpu: Vide
 description = "Schedule screen recordings. recslot records with ScreenCaptureKit, a part of macOS, from the given time on."
 run = "schedule a recording and wait for it"
 recorder = "recorder (a Mac has only this one)"
-window = "window to record: a part of its title. Without a title, or if several windows have it, choose it from a list"
+window = "window to record: a part of its title. Without a title, or if several windows have it, choose it from a list. Repeat it to record up to 4 windows at the same time"
 display = "number of the display to record (default: the main one)"
 sound = "whether the sound is recorded (default: yes)"
 mute = "mute the speakers of the Mac while recording, and put the sound back afterwards; the recording has the sound (default: no)"
@@ -696,6 +725,7 @@ ffmpeg = "ffmpeg ({source}, {sound})"
 screencapturekit = "ScreenCaptureKit ({source}, {sound})"
 
 [recorder.source]
+windows = "{count} windows"
 window = "a window"
 display = "the whole screen"
 
@@ -704,7 +734,23 @@ window = "sound of the program"
 display = "sound of the PC"
 none = "no sound"
 
+[reservation]
+name = "Reservation {number}"
+count = "{count} reservations ({recording} recording, {waiting} waiting)"
+
+[report.several]
+waiting = "Waiting (starts in {left})"
+recording = "Recording ({left} left)"
+times = "{start} → {stop}"
+windows = "Windows"
+
+[gui.stop_all]
+title = "Stop all reservations?"
+body = "Recording now: {recording}. What was recorded so far is saved.\nWaiting: {waiting}. They are cancelled without a recording."
+go = "Stop all"
+
 [report]
+windows = "Windows being recorded"
 idle = "No reservation"
 waiting = "Waiting to record"
 recording = "Recording"
@@ -727,6 +773,7 @@ not_detected = "no longer written; the recording may have stopped"
 unknown = "cannot be checked"
 
 [error.capture]
+same_window = "the same window is chosen twice"
 window_ambiguous = "{count} windows have this title. Give more of the title, or use --window alone to choose from a list"
 no_ffmpeg = "ffmpeg was not found. Install ffmpeg 8.1 or later"
 no_gfxcapture = "This ffmpeg cannot record the screen. ffmpeg 8.1 or later with gfxcapture is needed"
@@ -754,6 +801,22 @@ no_portal = "The desktop does not let programs record the screen: xdg-desktop-po
 not_chosen = "Nothing was chosen in the dialog of the system"
 cast_ended = "The desktop ended the sharing of the screen"
 cast_kind = "This desktop does not offer this kind of recording. Try the whole screen instead of a window, or the other way round"
+
+[notify.partial]
+title = "Some windows were not recorded as planned"
+body = "Windows recorded as planned: {count}. The log tells why."
+
+[notify.part]
+lost = "Window {number} cannot be recorded"
+lost_body = "The other windows are recorded. The log tells why."
+ended = "The recording of window {number} ended early"
+ended_body = "The window was closed, or macOS stopped the recording. What was recorded is being saved."
+not_saved = "The recording of window {number} could not be saved"
+not_saved_body = "The log tells why."
+hidden = "Window {number} is not on the screen"
+hidden_body = "It is minimized or on another desktop. Its picture may stand still until it is shown again. The sound is recorded."
+black = "A part of window {number} is black"
+black_body = "About {percent}% of it is black in one place. Protected videos cannot be recorded and are black. It can also be a dark scene or a black background. The recording goes on."
 
 [notify.not_recorded]
 title = "Not recorded"
@@ -784,6 +847,7 @@ title = "The window being recorded is minimized"
 body = "Its picture stands still until the window is restored. The sound is recorded."
 
 [cli.choose]
+keys_several = "↑↓ move   Space mark several   Enter choose   Esc cancel"
 tabs = "A browser shows the title of its open tab, and only that tab is recorded"
 title = "Choose the window to record"
 by_number = "Choose the window to record by its number (Enter alone cancels):"
@@ -820,6 +884,16 @@ minimized = "minimized"
 wayland = "This desktop (Wayland) does not tell programs which windows there are. A dialog of the system asks what to record when recslot run starts."
 
 [gui.recorder]
+most_windows = "At most {count} windows can be recorded at the same time"
+window_number = "Window {number}"
+add_window = "Add a window"
+reserved_waiting = "Waiting (reservation {number})"
+reserved_recording = "Recording (reservation {number})"
+reserved_hint = "It cannot be changed until the reservation ends. The next reservation does not include it"
+remove_window = "Remove this window"
+sound_programs = "Each program"
+mixed_two = "Two windows of {program} are chosen.\nTheir pictures are separate, but both videos get the sound of both."
+mixed_more = "{count} windows of {program} are chosen.\nTheir pictures are separate, but each video gets the sound of all of them."
 recorder = "Recorder"
 source = "What to record"
 whole_screen = "Screen"

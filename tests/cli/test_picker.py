@@ -12,7 +12,7 @@ import time
 
 import pytest
 
-from recslot.cli.picker import WIDTH, draw, parse, run
+from recslot.cli.picker import WIDTH, Marks, draw, parse, run
 from recslot.i18n import t
 from recslot.recording.screens import Window
 from recslot.recording.windowchoice import cut, width_of
@@ -168,6 +168,23 @@ class TestKeys:
         assert parse(b"x\x1b[1;5C") == ["", ""]
 
 
+def test_marks() -> None:
+    """Checks: marks on four windows with room for three, one taken away, and a closed window.
+    Expected: numbers in the order of the marks; no fourth one; the numbers move up.
+    """
+    marks = Marks(3)
+    for window in WINDOWS[:4]:
+        marks.toggle(window)
+    assert [marks.number(window) for window in WINDOWS[:4]] == [1, 2, 3, 0]
+    marks.toggle(WINDOWS[0])
+    assert [marks.number(window) for window in WINDOWS[:4]] == [0, 1, 2, 0]
+    marks.renew(WINDOWS[2:])
+    assert marks.windows == [WINDOWS[2]]
+    single = Marks()
+    single.toggle(WINDOWS[0])
+    assert not single.windows
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="needs a terminal of Unix")
 def test_in_a_terminal() -> None:
     """Checks: the list in a real terminal: down, then Enter.
@@ -181,7 +198,7 @@ def test_in_a_terminal() -> None:
         "from recslot.cli.picker import available, pick;"
         "from recslot.recording.screens import Window;"
         "assert available();"
-        "print('chose', pick([Window(1, 'a', 'A', 1), Window(2, 'b', 'B', 1)]).program)"
+        "print('chose', pick([Window(1, 'a', 'A', 1), Window(2, 'b', 'B', 1)])[0].program)"
     )
     ours, theirs = pty.openpty()
     before = termios.tcgetattr(theirs)[3]

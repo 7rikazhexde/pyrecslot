@@ -156,7 +156,7 @@ class Panel:
             panel.kind.selected = ["window"]
             panel._select_kind(None)  # type: ignore[arg-type]
             panel.window.value = str(window.handle)
-            panel._select_window(None)  # type: ignore[arg-type]
+            panel.window.on_select(None)  # type: ignore[arg-type,misc]
         return panel
 
 
@@ -274,7 +274,7 @@ class TestPanel:
         assert panel.window_error.visible
         assert panel.window.value == "10"
         panel.window.value = "20"
-        panel._select_window(None)  # type: ignore[arg-type]
+        panel.window.on_select(None)  # type: ignore[arg-type,misc]
         assert not panel.window_error.visible
         assert "10" not in [o.key for o in panel.window.options or []]
 
@@ -365,3 +365,219 @@ class TestPanelOnAMac:
         panel = Panel(RecorderConfig("screencapturekit")).panel
         assert (panel.sound.options or [])[0].text == "Mac 全体の音"
         assert window_text(Window(1, "a", "Tool 2.0", 1, 9, 8)).startswith("Tool 2.0: a")
+
+
+class TestSeveralWindowsOption:
+    """--window given more than once."""
+
+    def test_on_a_mac(self, mac: None, tmp_path: Path) -> None:
+        """Checks: --window twice, and five times.
+        Expected: both are recorded by one recorder; five are refused.
+        """
+        args = parse("--window", "one", "--window", "two", "--watch-dir", str(tmp_path))
+        runner = build_runner(
+            args, Config(), clock=FakeClock(), store=StateStore(tmp_path / "state")
+        )
+        assert [part.recorder.options.window for part in runner.parts] == [
+            WindowTarget("one"),
+            WindowTarget("two"),
+        ]
+        with pytest.raises(UsageError, match="4"):
+            resolve_recorder(parse(*(["--window", "x"] * 5)), Config())
+
+    def test_elsewhere(self) -> None:
+        """Checks: --window twice on Windows.
+        Expected: refused with a reason.
+        """
+        with pytest.raises(UsageError, match="Mac"):
+            resolve_recorder(parse("--window", "one", "--window", "two"), Config())
+
+
+class TestSeveralWindowsInTheForm:
+    """The windows that are recorded at the same time on a Mac."""
+
+    @staticmethod
+    def press(control: object) -> None:
+        """Click a button."""
+        control.on_click(None)  # type: ignore[attr-defined]
+
+    @staticmethod
+    def choose(panel: RecorderPanel, *windows: Window) -> None:
+        """Choose a window in each list, and add the lists that are missing."""
+        panel.kind.selected = ["window"]
+        panel._select_kind(None)  # type: ignore[arg-type]
+        for number, window in enumerate(windows):
+            if number == len(panel._choices):
+                panel.add_window.on_click(None)  # type: ignore[arg-type,misc]
+            dropdown = panel._choices[number].dropdown
+            dropdown.value = str(window.handle)
+            dropdown.on_select(None)  # type: ignore[arg-type,misc]
+
+    def test_one_as_it_opens(self, mac: None) -> None:
+        """Checks: the choice of a window.
+        Expected: one list called as ever, nothing to take away, and a button to add one.
+        """
+        panel = Panel(RecorderConfig("screencapturekit")).panel
+        assert not panel.windows_box.visible
+        self.choose(panel, PLAYER)
+        (choice,) = panel._choices
+        assert choice.dropdown.label == t("gui.recorder.window") and not choice.remove.visible
+        assert panel.windows_box.visible and panel.add_row.visible
+        assert (panel.sound.options or [])[0].text == t("gui.recorder.sound_program")
+        values = panel.fill(FormValues())
+        assert values.window is not None and values.more_windows == []
+
+    def test_not_on_windows(self) -> None:
+        """Checks: ffmpeg with a window on Windows.
+        Expected: no button to add one.
+        """
+        panel = Panel().choose_ffmpeg(PLAYER)
+        assert panel.window.visible and not panel.add_row.visible
+
+    def test_add_and_take_away(self, mac: None) -> None:
+        """Checks: three windows, the first taken away, then one more; the whole screen and back.
+        Expected: handed over in their order; four at most; the last one cannot be taken away;
+            the whole screen forgets the others.
+        """
+        panel = Panel(RecorderConfig("screencapturekit")).panel
+        self.choose(panel, PLAYER, NOTES, HIDDEN)
+        values = panel.fill(FormValues())
+        assert [target.handle for target in values.windows] == [10, 20, 30]
+        labels = [choice.dropdown.label for choice in panel._choices]
+        assert labels == [t("gui.recorder.window_number", number=n) for n in (1, 2, 3)]
+        assert (panel.sound.options or [])[0].text == t("gui.recorder.sound_programs")
+        self.press(panel._choices[0].remove)
+        assert [target.handle for target in panel.fill(FormValues()).windows] == [20, 30]
+        assert panel.window.label == t("gui.recorder.window_number", number=1)
+        self.press(panel.add_window)
+        self.press(panel.add_window)
+        self.press(panel.add_window)
+        assert len(panel._choices) == 4 and panel.add_window.disabled
+        assert [target.handle for target in panel.fill(FormValues()).windows] == [20, 30]
+        while len(panel._choices) > 1:
+            self.press(panel._choices[-1].remove)
+        self.press(panel._choices[0].remove)
+        assert len(panel._choices) == 1 and panel.window.label == t("gui.recorder.window")
+        self.choose(panel, PLAYER, NOTES)
+        panel.kind.selected = ["display"]
+        panel._select_kind(None)  # type: ignore[arg-type]
+        assert not panel.windows_box.visible and len(panel._choices) == 1
+        assert panel.fill(FormValues()).windows == []
+
+    def test_a_reservation_has_the_window(self, mac: None) -> None:
+        """Checks: the chosen window after its reservation was made, then a window for the next.
+        Expected: gray and named after the reservation, with nothing to take it away; the next
+            reservation needs a window of its own and gets only that one.
+        """
+        panel = Panel(RecorderConfig("screencapturekit")).panel
+        self.choose(panel, PLAYER)
+        panel.reserve(1)
+        (one,) = panel._reserved[1]
+        assert one.dropdown.disabled and one.dropdown.value == str(PLAYER.handle)
+        assert one.dropdown.label == t("gui.recorder.reserved_waiting", number=1)
+        panel.follow({1: False})
+        assert one.dropdown.label == t("gui.recorder.reserved_recording", number=1)
+        self.press(one.remove)
+        assert one.remove.disabled and panel._choice_rows.controls == [one.control]
+        with pytest.raises(FormError, match=t("form.error.add_window")):
+            panel.fill(FormValues())
+
+        self.press(panel.add_window)
+        self.choose(panel, NOTES)
+        (new,) = panel._choices
+        assert panel._choice_rows.controls == [one.control, new.control]
+        assert not new.dropdown.disabled and new.remove.visible and not new.remove.disabled
+        assert [target.handle for target in panel.fill(FormValues()).windows] == [NOTES.handle]
+        self.press(new.remove)
+        assert panel._choice_rows.controls == [one.control]
+        self.press(panel.add_window)
+        assert panel._choices[0].dropdown.value is None
+
+    def test_an_empty_list(self, mac: None) -> None:
+        """Checks: a window and an empty list below it; then only the empty list.
+        Expected: the reservation has the one window and the empty list stays for the next one,
+            which needs a window; when the reservation ends, only the empty list is left.
+        """
+        panel = Panel(RecorderConfig("screencapturekit")).panel
+        self.choose(panel, PLAYER)
+        self.press(panel.add_window)
+        (_, empty) = panel._choices
+        assert [target.handle for target in panel.fill(FormValues()).windows] == [PLAYER.handle]
+        panel.reserve(1)
+        assert panel._choices == [empty] and not empty.dropdown.disabled
+        assert len(panel._reserved[1]) == 1 and empty.remove.visible
+        with pytest.raises(FormError, match=t("form.error.no_window")):
+            panel.fill(FormValues())
+        panel.follow({})
+        assert panel._choice_rows.controls == [empty.control] and not empty.remove.visible
+
+    def test_a_reservation_ends(self, mac: None) -> None:
+        """Checks: two reservations that end, first with nothing chosen for a next one, then with.
+        Expected: the windows of the first can be chosen again, as they were; those of the
+            second go, so that the next reservation does not record them unasked.
+        """
+        panel = Panel(RecorderConfig("screencapturekit")).panel
+        self.choose(panel, PLAYER, NOTES)
+        panel.reserve(1)
+        self.press(panel.add_window)
+        self.choose(panel, HIDDEN)
+        panel.reserve(2)
+        panel.follow({2: False})
+        assert [target.handle for target in panel.fill(FormValues()).windows] == [10, 20]
+        first = panel._choices[0]
+        assert not first.dropdown.disabled and not first.remove.disabled
+        assert first.dropdown.label == t("gui.recorder.window_number", number=1)
+        panel.follow({})
+        assert panel._reserved == {} and len(panel._choice_rows.controls) == 2
+        self.press(first.remove)
+        assert panel.window.label == t("gui.recorder.window")
+        assert not panel._choices[0].remove.visible
+
+    def test_the_whole_screen_beside_a_reservation(self, mac: None) -> None:
+        """Checks: the whole screen chosen while a reservation has a window, and back; a
+            reservation of the whole screen.
+        Expected: the gray window is still there; the whole screen grays nothing out.
+        """
+        panel = Panel(RecorderConfig("screencapturekit")).panel
+        self.choose(panel, PLAYER)
+        panel.reserve(1)
+        panel.kind.selected = ["display"]
+        panel._select_kind(None)  # type: ignore[arg-type]
+        assert not panel.windows_box.visible and panel.fill(FormValues()).windows == []
+        panel.reserve(2)
+        assert list(panel._reserved) == [1]
+        panel.kind.selected = ["window"]
+        panel._select_kind(None)  # type: ignore[arg-type]
+        assert panel.windows_box.visible and panel.window.disabled
+
+    def test_what_is_wrong(self, mac: None) -> None:
+        """Checks: the same window twice; a second window that is closed.
+        Expected: refused; the note names the list that it is about.
+        """
+        made = Panel(RecorderConfig("screencapturekit"))
+        panel = made.panel
+        self.choose(panel, PLAYER, PLAYER)
+        with pytest.raises(FormError, match=t("form.error.same_window")):
+            panel.fill(FormValues())
+        self.choose(panel, PLAYER, NOTES)
+        made.windows.remove(NOTES)
+        with pytest.raises(FormError, match=t("gui.recorder.closed")):
+            panel.fill(FormValues())
+        assert str(panel.window_error.value).startswith(t("gui.recorder.window_number", number=2))
+
+    def test_two_windows_of_a_program(self, mac: None) -> None:
+        """Checks: two windows of one program with sound, without sound, and of two programs.
+        Expected: the note that both videos get both sounds, only in the first case.
+        """
+        made = Panel(RecorderConfig("screencapturekit"))
+        panel = made.panel
+        other = Window(11, "other", PLAYER.program, PLAYER.pid, 640, 360)
+        made.windows.append(other)
+        self.choose(panel, PLAYER, other)
+        assert panel.mixed_row.visible and PLAYER.program in str(panel.mixed_note.value)
+        panel.sound.value = "off"
+        panel._select_sound(None)  # type: ignore[arg-type]
+        assert not panel.mixed_row.visible
+        panel.sound.value = "on"
+        self.choose(panel, PLAYER, NOTES)
+        assert not panel.mixed_row.visible

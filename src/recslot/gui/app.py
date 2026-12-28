@@ -44,11 +44,18 @@ from recslot.discord.notify import (
     resolve_settings,
 )
 from recslot.gui import macapp, taskbar
+from recslot.gui.clock_view import (
+    LIST_HEIGHT,
+    SHORT_LIST_HEIGHT,
+    ReservationList,
+    format_remaining,
+)
 from recslot.gui.cropselect_view import CropSelectDialog
 from recslot.gui.linuxpicker import LinuxPicker
 from recslot.gui.macpicker import MacPicker, cache_dir
 from recslot.gui.queue_view import QueueView, Recording, RecordingState
 from recslot.gui.recorder_view import RecorderPanel, chosen
+from recslot.gui.reservations import Entry, Finished, Reservations
 from recslot.gui.session import (
     DEFAULT_LOG_LEVEL,
     DEFAULT_LOG_SOURCE,
@@ -59,7 +66,7 @@ from recslot.gui.session import (
     FormValues,
     GuiPrompter,
     Progress,
-    RunSession,
+    Video,
     checked_crop_preset,
     checked_resize_width,
     confirm_body,
@@ -214,15 +221,9 @@ OUTCOME_KEYS = {
     Outcome.CANCELLED: "gui.outcome.cancelled",
     Outcome.INTERRUPTED: "gui.outcome.interrupted",
     Outcome.ENDED_EARLY: "gui.outcome.ended_early",
+    Outcome.PARTIAL: "gui.outcome.partial",
     Outcome.FAILED: "gui.outcome.failed",
 }
-
-
-def format_remaining(seconds: int) -> str:
-    """The seconds of the countdown as ``hh:mm:ss``."""
-    hours, rest = divmod(seconds, 3600)
-    minutes, secs = divmod(rest, 60)
-    return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
 
 def _keyed(key: str, control: ft.Column) -> ft.Column:
@@ -277,7 +278,7 @@ class RecslotApp:
         self.lines: queue.Queue[str] = queue.Queue()
         self.ask_queue: queue.Queue[ConfirmRequest] = queue.Queue()
         self.dismiss_queue: queue.Queue[ConfirmRequest] = queue.Queue()
-        self.finished: queue.Queue[tuple[Outcome | None, str | None]] = queue.Queue()
+        self.finished: queue.Queue[Finished] = queue.Queue()
         self.updates: queue.Queue[str] = queue.Queue()
         self.bot_events: queue.Queue[tuple[str, str]] = queue.Queue()
         self.bot: DiscordBot | None = None
@@ -287,12 +288,11 @@ class RecslotApp:
         self.open_request: ConfirmRequest | None = None
         self.closing = False
         self.last_result = ""  # how the last run ended; the log may be closed
-        self.dry_running = False  # whether the run only tries, as chosen when it started
 
-        self.session = RunSession(
+        self.session = Reservations(
             config,
             on_line=self.lines.put,
-            on_finish=lambda outcome, error: self.finished.put((outcome, error)),
+            on_finish=self.finished.put,
             prompter=GuiPrompter(ask=self.ask_queue.put, dismiss=self.dismiss_queue.put),
         )
         picker = ft.FilePicker()
@@ -585,16 +585,18 @@ class RecslotApp:
             "--:--:--", size=44, weight=ft.FontWeight.W_500, font_family="Consolas"
         )
         self.times = ft.Text("", size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        self.one_clock = ft.Column(
+            [
+                ft.Row([self.status_icon, self.status_label], spacing=6),
+                self.countdown,
+                self.times,
+            ],
+            spacing=4,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        )
+        self.reservations = ReservationList(self._stop_one)
         self.status_panel = ft.Container(
-            content=ft.Column(
-                [
-                    ft.Row([self.status_icon, self.status_label], spacing=6),
-                    self.countdown,
-                    self.times,
-                ],
-                spacing=4,
-                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            ),
+            content=self.one_clock,
             bgcolor=ft.Colors.SURFACE_CONTAINER_HIGH,
             border_radius=16,
             padding=20,
@@ -698,7 +700,9 @@ class RecslotApp:
             padding=ft.Padding.only(left=12, right=4, top=4, bottom=4),
             visible=False,
         )
-        self.saving = False  # the stop hotkey is sent, but the run has not ended
+        # The reservations whose recording is stopped, but not yet saved.
+        self.saving: set[int] = set()
+        self.stopping_all = False
         self.queue_view = QueueView(
             on_open=lambda output: self._reveal(hide_home(str(output))),
             on_clear=self._clear_finished,
@@ -1604,6 +1608,8 @@ class RecslotApp:
                 allowed_extensions=["mp4", "mov"],
             )
             if not files or not files[0].path:
+                self._announce(t("gui.dialog.no_video"))
+                self.page.update()
                 return
             target = Path(files[0].path)
         self._event(f"select crop video: {target}")
@@ -1657,20 +1663,29 @@ class RecslotApp:
         self._check_times()
         for field, name, check in self._time_checks():
             if check.mark is Mark.ERROR:
-                self._show_error(t("gui.form.error_in", name=t(name), reason=check.reason))
+                self._refuse_start(t("gui.form.error_in", name=t(name), reason=check.reason))
                 return
             if check.mark is Mark.PAST:  # names the start time itself
-                self._show_error(check.reason, from_field=field)
+                self._refuse_start(check.reason, from_field=field)
                 return
         try:
             values = self.recorder_panel.fill(self._form())
-            self.session.start(values)
+            note = self.session.start(values)
         except FormError as exc:
-            self._show_error(str(exc))
+            self._refuse_start(str(exc))
             return
         self.last_result = ""
-        self.dry_running = values.dry_run
-        self._set_running(True)
+        self.stopping_all = False
+        if self.session.can_add:
+            self.recorder_panel.reserve(self.session.newest)
+        if note:
+            self._log(note, "warn", "recording")
+        self._refresh_buttons()
+
+    def _refuse_start(self, reason: str, from_field: ft.TextField | None = None) -> None:
+        """Show why no reservation was started, and keep it in the log."""
+        self._event(f"not started: {hide_home(reason)}")
+        self._show_error(reason, from_field=from_field)
 
     def _on_process(self, e: ft.Event[ft.Button]) -> None:
         """Crop/resize existing videos; independent of the reservation."""
@@ -1718,17 +1733,65 @@ class RecslotApp:
         self.page.update()
 
     def _on_stop(self, e: ft.Event[ft.OutlinedButton]) -> None:
-        """Stop the reservation."""
+        """Stop the reservation; with several, ask before all of them are stopped."""
         self._event("button: stop")
-        if self.session.running:
-            self.session.stop()
-            self.stop_button.disabled = True
-            self.page.update()
+        if self.session.count > 1:
+            self._confirm_stop_all()
+        elif self.session.running:
+            self._stop_all()
 
-    def _set_running(self, running: bool) -> None:
-        """Make either the start or the stop button usable."""
-        self.start_button.disabled = running
-        self.stop_button.disabled = not running
+    def _stop_all(self) -> None:
+        """Stop every reservation."""
+        self.session.stop()
+        self.stopping_all = True
+        self._refresh_buttons()
+
+    def _stop_one(self, number: int) -> None:
+        """Stop or cancel one of several reservations."""
+        self._event(f"button: stop reservation {number}")
+        self.session.stop_one(number)
+        self.page.update()
+
+    def _confirm_stop_all(self) -> None:
+        """Ask before several reservations are stopped at once."""
+        entries = self.session.entries()
+        waiting = sum(entry.progress.status in (None, Status.WAITING) for entry in entries)
+
+        def cancel(e: ft.Event[ft.TextButton]) -> None:
+            """Go on."""
+            self.page.pop_dialog()
+
+        def go(e: ft.Event[ft.Button]) -> None:
+            """Stop all."""
+            self.page.pop_dialog()
+            self._event("button: stop all")
+            self._stop_all()
+
+        self.page.show_dialog(
+            ft.AlertDialog(
+                modal=True,
+                icon=ft.Icon(ft.Icons.WARNING_AMBER, color=ft.Colors.ERROR),
+                title=ft.Text(t("gui.stop_all.title")),
+                content=ft.Text(
+                    t("gui.stop_all.body", recording=len(entries) - waiting, waiting=waiting)
+                ),
+                actions=[
+                    ft.TextButton(t("gui.button.cancel"), on_click=cancel),
+                    ft.FilledButton(t("gui.stop_all.go"), on_click=go),
+                ],
+            )
+        )
+
+    def _refresh_buttons(self) -> None:
+        """Make the start and the stop button usable, and name what they do now."""
+        running, several = self.session.running, self.session.count > 1
+        add = running and self.session.can_add
+        self.start_button.disabled = running and not add
+        self.start_button.content = t("gui.button.add" if add else "gui.button.start")
+        self.start_button.icon = ft.Icons.ADD if add else ft.Icons.PLAY_ARROW
+        self.stopping_all = self.stopping_all and running
+        self.stop_button.disabled = not running or self.stopping_all
+        self.stop_button.content = t("gui.button.stop_all" if several else "gui.button.stop")
         self.page.update()
 
     def _show_error(self, message: str | None, from_field: ft.TextField | None = None) -> None:
@@ -1843,36 +1906,30 @@ class RecslotApp:
 
     def _show_queue(self) -> None:
         """Bring the list of videos up to date."""
-        paths = list(self.session.earlier_recordings)
-        if self.session.recording_file is not None:
-            paths.append(self.session.recording_file)
-        recordings = [Recording(path, self._recording_state(path)) for path in paths]
-        growing = self.session.growing
-        if growing is not None:  # recslot records itself
-            state = RecordingState.SAVING if self.saving else RecordingState.RECORDING
-            recordings.append(Recording(growing.with_suffix(".mp4"), state, growing))
+        recordings = [
+            Recording(video.path, self._recording_state(video), video.growing)
+            for video in self.session.videos()
+        ]
         self.queue_view.show(
             self.session.crop_queue.snapshot(), recordings, self.log_open and self.short
         )
 
-    def _recording_state(self, path: Path) -> RecordingState:
-        """Where the recording at ``path`` is, or how it ended."""
-        outcome = self.session.recording_outcomes.get(path)
+    def _recording_state(self, video: Video) -> RecordingState:
+        """Where a recording is, or how it ended."""
+        outcome = video.outcome
         if outcome is Outcome.FAILED:
             return RecordingState.NOT_STOPPED
         if outcome in (Outcome.STOPPED, Outcome.INTERRUPTED, Outcome.ENDED_EARLY):
             return RecordingState.STOPPED
-        if outcome is None and path == self.session.recording_file and self.session.running:
-            return RecordingState.SAVING if self.saving else RecordingState.RECORDING
+        if outcome is None and video.number:
+            saving = video.number in self.saving
+            return RecordingState.SAVING if saving else RecordingState.RECORDING
         return RecordingState.RECORDED
 
     def _clear_finished(self) -> None:
         """Take the finished videos out of the list; the files stay."""
         self._event("button: clear finished videos")
-        self.session.crop_queue.forget_finished()
-        self.session.earlier_recordings.clear()
-        if not self.session.running:
-            self.session.recording_file = None
+        self.session.clear_finished()
         self._show_queue()
         self.page.update()
 
@@ -2126,7 +2183,7 @@ class RecslotApp:
 
     def _check_times(self) -> None:
         """Mark the time fields with how the start button will read them."""
-        if self.session.running:
+        if self.session.running and not self.session.can_add:
             self.short_warning.visible = self.next_day_info.visible = False
             return  # the status card shows the planned stop
         checks = self._time_checks()
@@ -2174,7 +2231,7 @@ class RecslotApp:
     def _drain(self) -> None:
         """Take over what other threads have reported, and bring the window up to date."""
         self._check_times()
-        if not self.session.running:
+        if not self.session.running or self.session.can_add:
             self.recorder_panel.refresh()
         while not self.updates.empty():
             self._show_update(self.updates.get_nowait())
@@ -2194,33 +2251,75 @@ class RecslotApp:
                 self.open_request = None
                 self.page.pop_dialog()
         while not self.finished.empty():
-            outcome, error = self.finished.get_nowait()
+            ended = self.finished.get_nowait()
+            outcome, error = ended.outcome, ended.error
+            if error and ended.name:
+                error = t("notify.reservation", name=ended.name, title=error)
             if error:
                 self._show_error(error)
                 self._log(t("gui.log.error", error=error), "warn", "recording", notice=False)
             # A recording that stopped early has both: it was made, but not as planned.
-            if outcome is not None and (not error or outcome is Outcome.ENDED_EARLY):
-                label = self._outcome_text(outcome)
+            if outcome is not None and (
+                not error or outcome in (Outcome.ENDED_EARLY, Outcome.PARTIAL)
+            ):
+                label = self._outcome_text(outcome, ended.dry_run)
+                if ended.name:
+                    label = t("notify.reservation", name=ended.name, title=label)
                 self._log(f"— {label}", source="recording")
                 self.last_result = t(
                     "gui.status.last", time=f"{datetime.now():%H:%M:%S}", result=label
                 )
-            self._set_running(False)
         if self.notice_until is not None and time.monotonic() >= self.notice_until:
             self._hide_notice()
-        progress = self.session.progress()
-        if progress.status is not None:  # None while the run ends: still saving then
-            self.saving = progress.status is Status.STOPPING
-        self._show_progress(progress)
+        entries = self.session.entries()
+        for entry in entries:  # no status while the run ends: still saving then
+            if entry.progress.status is Status.STOPPING:
+                self.saving.add(entry.number)
+            elif entry.progress.status is not None:
+                self.saving.discard(entry.number)
+        self.saving &= {entry.number for entry in entries}
+        self._show_reservations(entries)
+        self.recorder_panel.follow(
+            {
+                entry.number: entry.progress.status in (None, Status.WAITING)
+                and entry.number not in self.saving
+                for entry in entries
+            }
+        )
+        self._refresh_buttons()
         self.cancel_crops_button.disabled = not self.session.crop_queue.pending
         self._show_queue()
         self.page.update()
 
-    def _outcome_text(self, outcome: Outcome) -> str:
+    def _outcome_text(self, outcome: Outcome, dry_run: bool) -> str:
         """How the run ended; a dry run that is complete has recorded nothing."""
-        if outcome is Outcome.COMPLETED and self.dry_running:
+        if outcome is Outcome.COMPLETED and dry_run:
             return t("gui.outcome.dry_run")
         return t(OUTCOME_KEYS[outcome]) if outcome in OUTCOME_KEYS else outcome.name
+
+    def _show_reservations(self, entries: list[Entry]) -> None:
+        """Show the countdown, or a line for each of several reservations."""
+        several = len(entries) > 1
+        if several:
+            self.reservations.show(entries)
+        elif self.status_panel.content is not self.one_clock:
+            self.reservations.clear()
+        content = self.reservations.control if several else self.one_clock
+        if self.status_panel.content is not content:
+            self.status_panel.content = content
+            self._fit_card()
+        self._show_progress(entries[0].progress if entries else Progress(None, None, None, None))
+
+    def _fit_card(self) -> None:
+        """Give the card with the times its height."""
+        several = self.status_panel.content is not self.one_clock
+        self.status_panel.alignment = None if several else ft.Alignment.CENTER
+        if several:
+            self.status_panel.height = SHORT_LIST_HEIGHT if self.short else LIST_HEIGHT
+            self.status_panel.padding = ft.Padding.only(left=16, right=8, top=10, bottom=8)
+        else:
+            self.status_panel.height = None
+            self.status_panel.padding = 8 if self.short else 20
 
     def _show_progress(self, progress: Progress) -> None:
         """Show the state and the countdown."""
@@ -2268,7 +2367,7 @@ class RecslotApp:
     def _fit_to_height(self, height: float | None) -> None:
         """Save room in a low window."""
         self.short = height is not None and height < SHORT_HEIGHT
-        self.status_panel.padding = 8 if self.short else 20
+        self._fit_card()
         self.countdown.size = 28 if self.short else 44
 
     async def _on_window_event(self, e: ft.WindowEvent) -> None:

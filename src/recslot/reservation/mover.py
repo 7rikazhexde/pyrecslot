@@ -1,8 +1,10 @@
 """Finding finished recordings in the recorder's folder, and moving them to ``--output``."""
 
+import contextlib
 import os
 import shutil
-from collections.abc import Callable
+import threading
+from collections.abc import Callable, Collection, Generator
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -49,15 +51,39 @@ class MoveResult:
     pending: list[Path] = field(default_factory=list)
 
 
-def unique_destination(directory: Path, name: str) -> Path:
-    """A path in ``directory`` that is free: ``name``, or ``name`` with a number."""
+def unique_destination(directory: Path, name: str, taken: Collection[Path] = ()) -> Path:
+    """A path in ``directory`` that is free: ``name``, or ``name`` with a number.
+
+    Those in ``taken`` are not free either.
+    """
     candidate = directory / name
     stem, suffix = Path(name).stem, Path(name).suffix
     index = 1
-    while candidate.exists():
+    while candidate.exists() or candidate in taken:
         candidate = directory / f"{stem} ({index}){suffix}"
         index += 1
     return candidate
+
+
+# The names that a reservation is about to use, as several may end or begin in the same second.
+_claimed: set[Path] = set()
+_claiming = threading.Lock()
+
+
+@contextlib.contextmanager
+def claimed_destination(directory: Path, name: str) -> Generator[Path, None, None]:
+    """Like ``unique_destination``, and nobody else gets the same path until the block exits.
+
+    The file must be there by then.
+    """
+    with _claiming:
+        candidate = unique_destination(directory, name, _claimed)
+        _claimed.add(candidate)
+    try:
+        yield candidate
+    finally:
+        with _claiming:
+            _claimed.discard(candidate)
 
 
 def _try_move(source: Path, output_dir: Path) -> Path | None:
@@ -73,12 +99,12 @@ def _try_move(source: Path, output_dir: Path) -> Path | None:
         os.rename(source, probe)
     except PermissionError:
         return None
-    destination = unique_destination(output_dir, source.name)
-    try:
-        shutil.move(probe, destination)
-    except OSError:
-        os.rename(probe, source)
-        raise
+    with claimed_destination(output_dir, source.name) as destination:
+        try:
+            shutil.move(probe, destination)
+        except OSError:
+            os.rename(probe, source)
+            raise
     return destination
 
 
@@ -103,6 +129,7 @@ def move_new_recordings(
     output_dir: Path,
     clock: Clock,
     *,
+    only: Collection[Path] | None = None,
     timeout: timedelta = DEFAULT_TIMEOUT,
     poll: float = DEFAULT_POLL,
     settle: timedelta = DEFAULT_SETTLE,
@@ -118,6 +145,8 @@ def move_new_recordings(
             is added to it, so nothing is moved twice.
         output_dir: Where the recordings go.
         clock: Tells the time and waits.
+        only: The recordings that are meant, if they are known; others are left alone, as another
+            reservation may record into the same folder.
         timeout: How long to wait for all of them.
         poll: The seconds between two looks.
         settle: How long a file must keep its size.
@@ -128,6 +157,7 @@ def move_new_recordings(
         before,
         lambda path: _try_move(path, output_dir),
         clock,
+        only=only,
         timeout=timeout,
         poll=poll,
         settle=settle,
@@ -139,6 +169,7 @@ def find_new_recordings(
     before: set[Path],
     clock: Clock,
     *,
+    only: Collection[Path] | None = None,
     timeout: timedelta = DEFAULT_TIMEOUT,
     poll: float = DEFAULT_POLL,
     settle: timedelta = DEFAULT_SETTLE,
@@ -149,6 +180,8 @@ def find_new_recordings(
         watch_dir: The folder where the recorder saves.
         before: The videos that were there before.
         clock: Tells the time and waits.
+        only: The recordings that are meant, if they are known; others are left alone, as another
+            reservation may record into the same folder.
         timeout: How long to wait for all of them.
         poll: The seconds between two looks.
         settle: How long a file must keep its size.
@@ -157,7 +190,7 @@ def find_new_recordings(
         The result; ``moved`` pairs each finished file with itself.
     """
     return _handle_new_recordings(
-        watch_dir, before, _released, clock, timeout=timeout, poll=poll, settle=settle
+        watch_dir, before, _released, clock, only=only, timeout=timeout, poll=poll, settle=settle
     )
 
 
@@ -167,6 +200,7 @@ def _handle_new_recordings(
     handle: Callable[[Path], Path | None],
     clock: Clock,
     *,
+    only: Collection[Path] | None,
     timeout: timedelta,
     poll: float,
     settle: timedelta,
@@ -179,17 +213,26 @@ def _handle_new_recordings(
         handle: What to do with a finished file. It returns where the file is then, or None if it
             has to be tried again.
         clock: Tells the time and waits.
+        only: The recordings that are meant, if they are known; others are left alone, as another
+            reservation may record into the same folder.
         timeout: How long to wait for all of them.
         poll: The seconds between two looks.
         settle: How long a file must keep its size.
     """
+
+    def videos() -> set[Path]:
+        """The videos that may be new recordings."""
+        if only is None:
+            return list_videos(watch_dir)
+        return {path for path in only if path.is_file()}
+
     result = MoveResult()
     deadline = clock.now() + timeout
     last_size: dict[Path, int] = {}
     stable_since: dict[Path, datetime] = {}
     while True:
         now = clock.now()
-        new = sorted(list_videos(watch_dir) - before)
+        new = sorted(videos() - before)
         for path in new:
             try:
                 size = path.stat().st_size
@@ -207,7 +250,7 @@ def _handle_new_recordings(
                 # The destination may be in watch_dir too (--output inside it, or the
                 # same folder): it is handled, not a new recording.
                 before = before | {path, destination}
-        remaining = sorted(list_videos(watch_dir) - before)
+        remaining = sorted(videos() - before)
         if result.moved and not remaining:
             return result
         if now >= deadline:

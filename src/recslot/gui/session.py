@@ -12,7 +12,7 @@ import subprocess
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -42,6 +42,8 @@ from recslot.discord.notify import Notification, Notifier
 from recslot.discord.report import Report, build_report
 from recslot.home import expand, hide_home
 from recslot.i18n import t
+from recslot.recording.sckseveral import PartState
+from recslot.recording.sckshared import SharedMac
 from recslot.recording.screens import WindowTarget
 from recslot.reservation import capture
 from recslot.reservation.detect import (
@@ -51,6 +53,7 @@ from recslot.reservation.detect import (
     is_recslot_output,
 )
 from recslot.reservation.runner import NOTIFY_FLUSH_TIMEOUT, Outcome, Runner, format_size
+from recslot.reservation.several import SharedSpace
 from recslot.state import AlreadyRunningError, RunState, StateStore, Status, is_process_alive
 
 # How often, and how many times, the file of a recording is looked for.
@@ -93,10 +96,16 @@ class FormValues:
     recorder: str = field(default_factory=default_recorder)
     # Not for NVIDIA App: a window, or else a display (0 is the main one).
     window: WindowTarget | None = None
+    more_windows: list[WindowTarget] = field(default_factory=list)  # at the same time
     display: int = 0
     sound: bool = True
     mute: bool | None = None  # the speakers of a Mac while it records; None elsewhere
     save_dir: str = ""
+
+    @property
+    def windows(self) -> list[WindowTarget]:
+        """All windows that are recorded; empty for a display."""
+        return [self.window, *self.more_windows] if self.window is not None else []
 
     def to_argv(self) -> list[str]:
         """Translate the form into ``recslot run`` arguments (empty fields are omitted)."""
@@ -142,6 +151,7 @@ class FormValues:
         args = build_parser().parse_args(self.to_argv())
         args.recorder = self.recorder  # also over the one in config.toml
         args.window_target = self.window if self.recorder != NVIDIA else None
+        args.more_targets = self.more_windows if args.window_target is not None else []
         return args
 
 
@@ -287,7 +297,7 @@ def describe_watch_dir(config: Config, gallery_reader: GalleryReader) -> tuple[s
 LOG_LEVELS = ("warn", "info", "debug")
 DEFAULT_LOG_LEVEL = "info"
 _WARN_LINE = re.compile(
-    r"^(?:\[[^\]]*\] )?(?:(?:WARN|ERROR|VIDEO failed|VIDEO notification)\b"
+    r"^(?:\[[^\]]*\] )?(?:#\d+ )?(?:(?:WARN|ERROR|VIDEO failed|VIDEO notification)\b"
     r"|(?:CROP|VIDEO) \[\w+\] slow:)"
 )
 
@@ -296,7 +306,7 @@ _WARN_LINE = re.compile(
 # belong to neither of the other two.
 LOG_SOURCES = ("all", "recording", "processing")
 DEFAULT_LOG_SOURCE = "all"
-_PROCESSING_LINE = re.compile(r"^(?:\[[^\]]*\] )?(?:CROP|VIDEO)\b")
+_PROCESSING_LINE = re.compile(r"^(?:\[[^\]]*\] )?(?:#\d+ )?(?:CROP|VIDEO)\b")
 
 
 def line_source(line: str) -> str:
@@ -593,6 +603,27 @@ class Progress:
     stop_at: datetime | None
 
 
+@dataclass(frozen=True)
+class Video:
+    """A recording for the list of videos.
+
+    Attributes:
+        path: The name it is saved under.
+        outcome: How it ended; None while that is not known.
+        growing: The file while it is not yet saved under its name.
+        number: The reservation it belongs to while that runs; 0 once it is over.
+    """
+
+    path: Path
+    outcome: Outcome | None = None
+    growing: Path | None = None
+    number: int = 0
+
+    def of(self, number: int) -> "Video":
+        """The same, for the reservation ``number``."""
+        return replace(self, number=number)
+
+
 def find_recording_file(watch_dir: Path, started_at: datetime) -> Path | None:
     """The file NVIDIA App made for a recording started at ``started_at``, if it is there yet."""
     newest: tuple[float, Path] | None = None
@@ -632,6 +663,9 @@ class RunSession:
         clock: Clock | None = None,
         gallery_reader: GalleryReader | None = None,
         crop_queue: CropQueue | None = None,
+        mac: SharedMac | None = None,
+        shared_space: SharedSpace | None = None,
+        label: Callable[[], str] = lambda: "",
     ) -> None:
         """Set up a session without a reservation.
 
@@ -644,7 +678,13 @@ class RunSession:
             clock: Tells the time and waits.
             gallery_reader: Reads the folder of NVIDIA App.
             crop_queue: Crops and resizes the videos.
+            mac: What several reservations on a Mac share.
+            shared_space: Knows what the others need on the disk.
+            label: Tells what the notifications call the reservation; empty if it is the only one.
         """
+        self._mac = mac
+        self._shared_space = shared_space
+        self._label = label
         self._config = config
         self._on_line = on_line
         self._on_finish = on_finish
@@ -656,6 +696,7 @@ class RunSession:
         # The file of the current or last recording, for display only.
         self.recording_file: Path | None = None
         self._growing: Path | None = None
+        self._outcome: Outcome | None = None
         # Those of the reservations before it, until the list is cleared.
         self.earlier_recordings: list[Path] = []
         # How the reservation of each of these files ended.
@@ -680,8 +721,49 @@ class RunSession:
         self._growing = self._runner.writing or self._growing
         return self._growing
 
-    def start(self, form: FormValues) -> None:
+    @property
+    def growing_files(self) -> list[Path]:
+        """All files recslot itself records into now."""
+        return self._runner.growing if self.running and self._runner is not None else []
+
+    @property
+    def watch_dir(self) -> Path | None:
+        """The folder that is recorded into, if it is known."""
+        return self._watch_dir
+
+    def videos(self) -> list[Video]:
+        """What the reservation recorded so far."""
+        runner = self._runner
+        if runner is not None and runner.parts:
+            return self._part_videos(runner)
+        if self.recording_file is not None:
+            return [Video(self.recording_file, self.recording_outcomes.get(self.recording_file))]
+        growing = self.growing
+        if growing is not None:  # recslot records itself
+            return [Video(growing.with_suffix(".mp4"), growing=growing)]
+        return []
+
+    def _part_videos(self, runner: Runner) -> list[Video]:
+        """The recordings of several windows."""
+        found = []
+        for part in runner.parts:
+            if part.file is None or part.state is PartState.LOST:
+                continue
+            if part.state is not PartState.SAVED:
+                found.append(Video(part.file, growing=part.file))
+                continue
+            outcome = Outcome.ENDED_EARLY if part.early else self._outcome
+            if outcome is Outcome.PARTIAL:  # this one is as planned
+                outcome = Outcome.COMPLETED
+            found.append(Video(runner.moved_files.get(part.file, part.file), outcome))
+        return found
+
+    def start(self, form: FormValues, check: Callable[[Runner], None] | None = None) -> None:
         """Validate the form and start the run thread.
+
+        Args:
+            form: What was filled in.
+            check: Looks at the reservation before it starts; it may raise FormError.
 
         Raises:
             FormError: The input is wrong.
@@ -702,16 +784,22 @@ class RunSession:
                 prompter=self._prompter,
                 gallery_reader=self._gallery_reader,
                 crop_queue=self.crop_queue,
+                mac=self._mac,
+                shared_space=self._shared_space,
+                label=self._label,
             )
         except SystemExit as exc:  # argparse rejected a value
             raise FormError(t("form.error.invalid")) from exc
         except USER_ERRORS as exc:
             raise FormError(str(exc)) from exc
+        if check is not None:
+            check(runner)
 
         if self.recording_file is not None:
             self.earlier_recordings.append(self.recording_file)
         self.recording_file = None
         self._growing = None
+        self._outcome = None
         self._finder = None
         self._watch_dir = None if runner.options.dry_run else runner.options.watch_dir
         self._runner = runner if form.recorder != NVIDIA else None
@@ -725,6 +813,7 @@ class RunSession:
             except Exception as exc:
                 self._on_finish(None, f"{type(exc).__name__}: {exc}")
             else:
+                self._outcome = outcome
                 if runner.recorded is not None:
                     self.recording_file = runner.recorded
                 if self.recording_file is not None:
@@ -733,7 +822,7 @@ class RunSession:
                     self.recording_file = path
                 # A hotkey that could not be sent, or a recording that stopped by itself, is
                 # shown like an error.
-                failed = outcome in (Outcome.FAILED, Outcome.ENDED_EARLY)
+                failed = outcome in (Outcome.FAILED, Outcome.ENDED_EARLY, Outcome.PARTIAL)
                 self._on_finish(outcome, runner.failure if failed else None)
 
         self._thread = threading.Thread(target=work, name="recslot-run", daemon=True)
@@ -756,40 +845,6 @@ class RunSession:
             time.sleep(0.05)
         if self.running:
             self._store.request_stop()
-
-    def process_videos(
-        self,
-        target: str,
-        crop_preset: str,
-        resize_width: str,
-        notifier: Notifier | None = None,
-    ) -> int:
-        """Queue crop/resize jobs for existing videos.
-
-        They share the queue with after-recording jobs, so they run one at a time at low priority
-        and can run while a reservation waits or records.
-
-        Args:
-            target: The path of a video or a folder, as typed.
-            crop_preset: The name of a preset; "" for no crop.
-            resize_width: The new width, as typed; "" to keep the size.
-            notifier: Gets a start notification now and one per finished video; it is closed
-                after the last one.
-
-        Returns:
-            How many were queued.
-
-        Raises:
-            FormError: The input is wrong.
-        """
-        jobs = plan_video_jobs(target, crop_preset, resize_width, self._config)
-        batch = _VideoBatch(self._on_line, notifier, self._clock, len(jobs), crop_preset.strip())
-        batch.notify_start(jobs, Path(target.strip()).name)
-        for planned in jobs:
-            job = self.crop_queue.with_free_output(planned)
-            self._on_line(f"VIDEO queued {job.source.name} -> {job.output} ({job.describe()})")
-            self.crop_queue.submit(job, lambda line: self._on_line(f"VIDEO {line}"), batch.report)
-        return len(jobs)
 
     def wait(self, timeout: float | None = None) -> None:
         """Wait until the run has ended, or for ``timeout`` seconds."""
@@ -826,6 +881,7 @@ class RunSession:
             recording_file=direct.writing
             if direct
             else (self.recording_file if self.running else None),
+            recording_files=self.growing_files,
             watch_dir=folder,
             jobs=self.crop_queue.snapshot(),
             last_result=last_result,
@@ -853,7 +909,7 @@ class RunSession:
         self._finder.start()
 
 
-class _VideoBatch:
+class VideoBatch:
     """Logs and notifies the videos of one "process videos" press.
 
     ``report`` runs on the crop thread; the notifier is closed after the last video.

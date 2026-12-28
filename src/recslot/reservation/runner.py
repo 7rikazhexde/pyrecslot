@@ -17,12 +17,20 @@ from recslot.discord.notify import Notification, Notifier
 from recslot.home import hide_home
 from recslot.i18n import t
 from recslot.recording.captureerror import CaptureError
+from recslot.recording.sckseveral import (
+    Part,
+    PartEvent,
+    SeveralWindowsRecorder,
+    programs_twice,
+)
 from recslot.reservation import space
 from recslot.reservation.detect import Detection
 from recslot.reservation.hotkey import Hotkey
 from recslot.reservation.mover import find_new_recordings, list_videos, move_new_recordings
 from recslot.reservation.schedule import Schedule, format_timedelta
 from recslot.reservation.sender import HotkeyBlockedError, KeySender
+from recslot.reservation.several import SharedSpace
+from recslot.reservation.space import format_bytes
 from recslot.reservation.watch import RecordingWatch, Watched
 from recslot.state import ProcessChecker, RunState, StateStore, Status
 
@@ -153,6 +161,8 @@ class Outcome(Enum):
     # The recorder stopped by itself (or by hand) before recslot stopped it. No stop hotkey
     # is sent, as it would start a new recording; what was recorded is moved and processed.
     ENDED_EARLY = "ended_early"
+    # Some of several windows were not recorded until the stop, but others were.
+    PARTIAL = "partial"
     # A hotkey could not be sent. Nothing is retried: before the recording the
     # reservation is cancelled; during it the recording is left as it is and
     # is neither moved nor processed.
@@ -167,6 +177,7 @@ class Outcome(Enum):
             Outcome.CANCELLED: 3,
             Outcome.INTERRUPTED: 130,
             Outcome.ENDED_EARLY: 4,
+            Outcome.PARTIAL: 4,
             Outcome.FAILED: 1,
         }[self]
 
@@ -236,6 +247,8 @@ class Runner:
         watcher: Watcher | None = None,
         direct: DirectRecorder | None = None,
         check_lead: float = DEFAULT_CHECK_LEAD,
+        shared_space: SharedSpace | None = None,
+        label: Callable[[], str] = lambda: "",
     ) -> None:
         """Set up a reservation. Nothing happens before ``run``.
 
@@ -260,6 +273,8 @@ class Runner:
             watcher: Makes the watch that notices a recording that stops by itself.
             direct: Records without another program; None for a recorder with a hotkey.
             check_lead: The seconds before the start when ``direct`` checks its picture.
+            shared_space: Knows what other reservations of this process need on the disk.
+            label: Tells what the notifications call this reservation; empty if it is the only one.
         """
         self.options = options
         self._sender = sender
@@ -293,8 +308,13 @@ class Runner:
         self._ended_early = False
         self._direct = direct
         self._check_lead = timedelta(seconds=check_lead)
+        self._shared_space = shared_space or SharedSpace()
+        self._label = label
         self._pause_reported = False
         self._black_reported = False
+        # Set if several windows are recorded at the same time.
+        self._several = direct if isinstance(direct, SeveralWindowsRecorder) else None
+        self._mixed_reported: list[str] = []
         # The file made by the direct recorder (before it is moved).
         self.recorded: Path | None = None
 
@@ -330,6 +350,7 @@ class Runner:
             source=self._direct.source if self._direct is not None else "",
             sound=self._direct is None or self._direct.sound,
             recorder=self._direct.name if self._direct is not None else "",
+            windows=len(self._several.parts) if self._several is not None else 1,
         )
         warning = self._store.acquire(self._state, self._is_alive)
         try:
@@ -373,6 +394,7 @@ class Runner:
             raise
         finally:
             self._log.clear_status()
+            self._shared_space.forget(self)
             if self._notifier is not None:
                 self._notifier.close(self._notify_flush_timeout)
             self._store.remove()
@@ -408,6 +430,7 @@ class Runner:
         )
         if opts.capture:
             self._log.event("CAPTURE", opts.capture)
+        self._report_mixed_sound()
 
         if opts.watch_dir is not None:
             source = f" ({opts.watch_dir_source})" if opts.watch_dir_source else ""
@@ -501,6 +524,18 @@ class Runner:
         """The file recslot itself records into now, or None."""
         return self._direct.writing if self._direct is not None else None
 
+    @property
+    def growing(self) -> list[Path]:
+        """All files recslot itself records into now."""
+        if self._several is not None:
+            return self._several.growing
+        return [self.writing] if self.writing is not None else []
+
+    @property
+    def parts(self) -> list[Part]:
+        """The recordings of the windows, if there are several at the same time."""
+        return self._several.parts if self._several is not None else []
+
     def _run_direct(self, recorder: DirectRecorder) -> Outcome:
         """Like the rest of ``_run_locked``, for a recorder that needs no hotkey."""
         opts = self.options
@@ -511,7 +546,10 @@ class Runner:
             if not self._wait_until(schedule.start_key_at - self._check_lead, self._countdown):
                 return self._cancel_waiting()
             if not opts.dry_run:
-                recorder.check()
+                try:
+                    recorder.check()
+                finally:
+                    self._report_parts()
                 if recorder.unchecked:
                     self._log.event(
                         "WARN",
@@ -520,6 +558,7 @@ class Runner:
                 else:
                     self._log.event("CHECK", "the picture can be recorded" + _found(recorder))
                 self._report_black_part(recorder)
+                self._report_mixed_sound()
         except CaptureError as exc:
             return self._not_recorded(exc)
         if opts.watch_dir is not None:
@@ -536,10 +575,12 @@ class Runner:
             try:
                 recorder.start(started_at)
             except CaptureError as exc:
+                self._report_parts()
                 return self._not_recorded(exc)
             # The first picture is there only now: a duration counts from here.
             started_at = self._clock.now()
             self._log.event("START", f"recording started ({recorder.name})" + _found(recorder))
+            self._report_parts()
             if recorder.sound_problem:
                 self._warn(
                     f"recording without sound: {recorder.sound_problem}",
@@ -575,11 +616,86 @@ class Runner:
         self._after_stop()
         if self._ended_early:
             outcome = Outcome.ENDED_EARLY
+        elif self._some_missing:
+            outcome = Outcome.PARTIAL
+            self.failure = t("notify.partial.body", count=self._recorded_count())
         else:
             outcome = Outcome.COMPLETED if reached else Outcome.STOPPED
         self._notify_complete(outcome)
         self._queue_crops()
         return outcome
+
+    @property
+    def _some_missing(self) -> bool:
+        """Whether one of several windows was not recorded until the stop."""
+        dry_run = self.options.dry_run
+        return self._several is not None and not dry_run and not self._several.as_planned
+
+    def _recorded_count(self) -> str:
+        """How many of several windows were recorded until the stop, as "2 / 3"."""
+        whole = [part for part in self.parts if part.file and not part.early and not part.problem]
+        return f"{len(whole)} / {len(self.parts)}"
+
+    def _report_mixed_sound(self) -> None:
+        """Say once for each program that the sound of its windows is mixed."""
+        if self._several is None or not self._several.sound:
+            return
+        for program in programs_twice([part.program for part in self.parts]):
+            if program not in self._mixed_reported:
+                self._mixed_reported.append(program)
+                self._log.event(
+                    "WARN",
+                    f"more than one window of {program}: macOS mixes the sound of a program, so "
+                    "each of these videos gets the sound of all of them",
+                )
+
+    def _report_parts(self) -> None:
+        """Say what happened to the windows, if several are recorded."""
+        if self._several is None:
+            return
+        for event, part in self._several.news():
+            self._log.clear_status()
+            self._report_part(event, part)
+        if self._recording and self._state is not None:
+            left = self._several.left
+            if left != self._state.windows_left:
+                self._update_state(windows_left=left)
+
+    def _report_part(self, event: PartEvent, part: Part) -> None:
+        """Say what happened to one of several windows.
+
+        A notification has only its number: the program does not leave the Mac.
+        """
+        name = f"window {part.number}" + (f" ({part.program})" if part.program else "")
+        if event is PartEvent.SAVED and part.file is not None:
+            self._store.remember_video(part.file)
+            self._log.event("SAVED", f"{part.file} ({format_size(part.file)})", part.file)
+            return
+        if event is PartEvent.UNCHECKED:
+            reason = part.recorder.unchecked
+            self._log.event("WARN", f"{name} was not checked: {reason}; recording it anyway")
+            return
+        reason = part.problem.reason_en() if part.problem is not None else ""
+        lines = {
+            PartEvent.LOST: f"{name} is not recorded: {reason}",
+            PartEvent.NOT_SAVED: f"{name} was not saved: {reason}",
+            PartEvent.ENDED: f"{name} already ended: it was closed, or {part.recorder.name} "
+            "stopped; saving what was recorded",
+            PartEvent.HIDDEN: f"{name} is not on the screen (minimized or on another desktop): "
+            "its picture may stand still until it is shown again",
+            PartEvent.BLACK: f"{name}: about {part.recorder.black_part}% of the picture is black "
+            "in one place: a protected video is recorded as black, but it can also be a dark "
+            "scene or background; recording anyway",
+        }
+        self._log.event("WARN", lines[event])
+        values = {"number": part.number, "percent": part.recorder.black_part}
+        self._notify(
+            "warn",
+            t(f"notify.part.{event.value}", **values),
+            description=t(f"notify.part.{event.value}_body", **values),
+            # A lost recording matters also to those who chose no warnings.
+            also_for=frozenset() if event is PartEvent.HIDDEN else frozenset({"start", "complete"}),
+        )
 
     def _report_black_part(self, recorder: DirectRecorder) -> None:
         """Warn once about a part of the picture that stays black.
@@ -606,14 +722,17 @@ class Runner:
     def _watch_direct(self, recorder: DirectRecorder) -> None:
         """Notice when the recording of recslot itself ended or stands still."""
         self._report_black_part(recorder)
-        if recorder.ended():
+        over = recorder.ended()
+        self._report_parts()
+        if over:
             self._ended_early = True
             self._stopped_at = self._clock.now()
             self._log.clear_status()
             self._log.event(
                 "WARN",
                 f"the recording already ended at {_fmt(self._stopped_at)}: "
-                f"the window was closed, or {recorder.name} stopped",
+                + ("all windows were" if self._several is not None else "the window was")
+                + f" closed, or {recorder.name} stopped",
             )
             self.failure = t("notify.ended_early.direct", time=_hms(self._stopped_at))
         elif recorder.paused():
@@ -639,6 +758,7 @@ class Runner:
         self._log.clear_status()
         self._stopped_at = self._stopped_at or self._clock.now()
         self._recording = False
+        self._shared_space.forget(self)
         if self.options.dry_run:
             self._log.event("STOP", "recording not stopped (dry-run)")
             return
@@ -649,6 +769,9 @@ class Runner:
         finally:
             if recorder.speaker_problem != before:
                 self._log.event("WARN", recorder.speaker_problem or "")
+            self._report_parts()
+        if self._several is not None:
+            return  # each file is reported already
         self._store.remember_video(self.recorded)
         self._log.event("SAVED", f"{self.recorded} ({format_size(self.recorded)})", self.recorded)
 
@@ -718,9 +841,23 @@ class Runner:
         elif opts.crop is not None:
             self._crop_sources = _unique(self._find_recordings(opts.watch_dir))
 
+    @property
+    def _own_files(self) -> list[Path] | None:
+        """The finished files of this reservation, or None if only the folder can tell.
+
+        On a Mac another reservation may record into the same folder.
+        """
+        if self._several is not None:
+            return self._several.saved
+        if self._direct is None or self._direct.name != "screencapturekit":
+            return None
+        return [self.recorded] if self.recorded is not None else []
+
     def _find_recordings(self, watch_dir: Path) -> list[Path]:
         """Wait for the new recordings to be finished, and leave them where they are."""
-        result = find_new_recordings(watch_dir, self._videos_before, self._clock)
+        result = find_new_recordings(
+            watch_dir, self._videos_before, self._clock, only=self._own_files
+        )
         plan = self.options.crop
         action = plan.action if plan is not None else t("crop.action.process")
         for path in result.pending:
@@ -796,7 +933,9 @@ class Runner:
 
     def _move_recordings(self, watch_dir: Path, output_dir: Path) -> None:
         """Move the new recordings to the output folder."""
-        result = move_new_recordings(watch_dir, self._videos_before, output_dir, self._clock)
+        result = move_new_recordings(
+            watch_dir, self._videos_before, output_dir, self._clock, only=self._own_files
+        )
         for source, destination in result.moved:
             if destination == source:
                 self._log.event(
@@ -1022,7 +1161,10 @@ class Runner:
             return
         begin = max(schedule.start_key_at, self._clock.now())
         length = schedule.stop_at_for(begin) - begin
-        need = space.space_needed(length, joined=self._joined)
+        rate = space.TYPICAL_RATE * self._files_at_once
+        need = space.space_needed(length, joined=self._joined, rate=rate)
+        self._shared_space.note(self, folder, need - space.RESERVE, recording=False)
+        need += self._shared_space.others(self, folder)
         if free >= need:
             return
         self._warn(
@@ -1057,9 +1199,11 @@ class Runner:
         need = space.space_needed(
             timedelta(seconds=remaining),
             joined=self._joined,
-            rate=space.rate_of(written, now - self._started_at),
+            rate=space.rate_of(written, now - self._started_at, self._files_at_once),
             written=written,
         )
+        self._shared_space.note(self, folder, need - space.RESERVE, recording=True)
+        need += self._shared_space.others(self, folder, recording=True)
         if free >= need:
             return
         self._space_reported = True
@@ -1078,8 +1222,15 @@ class Runner:
             also_for=frozenset({"start", "complete"}),
         )
 
+    @property
+    def _files_at_once(self) -> int:
+        """How many files grow at the same time."""
+        return max(1, self._several.left) if self._several is not None else 1
+
     def _written(self) -> int:
         """The size of the recording so far, or 0 if it is not known."""
+        if self._several is not None:
+            return sum(_size_of(path) for path in self._several.growing)
         if self._direct is None:
             return self._watch.written if self._watch is not None else 0
         try:
@@ -1213,6 +1364,12 @@ class Runner:
         """
         if self._notifier is None:
             return
+        if label := self._label():
+            title = t("notify.reservation", name=label, title=title)
+        if self._several is not None:  # its files are named after the programs
+            shown = self._several.public_name
+            title, description = shown(title), shown(description)
+            fields = tuple((name, shown(value)) for name, value in fields)
         try:
             self._notifier.send(
                 Notification(
@@ -1246,6 +1403,10 @@ class Runner:
         ]
         if schedule.margin:
             fields.append((t("notify.field.margin"), format_timedelta(schedule.margin)))
+        if self._several is not None:
+            left = f"{self._several.left} / {len(self.parts)}"
+            count = str(len(self.parts)) if self.options.dry_run else left
+            fields.append((t("notify.field.windows"), count))
         self._notify("start", t("notify.recording.started"), tuple(fields))
 
     def _notify_complete(self, outcome: "Outcome") -> None:
@@ -1259,6 +1420,8 @@ class Runner:
             (t("notify.field.length"), format_length(stopped - self._started_at)),
             (t("notify.field.result"), outcome_text(outcome)),
         ]
+        if self._several is not None and not self.options.dry_run:
+            fields.append((t("notify.field.windows"), self._recorded_count()))
         for path in self._moved:
             fields.append((t("notify.field.moved"), f"{path.name} ({format_size(path)})"))
         if self._crop_sources and self.options.crop is not None:
@@ -1277,6 +1440,14 @@ class Runner:
                     if self._direct is None
                     else "notify.ended_early.direct_body"
                 ),
+                also_for=frozenset({"complete"}),
+            )
+            return
+        if outcome is Outcome.PARTIAL:
+            self._notify(
+                "warn",
+                t("notify.partial.title"),
+                tuple(fields),
                 also_for=frozenset({"complete"}),
             )
             return
@@ -1307,6 +1478,7 @@ OUTCOME_KEYS = {
     Outcome.STOPPED: "notify.outcome.stopped",
     Outcome.INTERRUPTED: "notify.outcome.interrupted",
     Outcome.ENDED_EARLY: "notify.outcome.ended_early",
+    Outcome.PARTIAL: "notify.outcome.partial",
     Outcome.FAILED: "notify.outcome.failed",
 }
 
@@ -1323,6 +1495,14 @@ def _changed_at(path: Path) -> float:
         return path.stat().st_mtime
     except OSError:  # gone in the meantime
         return 0.0
+
+
+def _size_of(path: Path) -> int:
+    """The size of ``path``; 0 if it cannot be read."""
+    try:
+        return path.stat().st_size
+    except OSError:
+        return 0
 
 
 def _unique(paths: list[Path]) -> list[Path]:
@@ -1349,16 +1529,6 @@ def format_size(path: Path) -> str:
         return format_bytes(path.stat().st_size)
     except OSError:
         return "?"
-
-
-def format_bytes(count: int) -> str:
-    """A number of bytes with a unit that suits it."""
-    size = float(count)
-    for unit in ("B", "KB", "MB", "GB"):
-        if size < 1024 or unit == "GB":
-            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
-        size /= 1024
-    return "?"
 
 
 def _fmt(value: datetime | None) -> str:

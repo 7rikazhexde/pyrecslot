@@ -79,6 +79,9 @@ class TestStateFile:
             "source": "",
             "sound": True,
             "recorder": "",
+            "windows": 1,
+            "windows_left": 0,
+            "others": 0,
         }
 
     @pytest.mark.parametrize(("hotkey", "expected"), [("alt+f9", "NVIDIA App"), ("", "ffmpeg")])

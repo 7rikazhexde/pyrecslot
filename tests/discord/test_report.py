@@ -10,7 +10,13 @@ from pathlib import Path
 import pytest
 
 from recslot.cropping.crop import CropJob, CropRect, JobState, JobStatus
-from recslot.discord.report import Report, build_report, recording_file_state
+from recslot.discord.report import (
+    Active,
+    Report,
+    build_report,
+    build_several_report,
+    recording_file_state,
+)
 from recslot.i18n import t
 from recslot.reservation.detect import NVIDIA_RECORDER, Detection
 from recslot.state import RunState, Status
@@ -218,3 +224,37 @@ class TestRecordingFileState:
         Expected: unknown, with no size.
         """
         assert self.check(tmp_path / "a.mp4", False, []) == (Detection.UNKNOWN, None)
+
+
+def test_several_reservations(tmp_path: Path) -> None:
+    """Checks: a recording of two windows, one that no longer grows, one that is saved and one
+        that waits.
+    Expected: each with its number, its state and times; a warning because of the second; no
+        name of a file.
+    """
+    record = state(Status.RECORDING)
+    good, bad = tmp_path / "Safari.mp4", tmp_path / "Chrome.mp4"
+    result = build_several_report(
+        [
+            Active(1, record.with_changes(windows=2, windows_left=1), (good,)),
+            Active(2, record, (bad,)),
+            Active(4, record.with_changes(status=Status.STOPPING)),
+            Active(5, state(Status.WAITING)),
+        ],
+        NOW,
+        recorder=NVIDIA_RECORDER,
+        watch_dir=tmp_path,
+        file_state=lambda path, recorder: (
+            (Detection.RECORDING_LIKELY if path == good else Detection.NOT_DETECTED),
+            GB,
+        ),
+        free_space=lambda path: 500 * GB,
+    )
+    fields = dict(result.fields)
+    assert result.kind == "warn"
+    assert result.title == t("reservation.count", count=4, recording=3, waiting=1)
+    assert "1 / 2" in fields["予約 1"] and "書き込み中（1.0 GB）" in fields["予約 1"]
+    assert "止まっています" in fields["予約 2"]
+    assert fields["予約 4"].startswith(t("report.stopping"))
+    assert fields["予約 5"].startswith(t("report.several.waiting", left="30:00")[:6])
+    assert "Safari" not in repr(result) and tmp_path.name not in repr(result)

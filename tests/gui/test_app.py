@@ -40,7 +40,8 @@ from recslot.gui.queue_view import (
     box_height,
     state_text,
 )
-from recslot.gui.session import ConfirmRequest, FormError, FormValues, Progress
+from recslot.gui.reservations import Entry, Finished
+from recslot.gui.session import ConfirmRequest, FormError, FormValues, Progress, Video
 from recslot.home import hide_home
 from recslot.i18n import t
 from recslot.reservation.runner import Outcome
@@ -102,7 +103,7 @@ class FakePage:
 
 
 class FakeSession:
-    """Stands in for RunSession; the crop queue is a real one."""
+    """Stands in for Reservations; the crop queue is a real one."""
 
     def __init__(self, crop_queue: CropQueue) -> None:
         """Set up without a reservation."""
@@ -113,30 +114,72 @@ class FakeSession:
         self.processed: list[tuple[str, str, str]] = []
         self.calls: list[str] = []
         self.shown = Progress(None, None, None, None)
+        self.others: list[Entry] = []
+        self.mac = False
         self.recording_file: Path | None = None
         self.growing: Path | None = None
         self.earlier_recordings: list[Path] = []
         self.recording_outcomes: dict[Path, Outcome] = {}
 
-    def start(self, form: FormValues) -> None:
+    def start(self, form: FormValues) -> str:
         """Note the reservation, or refuse the form."""
         if self.error:
             raise FormError(self.error)
         self.started.append(form)
         self.running = True
+        return ""
 
     def stop(self) -> None:
         """Note the call."""
         self.calls.append("stop")
+
+    def stop_one(self, number: int) -> None:
+        """Note the call."""
+        self.calls.append(f"stop {number}")
 
     def wait(self, timeout: float | None = None) -> None:
         """Note the call; the run has then ended."""
         self.calls.append("wait")
         self.running = False
 
-    def progress(self) -> Progress:
-        """The progress that the test has set."""
-        return self.shown
+    @property
+    def count(self) -> int:
+        """How many reservations there are."""
+        return len(self.entries())
+
+    @property
+    def newest(self) -> int:
+        """The number of the last reservation."""
+        return len(self.started)
+
+    @property
+    def can_add(self) -> bool:
+        """Only one at a time as on Windows, unless the test says that this is a Mac."""
+        return not self.running or self.mac
+
+    def entries(self) -> list[Entry]:
+        """The reservation, with the progress that the test has set, and the others."""
+        return [Entry(1, self.shown), *self.others] if self.running else []
+
+    def videos(self) -> list[Video]:
+        """The recordings that the test has set."""
+        outcomes = self.recording_outcomes
+        found = [Video(path, outcomes.get(path)) for path in self.earlier_recordings]
+        if self.recording_file is not None:
+            number = int(self.running)
+            outcome = outcomes.get(self.recording_file)
+            found.append(Video(self.recording_file, outcome, number=number))
+        if self.growing is not None:
+            name = self.growing.with_suffix(".mp4")
+            found.append(Video(name, growing=self.growing, number=int(self.running)))
+        return found
+
+    def clear_finished(self) -> None:
+        """Forget what is finished."""
+        self.crop_queue.forget_finished()
+        self.earlier_recordings.clear()
+        if not self.running:
+            self.recording_file = None
 
     def process_videos(self, target: str, preset: str, width: str, notifier: object) -> int:
         """Note the videos, or refuse the form."""
@@ -584,12 +627,14 @@ class TestReservation:
 
     def test_a_form_error_is_shown_and_nothing_starts(self, app: App) -> None:
         """Checks: Start when the session refuses the form.
-        Expected: the error is shown and Start stays enabled.
+        Expected: the error is shown and in the log, and Start stays enabled.
         """
         app.session.error = "bad time"
         app.press(app.app.start_button)
 
         assert app.app.error.visible and app.app.error.value == "bad time"
+        assert app.app.log_entries[-1][0] == "debug"
+        assert "not started: bad time" in str(app.app.log_entries[-1])
         assert not app.app.start_button.disabled
 
     def test_messages_do_not_show_the_home_folder(
@@ -681,7 +726,8 @@ class TestReservation:
         Expected: the result is in the log; Start is enabled and Stop disabled.
         """
         app.press(app.app.start_button)
-        app.app.finished.put((Outcome.COMPLETED, None))
+        app.session.running = False
+        app.app.finished.put(Finished(Outcome.COMPLETED, None))
         app.app._drain()
         assert t("gui.outcome.completed") in app.shown_log
         assert not app.app.start_button.disabled and app.app.stop_button.disabled
@@ -695,7 +741,7 @@ class TestReservation:
         app.press(gui.start_button)
         gui.dry_run.value = False
         app.session.running = False
-        gui.finished.put((Outcome.COMPLETED, None))
+        gui.finished.put(Finished(Outcome.COMPLETED, dry_run=True))
         gui._drain()
         assert t("gui.outcome.dry_run") in app.shown_log
         assert t("gui.outcome.completed") not in app.shown_log
@@ -704,7 +750,7 @@ class TestReservation:
 
         app.press(gui.start_button)
         app.session.running = False
-        gui.finished.put((Outcome.COMPLETED, None))
+        gui.finished.put(Finished(Outcome.COMPLETED, None))
         gui._drain()
         assert t("gui.outcome.completed") in gui.last_result
 
@@ -712,7 +758,7 @@ class TestReservation:
         """Checks: the end of a run with an error.
         Expected: the error is shown, and logged as a warning.
         """
-        app.app.finished.put((None, "SendInput failed"))
+        app.app.finished.put(Finished(None, "SendInput failed"))
         app.app._drain()
         assert app.app.error.value == "SendInput failed"
         assert app.app.log_entries[-1][0] == "warn"
@@ -722,7 +768,7 @@ class TestReservation:
         Expected: the error goes away and stays away; the next one is shown again.
         """
         gui = app.app
-        gui.finished.put((None, "It could not be recorded"))
+        gui.finished.put(Finished(None, "It could not be recorded"))
         gui._drain()
         assert gui.error_row.visible
         close = gui.error_row.controls[-1]
@@ -730,7 +776,7 @@ class TestReservation:
         app.press(close)
         gui._drain()
         assert not gui.error_row.visible and not gui.error.visible
-        gui.finished.put((None, "again"))
+        gui.finished.put(Finished(None, "again"))
         gui._drain()
         assert gui.error_row.visible and gui.error.value == "again"
 
@@ -738,10 +784,165 @@ class TestReservation:
         """Checks: the end of a recording that stopped by itself.
         Expected: the reason is shown, and the last result says it ended early.
         """
-        app.app.finished.put((Outcome.ENDED_EARLY, "It stopped early"))
+        app.app.finished.put(Finished(Outcome.ENDED_EARLY, "It stopped early"))
         app.app._drain()
         assert app.app.error.value == "It stopped early"
         assert t("gui.outcome.ended_early") in app.app.last_result
+
+
+def _progress(status: Status, start: int, stop: int, seconds: int = 60) -> Progress:
+    """A reservation from one hour of the day to another; from 24 on it is the next day."""
+    midnight = datetime(2026, 12, 28)
+    return Progress(
+        status, seconds, midnight + timedelta(hours=start), midnight + timedelta(hours=stop)
+    )
+
+
+class TestSeveralReservations:
+    """The card with the times and the buttons, with several reservations on a Mac."""
+
+    @staticmethod
+    def two(app: App) -> Any:
+        """Show a recording and a reservation that waits."""
+        app.session.mac = app.session.running = True
+        app.session.shown = _progress(Status.RECORDING, 21, 22, 3599)
+        app.session.others = [
+            Entry(2, _progress(Status.WAITING, 23, 25), ("Google Chrome", "Safari", "Safari"))
+        ]
+        app.app._drain()
+        return app.app.reservations
+
+    def test_every_time_is_in_the_card(self, app: App) -> None:
+        """Checks: one reservation, then two, then one again.
+        Expected: the large countdown, then a line for each with its times and what it records,
+            in a card of the same height as ever, then the large countdown again.
+        """
+        gui = app.app
+        app.session.running = True
+        app.session.shown = _progress(Status.RECORDING, 21, 22, 3599)
+        gui._drain()
+        assert gui.status_panel.content is gui.one_clock and gui.status_panel.height is None
+        assert gui.stop_button.content == t("gui.button.stop") and gui.start_button.disabled
+
+        card = self.two(app)
+        assert gui.status_panel.content is card.control and gui.status_panel.height == 148
+        assert card.title.value == t("reservation.count", count=2, recording=1, waiting=1)
+        first, second = card._rows[1], card._rows[2]
+        assert (first.remaining.value, first.times.value) == ("00:59:59", "21:00 → 22:00")
+        assert first.programs.value == "予約 1・全画面"
+        assert second.programs.value == "予約 2・Google Chrome、Safari"
+        assert second.times.value == "23:00 → 翌日 01:00"
+        assert card.list.scroll is ft.ScrollMode.ALWAYS
+
+        app.session.others = []
+        gui._drain()
+        assert gui.status_panel.content is gui.one_clock and gui.status_panel.height is None
+        assert gui.countdown.value == "00:59:59"
+
+    def test_the_buttons(self, app: App) -> None:
+        """Checks: the start and the stop button with a reservation on a Mac, and with two.
+        Expected: another one can be added; with two, the other button stops all, which is asked
+            first and can be cancelled.
+        """
+        gui = app.app
+        self.two(app)
+        assert not gui.start_button.disabled and gui.start_button.content == t("gui.button.add")
+        assert gui.stop_button.content == t("gui.button.stop_all")
+        app.press(gui.stop_button)
+        app.dialog_button(t("gui.button.cancel"))()
+        assert app.session.calls == []
+        app.press(gui.stop_button)
+        app.dialog_button(t("gui.stop_all.go"))()
+        assert app.session.calls == ["stop"] and gui.stop_button.disabled
+        app.session.running = False
+        gui._drain()
+        assert gui.start_button.content == t("gui.button.start") and gui.stop_button.disabled
+
+    def test_the_form_follows_the_reservations(
+        self, app: App, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Checks: a reservation made on a Mac and on Windows, that waits, records, is saved and
+            ends.
+        Expected: on a Mac the form gives its windows to the reservation and follows it; it says
+            "recording" while saving. On Windows the form stays as it is.
+        """
+        gui, given, followed = app.app, [], []
+        monkeypatch.setattr(gui.recorder_panel, "reserve", given.append)
+        monkeypatch.setattr(gui.recorder_panel, "follow", followed.append)
+        app.session.mac = True
+        app.press(gui.start_button)
+        for status in (None, Status.WAITING, Status.RECORDING, Status.STOPPING, None):
+            app.session.shown = Progress(status, 1, None, None)
+            gui._drain()
+        app.session.running = False
+        gui._drain()
+        assert given == [1]
+        assert followed[-6:] == [{1: True}, {1: True}, {1: False}, {1: False}, {1: False}, {}]
+        app.session.mac = False
+        app.press(gui.start_button)
+        assert given == [1]
+
+    def test_stop_one(self, app: App) -> None:
+        """Checks: the button in the line of the second, pressed twice; the number used again.
+        Expected: one request, and the button is off until a new reservation has the number.
+        """
+        card = self.two(app)
+        button = card._rows[2].button
+        app.press(button)
+        app.press(button)
+        app.app._drain()
+        assert app.session.calls == ["stop 2"] and button.disabled
+        app.session.others = []
+        app.app._drain()
+        card = self.two(app)
+        assert not card._rows[2].button.disabled
+
+    def test_the_order_changes(self, app: App) -> None:
+        """Checks: the second begins to record and comes first; then the first is being saved.
+        Expected: the lines follow; no countdown and no button while it is saved.
+        """
+        card = self.two(app)
+        two = Entry(2, _progress(Status.RECORDING, 21, 22), ("Safari",))
+        app.session.entries = lambda: [two, Entry(1, app.session.shown)]  # type: ignore[method-assign]
+        app.app._drain()
+        assert card.list.controls == [card._rows[2].control, card._rows[1].control]
+        assert card._rows[2].button.icon == ft.Icons.STOP
+        app.session.shown = _progress(Status.STOPPING, 21, 22)
+        app.app._drain()
+        row = card._rows[1]
+        assert row.remaining.value == "--:--:--" and row.button.disabled
+        assert app.app.saving == {1}
+
+    def test_the_end_of_one(self, app: App) -> None:
+        """Checks: one of two ends as planned, another with an error.
+        Expected: the log and the error name the reservation.
+        """
+        self.two(app)
+        app.app.finished.put(Finished(Outcome.COMPLETED, name="予約 1"))
+        app.app.finished.put(Finished(Outcome.PARTIAL, "one is missing", name="予約 2"))
+        app.app._drain()
+        assert t("notify.reservation", name="予約 1", title=t("gui.outcome.completed")) in (
+            app.shown_log
+        )
+        assert t("gui.outcome.partial") in app.shown_log
+        assert str(app.app.error.value).startswith("予約 2") and app.app.error.visible
+
+    def test_the_form_while_recording(self, app: App) -> None:
+        """Checks: a wrong time typed while something records on a Mac.
+        Expected: it is marked, and the button does not add it.
+        """
+        self.two(app)
+        app.app.duration.value = "abc"
+        app.press(app.app.start_button)
+        assert app.session.started == [] and app.app.error.visible
+
+    def test_a_short_window(self, app: App) -> None:
+        """Checks: two reservations in a low window.
+        Expected: the card is lower.
+        """
+        self.two(app)
+        app.app._fit_to_height(620)
+        assert app.app.status_panel.height == 100
 
 
 class TestRecordingFile:
@@ -1193,7 +1394,7 @@ class TestClosedLog:
         """
         app.press(app.app.start_button)
         app.session.running = False
-        app.app.finished.put((Outcome.COMPLETED, None))
+        app.app.finished.put(Finished(Outcome.COMPLETED, None))
         app.app._drain()
         assert t("gui.outcome.completed") in (app.app.times.value or "")
         app.press(app.app.start_button)
@@ -1205,7 +1406,7 @@ class TestClosedLog:
         """Checks: a run that ends with an error.
         Expected: the error is shown by the form, not again above the log.
         """
-        app.app.finished.put((None, "SendInput failed"))
+        app.app.finished.put(Finished(None, "SendInput failed"))
         app.app._drain()
         assert app.app.error.visible and not app.app.notice.visible
 
@@ -1515,7 +1716,8 @@ class TestWindow:
 
     def test_select_area_without_a_video_asks_for_one(self, app: App) -> None:
         """Checks: "select area" with no video chosen, and the file dialog cancelled.
-        Expected: the file dialog asks for a video, and no other dialog opens.
+        Expected: the file dialog asks for a video, no other dialog opens, and the window and
+            the log say why.
         """
         asked: list[str] = []
 
@@ -1528,6 +1730,8 @@ class TestWindow:
         asyncio.run(app.app._open_crop_select(None))
         assert asked == [t("gui.dialog.select_video")]
         assert app.page.dialogs == []
+        assert app.app.notice_text.value == t("gui.dialog.no_video")
+        assert t("gui.dialog.no_video") in app.shown_log
 
 
 # Made up: not a real token or user.

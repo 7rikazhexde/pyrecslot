@@ -1,6 +1,7 @@
 """The list of videos: the one being recorded, then those being processed, waiting or finished."""
 
 import functools
+import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from enum import Enum
@@ -30,6 +31,19 @@ ERROR_HEIGHT = 20
 MAX_HEIGHT = 170
 # On a short window with the log open: the running video only.
 SHORT_MAX_HEIGHT = 56
+
+
+# "recslot 2026-12-28 21.00.00", then " 2 Google Chrome" and what processing adds to it.
+_ONE_OF_SEVERAL = re.compile(r"^(recslot \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d)( \d+ .+)\.\w+$")
+ENDING_LENGTH = 26
+
+
+def _shortened(ending: str) -> str:
+    """The end of a name, without the middle if it is too long for the list."""
+    if len(ending) <= ENDING_LENGTH:
+        return ending
+    half = (ENDING_LENGTH - 1) // 2
+    return f"{ending[:half]}…{ending[-half:]}"
 
 
 class RecordingState(Enum):
@@ -134,6 +148,10 @@ class _Row:
         self.name = output.name
         self.path = output
         head = source.stem if output.name.startswith(source.stem) else output.stem
+        ending = self.name.removeprefix(head)
+        if window := _ONE_OF_SEVERAL.match(self.name):
+            # The windows of a reservation differ only in the number and the program at the end.
+            head, ending = window.group(1), _shortened(window.group(2)) + output.suffix
         self.size = ""  # of the recording or the output, kept once the file is gone
         self.icon = ft.Icon(ft.Icons.HOURGLASS_EMPTY, size=16)
         self.state = ft.Text("", size=12, color=ft.Colors.ON_SURFACE_VARIANT)
@@ -145,7 +163,7 @@ class _Row:
             max_lines=1,
             overflow=ft.TextOverflow.ELLIPSIS,
         )
-        self.ending = ft.Text(self.name.removeprefix(head), size=13, no_wrap=True)
+        self.ending = ft.Text(ending, size=13, no_wrap=True)
 
         async def copy(e: ft.TapEvent[ft.GestureDetector]) -> None:
             """Copy the name of the file."""

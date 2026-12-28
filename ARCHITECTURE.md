@@ -26,7 +26,9 @@ Click a file name to open the file.
 ├── <a id="user-content-source-gui-__init__.py" href="src/recslot/gui/__init__.py">__init__.py</a>         # Starts the window
 ├── <a id="user-content-source-gui-app.py" href="src/recslot/gui/app.py">app.py</a>              # Builds the whole window: the form, the buttons, the log
 ├── <a id="user-content-source-gui-session.py" href="src/recslot/gui/session.py">session.py</a>          # Checks the form and runs the reservation. Draws nothing itself
+├── <a id="user-content-source-gui-reservations.py" href="src/recslot/gui/reservations.py">reservations.py</a>     # Runs one or several reservations side by side and checks how their times overlap
 ├── <a id="user-content-source-gui-recorder_view.py" href="src/recslot/gui/recorder_view.py">recorder_view.py</a>    # The part of the form that chooses the recorder and what to record
+├── <a id="user-content-source-gui-clock_view.py" href="src/recslot/gui/clock_view.py">clock_view.py</a>       # The card with the times and the countdown; several reservations are listed
 ├── <a id="user-content-source-gui-timecheck.py" href="src/recslot/gui/timecheck.py">timecheck.py</a>        # Shows while you type whether a time or a duration is valid
 ├── <a id="user-content-source-gui-queue_view.py" href="src/recslot/gui/queue_view.py">queue_view.py</a>       # The list of videos that are recorded, processed or finished
 ├── <a id="user-content-source-gui-cropselect_view.py" href="src/recslot/gui/cropselect_view.py">cropselect_view.py</a>  # The dialog to draw the area to keep on a frame of the video
@@ -67,6 +69,7 @@ Click a file name to open the file.
 ├── <a id="user-content-source-reservation-watch.py" href="src/recslot/reservation/watch.py">watch.py</a>       # Notices when a recording stops too early
 ├── <a id="user-content-source-reservation-mover.py" href="src/recslot/reservation/mover.py">mover.py</a>       # Finds the finished recording and moves it to its folder
 ├── <a id="user-content-source-reservation-space.py" href="src/recslot/reservation/space.py">space.py</a>       # Works out whether the disk has room for the recording
+├── <a id="user-content-source-reservation-several.py" href="src/recslot/reservation/several.py">several.py</a>     # Shares the state, the stop request and the needed disk space between reservations
 ├── <a id="user-content-source-reservation-power.py" href="src/recslot/reservation/power.py">power.py</a>       # Keeps the computer awake during a reservation
 ├── <a id="user-content-source-reservation-hotkey.py" href="src/recslot/reservation/hotkey.py">hotkey.py</a>      # Turns text such as "alt+f9" into the keys to send
 ├── <a id="user-content-source-reservation-sender.py" href="src/recslot/reservation/sender.py">sender.py</a>      # Sends the keys that start and stop NVIDIA App (Windows only)
@@ -89,6 +92,8 @@ Click a file name to open the file.
 ├── <a id="user-content-source-recording-screens.py" href="src/recslot/recording/screens.py">screens.py</a>        # Lists the windows and displays of Windows. The data types are the same on all systems
 ├── <a id="user-content-source-recording-loopback.py" href="src/recslot/recording/loopback.py">loopback.py</a>       # Takes the sound that the PC plays (Windows only)
 ├── <a id="user-content-source-recording-sckrecord.py" href="src/recslot/recording/sckrecord.py">sckrecord.py</a>      # Runs a recording with ScreenCaptureKit, the recorder of the system (macOS only)
+├── <a id="user-content-source-recording-sckseveral.py" href="src/recslot/recording/sckseveral.py">sckseveral.py</a>     # Records several windows at the same time; one that ends does not end the others (macOS only)
+├── <a id="user-content-source-recording-sckshared.py" href="src/recslot/recording/sckshared.py">sckshared.py</a>      # Shares the recording process and the mute between reservations (macOS only)
 ├── <a id="user-content-source-recording-sck.py" href="src/recslot/recording/sck.py">sck.py</a>            # Makes the calls to ScreenCaptureKit (macOS only)
 ├── <a id="user-content-source-recording-sckhelper.py" href="src/recslot/recording/sckhelper.py">sckhelper.py</a>      # Runs ScreenCaptureKit in a process of its own, so that it keeps answering (macOS only)
 ├── <a id="user-content-source-recording-macmute.py" href="src/recslot/recording/macmute.py">macmute.py</a>        # Mutes the speakers during a recording and restores them afterwards (macOS only)
@@ -185,6 +190,7 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 ├── test_macapp.py           # Tests <a href="#user-content-source-gui-macapp.py">macapp.py</a>
 ├── test_macinstall.py       # Tests <a href="#user-content-source-gui-macinstall.py">macinstall.py</a>
 ├── test_macpicker.py        # Tests <a href="#user-content-source-gui-macpicker.py">macpicker.py</a>
+├── test_reservations.py     # Tests <a href="#user-content-source-gui-reservations.py">reservations.py</a>
 ├── test_session.py          # Tests <a href="#user-content-source-gui-session.py">session.py</a>
 ├── test_taskbar.py          # Tests <a href="#user-content-source-gui-taskbar.py">taskbar.py</a>
 ├── test_timecheck.py        # Tests <a href="#user-content-source-gui-timecheck.py">timecheck.py</a>
@@ -210,18 +216,20 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>reservation</b>: a reservation: waiting, starting, stopping, moving the file</summary>
 
 <pre>tests/reservation/
-├── __init__.py            # Makes the folder a Python package
-├── test_runner_direct.py  # A reservation that recslot records itself, without NVIDIA App
-├── test_capture.py        # Tests <a href="#user-content-source-reservation-capture.py">capture.py</a>
-├── test_detect.py         # Tests <a href="#user-content-source-reservation-detect.py">detect.py</a>
-├── test_hotkey.py         # Tests <a href="#user-content-source-reservation-hotkey.py">hotkey.py</a>
-├── test_mover.py          # Tests <a href="#user-content-source-reservation-mover.py">mover.py</a>
-├── test_power.py          # Tests <a href="#user-content-source-reservation-power.py">power.py</a>
-├── test_runner.py         # Tests <a href="#user-content-source-reservation-runner.py">runner.py</a>
-├── test_schedule.py       # Tests <a href="#user-content-source-reservation-schedule.py">schedule.py</a>
-├── test_sender.py         # Tests <a href="#user-content-source-reservation-sender.py">sender.py</a>
-├── test_space.py          # Tests <a href="#user-content-source-reservation-space.py">space.py</a>
-└── test_watch.py          # Tests <a href="#user-content-source-reservation-watch.py">watch.py</a></pre>
+├── __init__.py             # Makes the folder a Python package
+├── test_runner_direct.py   # A reservation that recslot records itself, without NVIDIA App
+├── test_runner_several.py  # A reservation that runs next to others
+├── test_capture.py         # Tests <a href="#user-content-source-reservation-capture.py">capture.py</a>
+├── test_detect.py          # Tests <a href="#user-content-source-reservation-detect.py">detect.py</a>
+├── test_hotkey.py          # Tests <a href="#user-content-source-reservation-hotkey.py">hotkey.py</a>
+├── test_mover.py           # Tests <a href="#user-content-source-reservation-mover.py">mover.py</a>
+├── test_power.py           # Tests <a href="#user-content-source-reservation-power.py">power.py</a>
+├── test_runner.py          # Tests <a href="#user-content-source-reservation-runner.py">runner.py</a>
+├── test_schedule.py        # Tests <a href="#user-content-source-reservation-schedule.py">schedule.py</a>
+├── test_sender.py          # Tests <a href="#user-content-source-reservation-sender.py">sender.py</a>
+├── test_several.py         # Tests <a href="#user-content-source-reservation-several.py">several.py</a>
+├── test_space.py           # Tests <a href="#user-content-source-reservation-space.py">space.py</a>
+└── test_watch.py           # Tests <a href="#user-content-source-reservation-watch.py">watch.py</a></pre>
 
 </details>
 
@@ -237,6 +245,8 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 ├── test_macmute.py          # Tests <a href="#user-content-source-recording-macmute.py">macmute.py</a>
 ├── test_sckhelper.py        # Tests <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a>
 ├── test_sckrecord.py        # Tests <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a>
+├── test_sckseveral.py       # Tests <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a>
+├── test_sckshared.py        # Tests <a href="#user-content-source-recording-sckshared.py">sckshared.py</a>
 └── test_windowchoice.py     # Tests <a href="#user-content-source-recording-windowchoice.py">windowchoice.py</a></pre>
 
 </details>

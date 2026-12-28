@@ -6,7 +6,13 @@ Time is a fake clock, so waits take no time.
 from datetime import timedelta
 from pathlib import Path
 
-from recslot.reservation.mover import list_videos, move_new_recordings, unique_destination
+from recslot.reservation.mover import (
+    claimed_destination,
+    find_new_recordings,
+    list_videos,
+    move_new_recordings,
+    unique_destination,
+)
 from tests.conftest import FakeClock
 
 
@@ -213,3 +219,32 @@ def test_a_crop_output_written_meanwhile_is_not_a_recording(tmp_path: Path) -> N
 
     assert result.moved == [(new, out / "rec.mp4")]
     assert (watch / "Desktop" / "older_crop_resize.mp4").exists()
+
+
+def test_only_the_recordings_that_are_meant(tmp_path: Path) -> None:
+    """Checks: two new videos of which one is meant, moved and then only looked for.
+    Expected: the other one is left alone.
+    """
+    videos, output = tmp_path / "videos", tmp_path / "out"
+    videos.mkdir()
+    mine, other = videos / "mine.mp4", videos / "other.mp4"
+    for path in (mine, other):
+        path.write_bytes(b"video")
+    found = find_new_recordings(videos, set(), FakeClock(), only=[mine])
+    assert found.moved == [(mine, mine)]
+    result = move_new_recordings(videos, set(), output, FakeClock(), only=[mine])
+    assert result.moved == [(mine, output / "mine.mp4")] and other.is_file()
+    assert not move_new_recordings(videos, set(), output, FakeClock(), only=[]).moved
+
+
+def test_a_name_is_given_once(tmp_path: Path) -> None:
+    """Checks: the same name asked for twice before a file is there, and again afterwards.
+    Expected: another name for the second; the first name is free again if nothing was made.
+    """
+    with (
+        claimed_destination(tmp_path, "a.mp4") as first,
+        claimed_destination(tmp_path, "a.mp4") as second,
+    ):
+        assert (first.name, second.name) == ("a.mp4", "a (1).mp4")
+    with claimed_destination(tmp_path, "a.mp4") as third:
+        assert third.name == "a.mp4"

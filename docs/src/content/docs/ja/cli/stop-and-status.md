@@ -16,6 +16,8 @@ recslot stop
   - **Windows の ffmpeg、macOS、Linux の場合**：recslot が録画を止めて保存します。
 - `stop` は、`run` の終了を最大 5 秒待って結果を表示します。
 
+macOS の GUI に[複数の予約](/recslot/ja/gui/several-recordings/)がある場合は、すべての予約を止めます。
+
 `run` を実行しているターミナルで Ctrl+C を押した場合も、同じ扱いです。
 
 ### 手動で始めた録画を止める
@@ -58,6 +60,8 @@ recslot status
   予約が録画中なのに増えているファイルがないときは、録画が止まっている可能性があることも表示します。
   推定の仕組みは[注意事項](/recslot/ja/reference/notes/#録画中かどうかの推定)を参照してください。
 - **Windows の ffmpeg、macOS、Linux の場合**：録画する範囲（ウインドウか全画面）と音です。ウインドウの題名は表示しません。
+
+macOS の GUI に複数の予約がある場合は、1 件の状態と、ほかの予約の件数を表示します。
 
 ### 別のフォルダの録画状態を調べる（Windows の場合）
 

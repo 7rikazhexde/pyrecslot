@@ -26,7 +26,7 @@ from recslot.recording.ffrecord import (
 from recslot.recording.macmute import Mute
 from recslot.recording.screens import Display, Window
 from recslot.recording.windowchoice import find
-from recslot.reservation.mover import unique_destination
+from recslot.reservation.mover import claimed_destination
 
 FPS = 60
 OLDEST_MACOS = 15  # the first with SCRecordingOutput
@@ -34,6 +34,7 @@ OLDEST_MACOS = 15  # the first with SCRecordingOutput
 BLACK_LEVEL = 2
 LOOK_AGAIN = 0.5
 ASK_AGAIN = 3.0  # seconds
+PROGRAM_LENGTH = 40  # in the name of a file
 
 
 @dataclass(frozen=True)
@@ -182,6 +183,12 @@ def ask_again(
     return False
 
 
+def program_in_name(program: str) -> str:
+    """The name of a program as a part of a file name."""
+    kept = "".join(c if c.isprintable() and c not in '/\\:*?"<>|' else " " for c in program)
+    return " ".join(kept.split())[:PROGRAM_LENGTH].strip(" .")
+
+
 def check_allowed(screen: Screen) -> None:
     """Check that recslot may look at the screen and record it.
 
@@ -213,6 +220,8 @@ class ScreenCaptureKitRecorder:
         sound_problem: Always None: macOS records both or nothing.
         unchecked: Why nobody looked at the picture, or None.
         chosen: The program and size, without the title, which may be private.
+        number: Which one of several it is; the name of the file gets it. 0 for the only one.
+        window: The window, once it was looked for.
         speaker_problem: What went wrong with the speakers, for the log.
         black_part: The percent of the picture, once a part of it is black.
     """
@@ -227,6 +236,7 @@ class ScreenCaptureKitRecorder:
         screen: Callable[[], Screen] = mac_screen,
         sleep: Callable[[float], None] = time.sleep,
         mute: Callable[[], Muting] = Mute,
+        number: int = 0,
     ) -> None:
         """Set up a recording.
 
@@ -236,6 +246,7 @@ class ScreenCaptureKitRecorder:
             screen: Opens the screen of this Mac.
             sleep: Waits between two pictures.
             mute: Makes what silences the speakers.
+            number: Which one of several windows it records at the same time; 0 for the only one.
         """
         self.options = options
         self.folder = folder
@@ -243,6 +254,8 @@ class ScreenCaptureKitRecorder:
         self.sound_problem: str | None = None  # macOS records both or nothing
         self.unchecked: str | None = None  # why nobody looked at the picture
         self.chosen = ""
+        self.number = number
+        self.window: Window | None = None
         # What went wrong with the speakers, for the log.
         self.speaker_problem: str | None = None
         self.black_part: int | None = None  # percent of the picture, once a part of it is black
@@ -346,6 +359,7 @@ class ScreenCaptureKitRecorder:
         target = self.options.window
         if target is not None:
             window = find(target, self._screen.windows(), self._screen.launchers)
+            self.window = window
             # Without the title, which may be private.
             self.chosen = f"{window.program}, {window.width} x {window.height} points"
             return window
@@ -370,19 +384,27 @@ class ScreenCaptureKitRecorder:
         """
         source = self._source()
         self._handle = source.handle if isinstance(source, Window) else 0
-        path = unique_destination(self.folder, f"recslot {now:%Y-%m-%d %H.%M.%S}.mp4")
-        stream = self._screen.open(source, path, self.options.sound)
-        try:
-            stream.start()
-        except BaseException:
-            with contextlib.suppress(CaptureError):
-                stream.stop()
-            with contextlib.suppress(OSError):
-                path.unlink(missing_ok=True)
-            raise
+        with claimed_destination(self.folder, f"{self._stem(now)}.mp4") as path:
+            stream = self._screen.open(source, path, self.options.sound)
+            try:
+                stream.start()
+            except BaseException:
+                with contextlib.suppress(CaptureError):
+                    stream.stop()
+                with contextlib.suppress(OSError):
+                    path.unlink(missing_ok=True)
+                raise
         self._stream, self._file = stream, path
         if self._speakers is not None and not self._speakers.start():
             self.speaker_problem = "the speakers could not be muted; recording anyway"
+
+    def _stem(self, now: datetime) -> str:
+        """The name of the file, which tells several recordings of the same time apart."""
+        stem = f"recslot {now:%Y-%m-%d %H.%M.%S}"
+        if not self.number:
+            return stem
+        program = program_in_name(self.window.program) if self.window is not None else ""
+        return f"{stem} {self.number} {program}".rstrip()
 
     def ended(self) -> bool:
         """Whether the recording is over although nobody stopped it (the window was closed)."""

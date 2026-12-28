@@ -8,7 +8,7 @@ title: Choose the recorder
 
 | | Windows: NVIDIA App | Windows: ffmpeg | macOS: ScreenCaptureKit | Linux: ffmpeg |
 | --- | --- | --- | --- | --- |
-| What is recorded | As set in NVIDIA App | A whole display, or one window | A whole display, or one window | A whole display, or one window |
+| What is recorded | As set in NVIDIA App | A whole display, or one window | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or one window |
 | Sound | As set in NVIDIA App | The whole PC for a display, that program only for a window | The whole Mac for a display, that app only for a window | Always the whole PC |
 | Start and stop | Sends the recording hotkey | recslot does it itself | recslot does it itself | recslot does it itself |
 | Saved to at first | NVIDIA App's gallery location | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/Videos/recslot` (the name of `Videos` follows the language of Ubuntu) |

@@ -22,10 +22,10 @@ from recslot.cropping.crop import (
     DetectedCrop,
 )
 from recslot.discord.notify import Notification
+from recslot.gui.reservations import Reservations
 from recslot.gui.session import (
     FormError,
     FormValues,
-    RunSession,
     checked_crop_preset,
     checked_resize_width,
     plan_video_jobs,
@@ -683,12 +683,12 @@ class TestProcessVideos:
         with pytest.raises(FormError, match="プリセットが登録されていません"):
             plan_video_jobs(str(tmp_path / "a.mp4"), "ip", "", parse_config({}))
 
-    def session(self, tmp_path: Path, lines: list[str], queue: FakeQueue) -> RunSession:
-        """A session that hands its jobs to ``queue``."""
-        return RunSession(
+    def session(self, tmp_path: Path, lines: list[str], queue: FakeQueue) -> Reservations:
+        """Reservations that hand their jobs to ``queue``."""
+        return Reservations(
             parse_config(CONFIG),
             on_line=lines.append,
-            on_finish=lambda outcome, error: None,
+            on_finish=lambda finished: None,
             prompter=None,  # type: ignore[arg-type]
             store=StateStore(tmp_path / "state"),
             crop_queue=queue,  # type: ignore[arg-type]

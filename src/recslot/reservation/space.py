@@ -28,10 +28,16 @@ def free_space(folder: Path) -> int | None:
     return None
 
 
-def rate_of(written: int, elapsed: timedelta) -> float:
-    """Bytes a second of a recording so far, or the typical ones if it is too early to tell."""
+def rate_of(written: int, elapsed: timedelta, files: int = 1) -> float:
+    """Bytes a second of a recording so far, or the typical ones if it is too early to tell.
+
+    Args:
+        written: The bytes recorded so far.
+        elapsed: How long the recording goes on.
+        files: How many files are recorded at the same time.
+    """
     if written <= 0 or elapsed < MEASURE_AFTER:
-        return TYPICAL_RATE
+        return TYPICAL_RATE * files
     return written / elapsed.total_seconds()
 
 
@@ -49,3 +55,13 @@ def space_needed(
     """
     growth = round(rate * max(0.0, left.total_seconds()))
     return growth + (written + growth if joined else 0) + RESERVE
+
+
+def format_bytes(count: int) -> str:
+    """A number of bytes with a unit that suits it."""
+    size = float(count)
+    for unit in ("B", "KB", "MB", "GB"):
+        if size < 1024 or unit == "GB":
+            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
+        size /= 1024
+    return "?"
