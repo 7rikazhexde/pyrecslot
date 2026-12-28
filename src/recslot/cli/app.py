@@ -217,6 +217,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("gui", help=_help("gui"))
 
+    if _on_a_mac():
+        app = sub.add_parser("app", help=_help("app"))
+        app_sub = app.add_subparsers(dest="app_command", required=True, metavar="ACTION")
+        app_sub.add_parser("install", help=_help("app_install"))
+        app_sub.add_parser("uninstall", help=_help("app_uninstall"))
+
     notify = sub.add_parser("notify", help=_help("notify"))
     notify_sub = notify.add_subparsers(dest="notify_command", required=True, metavar="ACTION")
     notify_sub.add_parser("test", help=_help("notify_test"))
@@ -1077,6 +1083,32 @@ def cmd_show(*, store: StateStore | None = None) -> int:
     return EXIT_ERROR
 
 
+def cmd_app(args: argparse.Namespace) -> int:
+    """Run ``recslot app``: put recslot into the folder for applications of a Mac, or remove it.
+
+    Raises:
+        UsageError: That is not possible.
+    """
+    from recslot.gui import macinstall  # needs no Flet
+
+    places = macinstall.folders()
+    try:
+        if args.app_command == "install":
+            app, made = macinstall.install(macinstall.gui_program(), places)
+            _echo(t("cli.app.installed" if made else "cli.app.already", path=app))
+            if made:
+                _echo(t("cli.app.permission"))
+            return 0
+        removed = macinstall.uninstall(places)
+    except macinstall.AppError as exc:
+        raise UsageError(str(exc)) from exc
+    for app in removed:
+        _echo(t("cli.app.uninstalled", path=app))
+    if not removed:
+        _echo(t("cli.app.none"))
+    return 0
+
+
 def _describe_state(state: RunState, clock: Clock) -> str:
     """The lines about a run that waits or records."""
     now = clock.now()
@@ -1177,6 +1209,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return cmd_windows()
         if args.command == "show":
             return cmd_show()
+        if args.command == "app":
+            return cmd_app(args)
         if args.command == "gui":
             from recslot.gui import main as gui_main
 

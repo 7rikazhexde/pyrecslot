@@ -35,6 +35,7 @@ Click a file name to open the file.
 ├── <a id="user-content-source-gui-versions.py" href="src/recslot/gui/versions.py">versions.py</a>         # Lists the versions to paste into a bug report
 ├── <a id="user-content-source-gui-taskbar.py" href="src/recslot/gui/taskbar.py">taskbar.py</a>          # Shows the name and icon of recslot in the taskbar (Windows only)
 ├── <a id="user-content-source-gui-macapp.py" href="src/recslot/gui/macapp.py">macapp.py</a>           # Shows the name and icon of recslot in the Dock and the menu bar (macOS only)
+├── <a id="user-content-source-gui-macinstall.py" href="src/recslot/gui/macinstall.py">macinstall.py</a>       # Puts an app that opens the window into the Applications folder (macOS only)
 ├── <a id="user-content-source-gui-macpicker.py" href="src/recslot/gui/macpicker.py">macpicker.py</a>        # The dialogs to choose a folder or a video (macOS only)
 ├── <a id="user-content-source-gui-linuxpicker.py" href="src/recslot/gui/linuxpicker.py">linuxpicker.py</a>      # The dialogs to choose a folder or a video (Linux only)
 └── assets/
@@ -182,6 +183,7 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 ├── test_app.py              # Tests <a href="#user-content-source-gui-app.py">app.py</a>
 ├── test_cropselect_view.py  # Tests <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a>
 ├── test_macapp.py           # Tests <a href="#user-content-source-gui-macapp.py">macapp.py</a>
+├── test_macinstall.py       # Tests <a href="#user-content-source-gui-macinstall.py">macinstall.py</a>
 ├── test_macpicker.py        # Tests <a href="#user-content-source-gui-macpicker.py">macpicker.py</a>
 ├── test_session.py          # Tests <a href="#user-content-source-gui-session.py">session.py</a>
 ├── test_taskbar.py          # Tests <a href="#user-content-source-gui-taskbar.py">taskbar.py</a>

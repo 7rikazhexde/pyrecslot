@@ -4,7 +4,9 @@ title: Using the GUI
 
 - **On Windows**: open recslot from the Start menu, or with the `recslot-gui` command if you installed it with
   uv or pip.
-- **On macOS and Linux**: open it with the `recslot-gui` command in a terminal.
+- **On macOS and Linux**: open it with the `recslot-gui` command in a terminal. On macOS, you can also
+  [add recslot to Applications](/recslot/getting-started/installation/#add-recslot-to-applications) and open it from
+  there.
 
 **On Windows**:
 

@@ -35,6 +35,7 @@
 ├── <a id="user-content-source-gui-versions.py" href="src/recslot/gui/versions.py">versions.py</a>         # 不具合の報告に貼る、バージョンの一覧を作る
 ├── <a id="user-content-source-gui-taskbar.py" href="src/recslot/gui/taskbar.py">taskbar.py</a>          # タスクバーに recslot の名前とアイコンを出す（Windows のみ）
 ├── <a id="user-content-source-gui-macapp.py" href="src/recslot/gui/macapp.py">macapp.py</a>           # Dock とメニューバーに recslot の名前とアイコンを出す（macOS のみ）
+├── <a id="user-content-source-gui-macinstall.py" href="src/recslot/gui/macinstall.py">macinstall.py</a>       # 「アプリケーション」フォルダに、画面を開くアプリを登録する（macOS のみ）
 ├── <a id="user-content-source-gui-macpicker.py" href="src/recslot/gui/macpicker.py">macpicker.py</a>        # フォルダや動画を選ぶダイアログ（macOS のみ）
 ├── <a id="user-content-source-gui-linuxpicker.py" href="src/recslot/gui/linuxpicker.py">linuxpicker.py</a>      # フォルダや動画を選ぶダイアログ（Linux のみ）
 └── assets/
@@ -182,6 +183,7 @@
 ├── test_app.py              # <a href="#user-content-source-gui-app.py">app.py</a> のテスト
 ├── test_cropselect_view.py  # <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a> のテスト
 ├── test_macapp.py           # <a href="#user-content-source-gui-macapp.py">macapp.py</a> のテスト
+├── test_macinstall.py       # <a href="#user-content-source-gui-macinstall.py">macinstall.py</a> のテスト
 ├── test_macpicker.py        # <a href="#user-content-source-gui-macpicker.py">macpicker.py</a> のテスト
 ├── test_session.py          # <a href="#user-content-source-gui-session.py">session.py</a> のテスト
 ├── test_taskbar.py          # <a href="#user-content-source-gui-taskbar.py">taskbar.py</a> のテスト

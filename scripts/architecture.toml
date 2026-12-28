@@ -20,6 +20,7 @@
 "gui/versions.py" = { ja = "不具合の報告に貼る、バージョンの一覧を作る", en = "Lists the versions to paste into a bug report" }
 "gui/taskbar.py" = { ja = "タスクバーに recslot の名前とアイコンを出す", en = "Shows the name and icon of recslot in the taskbar", system = "Windows" }
 "gui/macapp.py" = { ja = "Dock とメニューバーに recslot の名前とアイコンを出す", en = "Shows the name and icon of recslot in the Dock and the menu bar", system = "macOS" }
+"gui/macinstall.py" = { ja = "「アプリケーション」フォルダに、画面を開くアプリを登録する", en = "Puts an app that opens the window into the Applications folder", system = "macOS" }
 "gui/macpicker.py" = { ja = "フォルダや動画を選ぶダイアログ", en = "The dialogs to choose a folder or a video", system = "macOS" }
 "gui/linuxpicker.py" = { ja = "フォルダや動画を選ぶダイアログ", en = "The dialogs to choose a folder or a video", system = "Linux" }
 "gui/assets/recslot.ico" = { ja = "アイコン", en = "The icon", system = "Windows" }

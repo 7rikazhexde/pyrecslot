@@ -5,6 +5,7 @@ title: GUI の使い方
 - **Windows の場合**：スタートメニューから開きます。
   uv か pip でインストールした場合は、`recslot-gui` コマンドで開きます。
 - **macOS、Linux の場合**：ターミナルから `recslot-gui` コマンドで開きます。
+  macOS では、[アプリケーションに登録する](/recslot/ja/getting-started/installation/#アプリケーションに登録する)と、「アプリケーション」フォルダからも開けます。
 
 **Windows の場合**：
 

@@ -555,6 +555,9 @@ overwrite = "既存の出力ファイルを上書きします"
 choose_screen = "前回選んだ画面を使わず、録画する画面を選び直す（Wayland）"
 
 [cli.help_mac]
+app = "recslot を「アプリケーション」に登録、または登録を解除"
+app_install = "GUI を開くアプリを「アプリケーション」に登録"
+app_uninstall = "「アプリケーション」への登録を解除"
 crop_description = "指定した動画を ffmpeg でクロップします。読み込みと書き出しは Mac の動画処理機能（VideoToolbox）で行い、できないときは CPU だけで処理します。-w を付けると同じ処理でリサイズもします。"
 resize_description = "指定した動画を、縦横比を保って ffmpeg でリサイズします。読み込みと書き出しは Mac の動画処理機能（VideoToolbox）で行い、できないときは CPU だけで処理します。"
 crf = "画質。小さいほど高画質（既定: {default}）"
@@ -790,6 +793,18 @@ cancelled = "ウインドウを選ばなかったので、録画しません"
 none = "表示できる動画がまだありません。run、crop、resize で動画を作ると表示できます。"
 no_folder = "最後にできた動画のフォルダが見つかりません: {path}"
 gone = "動画が見つからないため、フォルダのみ開きました: {path}"
+
+[cli.app]
+installed = "「アプリケーション」に recslot を登録しました: {path}"
+already = "「アプリケーション」には、すでに recslot が登録されています: {path}"
+permission = "最初に開いたときに、recslot に画面の録画を許可してください。ターミナルへの許可とは別に必要です。"
+uninstalled = "「アプリケーション」から recslot の登録を解除しました: {path}"
+none = "「アプリケーション」に recslot は登録されていません。"
+running = "recslot が開いています。ウインドウを閉じ、数秒待ってからもう一度実行してください"
+other = "同じ名前の別のアプリがあるため、登録できません。そのアプリは変更していません: {path}"
+no_gui = "GUI がインストールされていません。次のコマンドでインストールしてください: uv tool install \"recslot[gui]\""
+failed = "アプリを作成できませんでした（{tool} の失敗）"
+program_missing = "recslot-gui が見つかりません。recslot をインストールし直してから、ターミナルで recslot app install を実行してください。"
 
 [cli.windows]
 hidden = "最小化中、または別のデスクトップ"

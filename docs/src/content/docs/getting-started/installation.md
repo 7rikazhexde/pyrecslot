@@ -40,6 +40,35 @@ recslot-gui
 
 Before the first recording, see [Permission to record the screen](#permission-to-record-the-screen).
 
+#### Add recslot to Applications
+
+With recslot in the Applications folder, you can open it without the terminal.
+
+1. Run this command in the terminal.
+
+   ```sh
+   recslot app install
+   ```
+
+2. Open recslot from the Applications folder or with Spotlight.
+
+:::note
+The permission to record the screen is separate from that of the terminal. Even if the terminal has it, allow
+recslot as described in [Permission to record the screen](#permission-to-record-the-screen).
+:::
+
+To remove recslot from Applications, close it and run this command.
+
+```sh
+recslot app uninstall
+```
+
+:::note
+`recslot app uninstall` only removes the app from Applications and its permission to record the screen. recslot itself
+and its settings stay, and `recslot-gui` still opens it. To remove recslot as well, run this command first and then
+follow [Uninstall](#uninstall).
+:::
+
 ### On Linux
 
 There is no installer, so use [uv](https://docs.astral.sh/uv/). You can install uv with
@@ -138,10 +167,15 @@ No permission is needed.
 ### On macOS
 
 The first time, macOS asks whether the screen may be recorded. The permission belongs to the app that
-starts recslot, such as Terminal.
+starts recslot.
+
+| How you open recslot | App to allow |
+| --- | --- |
+| From the Applications folder or with Spotlight | recslot |
+| With a command such as `recslot-gui` | The app you run the command in, such as Terminal |
 
 1. Open **System Settings** > **Privacy & Security** > **Screen & System Audio Recording**.
-2. Allow the app that starts recslot.
+2. Allow the app from the table.
 3. Quit that app, and open it again.
 
 ### On Linux
@@ -280,6 +314,8 @@ This updates a recslot installed with uv to the latest version.
 uv tool upgrade recslot
 ```
 
+If you added recslot to Applications on macOS, there is no need to add it again.
+
 This updates a recslot installed with pip to the latest version.
 
 ```sh
@@ -293,6 +329,12 @@ pip install -U recslot
 Use **Installed apps** in the Windows settings.
 
 ### With uv or pip
+
+If you added recslot to Applications on macOS, close recslot and remove it from there first.
+
+```sh
+recslot app uninstall
+```
 
 This removes a recslot installed with uv.
 

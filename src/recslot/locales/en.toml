@@ -556,6 +556,9 @@ overwrite = "overwrite existing output files"
 choose_screen = "ask again which screen to record, instead of taking the one chosen last (Wayland)"
 
 [cli.help_mac]
+app = "put recslot into the Applications folder, or remove it from there"
+app_install = "make an app that opens the GUI"
+app_uninstall = "remove that app"
 crop_description = "Crop the given videos with ffmpeg. The media engine of the Mac (VideoToolbox) decodes and encodes; if that is not possible the CPU does everything. Add -w to resize in the same pass."
 resize_description = "Resize the given videos with ffmpeg, keeping the aspect ratio. The media engine of the Mac (VideoToolbox) decodes and encodes; if that is not possible the CPU does everything."
 crf = "Quality, lower is better (default: {default})"
@@ -791,6 +794,18 @@ cancelled = "No window was chosen. Nothing is recorded"
 none = "No video to show yet: run, crop and resize remember the last one they make."
 no_folder = "The folder of the last video is gone: {path}"
 gone = "The video is gone, so only its folder was opened: {path}"
+
+[cli.app]
+installed = "Added recslot to Applications: {path}"
+already = "recslot is already in Applications: {path}"
+permission = "The first time you open it, allow recslot to record the screen. The permission of the terminal does not count for it."
+uninstalled = "Removed recslot from Applications: {path}"
+none = "recslot is not in Applications."
+running = "recslot is open. Close its window, wait a few seconds, and try again"
+other = "There is already another app of this name, which stays as it is: {path}"
+no_gui = "The GUI is not installed. Install it with: uv tool install \"recslot[gui]\""
+failed = "The app could not be made ({tool} failed)"
+program_missing = "recslot-gui was not found. Install recslot again, then run: recslot app install"
 
 [cli.windows]
 hidden = "minimized or on another desktop"
