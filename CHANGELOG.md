@@ -1,5 +1,16 @@
 # [v0.14.0](https://github.com/7rikazhexde/recslot/compare/v0.13.0...v0.14.0) (2026-12-29)
 
+## ⚠️ Before the update (macOS, from 0.11.0 or earlier)
+
+Update recslot only while no reservation is waiting. A reservation that an earlier version has started cannot find the program that records after the update.
+
+## 🌟 Highlights
+
+- **Open the folders from the log:** in the log of the window, the paths of videos, folders and the config file are now links, also in warnings and errors. A click shows the file in its folder; the file itself is never opened. See [The GUI log](https://7rikazhexde.github.io/recslot/gui/log/).
+- **An early warning when nothing is recorded (macOS):** if the file of a window recording is still empty about 5 seconds after the start, recslot says so in the window, in the log and, if it is set up, on Discord. A protected video can be the reason; it cannot be recorded. See [The file of a recording is empty](https://7rikazhexde.github.io/recslot/reference/troubleshooting/#the-file-of-a-recording-is-empty).
+- **A running recording is no longer missed (Windows):** a stop, a status check or a new reservation could, in rare cases, fail to notice a recording that was running. This is fixed.
+- **The right number of windows from the start:** with several windows, `/status` on Discord could answer "0 / 2" just after the start. It now gives the right number at once.
+
 ## ✨ New Features
 
 - ✨ [`8014d7c`](https://github.com/7rikazhexde/recslot/commit/8014d7c621dd817598d3e53f60e1585a4f2c29a5) Make every path in the GUI log clickable
