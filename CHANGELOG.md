@@ -1,3 +1,29 @@
+# [v0.14.0](https://github.com/7rikazhexde/recslot/compare/v0.13.0...v0.14.0) (2026-12-29)
+
+## ✨ New Features
+
+- ✨ [`8014d7c`](https://github.com/7rikazhexde/recslot/commit/8014d7c621dd817598d3e53f60e1585a4f2c29a5) Make every path in the GUI log clickable
+
+## 🐛 Bug Fixes
+
+- 🐛 [`a3cb89c`](https://github.com/7rikazhexde/recslot/commit/a3cb89c4912d4c1ad89940d65a6adb2e1f47bd70) Warn when a macOS recording file stays empty after the start
+- 🐛 [`b43b0b2`](https://github.com/7rikazhexde/recslot/commit/b43b0b26b598cc75ac52a3b05a43f517024e8aec) Retry reading the state file and write window counts atomically
+
+## 📝 Documentation
+
+- 📝 [`925d802`](https://github.com/7rikazhexde/recslot/commit/925d802823335ebd2f54982b9e30a9ea439c7c6b) Add 0.13.0 release notes to CHANGELOG
+- 📝 [`c91394b`](https://github.com/7rikazhexde/recslot/commit/c91394b8c0ed28a22e282d9a058162e0f3707ed6) Add update instructions to each install section
+- 📝 [`69daa33`](https://github.com/7rikazhexde/recslot/commit/69daa33e9cacdbad24c9f1a85fe6ee7151af4d49) Link the test files in ARCHITECTURE.md
+- 📝 [`e76faf6`](https://github.com/7rikazhexde/recslot/commit/e76faf629b642c7a7eaaf4b41f80e0d0269ef4a0) Link the folder diagram and the file trees in ARCHITECTURE.md
+
+## ✅ Tests
+
+- ✅ [`3852d77`](https://github.com/7rikazhexde/recslot/commit/3852d77eb96330ce0fafb2239d853a0359073795) Freeze the test clock until the recordings start
+
+## ⬆️ Dependency Upgrades
+
+- ⬆️ [`a7baedf`](https://github.com/7rikazhexde/recslot/commit/a7baedf1bbae6d19ccbfc63d16df933f40eb844d) Bump the docs group in /docs with 3 updates
+
 # [v0.13.0](https://github.com/7rikazhexde/recslot/compare/v0.12.0...v0.13.0) (2026-12-29)
 
 ## ⚠️ Before the update (macOS, from 0.11.0 or earlier)
