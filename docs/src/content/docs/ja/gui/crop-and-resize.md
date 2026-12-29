@@ -52,7 +52,6 @@ GUI では、「crop処理・resize処理」の欄で何をするかを指定し
 
 次の動画では、右の辺、右下の角、枠の内側の順にドラッグします。
 続けて、上の辺をクリックして矢印キーで動かし、最後に Ctrl を押しながら枠の外側をドラッグして、右の辺を動かします。
-この動画は、実際の約 1.6 倍の速さです。
 
 <video controls muted playsinline preload="none" poster="/recslot/videos/linux-adjust-ja.jpg" width="1240" height="982" src="/recslot/videos/linux-adjust-ja.mp4"></video>
 
@@ -69,7 +68,7 @@ GUI では、「crop処理・resize処理」の欄で何をするかを指定し
 次の動画は、「自動解析」を押してから、枠が入るまでです。
 操作はボタンを押すだけで、枠は recslot が入れます。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-auto-detect-ja.jpg" width="1240" height="936" src="/recslot/videos/linux-auto-detect-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/linux-auto-detect-ja.jpg" width="1240" height="982" src="/recslot/videos/linux-auto-detect-ja.mp4"></video>
 
 - **結果を確かめる**：プリセット名の右に、採用した[解析の方式](/recslot/ja/cli/detect-crop/#解析の方式)が出ます。スライダーでほかのフレームも表示し、枠の位置を確かめます。
 - **枠がずれているとき**：[枠を調整](#枠を調整する)します。
@@ -96,25 +95,32 @@ GUI では、「crop処理・resize処理」の欄で何をするかを指定し
 
 ### Windows の場合
 
-VLC で再生している画面を録画すると、メニューバーと再生ボタンの列も映ります。
-ここでは、映像の部分の範囲をプリセット「VLC」（`1280:720:0:21`）として登録し、crop処理をしてから幅 640 に resize処理をします。
+この例の元の動画（1280×868）には、映像の上下に黒い帯があります。
+ここでは、映像の部分の範囲をプリセット「player」（`1280:720:0:74`）として登録し、crop処理をしてから幅 640 に resize処理をします。
+処理後の動画は 640×360 です。
 
 「範囲を選ぶ」を押すと、プリセットの範囲が赤枠で表示されます。
 
-![crop範囲を選ぶ画面。VLC の映像の部分が赤枠で囲まれている。](../../../../assets/screenshots/crop-select-ja.png)
+![crop範囲を選ぶ画面。黒い帯を除いた映像の部分が赤枠で囲まれている。](../../../../assets/screenshots/crop-select-ja.png)
 
 範囲は、映像の上をドラッグして選べます。
-次の動画では、映像の部分の左上から右下までドラッグし、右の拡大表示で左下の角を確かめてから、「player」という名前でプリセットに保存しています。
+次の動画では、まず映像の内側をドラッグして枠を描きます。
+次に、枠の左上と右下の角を映像の角までドラッグします。角の位置は、右の拡大表示で確かめられます。
+最後に、「player」という名前でプリセットに保存します。
 保存するとダイアログが閉じ、メイン画面のプリセットが「player」になります。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/select-area-ja.jpg" width="1424" height="922" src="/recslot/videos/select-area-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/select-area-ja.jpg" width="1240" height="984" src="/recslot/videos/select-area-ja.mp4"></video>
 
-「動画処理を開始」を押すと、処理した動画が元の動画と同じフォルダに保存されます。
-ファイル名は、元の名前に `_crop_resize` を付けたものです。
-次の動画は、「動画処理を開始」を押してから、一覧の進み具合が進み、完了と表示されるまでです。
+「動画処理を開始」を押すと、元の名前に `_crop_resize` を付けた名前で、処理した動画を保存します。
+保存先は、動画を選んだときは元の動画と同じフォルダ、フォルダを選んだときはその中の `cropped` フォルダです。
+次の動画は、フォルダを選んで「動画処理を開始」を押してから、一覧に完了と表示されるまでです。
 処理の様子が見えるように、ここでは 5 分の動画を使っています。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/process-videos-ja.jpg" width="984" height="922" src="/recslot/videos/process-videos-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/process-videos-ja.jpg" width="1000" height="850" src="/recslot/videos/process-videos-ja.mp4"></video>
+
+次は、VLC の画面を録画した別の例です。
+VLC の録画には、メニューバーと再生ボタンの列も映ります。
+この録画を、映像の部分の範囲（`1280:720:0:21`）で crop処理をし、幅 640 に resize処理をしました。
 
 Windows の GPU で処理するときは、範囲の左上を 4 の倍数に、右下を偶数に、範囲の内側へ寄せます（[処理の方式](/recslot/ja/cli/crop-and-resize/#処理の方式)を参照）。
 そのため、この例の出力は 640×360 ではなく 640×358 になります。
@@ -163,12 +169,13 @@ crop処理は、枠の中をそのまま切り出します。
 
 ![macOS の crop範囲を選ぶ画面。黒い角が入らないように、映像の少し内側が赤枠で囲まれている。](../../../../assets/screenshots/mac-crop-select-ja.png)
 
-次の動画では、映像の少し内側をドラッグし、黒い角が枠に入っていないことを右の拡大表示で確かめてから、「player」という名前でプリセットに保存しています。
+次の動画では、映像の上をドラッグして枠を描き、角をドラッグして映像の少し内側に合わせます。
+黒い角が枠に入っていないことを右の拡大表示で確かめ、「player」という名前でプリセットに保存しています。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-select-area-ja.jpg" width="1440" height="858" src="/recslot/videos/mac-select-area-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/mac-select-area-ja.jpg" width="1240" height="852" src="/recslot/videos/mac-select-area-ja.mp4"></video>
 
 次の動画は、「動画処理を開始」を押してから、一覧に完了と表示されるまでです。
-処理の様子が見えるように、ここでは約 2 分半の動画を使っています。
+処理の様子が見えるように、ここでは数分の動画を使っています。
 
 <video controls muted playsinline preload="none" poster="/recslot/videos/mac-process-videos-ja.jpg" width="1000" height="850" src="/recslot/videos/mac-process-videos-ja.mp4"></video>
 
@@ -199,14 +206,13 @@ Wayland でウインドウを録画すると、タイトルバーも映ります
 
 次の動画では、映像の上をドラッグして枠を描き、角をドラッグして映像の端に合わせてから、「player」という名前でプリセットに保存しています。
 保存するとダイアログが閉じ、メイン画面のプリセットが「player」になります。
-この動画は、実際の約 2 倍の速さです。
 
 <video controls muted playsinline preload="none" poster="/recslot/videos/linux-select-area-ja.jpg" width="1240" height="982" src="/recslot/videos/linux-select-area-ja.mp4"></video>
 
 次の動画は、「動画処理を開始」を押してから、一覧に完了と表示されるまでです。
-処理の様子が見えるように、ここでは約 1 分 40 秒の動画を CPU で処理しています。
+処理の様子が見えるように、ここでは約 3 分の動画を CPU で処理しています。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-process-videos-ja.jpg" width="1000" height="866" src="/recslot/videos/linux-process-videos-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/linux-process-videos-ja.jpg" width="1000" height="850" src="/recslot/videos/linux-process-videos-ja.mp4"></video>
 
 この例では CPU で処理したので、出力は 640×360 になります。
 NVIDIA GPU で処理するときは、Windows の場合と同じく、範囲の左上を 4 の倍数に、右下を偶数に、範囲の内側へ寄せます。

@@ -31,6 +31,10 @@ The rest of this page is about ffmpeg on Windows, macOS and Linux. For NVIDIA Ap
    On Linux with Wayland you do not choose it here (see [On Linux with Wayland](#on-linux-with-wayland)).
 4. Set the times and press **Start reservation**.
 
+Here a window is chosen on Windows:
+
+![The form with ffmpeg as the recorder and Window chosen under What to record. A window of Google Chrome is chosen in the list below.](../../../assets/screenshots/win-window-en.png)
+
 Here a window is chosen on macOS:
 
 ![The form with Window chosen under What to record, and the window of the sample video chosen in the list below.](../../../assets/screenshots/mac-window-en.png)

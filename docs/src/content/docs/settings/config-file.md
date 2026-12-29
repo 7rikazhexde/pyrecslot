@@ -80,7 +80,7 @@ The file name at the top is a link that shows the file in Explorer on Windows, i
 
 **On macOS**:
 
-![The settings screen on macOS. Recording has only the countdown and the margin, and the webhook URL is in the keychain.](../../../assets/screenshots/mac-settings-en.png)
+![The settings screen on macOS. Recording has only the countdown and the margin, and above the field for the webhook URL it says that the keychain has none yet.](../../../assets/screenshots/mac-settings-en.png)
 
 **On Linux**:
 

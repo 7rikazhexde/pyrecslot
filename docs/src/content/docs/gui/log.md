@@ -14,7 +14,7 @@ The GUI log can be selected across lines with the mouse, and "Copy all" copies w
 
 **On macOS**:
 
-![The log on macOS, opened after processing one video. The form on the left is scrolled to its end.](../../../assets/screenshots/mac-log-en.png)
+![The log on macOS, opened after processing one video. It shows that the GPU did the work.](../../../assets/screenshots/mac-log-en.png)
 
 **On Linux**:
 

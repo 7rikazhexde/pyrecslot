@@ -50,6 +50,28 @@ windows themselves are chosen in a dialog of Ubuntu, which opens after the reser
 - **Without an app**: if you leave a list at **The whole PC**, that video has everything that the PC plays, and the name
   of its file has no app.
 
+### Example: from the reservation to the videos
+
+In these videos, recslot really records two windows that play sample videos, with one reservation.
+
+- **Reservation**: choose the two windows, a start time, and a duration of 10 seconds. Press **Start reservation**.
+- **What happens**: the countdown runs out and both recordings start, then stop at their time. The list has one video for
+  each window.
+
+**On Windows**:
+
+<video controls muted playsinline preload="none" poster="/recslot/videos/win-several-flow-en.jpg" width="1280" height="676" src="/recslot/videos/win-several-flow-en.mp4"></video>
+
+**On macOS**:
+
+<video controls muted playsinline preload="none" poster="/recslot/videos/mac-several-flow-en.jpg" width="1280" height="660" src="/recslot/videos/mac-several-flow-en.mp4"></video>
+
+**On Linux**:
+
+This example is on Wayland. After **Start reservation**, the windows are chosen one by one in the dialog of Ubuntu.
+
+<video controls muted playsinline preload="none" poster="/recslot/videos/linux-several-flow-en.jpg" width="1280" height="660" src="/recslot/videos/linux-several-flow-en.mp4"></video>
+
 ## Record at different times
 
 1. Start the first reservation. The button changes to **Add reservation**.

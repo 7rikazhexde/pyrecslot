@@ -78,7 +78,7 @@ GUI の上部にある歯車のボタン（設定）を押すと、設定の画�
 
 **macOS の場合**：
 
-![macOS の設定の画面。「録画」の欄は秒読みとマージンだけで、Webhook URL はキーチェーンに保存されている。](../../../../assets/screenshots/mac-settings-ja.png)
+![macOS の設定の画面。「録画」の欄は秒読みとマージンのみで、Webhook URL の欄の上に、キーチェーンに未設定と出ている。](../../../../assets/screenshots/mac-settings-ja.png)
 
 **Linux の場合**：
 

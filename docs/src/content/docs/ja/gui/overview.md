@@ -7,7 +7,7 @@ title: GUI の使い方
 - **macOS、Linux の場合**：ターミナルから `recslot-gui` コマンドで開きます。
   macOS では、[アプリケーションに登録する](/recslot/ja/getting-started/installation/#アプリケーションに登録する)と、「アプリケーション」フォルダからも開けます。
 
-**Windows の場合**：
+**Windows の場合（ffmpeg）**：
 
 ![録画中の recslot のウインドウ。左にフォーム、右に残り時間と、録画と動画処理の一覧がある。](../../../../assets/screenshots/gui-ja.png)
 
@@ -140,36 +140,35 @@ recslot のバージョンとライセンスを表示し、ドキュメント、
 
 ### Windows の場合
 
-次の動画では、VLC でサンプル動画を再生している画面を、NVIDIA App で実際に録画しています。
+次の動画では、サンプル動画を再生しているウインドウを、ffmpeg で実際に録画しています。
 
-- **予約**：開始時刻を 24 秒後に、録画時間を 10 秒にします。移動先は `C:\recslot-demo\out` です。
-- **処理**：プリセット「desktop-vlc」（`896:504:18:212`）で crop処理をし、幅 640 に resize処理をします。プリセットの範囲は、録画の中の VLC の映像の部分です。
-- **流れ**：残り時間が減って録画が始まり、10 秒後に止まります。そのあと、録画を移動先に移して crop処理と resize処理をし、一覧に「完了」と表示します。
+- **予約**：録画する範囲に、サンプル動画のウインドウを選びます。開始時刻と、10 秒の録画時間を設定し、「予約を開始」を押します。
+- **処理**：プリセット「player」（`704:396:0:37`）で crop処理をし、幅 640 に resize処理をします。プリセットの範囲は、上下の黒い帯を除いた映像の部分です。
+- **流れ**：残り時間が減って録画が始まり、終了時刻に止まります。そのあと crop処理と resize処理をし、一覧に「完了」と表示します。
 
-右上に一時的に出る四角は、NVIDIA App の録画の開始と停止の通知です。
-動画は、VLC と recslot のウインドウの部分だけを切り出して並べたものです。
+動画は、サンプル動画と recslot のウインドウだけを写して並べたものです。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/reserve-flow-ja.jpg" width="1280" height="674" src="/recslot/videos/reserve-flow-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/reserve-flow-ja.jpg" width="1280" height="652" src="/recslot/videos/reserve-flow-ja.mp4"></video>
 
 ### macOS の場合
 
 次の動画では、サンプル動画を再生しているウインドウを、ScreenCaptureKit で実際に録画しています。
 
-- **予約**：録画する範囲に、サンプル動画のウインドウを選びます。開始時刻を 24 秒後に、録画時間を 10 秒にします。移動先は `$HOME/Movies/clips` です。
+- **予約**：録画する範囲に、サンプル動画のウインドウを選びます。開始時刻と、録画時間の 10 秒を指定して「予約を開始」を押します。
 - **処理**：プリセット「player」（`1248:702:16:64`）で crop処理をし、幅 640 に resize処理をします。プリセットの範囲は、タイトルバーとウインドウの黒い角を除いた映像の部分です。
-- **流れ**：残り時間が減って録画が始まり、終了時刻に止まります。そのあと、録画を移動先に移して crop処理と resize処理をし、一覧に「完了」と表示します。
+- **流れ**：残り時間が減って録画が始まり、終了時刻に止まります。そのあと、crop処理と resize処理をし、一覧に「完了」と表示します。
 
 録画中は、録画しているウインドウの左上に、macOS が画面共有のボタンを出します。
 動画は、サンプル動画と recslot のウインドウだけを写して並べたものです。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-reserve-flow-ja.jpg" width="1280" height="666" src="/recslot/videos/mac-reserve-flow-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/mac-reserve-flow-ja.jpg" width="1280" height="660" src="/recslot/videos/mac-reserve-flow-ja.mp4"></video>
 
 ### Linux の場合
 
-次の動画では、Ubuntu 26.04（Wayland）で、サンプル動画を再生しているウインドウを実際に録画しています。
+次の動画では、Ubuntu 24.04（Wayland）で、サンプル動画を再生しているウインドウを実際に録画しています。
 
 - **予約**：録画する範囲を「ウインドウ」にします。開始時刻と、録画時間の 10 秒を指定して「予約を開始」を押し、Ubuntu のダイアログでサンプル動画のウインドウを選んで「共有」を押します。
 - **処理**：プリセット「player」（`1280:720:0:74`）で crop処理をし、幅 640 に resize処理をします。プリセットの範囲は、タイトルバーを除いた映像の部分です。
 - **流れ**：残り時間が減って録画が始まり、終了時刻に止まります。そのあと、crop処理と resize処理をし、一覧に「完了」と表示します。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-reserve-flow-ja.jpg" width="1280" height="670" src="/recslot/videos/linux-reserve-flow-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/linux-reserve-flow-ja.jpg" width="1280" height="660" src="/recslot/videos/linux-reserve-flow-ja.mp4"></video>

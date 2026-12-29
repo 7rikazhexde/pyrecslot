@@ -31,6 +31,10 @@ NVIDIA App については、[録画の保存先](/recslot/ja/settings/recording
    Linux の Wayland では、ここでは選びません（[Linux の Wayland の場合](#linux-の-wayland-の場合)を参照）。
 4. 時刻を設定し、「予約を開始」を押します。
 
+次の画像は、Windows でウインドウを選んだところです。
+
+![「録画ソフト」で「ffmpeg」、「録画する範囲」で「ウインドウ」を選び、下の一覧で Google Chrome のウインドウを選んだフォーム。](../../../../assets/screenshots/win-window-ja.png)
+
 次の画像は、macOS でウインドウを選んだところです。
 
 ![「録画する範囲」で「ウインドウ」を選び、下の一覧でサンプル動画のウインドウを選んだフォーム。](../../../../assets/screenshots/mac-window-ja.png)

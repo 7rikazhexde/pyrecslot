@@ -51,6 +51,27 @@ Wayland では、アプリからほかのウインドウの一覧を読み取れ
 - **アプリの一覧**：音を出しているアプリが並びます。録画するアプリがない場合は、アプリで再生を始めてください。
 - **アプリを選ばない場合**：「PC 全体の音」のままにすると、その動画には PC で鳴っているすべての音が入ります。ファイル名にアプリの名前は付きません。
 
+### 予約から録画の完了までの例
+
+次の動画では、サンプル動画を再生している 2 つのウインドウを、1 件の予約で実際に録画しています。
+
+- **予約**：2 つのウインドウを選び、開始時刻と、録画時間の 10 秒を指定して「予約を開始」を押します。
+- **流れ**：残り時間が減って 2 つの録画が始まり、終了時刻に止まります。一覧に、ウインドウごとの動画が 1 本ずつ並びます。
+
+**Windows の場合**：
+
+<video controls muted playsinline preload="none" poster="/recslot/videos/win-several-flow-ja.jpg" width="1280" height="676" src="/recslot/videos/win-several-flow-ja.mp4"></video>
+
+**macOS の場合**：
+
+<video controls muted playsinline preload="none" poster="/recslot/videos/mac-several-flow-ja.jpg" width="1280" height="660" src="/recslot/videos/mac-several-flow-ja.mp4"></video>
+
+**Linux の場合**：
+
+Wayland の例です。「予約を開始」を押したあとに、Ubuntu のダイアログでウインドウを 1 つずつ選びます。
+
+<video controls muted playsinline preload="none" poster="/recslot/videos/linux-several-flow-ja.jpg" width="1280" height="660" src="/recslot/videos/linux-several-flow-ja.mp4"></video>
+
 ## 別々の時刻に録画する
 
 1. 1 件目の予約を開始します。ボタンが「予約を追加」に変わります。

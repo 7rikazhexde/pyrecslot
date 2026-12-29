@@ -16,7 +16,7 @@ GUI のログは、マウスで複数行にまたがって選択できます。
 
 **macOS の場合**：
 
-![macOS で、動画処理を 1 本行ったあとに開いたログ。左のフォームは下までスクロールしてある。](../../../../assets/screenshots/mac-log-ja.png)
+![macOS で、動画処理を 1 本行ったあとに開いたログ。GPU で処理したことが分かる。](../../../../assets/screenshots/mac-log-ja.png)
 
 **Linux の場合**：
 

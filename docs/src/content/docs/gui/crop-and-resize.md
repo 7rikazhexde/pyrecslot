@@ -61,8 +61,7 @@ Once there is a rectangle, it can be corrected without drawing it again:
 - A rectangle as large as the video cannot be moved, so a drag inside it draws a new one.
 
 This video drags the right edge, the bottom right corner and the inside of the rectangle. Then a click on the top edge
-chooses it, and the arrow keys move it. At last, a drag outside the rectangle with Ctrl held moves the right edge. The
-video runs at about 1.6 times the real speed.
+chooses it, and the arrow keys move it. At last, a drag outside the rectangle with Ctrl held moves the right edge.
 
 <video controls muted playsinline preload="none" poster="/recslot/videos/linux-adjust-en.jpg" width="1240" height="982" src="/recslot/videos/linux-adjust-en.mp4"></video>
 
@@ -79,7 +78,7 @@ the title bar and the desktop around it.
 This video runs from pressing "Auto detect" until the rectangle is there. You only press the button; recslot puts
 in the rectangle.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-auto-detect-en.jpg" width="1240" height="936" src="/recslot/videos/linux-auto-detect-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/linux-auto-detect-en.jpg" width="1240" height="982" src="/recslot/videos/linux-auto-detect-en.mp4"></video>
 
 - **Check the result**: the [method](/recslot/cli/detect-crop/#methods) that found it is shown next to the preset name.
   Look at other frames with the slider to see whether the rectangle fits.
@@ -109,30 +108,32 @@ In a recording of a whole screen, what is behind the window shows outside its co
 
 ### On Windows
 
-A recording of VLC playing a video also shows its menu bar and controls. Here the video area is
-saved as the preset "VLC" (`1280:720:0:21`), and the video is cropped to it, then resized to a
-width of 640.
+The source video of this example (1280×868) has black bars above and below the picture. Here the picture area is saved as the
+preset "player" (`1280:720:0:74`), and the source video is cropped to it, then resized to a width of 640. The result is
+640×360.
 
 "Select area" shows the preset's rectangle in red:
 
-![The crop area dialog. The video area of VLC is in a red frame.](../../../assets/screenshots/crop-select-en.png)
+![The crop area dialog. The picture without the black bars is in a red frame.](../../../assets/screenshots/crop-select-en.png)
 
-You can also drag over the frame to pick the area. In the video below, the drag runs from the
-top-left to the bottom-right of the video area, the magnifier on the right checks the bottom-left
-corner, and the area is saved as the preset "player". The dialog closes, and the main window's
-preset becomes "player".
+You can also drag over the image to pick the area. In the video below, a first drag draws a rectangle inside the picture.
+Its top left and bottom right corners are then dragged to the corners of the picture, which the magnifier on the right
+shows. The area is saved as the preset "player". The dialog closes, and the main window's preset becomes "player".
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/select-area-en.jpg" width="1424" height="922" src="/recslot/videos/select-area-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/select-area-en.jpg" width="1240" height="984" src="/recslot/videos/select-area-en.mp4"></video>
 
-"Process videos" saves the result next to the original, with `_crop_resize` added to its name.
+"Process videos" saves the result with `_crop_resize` added to its name. The result of a video is saved next to the
+original. When a folder is chosen, as in the video below, the results are saved in the folder `cropped` inside it.
 The video below runs from pressing "Process videos" until the list says "done". It uses a video of
 five minutes, so that the progress can be seen.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/process-videos-en.jpg" width="984" height="922" src="/recslot/videos/process-videos-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/process-videos-en.jpg" width="1000" height="850" src="/recslot/videos/process-videos-en.mp4"></video>
 
-On the GPU the rectangle's top-left corner moves inward to a multiple of 4 and its bottom-right
-corner to an even position (see [Processing methods](/recslot/cli/crop-and-resize/#processing-methods)), so the
-output here is 640×358 rather than 640×360. The same frame before and after:
+Another example is a recording of VLC, which also shows its menu bar and controls. It was cropped to the video area
+(`1280:720:0:21`) and resized to a width of 640. On the GPU the rectangle's top-left corner moves inward to a multiple
+of 4 and its bottom-right corner to an even position (see
+[Processing methods](/recslot/cli/crop-and-resize/#processing-methods)), so the output here is 640×358 rather than
+640×360. The same frame before and after:
 
 **Before** (1280×794):
 
@@ -178,13 +179,13 @@ The sample here reaches the bottom of its window, so the frame is 16 px inside o
 
 ![The crop area dialog on macOS. The red frame is a little inside the video, without the black corners.](../../../assets/screenshots/mac-crop-select-en.png)
 
-In the video below, the drag runs a little inside the video, the magnifier checks that the black corner is
-outside the frame, and the area is saved as the preset "player".
+In the video below, a drag over the picture draws the frame, and the corners are dragged to a little inside the
+video. The magnifier shows that the black corner is outside the frame. Then the area is saved as the preset "player".
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-select-area-en.jpg" width="1440" height="858" src="/recslot/videos/mac-select-area-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/mac-select-area-en.jpg" width="1240" height="852" src="/recslot/videos/mac-select-area-en.mp4"></video>
 
-The next video runs from pressing "Process videos" until the list says "done". It uses a video of about
-two and a half minutes, so that the progress can be seen.
+The next video runs from pressing "Process videos" until the list says "done". It uses a video of a few
+minutes, so that the progress can be seen.
 
 <video controls muted playsinline preload="none" poster="/recslot/videos/mac-process-videos-en.jpg" width="1000" height="850" src="/recslot/videos/mac-process-videos-en.mp4"></video>
 
@@ -214,15 +215,14 @@ These are the top left corner (left) and the bottom left corner (right) of that 
 ![The crop area dialog on Ubuntu. The video area without the title bar is in a red frame.](../../../assets/screenshots/linux-crop-select-en.png)
 
 In the video below, a drag over the picture draws the frame, the corners are dragged to the edges of the video, and
-the area is saved as the preset "player". The dialog closes, and the main window's preset becomes "player". The video
-runs at about twice the real speed.
+the area is saved as the preset "player". The dialog closes, and the main window's preset becomes "player".
 
 <video controls muted playsinline preload="none" poster="/recslot/videos/linux-select-area-en.jpg" width="1240" height="982" src="/recslot/videos/linux-select-area-en.mp4"></video>
 
-The next video runs from pressing "Process videos" until the list says "done". It uses a video of about 1 minute and
-40 seconds on the CPU, so that the progress can be seen.
+The next video runs from pressing "Process videos" until the list says "done". It uses a video of about
+three minutes on the CPU, so that the progress can be seen.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-process-videos-en.jpg" width="1000" height="866" src="/recslot/videos/linux-process-videos-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/linux-process-videos-en.jpg" width="1000" height="850" src="/recslot/videos/linux-process-videos-en.mp4"></video>
 
 The CPU did the work here, so the output is 640×360. With an NVIDIA GPU, the top left of the area moves inward to a
 multiple of 4 and the bottom right to an even number, as on Windows.

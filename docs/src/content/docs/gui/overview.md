@@ -8,7 +8,7 @@ title: Using the GUI
   [add recslot to Applications](/recslot/getting-started/installation/#add-recslot-to-applications) and open it from
   there.
 
-**On Windows**:
+**On Windows (ffmpeg)**:
 
 ![The recslot window during a recording: the form on the left, the countdown and the list of videos on the right.](../../../assets/screenshots/gui-en.png)
 
@@ -165,39 +165,38 @@ the system. **Copy** copies all of them as text, to paste into a
 
 ### On Windows
 
-In this video, NVIDIA App really records a screen where VLC plays a sample video.
+In this video, ffmpeg really records a window that plays a sample video.
 
-- **Reservation**: start in 24 seconds and record for 10 seconds, then move the recording to
-  `C:\recslot-demo\out`.
-- **Processing**: crop with the preset "desktop-vlc" (`896:504:18:212`, the VLC video area in the
-  recording), then resize to a width of 640.
-- **What happens**: the countdown runs out and the recording starts, then stops 10 seconds later.
-  The recording is moved, cropped and resized, and the list says "done".
+- **Reservation**: choose the window of the sample video as what to record, a start time, and a duration of 10 seconds.
+  Then press **Start reservation**.
+- **Processing**: crop with the preset "player" (`704:396:0:37`, the video without the black bars above and below it),
+  then resize to a width of 640.
+- **What happens**: the countdown runs out and the recording starts, then stops at its time. The recording is cropped
+  and resized, and the list says "done".
 
-The box that shows up at the top right for a moment is NVIDIA App's notice that recording started
-or stopped. The video shows only the VLC and recslot windows, cut out and placed side by side.
+The video shows only the windows of the sample video and of recslot, placed side by side.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/reserve-flow-en.jpg" width="1280" height="674" src="/recslot/videos/reserve-flow-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/reserve-flow-en.jpg" width="1280" height="652" src="/recslot/videos/reserve-flow-en.mp4"></video>
 
 ### On macOS
 
 In this video, ScreenCaptureKit really records a window that plays a sample video.
 
-- **Reservation**: choose the window of the sample video as what to record. Start in 24 seconds and record
-  for 10 seconds, then move the recording to `$HOME/Movies/clips`.
+- **Reservation**: choose the window of the sample video as what to record, a start time, and a duration of 10
+  seconds. Press **Start reservation**.
 - **Processing**: crop with the preset "player" (`1248:702:16:64`, the video without the title bar and
   the black corners of the window), then resize to a width of 640.
 - **What happens**: the countdown runs out and the recording starts, then stops at its time. The recording
-  is moved, cropped and resized, and the list says "done".
+  is cropped and resized, and the list says "done".
 
 While a window is recorded, macOS shows a button for screen sharing at its top left. The video shows only
 the windows of the sample video and of recslot, placed side by side.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-reserve-flow-en.jpg" width="1280" height="666" src="/recslot/videos/mac-reserve-flow-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/mac-reserve-flow-en.jpg" width="1280" height="660" src="/recslot/videos/mac-reserve-flow-en.mp4"></video>
 
 ### On Linux
 
-In this video, recslot really records a window that plays a sample video, on Ubuntu 26.04 (Wayland).
+In this video, recslot really records a window that plays a sample video, on Ubuntu 24.04 (Wayland).
 
 - **Reservation**: choose **Window** as what to record, a start time, and a duration of 10 seconds. Press **Start
   reservation**, choose the window of the sample video in the dialog of Ubuntu, and press **Share**.
@@ -206,4 +205,4 @@ In this video, recslot really records a window that plays a sample video, on Ubu
 - **What happens**: the countdown runs out and the recording starts, then stops at its time. The recording is cropped
   and resized, and the list says "done".
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-reserve-flow-en.jpg" width="1280" height="670" src="/recslot/videos/linux-reserve-flow-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/recslot/videos/linux-reserve-flow-en.jpg" width="1280" height="660" src="/recslot/videos/linux-reserve-flow-en.mp4"></video>
