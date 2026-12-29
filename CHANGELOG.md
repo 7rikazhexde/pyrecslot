@@ -1,3 +1,38 @@
+# [v0.13.0](https://github.com/7rikazhexde/recslot/compare/v0.12.0...v0.13.0) (2026-12-29)
+
+## ✨ New Features
+
+- ✨ [`7f1d884`](https://github.com/7rikazhexde/recslot/commit/7f1d884554ccc817e9604ae821c6fa7080ec5237) Record up to four windows simultaneously on macOS
+- ✨ [`2428dfc`](https://github.com/7rikazhexde/recslot/commit/2428dfc546df816c0a9f29a77ae44241cab08569) Record up to four windows simultaneously on Windows
+- ✨ [`dc6fc46`](https://github.com/7rikazhexde/recslot/commit/dc6fc46c3e9094f1e43bd0b8c54176a0a4fe1feb) Record up to four windows simultaneously on Linux
+
+## 🔒 Security and Privacy
+
+- 🔒 [`04cc614`](https://github.com/7rikazhexde/recslot/commit/04cc6146d6980592545a6c0f30cafcc4d4db71b0) Show the home folder as a variable in the path fields of the GUI
+
+## 💬 Texts
+
+- 💬 [`c213c3c`](https://github.com/7rikazhexde/recslot/commit/c213c3c868eacc9e901fafde502b84b2050cb123) Rename the /status setting to "Status check"
+
+## 📝 Documentation
+
+- 📝 [`65ccd89`](https://github.com/7rikazhexde/recslot/commit/65ccd8949e54ddbc7f13f4960590bf7116ce3e28) Clarify the Privacy Policy section heading
+- 📝 [`7f266ba`](https://github.com/7rikazhexde/recslot/commit/7f266ba7651902e76283228e809677a54aa3a1e7) Add 0.12.0 release notes to CHANGELOG
+- 📝 [`642af60`](https://github.com/7rikazhexde/recslot/commit/642af600bee01b48e39db8e1e591013669d06006) Derive the Privacy Policy date from Git
+- 📝 [`ea2ad05`](https://github.com/7rikazhexde/recslot/commit/ea2ad05d83464c3d73d315869c05940869a67f9e) Show the last updated date from Git on every docs page
+
+## 🍱 Assets
+
+- 🍱 [`f099771`](https://github.com/7rikazhexde/recslot/commit/f099771819019405ffc3b6737888e59ec0cd87c3) Align screenshots and videos across Windows, macOS and Ubuntu
+
+## ✅ Tests
+
+- ✅ [`ed116ef`](https://github.com/7rikazhexde/recslot/commit/ed116efaaaa566b0b7b651884be049bec4de3715) Extend the end time in the multi-thread reservation test
+
+## 👷 CI
+
+- 👷 [`344b8fc`](https://github.com/7rikazhexde/recslot/commit/344b8fc773ccd8995c06a5d2760fc8a7326bf8e0) Block personal data in commits and pull requests
+
 # [v0.12.0](https://github.com/7rikazhexde/recslot/compare/v0.11.2...v0.12.0) (2026-12-28)
 
 ## ⚠️ Before the update (macOS, from 0.11.0 or earlier)
