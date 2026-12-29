@@ -190,6 +190,77 @@ class TestBusyFiles:
             reader.join()
 
 
+class TestReadWhileBusy:
+    """Reading the state while another process replaces it."""
+
+    def test_tries_again_while_the_file_is_replaced(
+        self, store: StateStore, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Checks: read when the first two tries fail with PermissionError.
+        Expected: the state, on the third try.
+        Notes: Windows refuses to open a file at the moment it is replaced; without the retry a
+            running reservation looks like none.
+        """
+        store.write(make_state(pid=42))
+        calls: list[int] = []
+        read_text = Path.read_text
+
+        def busy_twice(path: Path, encoding: str | None = None) -> str:
+            """Refuse the first two tries."""
+            calls.append(1)
+            if len(calls) <= 2:
+                raise PermissionError(13, "Permission denied")
+            return read_text(path, encoding=encoding)
+
+        monkeypatch.setattr(Path, "read_text", busy_twice)
+        state = store.active_state(lambda pid: True)
+        assert state is not None
+        assert state.pid == 42
+        assert len(calls) == 3
+
+    def test_gives_up_when_the_file_stays_closed(
+        self, store: StateStore, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Checks: read when every try fails with PermissionError.
+        Expected: StateError, after more than one try.
+        """
+        store.write(make_state())
+        calls: list[int] = []
+
+        def always_busy(path: Path, encoding: str | None = None) -> str:
+            """Refuse every try."""
+            calls.append(1)
+            raise PermissionError(13, "Permission denied")
+
+        monkeypatch.setattr(Path, "read_text", always_busy)
+        with pytest.raises(StateError):
+            store.read()
+        assert len(calls) > 1
+
+    def test_read_while_another_thread_writes(self, store: StateStore) -> None:
+        """Checks: reads of the state while another thread replaces the file 300 times.
+        Expected: no error, and a state every time.
+        """
+        store.write(make_state())
+        done = threading.Event()
+
+        def write_all() -> None:
+            """Replace the state over and over."""
+            try:
+                for _ in range(300):
+                    store.write(make_state(status=Status.RECORDING))
+            finally:
+                done.set()
+
+        writer = threading.Thread(target=write_all)
+        writer.start()
+        try:
+            while not done.is_set():
+                assert store.read() is not None
+        finally:
+            writer.join()
+
+
 class TestReplaceFile:
     """Replacing a file that may be in use."""
 

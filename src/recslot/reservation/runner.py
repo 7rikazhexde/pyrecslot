@@ -603,7 +603,11 @@ class Runner:
         self._started_at = started_at
         stop_at = schedule.stop_at_for(started_at)
         self._update_state(
-            status=Status.RECORDING, recording_started_at=started_at, stop_at=stop_at
+            status=Status.RECORDING,
+            recording_started_at=started_at,
+            stop_at=stop_at,
+            # Written at once: whoever reads the state now must not see "0 / 2" windows.
+            windows_left=self._several.left if self._several is not None else 0,
         )
         self._notify_start(started_at, stop_at)
 

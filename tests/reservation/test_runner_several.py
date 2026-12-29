@@ -14,7 +14,7 @@ from recslot.reservation import space
 from recslot.reservation.runner import Outcome, Runner
 from recslot.reservation.schedule import Schedule
 from recslot.reservation.several import SharedSpace
-from recslot.state import RunState
+from recslot.state import RunState, StateStore, Status
 from tests.conftest import Harness
 from tests.recording.test_sckseveral import CHROME, SAFARI, make
 from tests.reservation.test_runner_direct import START, STOP, Notices
@@ -191,3 +191,24 @@ def test_the_disk_for_all_reservations(
     runner.run()
     assert (t("notify.space.before_title") in several.titles()) is warned
     assert shared.others("another", several.folder) == 0
+
+
+def test_the_first_state_of_the_recording_counts_the_windows(
+    several: Several, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Checks: every state that is written while two windows are recorded.
+    Expected: "recording" always comes with both windows, from the first time on.
+    Notes: written later, ``/status`` could say "0 / 2" just after the start.
+    """
+    written: list[RunState] = []
+    write = StateStore.write
+
+    def keep(store: StateStore, state: RunState) -> None:
+        """Remember the state."""
+        written.append(state)
+        write(store, state)
+
+    monkeypatch.setattr(StateStore, "write", keep)
+    assert several.runner().run() is Outcome.COMPLETED
+    left = [state.windows_left for state in written if state.status is Status.RECORDING]
+    assert left and set(left) == {2}

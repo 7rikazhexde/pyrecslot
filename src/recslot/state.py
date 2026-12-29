@@ -23,6 +23,8 @@ ProcessChecker = Callable[[int], bool]
 # milliseconds, so recslot tries again for this long before it gives up.
 REPLACE_RETRY_SECONDS = 2.0
 REPLACE_RETRY_WAIT = 0.01
+# How long a read tries again. Replacing the file takes a moment only, and the GUI waits meanwhile.
+READ_RETRY_SECONDS = 0.5
 
 
 class Status(StrEnum):
@@ -229,7 +231,10 @@ class StateStore:
             StateError: The file exists but cannot be parsed.
         """
         try:
-            text = self.state_path.read_text(encoding="utf-8")
+            # Windows refuses to open the file at the moment another process replaces it.
+            text = while_busy(
+                lambda: self.state_path.read_text(encoding="utf-8"), seconds=READ_RETRY_SECONDS
+            )
         except FileNotFoundError:
             return None
         except OSError as exc:
@@ -335,24 +340,28 @@ def replace_file(
     while_busy(lambda: replace_func(source, destination), sleep=sleep, clock=clock)
 
 
-def while_busy(
-    action: Callable[[], None],
+def while_busy[T](
+    action: Callable[[], T],
     *,
+    seconds: float = REPLACE_RETRY_SECONDS,
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
-) -> None:
+) -> T:
     """Do ``action`` with a file, again and again while another process has the file open.
 
     Args:
         action: What to do. It raises PermissionError while the file is in use.
+        seconds: How long to try again.
         sleep: Waits between two tries.
         clock: Tells the time, to give up at some point.
+
+    Returns:
+        What ``action`` returned.
     """
-    deadline = clock() + REPLACE_RETRY_SECONDS
+    deadline = clock() + seconds
     while True:
         try:
-            action()
-            return
+            return action()
         except PermissionError:
             if clock() >= deadline:
                 raise
