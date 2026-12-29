@@ -43,7 +43,7 @@
 
 Windows では、[最新のリリース](https://github.com/7rikazhexde/recslot/releases/latest)の `recslot-Setup-X.Y.Z.exe` を実行します（推奨）。
 
-macOS、Linux の場合や、インストーラーを使わない場合は、[uv](https://docs.astral.sh/uv/) でインストールします。
+macOS、Linux の場合や、インストーラーを使用しない場合は、[uv](https://docs.astral.sh/uv/) でインストールします。
 次のコマンドは、GUI と CLI の両方をインストールします。
 
 ```sh
@@ -58,11 +58,13 @@ uv で、CLI の [PyPI のパッケージ](https://pypi.org/project/recslot/)を
 uv tool install recslot
 ```
 
-pip を使う場合は、次のコマンドで同じパッケージをインストールします。
+pip を使用する場合は、次のコマンドで同じパッケージをインストールします。
 
 ```sh
 pip install recslot
 ```
+
+更新する場合は、[こちら](https://7rikazhexde.github.io/recslot/ja/getting-started/installation/#更新)を参照してください。
 
 ### ffmpeg
 

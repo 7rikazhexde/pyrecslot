@@ -24,13 +24,17 @@ gh attestation verify recslot-Setup-X.Y.Z.exe --repo 7rikazhexde/recslot
 
 You can also install it with uv, with the same command as on macOS below.
 
+To update recslot, see [Update](#update).
+
 ### On macOS
 
-There is no installer, so use [uv](https://docs.astral.sh/uv/). This installs both the GUI and the CLI.
+No installer is provided. Use [uv](https://docs.astral.sh/uv/) instead. This installs both the GUI and the CLI.
 
 ```sh
 uv tool install "recslot[gui]"
 ```
+
+To update recslot, see [Update](#with-uv-or-pip).
 
 This opens the GUI.
 
@@ -71,7 +75,7 @@ follow [Uninstall](#uninstall).
 
 ### On Linux
 
-There is no installer, so use [uv](https://docs.astral.sh/uv/). You can install uv with
+No installer is provided. Use [uv](https://docs.astral.sh/uv/) instead. You can install uv with
 [pipx](https://pipx.pypa.io/latest/how-to/install-pipx/), which is a package of Ubuntu. If you already have uv,
 install only `ffmpeg` in step 1, and go on with step 3.
 
@@ -94,6 +98,8 @@ install only `ffmpeg` in step 1, and go on with step 3.
    ```sh
    uv tool install "recslot[gui]"
    ```
+
+   To update recslot, see [Update](#with-uv-or-pip).
 
 4. Open the GUI. Only the first time, it downloads the program that draws the window (Flet) from GitHub.
 
@@ -128,7 +134,8 @@ recslot inside Ubuntu cannot record it. To record the screen of Windows, use rec
      xdg-desktop-portal-gtk
    ```
 
-3. Follow steps 2 to 4 of [On Linux](#on-linux).
+3. Follow steps 2 to 4 of [On Linux](#on-linux). To update recslot, see
+   [Update](#with-uv-or-pip).
 
 | Package | What for |
 | --- | --- |
@@ -157,6 +164,8 @@ This installs the same package with pip instead.
 ```sh
 pip install recslot
 ```
+
+To update recslot, see [Update](#with-uv-or-pip).
 
 ## Permission to record the screen
 
@@ -308,11 +317,20 @@ Close recslot and run the installer of the new version.
 
 ### With uv or pip
 
-This updates a recslot installed with uv to the latest version.
+This is the same on Windows, macOS, Linux and WSL2. If a recording is reserved, wait until it has finished.
+
+1. Close recslot.
+2. Run the command for the way you installed recslot.
+
+This updates a recslot installed with uv to the latest version, both the GUI and the CLI.
 
 ```sh
 uv tool upgrade recslot
 ```
+
+:::note
+`uv tool install` does not update recslot. If it says `is already installed`, run `uv tool upgrade` as above.
+:::
 
 If you added recslot to Applications on macOS, there is no need to add it again.
 

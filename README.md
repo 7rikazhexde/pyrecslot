@@ -64,6 +64,8 @@ This installs the same package with pip instead.
 pip install recslot
 ```
 
+To update recslot, see [how to update](https://7rikazhexde.github.io/recslot/getting-started/installation/#update).
+
 ### ffmpeg
 
 To crop and resize, or to record with ffmpeg, `ffmpeg` and `ffprobe` must be on `PATH`

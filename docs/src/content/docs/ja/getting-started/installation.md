@@ -24,14 +24,19 @@ gh attestation verify recslot-Setup-X.Y.Z.exe --repo 7rikazhexde/recslot
 uv でもインストールできます。
 コマンドは、次の macOS の場合と同じです。
 
+更新する場合は、[こちら](#更新)を参照してください。
+
 ### macOS の場合
 
-インストーラーはないため、[uv](https://docs.astral.sh/uv/) を使います。
+インストーラーの提供はありません。
+[uv](https://docs.astral.sh/uv/) を使用してインストールします。
 次のコマンドは、GUI と CLI の両方をインストールします。
 
 ```sh
 uv tool install "recslot[gui]"
 ```
+
+更新する場合は、[こちら](#uv-か-pip-を使用する場合)を参照してください。
 
 GUI を開きます。
 
@@ -71,7 +76,8 @@ recslot も削除する場合は、登録を解除してから、[アンイン�
 
 ### Linux の場合
 
-インストーラーはないため、[uv](https://docs.astral.sh/uv/) を使います。
+インストーラーの提供はありません。
+[uv](https://docs.astral.sh/uv/) を使用してインストールします。
 uv は、Ubuntu のパッケージにある [pipx](https://pipx.pypa.io/latest/how-to/install-pipx/) でインストールできます。
 すでに uv がある場合は、1 で `ffmpeg` だけを入れ、3 に進みます。
 
@@ -97,6 +103,8 @@ uv は、Ubuntu のパッケージにある [pipx](https://pipx.pypa.io/latest/h
    uv tool install "recslot[gui]"
    ```
 
+   更新する場合は、[こちら](#uv-か-pip-を使用する場合)を参照してください。
+
 4. GUI を開きます。
    初めて開いたときだけ、画面の表示に使うプログラム（Flet）を GitHub からダウンロードします。
 
@@ -105,7 +113,7 @@ uv は、Ubuntu のパッケージにある [pipx](https://pipx.pypa.io/latest/h
    ```
 
 Ubuntu 24.04 の場合は、[GStreamer](#gstreamer) もあるかを確かめてください。
-NVIDIA GPU を使う場合は、[GPU を使う](#gpu-を使う)も参照してください。
+NVIDIA GPU を使用する場合は、[GPU を使う](#gpu-を使う)も参照してください。
 
 ### WSL2 の場合
 
@@ -132,14 +140,15 @@ Windows の画面を録画するには、Windows 版の recslot を使ってく�
    ```
 
 3. [Linux の場合](#linux-の場合)の 2 から 4 を行います。
+   更新する場合は、[こちら](#uv-か-pip-を使用する場合)を参照してください。
 
 | パッケージ | 使うところ |
 | --- | --- |
 | `ffmpeg` | crop処理、resize処理 |
 | `pipx` | uv のインストール |
-| `libsecret-1-0`、`libgles2` | GUI の表示。CLI だけを使う場合は不要 |
+| `libsecret-1-0`、`libgles2` | GUI の表示。CLI だけを使用する場合は不要 |
 | `xdg-desktop-portal-gtk` | GUI でファイルやフォルダを選ぶ画面。パスを直接入力する場合は不要 |
-| `fonts-noto-cjk` | GUI の日本語の表示。英語で使う場合は不要 |
+| `fonts-noto-cjk` | GUI の日本語の表示。英語で使用する場合は不要 |
 
 GUI は、Windows のウインドウと並んで開きます。
 動画のリンクを押すと、保存先のフォルダを Windows のエクスプローラーで開きます。
@@ -155,11 +164,13 @@ GUI を uv でインストールした場合は、CLI も入っています。
 uv tool install recslot
 ```
 
-pip を使う場合は、次のコマンドで同じパッケージをインストールします。
+pip を使用する場合は、次のコマンドで同じパッケージをインストールします。
 
 ```sh
 pip install recslot
 ```
+
+更新する場合は、[こちら](#uv-か-pip-を使用する場合)を参照してください。
 
 ## 画面の録画の許可
 
@@ -311,17 +322,29 @@ crop処理と resize処理では、GPU で処理するとログに `[gpu] done`�
 
 ## 更新
 
-### インストーラーを使った場合（Windows）
+### インストーラーを使用する場合（Windows）
 
 recslot を閉じて、新しい版のインストーラーを実行します。
 
-### uv か pip を使った場合
+### uv か pip を使用する場合
+
+Windows、macOS、Linux、WSL2 で同じです。
+録画を予約している場合は、録画が終わってから更新してください。
+
+1. recslot を閉じます。
+2. インストールした方法に合うコマンドを実行します。
 
 uv でインストールした recslot を、最新の版に更新します。
+GUI も CLI も、このコマンドで更新されます。
 
 ```sh
 uv tool upgrade recslot
 ```
+
+:::note[注記]
+`uv tool install` では更新されません。
+`is already installed` と表示された場合は、上の `uv tool upgrade` を実行してください。
+:::
 
 macOS で「アプリケーション」に登録した場合も、登録し直す必要はありません。
 
@@ -333,11 +356,11 @@ pip install -U recslot
 
 ## アンインストール
 
-### インストーラーを使った場合（Windows）
+### インストーラーを使用する場合（Windows）
 
 Windows の設定の「インストールされているアプリ」から行います。
 
-### uv か pip を使った場合
+### uv か pip を使用する場合
 
 macOS で「アプリケーション」に登録した場合は、recslot を閉じ、先に登録を解除します。
 
