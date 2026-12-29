@@ -4,12 +4,20 @@
 
 The folders in `src/recslot`, and which one uses which. Arrows point to the used folder.
 
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders-en-dark.svg">
-  <img alt="The folders of recslot. gui and cli stand above and use the five others; reservation is in the middle of them." src="docs/assets/img/folders-en-light.svg">
-</picture>
+Click a folder in the picture to go to its files.
+
+<!-- begin: picture -->
+
+<p align="center" id="user-content-folders">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-1-en-dark.svg"><img align="absbottom" width="29.069%" alt="The folders of recslot. gui and cli stand above and use the five others; reservation is in the middle of them." src="docs/assets/img/folders/rest-1-en-light.svg"></picture><a href="#user-content-source-gui"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/gui-en-dark.svg"><img align="absbottom" width="18.604%" alt="gui: the window of recslot" src="docs/assets/img/folders/gui-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-2-en-dark.svg"><img align="absbottom" width="4.651%" alt="" src="docs/assets/img/folders/rest-2-en-light.svg"></picture><a href="#user-content-source-cli"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/cli-en-dark.svg"><img align="absbottom" width="18.604%" alt="cli: the recslot command" src="docs/assets/img/folders/cli-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-3-en-dark.svg"><img align="absbottom" width="29.069%" alt="" src="docs/assets/img/folders/rest-3-en-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-4-en-dark.svg"><img align="top" width="100%" alt="" src="docs/assets/img/folders/rest-4-en-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-5-en-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-5-en-light.svg"></picture><a href="#user-content-source-console"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/console-en-dark.svg"><img align="top" width="22.093%" alt="console: terminal output and questions" src="docs/assets/img/folders/console-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-6-en-dark.svg"><img align="top" width="12.906%" alt="" src="docs/assets/img/folders/rest-6-en-light.svg"></picture><a href="#user-content-source-reservation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/reservation-en-dark.svg"><img align="top" width="24.418%" alt="reservation: a reservation: waiting, starting, stopping, moving the file" src="docs/assets/img/folders/reservation-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-7-en-dark.svg"><img align="top" width="12.906%" alt="" src="docs/assets/img/folders/rest-7-en-light.svg"></picture><a href="#user-content-source-discord"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/discord-en-dark.svg"><img align="top" width="22.093%" alt="discord: notifications and the status bot" src="docs/assets/img/folders/discord-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-8-en-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-8-en-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-9-en-dark.svg"><img align="top" width="100%" alt="" src="docs/assets/img/folders/rest-9-en-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-10-en-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-10-en-light.svg"></picture><a href="#user-content-source-recording"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/recording-en-dark.svg"><img align="top" width="25.581%" alt="recording: recording picture and sound" src="docs/assets/img/folders/recording-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-11-en-dark.svg"><img align="top" width="43.255%" alt="" src="docs/assets/img/folders/rest-11-en-light.svg"></picture><a href="#user-content-source-cropping"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/cropping-en-dark.svg"><img align="top" width="25.581%" alt="cropping: cropping and resizing videos" src="docs/assets/img/folders/cropping-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-12-en-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-12-en-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-13-en-dark.svg"><img align="top" width="100%" alt="" src="docs/assets/img/folders/rest-13-en-light.svg"></picture>
 </p>
+
+<!-- end: picture -->
 
 The files directly in `src/recslot` and in `locales` are not in the picture, as almost every folder uses them.
 
@@ -19,8 +27,8 @@ Click a file name to open the file.
 
 <!-- begin: source -->
 
-<details open>
-<summary><b>gui</b>: the window of recslot</summary>
+<details id="user-content-source-gui" open>
+<summary><b>gui</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> the window of recslot</summary>
 
 <pre>src/recslot/gui/
 ├── <a id="user-content-source-gui-__init__.py" href="src/recslot/gui/__init__.py">__init__.py</a>         # Starts the window
@@ -47,8 +55,8 @@ Click a file name to open the file.
 
 </details>
 
-<details open>
-<summary><b>cli</b>: the recslot command</summary>
+<details id="user-content-source-cli" open>
+<summary><b>cli</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> the recslot command</summary>
 
 <pre>src/recslot/cli/
 ├── <a id="user-content-source-cli-__init__.py" href="src/recslot/cli/__init__.py">__init__.py</a>  # Starts the recslot command
@@ -58,8 +66,8 @@ Click a file name to open the file.
 
 </details>
 
-<details open>
-<summary><b>reservation</b>: a reservation: waiting, starting, stopping, moving the file</summary>
+<details id="user-content-source-reservation" open>
+<summary><b>reservation</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> a reservation: waiting, starting, stopping, moving the file</summary>
 
 <pre>src/recslot/reservation/
 ├── <a id="user-content-source-reservation-__init__.py" href="src/recslot/reservation/__init__.py">__init__.py</a>    # Makes the folder a Python package
@@ -79,8 +87,8 @@ Click a file name to open the file.
 
 </details>
 
-<details open>
-<summary><b>recording</b>: recording picture and sound</summary>
+<details id="user-content-source-recording" open>
+<summary><b>recording</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> recording picture and sound</summary>
 
 <pre>src/recslot/recording/
 ├── <a id="user-content-source-recording-__init__.py" href="src/recslot/recording/__init__.py">__init__.py</a>        # Makes the folder a Python package
@@ -108,8 +116,8 @@ Click a file name to open the file.
 
 </details>
 
-<details open>
-<summary><b>cropping</b>: cropping and resizing videos</summary>
+<details id="user-content-source-cropping" open>
+<summary><b>cropping</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> cropping and resizing videos</summary>
 
 <pre>src/recslot/cropping/
 ├── <a id="user-content-source-cropping-__init__.py" href="src/recslot/cropping/__init__.py">__init__.py</a>    # Makes the folder a Python package
@@ -119,8 +127,8 @@ Click a file name to open the file.
 
 </details>
 
-<details open>
-<summary><b>discord</b>: notifications and the status bot</summary>
+<details id="user-content-source-discord" open>
+<summary><b>discord</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> notifications and the status bot</summary>
 
 <pre>src/recslot/discord/
 ├── <a id="user-content-source-discord-__init__.py" href="src/recslot/discord/__init__.py">__init__.py</a>     # Makes the folder a Python package
@@ -132,8 +140,8 @@ Click a file name to open the file.
 
 </details>
 
-<details open>
-<summary><b>console</b>: terminal output and questions</summary>
+<details id="user-content-source-console" open>
+<summary><b>console</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> terminal output and questions</summary>
 
 <pre>src/recslot/console/
 ├── <a id="user-content-source-console-__init__.py" href="src/recslot/console/__init__.py">__init__.py</a>  # Makes the folder a Python package

@@ -1,11 +1,14 @@
 """Keep ARCHITECTURE.md and its picture the same as the code.
 
-Run by prek on every commit and in CI. The picture of the folders is an SVG file for each
-language and theme: the boxes have fixed places (``BOXES``), and the arrows come from the
-imports. The trees of the files are made from ``architecture.toml``, which says what each file
-is for. The script fails if a file is missing there, or stands there without need. The trees
-stand between markers in the documents; the rest is written by hand and left alone:
+Run by prek on every commit and in CI. The picture of the folders has fixed places for the boxes
+(``BOXES``), and the arrows come from the imports. A click on a box leads to the files of the
+folder. GitHub shows an SVG file as an image, whose own links do not work, so the picture is cut
+into pieces (``parts``), each an SVG file for each language and theme. Only the boxes are links.
+The trees of the files are made from ``architecture.toml``, which says what each file is for. The
+script fails if a file is missing there, or stands there without need. The trees stand between
+markers in the documents; the rest is written by hand and left alone:
 
+    <!-- begin: picture --> ... <!-- end: picture -->
     <!-- begin: source --> ... <!-- end: source -->
 
 Like a formatter, the script rewrites the files and ends with exit code 1 when something
@@ -17,6 +20,7 @@ from __future__ import annotations
 import ast
 import html
 import math
+import re
 import subprocess
 import sys
 import tomllib
@@ -27,7 +31,13 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parent.parent
 DOCUMENTS = {"en": "ARCHITECTURE.md", "ja": "ARCHITECTURE.ja.md"}
 ROLES = "scripts/architecture.toml"
-PICTURE = "docs/assets/img/folders-{language}-{theme}.svg"
+PICTURE = "docs/assets/img/folders/{name}-{language}-{theme}.svg"
+# The icon beside the heading of a folder that leads back to the picture, and its words.
+BACK = "docs/assets/img/folders/back-{theme}.svg"
+BACK_WORDS = {"en": "Back to the picture", "ja": "図に戻る"}
+BACK_INK = {"light": "#59636e", "dark": "#9198a1"}
+# The id of the picture. See anchor() for its start.
+PICTURE_ID = "user-content-folders"
 PACKAGE = "src/recslot"
 LANGUAGES = ("en", "ja")
 # The two ways to start recslot. They stand above the other folders.
@@ -72,7 +82,7 @@ TEST_HEADINGS = {
 
 
 def anchor(source: str) -> str:
-    """The id of a source file in the documents, from its path inside the package.
+    """The id of a source file or folder in the documents, from its path inside the package.
 
     GitHub puts ``user-content-`` before every id that lacks it, and then its own script follows
     the link, which does not open a closed folder. With the prefix already in the id and the link,
@@ -132,6 +142,17 @@ BOXES = {
     "cropping": Box(616, 318, 220, 84, "#ffe59a", "#6b5200"),
 }
 SIZE = (860, 424)
+# What the picture shows, for those who cannot see it.
+PICTURE_WORDS = {
+    "en": (
+        "The folders of recslot. gui and cli stand above and use the five others; "
+        "reservation is in the middle of them."
+    ),
+    "ja": (
+        "recslot のフォルダの関係図。gui と cli が上にあり、下の 5 つのフォルダを使う。"
+        "その中心に reservation がある。"
+    ),
+}
 INK = {"light": "#14171f", "dark": "#eef0f5"}
 FRAME = {"light": "#8a93a5", "dark": "#7d879b"}
 # The line between two folders, wherever one can use the other.
@@ -225,6 +246,59 @@ def tree(title: str, files: Mapping[str, Role], language: str) -> str:
     return "\n".join([f"<pre>{html.escape(title)}/", *lines]) + "</pre>"
 
 
+def heading(
+    headings: Mapping[str, tuple[str, str]], base: str, folder: str, language: str
+) -> tuple[str, str]:
+    """The name of a folder and the few words after it, in one language."""
+    words = headings[folder][LANGUAGES.index(language)]
+    if language == "ja":
+        return folder or f"{base} 直下", f"（{words}）"
+    return folder or f"{base} itself", f": {words}"
+
+
+def back_icon(theme: str) -> str:
+    """Draw an arrow up in a frame. The space on its sides keeps it off the words."""
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 20" width="26" height="20">\n'
+        f'<g fill="none" stroke="{BACK_INK[theme]}" stroke-width="1.5" stroke-linecap="round"'
+        ' stroke-linejoin="round"><rect x="5.75" y="2.75" width="15.5" height="15.5" rx="4"/>'
+        '<path d="M13.5 14.5V6.5M10 10L13.5 6.5L17 10"/></g>\n</svg>\n'
+    )
+
+
+def back_link(language: str) -> str:
+    """The icon that leads back to the picture. A click on it does not fold the folder.
+
+    It stands after the name of the folder: at the end of the heading, a phone would show it
+    alone on a line, as a browser may always break before an image.
+    """
+    dark, light = (BACK.format(theme=theme) for theme in ("dark", "light"))
+    words = BACK_WORDS[language]
+    return (
+        f'<a href="#{PICTURE_ID}" title="{words}"><picture>'
+        f'<source media="(prefers-color-scheme: dark)" srcset="{dark}">'
+        f'<img align="absmiddle" height="20" alt="{words}" src="{light}"></picture></a>'
+    )
+
+
+def folder_title(label: str, words: str, icon: str) -> str:
+    """The heading of a folder as HTML, with the icon after its name, if it has one.
+
+    The last word in Japanese stays in one piece (U+2060), or a phone would show only the end
+    of it on the second line.
+    """
+    if words.startswith(":"):
+        label, words = f"<b>{label}</b>:", words[1:]
+    else:
+        label = f"<b>{label}</b>"
+        words = re.sub(
+            "([\u30a1-\u30fa\u30fc]+|[\u4e00-\u9fff]+)）$",
+            lambda found: "&#8288;".join(found[1]) + "）",
+            words,
+        )
+    return label + icon + words
+
+
 def trees(
     base: str, roles: Mapping[str, Role], headings: Mapping[str, tuple[str, str]], language: str
 ) -> str:
@@ -247,17 +321,20 @@ def trees(
         if folder not in folders:
             raise ValueError(f"the headings in the script have no entry for {base}/{folder}")
         folders[folder][name] = role
-    # The preview of VS Code does not open a closed folder when a link leads into it.
-    start = "<details open>" if base == PACKAGE else "<details>"
     out = []
     for folder, files in folders.items():
         if not files:
             continue
-        words = headings[folder][LANGUAGES.index(language)]
-        if language == "ja":
-            title = f"<b>{folder or f'{base} 直下'}</b>（{words}）"
-        else:
-            title = f"<b>{folder or f'{base} itself'}</b>: {words}"
+        label, words = heading(headings, base, folder, language)
+        icon, start = "", "<details>"
+        if base == PACKAGE:
+            # The preview of VS Code does not open a closed folder when a link leads into it.
+            # The id is for the link of the picture, and the icon leads back there.
+            start = "<details open>"
+            if folder in BOXES:
+                start = f'<details id="{anchor(folder)}" open>'
+                icon = back_link(language)
+        title = folder_title(label, words, icon)
         drawn = tree(f"{base}/{folder}".rstrip("/"), files, language)
         out.append(f"{start}\n<summary>{title}</summary>\n\n{drawn}\n\n</details>")
     return "\n\n".join(out)
@@ -399,6 +476,98 @@ def entry_note(uses: Mapping[str, set[str]], language: str) -> str:
     return "; ".join(gaps) if gaps else "both use everything below"
 
 
+class Part(NamedTuple):
+    """A piece of the picture: its file name, its place, and the folder it leads to, if any."""
+
+    name: str
+    x: int
+    y: int
+    width: int
+    height: int
+    folder: str = ""
+
+
+def parts() -> list[list[Part]]:
+    """Cut the picture into rows, so that each box is a piece of its own.
+
+    The first row starts at the top of the picture, and the space between two rows of boxes is
+    one piece. No row but the last is lower than 24 pixels on a phone, the height of a line of
+    text on GitHub, apart from the first: a gap there is above the boxes and does not show.
+    """
+    rows: list[list[Part]] = []
+    bottom = x = number = 0
+
+    def rest(right: int, top: int, height: int) -> Part:
+        nonlocal number
+        number += 1
+        return Part(f"rest-{number}", x, top, right - x, height)
+
+    for y in sorted({box.y for box in BOXES.values()}):
+        boxes = sorted((box.x, name) for name, box in BOXES.items() if box.y == y)
+        height = BOXES[boxes[0][1]].height
+        top = y
+        if rows:
+            rows.append([rest(SIZE[0], bottom, y - bottom)])
+        else:
+            top, height = 0, y + height
+        row = []
+        for _, name in boxes:
+            box = BOXES[name]
+            row += [
+                rest(box.x, top, height),
+                Part(name, box.x, box.y, box.width, box.height, name),
+            ]
+            x = box.x + box.width
+        row.append(rest(SIZE[0], top, height))
+        rows.append(row)
+        x, bottom = 0, top + height
+    rows.append([rest(SIZE[0], bottom, SIZE[1] - bottom)])
+    return rows
+
+
+def cut(whole: str, part: Part) -> str:
+    """Cut a part out of the picture: the same drawing, of which only the piece shows."""
+    _, x, y, width, height, _ = part
+    old = 'viewBox="0 0 {0} {1}" width="{0}" height="{1}"'.format(*SIZE)
+    new = (
+        f'viewBox="{x} {y} {width} {height}" width="{width}" height="{height}"'
+        ' preserveAspectRatio="none"'
+    )
+    return whole.replace(old, new, 1)
+
+
+def linked_picture(language: str) -> str:
+    """Put the pieces of the picture together, those of the boxes with a link to their files.
+
+    The percentages keep the pieces together at every width of the page. There is no space
+    between the pieces of a row, as it would move the last one to the next line. GitHub gives an
+    image without a link one to its file, but not inside ``<picture>``.
+    """
+    rows = []
+    for number, row in enumerate(parts()):
+        # A first row lower than a line of text stands at the bottom of it, next to the second.
+        align = "top" if number else "absbottom"
+        shown = ""
+        for part in row:
+            dark, light = (
+                PICTURE.format(name=part.name, language=language, theme=theme)
+                for theme in ("dark", "light")
+            )
+            words = PICTURE_WORDS[language] if part.name == "rest-1" else ""
+            if part.folder:
+                words = "".join(heading(HEADINGS, PACKAGE, part.folder, language))
+            # Rounded down, as a row wider than the page would break.
+            percent = math.floor(part.width / SIZE[0] * 100_000) / 1000
+            image = (
+                f'<picture><source media="(prefers-color-scheme: dark)" srcset="{dark}">'
+                f'<img align="{align}" width="{percent:g}%" alt="{words}" src="{light}"></picture>'
+            )
+            link = f'<a href="#{anchor(part.folder)}">{image}</a>'
+            shown += link if part.folder else image
+        rows.append(shown)
+    return "\n".join([f'<p align="center" id="{PICTURE_ID}">', *rows, "</p>"])
+
+
 def picture(uses: Mapping[str, set[str]], language: str, theme: str) -> str:
     """Draw which folder uses which.
 
@@ -507,12 +676,15 @@ def generated(root: Path) -> dict[str, str]:
     needed = {name for name in files if needs_role(name, sources.get(name, ""))}
     roles = load_roles(root, "source", needed)
     test_roles = load_roles(root, "tests", without_source(tests, sources))
-    result = {}
+    result = {BACK.format(theme=theme): back_icon(theme) for theme in BACK_INK}
     for language in LANGUAGES:
         for theme in ("light", "dark"):
-            path = PICTURE.format(language=language, theme=theme)
-            result[path] = picture(uses, language, theme)
+            whole = picture(uses, language, theme)
+            for part in (part for row in parts() for part in row):
+                path = PICTURE.format(name=part.name, language=language, theme=theme)
+                result[path] = cut(whole, part)
         sections = {
+            "picture": linked_picture(language),
             "source": trees(PACKAGE, all_roles(files, roles), HEADINGS, language),
             "tests": trees("tests", all_roles(tests, test_roles), TEST_HEADINGS, language),
         }

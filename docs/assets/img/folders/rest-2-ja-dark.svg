@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="410 0 40 60" width="40" height="60" preserveAspectRatio="none" role="img" font-family="system-ui, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif">
+<title>recslot のフォルダの関係</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eef0f5"/></marker></defs>
+<rect x="8" y="110" width="844" height="306" rx="12" fill="none" stroke="#7d879b" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect x="250" y="8" width="160" height="52" rx="8" fill="#7a2656"/>
+<g fill="#eef0f5" text-anchor="middle"><text x="330" y="31" font-size="17" font-weight="600">gui</text><text x="330" y="51" font-size="14">画面</text></g>
+<rect x="450" y="8" width="160" height="52" rx="8" fill="#40601a"/>
+<g fill="#eef0f5" text-anchor="middle"><text x="530" y="31" font-size="17" font-weight="600">cli</text><text x="530" y="51" font-size="14">コマンド</text></g>
+<rect x="24" y="134" width="190" height="84" rx="8" fill="#14594e"/>
+<g fill="#eef0f5" text-anchor="middle"><text x="119" y="173" font-size="17" font-weight="600">console</text><text x="119" y="193" font-size="14">ターミナル</text></g>
+<rect x="325" y="134" width="210" height="84" rx="8" fill="#234a8c"/>
+<g fill="#eef0f5" text-anchor="middle"><text x="430" y="173" font-size="17" font-weight="600">reservation</text><text x="430" y="193" font-size="14">予約と録画の進行</text></g>
+<rect x="646" y="134" width="190" height="84" rx="8" fill="#51388f"/>
+<g fill="#eef0f5" text-anchor="middle"><text x="741" y="173" font-size="17" font-weight="600">discord</text><text x="741" y="193" font-size="14">通知とボット</text></g>
+<rect x="24" y="318" width="220" height="84" rx="8" fill="#7a3021"/>
+<g fill="#eef0f5" text-anchor="middle"><text x="134" y="357" font-size="17" font-weight="600">recording</text><text x="134" y="377" font-size="14">映像と音の録画</text></g>
+<rect x="616" y="318" width="220" height="84" rx="8" fill="#6b5200"/>
+<g fill="#eef0f5" text-anchor="middle"><text x="726" y="357" font-size="17" font-weight="600">cropping</text><text x="726" y="377" font-size="14">クロップとリサイズ</text></g>
+<g stroke="#eef0f5" stroke-width="1.7" fill="none">
+<path d="M325 176L214 176" marker-end="url(#head)"/>
+<path d="M535 185L646 185" marker-end="url(#head)"/>
+<path d="M646 167L535 167" marker-end="url(#head)"/>
+<path d="M119 218L119 318" marker-end="url(#head)"/>
+<path d="M358.019 218L198.019 318" marker-end="url(#head)"/>
+<path d="M231.981 318L391.981 218" marker-end="url(#head)"/>
+<path d="M485 218L645 318" marker-end="url(#head)"/>
+<path d="M741 218L741 318" marker-end="url(#head)"/>
+<path d="M244 360L616 360" marker-end="url(#head)"/>
+<path d="M410 34L450 34" marker-start="url(#head)" marker-end="url(#head)"/>
+<path d="M280 60L280 109" marker-end="url(#head)"/>
+<path d="M580 60L580 109" marker-end="url(#head)"/>
+</g>
+<g fill="#eef0f5" font-size="14">
+<text x="430" y="90" text-anchor="middle">どちらも、下のすべてを使う</text>
+<text x="270" y="166" text-anchor="middle">表示</text>
+<text x="590" y="204" text-anchor="middle">通知</text>
+<text x="590" y="158" text-anchor="middle">予約の状態</text>
+<text x="129" y="272" text-anchor="start">Windows の機能</text>
+<text x="306" y="246" text-anchor="end">録画</text>
+<text x="322" y="288" text-anchor="start">保存する名前</text>
+<text x="578" y="260" text-anchor="start">クロップ</text>
+<text x="751" y="272" text-anchor="start">処理の状態</text>
+<text x="430" y="350" text-anchor="middle">残す範囲</text>
+</g>
+</svg>

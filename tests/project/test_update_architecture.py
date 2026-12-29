@@ -7,6 +7,7 @@ repository in a temporary folder.
 import importlib.util
 import re
 import subprocess
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,9 @@ assert _spec and _spec.loader
 update_architecture = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(update_architecture)
 
-MARKERS = "".join(f"<!-- begin: {name} -->\n<!-- end: {name} -->\n" for name in ("source", "tests"))
+MARKERS = "".join(
+    f"<!-- begin: {name} -->\n<!-- end: {name} -->\n" for name in ("picture", "source", "tests")
+)
 
 
 ROLES = """
@@ -61,8 +64,8 @@ def document(root: Path) -> str:
 
 
 def picture(root: Path) -> str:
-    """The English picture for a light page."""
-    return (root / "docs/assets/img/folders-en-light.svg").read_text(encoding="utf-8")
+    """A part of the English picture for a light page. Each part holds the whole drawing."""
+    return (root / "docs/assets/img/folders/recording-en-light.svg").read_text(encoding="utf-8")
 
 
 def describe(root: Path, line: str) -> None:
@@ -85,7 +88,8 @@ def test_document_that_matches(repository: Path) -> None:
     assert f"{start}Crops (Windows and Linux only)</pre>" in document(repository)
     japanese = (repository / "ARCHITECTURE.ja.md").read_text(encoding="utf-8")
     assert f"{start}クロップする（Windows と Linux のみ）</pre>" in japanese
-    assert "<details open>\n<summary><b>cropping</b>" in japanese
+    opened = '<details id="user-content-source-cropping" open>'
+    assert f"{opened}\n<summary><b>cropping</b>" in japanese
     assert "<details>\n<summary><b>cropping</b>" in japanese
     link = '<a href="#user-content-source-cropping-crop.py">crop.py</a>'
     test = '── <a href="tests/cropping/test_crop.py">test_crop.py</a>  # '
@@ -94,20 +98,37 @@ def test_document_that_matches(repository: Path) -> None:
 
 
 def test_links_of_the_documents() -> None:
-    """Checks: all links in the trees of the real documents.
-    Expected: each leads to a line of the same document, or to a file of the repository.
+    """Checks: all links in the picture and the trees of the real documents.
+    Expected: each leads to a folder or a line of the same document, or to a file of the
+    repository. The images of the picture are there.
     """
     for name in update_architecture.DOCUMENTS.values():
         text = (update_architecture.ROOT / name).read_text(encoding="utf-8")
-        text = text.partition("<!-- begin: source -->")[2]
+        text = text.partition("<!-- begin: picture -->")[2]
         ids = re.findall(r'id="([^"]+)"', text)
         links = re.findall(r'href="([^"]+)"', text)
         files = {link for link in links if not link.startswith("#")}
         assert {link[1:] for link in links if link.startswith("#")} <= set(ids)
         root = update_architecture.ROOT
         sources = update_architecture.tracked(root, "src/recslot")
-        assert len(ids) == len(set(ids)) == len(sources)
+        assert len(ids) == len(set(ids)) == len(sources) + len(update_architecture.BOXES) + 1
+        images = re.findall(r'(?:src|srcset)="([^"]+)"', text)
+        boxes = len(update_architecture.BOXES)
+        assert len(images) == 2 * (sum(map(len, update_architecture.parts())) + boxes)
+        assert links.count(f"#{update_architecture.PICTURE_ID}") == boxes
+        assert all((root / image).is_file() for image in images)
         assert files == {*sources, *update_architecture.tracked(root, "tests")}
+
+
+def test_folder_title() -> None:
+    """Checks: the heading of a folder in both languages, with and without the icon.
+    Expected: the icon follows the name, and the last word in Japanese does not break.
+    """
+    title = update_architecture.folder_title
+    assert title("gui", ": the window", "ICON") == "<b>gui</b>:ICON the window"
+    assert title("gui", ": the window", "") == "<b>gui</b>: the window"
+    assert title("gui", "（表示と質問）", "ICON") == "<b>gui</b>ICON（表示と質&#8288;問）"
+    assert title("gui", "（答えるボット）", "") == "<b>gui</b>（答えるボ&#8288;ッ&#8288;ト）"
 
 
 def test_new_file_and_import(repository: Path) -> None:
@@ -327,6 +348,45 @@ def test_note_of_the_entries() -> None:
     assert update_architecture.entry_note(every, "en") == "both use everything below"
     assert update_architecture.entry_note(some, "en") == "cli: all but discord"
     assert update_architecture.entry_note(some, "ja") == "cli は discord 以外を使う"
+
+
+def test_parts_of_the_picture() -> None:
+    """Checks: where the picture is cut.
+    Expected: each row is as wide as the picture, each box is a piece of its own, and no other
+    piece leads anywhere. The pieces cover the picture, but for the space above the first boxes.
+    """
+    rows = update_architecture.parts()
+    for row in rows:
+        assert row[0].x == 0 and row[-1].x + row[-1].width == update_architecture.SIZE[0]
+        assert all(one.x + one.width == two.x for one, two in pairwise(row))
+        assert len({part.y + part.height for part in row}) == 1
+    assert all(one[0].y + one[0].height == two[0].y for one, two in pairwise(rows))
+    assert rows[0][0].y == 0
+    assert rows[-1][0].y + rows[-1][0].height == update_architecture.SIZE[1]
+    links = {part.folder: part[1:5] for row in rows for part in row if part.folder}
+    assert links == {name: box[:4] for name, box in update_architecture.BOXES.items()}
+
+
+def test_links_of_the_picture() -> None:
+    """Checks: the text that puts the pieces together.
+    Expected: a link around each box only, no row wider than the page, and the picture described.
+    """
+    text = update_architecture.linked_picture("en")
+    links = re.findall('<a href="#([^"]+)"><picture>', text)
+    assert sorted(links) == sorted(map(update_architecture.anchor, update_architecture.BOXES))
+    for row in text.splitlines()[1:-1]:
+        assert 99.9 < sum(map(float, re.findall(r'width="([\d.]+)%"', row))) <= 100
+    assert text.count(f'alt="{update_architecture.PICTURE_WORDS["en"]}"') == 1
+
+
+def test_piece_of_the_picture() -> None:
+    """Checks: one piece of a picture.
+    Expected: only the size at the start changes, so that the pieces fit together.
+    """
+    whole = update_architecture.picture(uses_with(), "en", "light")
+    piece = update_architecture.cut(whole, update_architecture.Part("rest-1", 0, 60, 860, 74))
+    assert 'viewBox="0 60 860 74" width="860" height="74"' in piece.partition("\n")[0]
+    assert piece.partition("\n")[2] == whole.partition("\n")[2]
 
 
 def test_folder_that_uses_an_entry() -> None:

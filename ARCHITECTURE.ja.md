@@ -4,12 +4,20 @@
 
 `src/recslot` のフォルダと、その関係です。矢印は、使う側から使われる側に向いています。
 
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders-ja-dark.svg">
-  <img alt="recslot のフォルダの関係図。gui と cli が上にあり、下の 5 つのフォルダを使う。その中心に reservation がある。" src="docs/assets/img/folders-ja-light.svg">
-</picture>
+図のフォルダをクリックすると、その小見出しに移動します。
+
+<!-- begin: picture -->
+
+<p align="center" id="user-content-folders">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-1-ja-dark.svg"><img align="absbottom" width="29.069%" alt="recslot のフォルダの関係図。gui と cli が上にあり、下の 5 つのフォルダを使う。その中心に reservation がある。" src="docs/assets/img/folders/rest-1-ja-light.svg"></picture><a href="#user-content-source-gui"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/gui-ja-dark.svg"><img align="absbottom" width="18.604%" alt="gui（recslot の画面）" src="docs/assets/img/folders/gui-ja-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-2-ja-dark.svg"><img align="absbottom" width="4.651%" alt="" src="docs/assets/img/folders/rest-2-ja-light.svg"></picture><a href="#user-content-source-cli"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/cli-ja-dark.svg"><img align="absbottom" width="18.604%" alt="cli（recslot コマンド）" src="docs/assets/img/folders/cli-ja-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-3-ja-dark.svg"><img align="absbottom" width="29.069%" alt="" src="docs/assets/img/folders/rest-3-ja-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-4-ja-dark.svg"><img align="top" width="100%" alt="" src="docs/assets/img/folders/rest-4-ja-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-5-ja-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-5-ja-light.svg"></picture><a href="#user-content-source-console"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/console-ja-dark.svg"><img align="top" width="22.093%" alt="console（ターミナルへの表示と質問）" src="docs/assets/img/folders/console-ja-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-6-ja-dark.svg"><img align="top" width="12.906%" alt="" src="docs/assets/img/folders/rest-6-ja-light.svg"></picture><a href="#user-content-source-reservation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/reservation-ja-dark.svg"><img align="top" width="24.418%" alt="reservation（予約の待機、録画の開始と停止、ファイルの移動）" src="docs/assets/img/folders/reservation-ja-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-7-ja-dark.svg"><img align="top" width="12.906%" alt="" src="docs/assets/img/folders/rest-7-ja-light.svg"></picture><a href="#user-content-source-discord"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/discord-ja-dark.svg"><img align="top" width="22.093%" alt="discord（通知と、状況を答えるボット）" src="docs/assets/img/folders/discord-ja-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-8-ja-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-8-ja-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-9-ja-dark.svg"><img align="top" width="100%" alt="" src="docs/assets/img/folders/rest-9-ja-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-10-ja-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-10-ja-light.svg"></picture><a href="#user-content-source-recording"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/recording-ja-dark.svg"><img align="top" width="25.581%" alt="recording（映像と音の録画）" src="docs/assets/img/folders/recording-ja-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-11-ja-dark.svg"><img align="top" width="43.255%" alt="" src="docs/assets/img/folders/rest-11-ja-light.svg"></picture><a href="#user-content-source-cropping"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/cropping-ja-dark.svg"><img align="top" width="25.581%" alt="cropping（動画のクロップとリサイズ）" src="docs/assets/img/folders/cropping-ja-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-12-ja-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-12-ja-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-13-ja-dark.svg"><img align="top" width="100%" alt="" src="docs/assets/img/folders/rest-13-ja-light.svg"></picture>
 </p>
+
+<!-- end: picture -->
 
 ほとんどのフォルダが使う `locales` と、`src/recslot` 直下のファイルは、図にありません。
 
@@ -19,8 +27,8 @@
 
 <!-- begin: source -->
 
-<details open>
-<summary><b>gui</b>（recslot の画面）</summary>
+<details id="user-content-source-gui" open>
+<summary><b>gui</b><a href="#user-content-folders" title="図に戻る"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="図に戻る" src="docs/assets/img/folders/back-light.svg"></picture></a>（recslot の画&#8288;面）</summary>
 
 <pre>src/recslot/gui/
 ├── <a id="user-content-source-gui-__init__.py" href="src/recslot/gui/__init__.py">__init__.py</a>         # 画面を起動する入り口
@@ -47,8 +55,8 @@
 
 </details>
 
-<details open>
-<summary><b>cli</b>（recslot コマンド）</summary>
+<details id="user-content-source-cli" open>
+<summary><b>cli</b><a href="#user-content-folders" title="図に戻る"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="図に戻る" src="docs/assets/img/folders/back-light.svg"></picture></a>（recslot コ&#8288;マ&#8288;ン&#8288;ド）</summary>
 
 <pre>src/recslot/cli/
 ├── <a id="user-content-source-cli-__init__.py" href="src/recslot/cli/__init__.py">__init__.py</a>  # recslot コマンドの入り口
@@ -58,8 +66,8 @@
 
 </details>
 
-<details open>
-<summary><b>reservation</b>（予約の待機、録画の開始と停止、ファイルの移動）</summary>
+<details id="user-content-source-reservation" open>
+<summary><b>reservation</b><a href="#user-content-folders" title="図に戻る"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="図に戻る" src="docs/assets/img/folders/back-light.svg"></picture></a>（予約の待機、録画の開始と停止、ファイルの移&#8288;動）</summary>
 
 <pre>src/recslot/reservation/
 ├── <a id="user-content-source-reservation-__init__.py" href="src/recslot/reservation/__init__.py">__init__.py</a>    # フォルダを Python のパッケージにする
@@ -79,8 +87,8 @@
 
 </details>
 
-<details open>
-<summary><b>recording</b>（映像と音の録画）</summary>
+<details id="user-content-source-recording" open>
+<summary><b>recording</b><a href="#user-content-folders" title="図に戻る"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="図に戻る" src="docs/assets/img/folders/back-light.svg"></picture></a>（映像と音の録&#8288;画）</summary>
 
 <pre>src/recslot/recording/
 ├── <a id="user-content-source-recording-__init__.py" href="src/recslot/recording/__init__.py">__init__.py</a>        # フォルダを Python のパッケージにする
@@ -108,8 +116,8 @@
 
 </details>
 
-<details open>
-<summary><b>cropping</b>（動画のクロップとリサイズ）</summary>
+<details id="user-content-source-cropping" open>
+<summary><b>cropping</b><a href="#user-content-folders" title="図に戻る"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="図に戻る" src="docs/assets/img/folders/back-light.svg"></picture></a>（動画のクロップとリ&#8288;サ&#8288;イ&#8288;ズ）</summary>
 
 <pre>src/recslot/cropping/
 ├── <a id="user-content-source-cropping-__init__.py" href="src/recslot/cropping/__init__.py">__init__.py</a>    # フォルダを Python のパッケージにする
@@ -119,8 +127,8 @@
 
 </details>
 
-<details open>
-<summary><b>discord</b>（通知と、状況を答えるボット）</summary>
+<details id="user-content-source-discord" open>
+<summary><b>discord</b><a href="#user-content-folders" title="図に戻る"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="図に戻る" src="docs/assets/img/folders/back-light.svg"></picture></a>（通知と、状況を答えるボ&#8288;ッ&#8288;ト）</summary>
 
 <pre>src/recslot/discord/
 ├── <a id="user-content-source-discord-__init__.py" href="src/recslot/discord/__init__.py">__init__.py</a>     # フォルダを Python のパッケージにする
@@ -132,8 +140,8 @@
 
 </details>
 
-<details open>
-<summary><b>console</b>（ターミナルへの表示と質問）</summary>
+<details id="user-content-source-console" open>
+<summary><b>console</b><a href="#user-content-folders" title="図に戻る"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="図に戻る" src="docs/assets/img/folders/back-light.svg"></picture></a>（ターミナルへの表示と質&#8288;問）</summary>
 
 <pre>src/recslot/console/
 ├── <a id="user-content-source-console-__init__.py" href="src/recslot/console/__init__.py">__init__.py</a>  # フォルダを Python のパッケージにする
@@ -164,7 +172,7 @@
 </details>
 
 <details open>
-<summary><b>locales</b>（画面や通知に出す文章）</summary>
+<summary><b>locales</b>（画面や通知に出す文&#8288;章）</summary>
 
 <pre>src/recslot/locales/
 ├── <a id="user-content-source-locales-__init__.py" href="src/recslot/locales/__init__.py">__init__.py</a>  # フォルダを Python のパッケージにする
@@ -188,7 +196,7 @@
 <!-- begin: tests -->
 
 <details>
-<summary><b>gui</b>（recslot の画面）</summary>
+<summary><b>gui</b>（recslot の画&#8288;面）</summary>
 
 <pre>tests/gui/
 ├── <a href="tests/gui/__init__.py">__init__.py</a>                  # フォルダを Python のパッケージにする
@@ -209,7 +217,7 @@
 </details>
 
 <details>
-<summary><b>cli</b>（recslot コマンド）</summary>
+<summary><b>cli</b>（recslot コ&#8288;マ&#8288;ン&#8288;ド）</summary>
 
 <pre>tests/cli/
 ├── <a href="tests/cli/__init__.py">__init__.py</a>       # フォルダを Python のパッケージにする
@@ -221,7 +229,7 @@
 </details>
 
 <details>
-<summary><b>reservation</b>（予約の待機、録画の開始と停止、ファイルの移動）</summary>
+<summary><b>reservation</b>（予約の待機、録画の開始と停止、ファイルの移&#8288;動）</summary>
 
 <pre>tests/reservation/
 ├── <a href="tests/reservation/__init__.py">__init__.py</a>             # フォルダを Python のパッケージにする
@@ -242,7 +250,7 @@
 </details>
 
 <details>
-<summary><b>recording</b>（映像と音の録画）</summary>
+<summary><b>recording</b>（映像と音の録&#8288;画）</summary>
 
 <pre>tests/recording/
 ├── <a href="tests/recording/__init__.py">__init__.py</a>              # フォルダを Python のパッケージにする
@@ -263,7 +271,7 @@
 </details>
 
 <details>
-<summary><b>cropping</b>（動画のクロップとリサイズ）</summary>
+<summary><b>cropping</b>（動画のクロップとリ&#8288;サ&#8288;イ&#8288;ズ）</summary>
 
 <pre>tests/cropping/
 ├── <a href="tests/cropping/__init__.py">__init__.py</a>                   # フォルダを Python のパッケージにする
@@ -276,7 +284,7 @@
 </details>
 
 <details>
-<summary><b>discord</b>（通知と、状況を答えるボット）</summary>
+<summary><b>discord</b>（通知と、状況を答えるボ&#8288;ッ&#8288;ト）</summary>
 
 <pre>tests/discord/
 ├── <a href="tests/discord/__init__.py">__init__.py</a>          # フォルダを Python のパッケージにする
@@ -289,7 +297,7 @@
 </details>
 
 <details>
-<summary><b>console</b>（ターミナルへの表示と質問）</summary>
+<summary><b>console</b>（ターミナルへの表示と質&#8288;問）</summary>
 
 <pre>tests/console/
 ├── <a href="tests/console/__init__.py">__init__.py</a>       # フォルダを Python のパッケージにする
@@ -316,7 +324,7 @@
 </details>
 
 <details>
-<summary><b>project</b>（開発用のスクリプトと配布物）</summary>
+<summary><b>project</b>（開発用のスクリプトと配&#8288;布&#8288;物）</summary>
 
 <pre>tests/project/
 ├── <a href="tests/project/__init__.py">__init__.py</a>                    # フォルダを Python のパッケージにする
