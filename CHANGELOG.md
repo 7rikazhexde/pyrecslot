@@ -1,5 +1,16 @@
 # [v0.13.0](https://github.com/7rikazhexde/recslot/compare/v0.12.0...v0.13.0) (2026-12-29)
 
+## ⚠️ Before the update (macOS, from 0.11.0 or earlier)
+
+Update recslot only while no reservation is waiting. A reservation that an earlier version has started cannot find the program that records after the update.
+
+## 🌟 Highlights
+
+- **Record several windows at the same time:** with ffmpeg on Windows, on macOS and on Linux, recslot records up to four windows at once, each into a video of its own. In the window, choose them in one reservation, or add reservations with times of their own. In the CLI, repeat `--window`. With NVIDIA App on Windows, there is still one recording at a time. See [Record several windows](https://7rikazhexde.github.io/recslot/gui/several-recordings/).
+- **The sound of the recorded window only (Linux):** a recording of a window now has the sound of its app, not that of the whole PC. On Wayland, choose the app under "Sound of the window", or with `--sound-app` in the CLI.
+- **No user name in the path fields:** "Move to" and "Videos to process" show the home folder as `%USERPROFILE%` on Windows and `$HOME` on macOS and Linux, as "Recording folder" does.
+- **Clearer name for the status check:** the settings now call it "Status check (/status command)".
+
 ## ✨ New Features
 
 - ✨ [`7f1d884`](https://github.com/7rikazhexde/recslot/commit/7f1d884554ccc817e9604ae821c6fa7080ec5237) Record up to four windows simultaneously on macOS
