@@ -32,7 +32,7 @@ from recslot.recording.sckshared import SharedMac
 from recslot.recording.screens import Display, Window, WindowTarget
 from recslot.reservation.runner import Outcome
 from recslot.state import RunState, StateStore, Status
-from tests.conftest import PATIENCE, T0
+from tests.conftest import JST, PATIENCE, T0
 from tests.recording.test_sckrecord import MAIN, FakeScreen
 
 pytestmark = pytest.mark.usefixtures("mac")
@@ -47,15 +47,38 @@ ALL = [SAFARI, CHROME, BRAVE, SECOND, PLAYER]
 
 
 class FastClock:
-    """A clock that begins at 20:59 and is faster than a real one."""
+    """A clock that begins at 20:59 and is faster than a real one.
+
+    A slow machine can need seconds, which are minutes here, before a recording begins. A test in
+    which a time must not pass before something happened holds the clock until then.
+    """
 
     def __init__(self) -> None:
         """Start the clock."""
         self._begin = time.monotonic()
+        self._limit: float | None = None
+
+    def _passed(self) -> float:
+        """The seconds of this clock since 20:59, if nothing held it."""
+        return (time.monotonic() - self._begin) * SPEED
 
     def now(self) -> datetime:
         """The time of this clock."""
-        return T0 + timedelta(seconds=(time.monotonic() - self._begin) * SPEED)
+        limit = self._limit
+        passed = self._passed() if limit is None else min(self._passed(), limit)
+        return T0 + timedelta(seconds=passed)
+
+    def hold(self, time_of_day: str) -> None:
+        """Go on, but stand still at this time, such as ``21:00:30``."""
+        self.go()
+        at = datetime.combine(T0.date(), datetime.strptime(time_of_day, "%H:%M:%S").time(), JST)
+        self._limit = (at - T0).total_seconds()
+
+    def go(self) -> None:
+        """Go on from where the clock stands."""
+        if self._limit is not None:
+            self._begin += max(0.0, self._passed() - self._limit) / SPEED
+            self._limit = None
 
     def sleep(self, seconds: float) -> None:
         """Wait, in the time of this clock."""
@@ -145,13 +168,14 @@ class Desk:
         self.lines: list[str] = []
         self.finished: list[Finished] = []
         self.store = StateStore(folder / "state")
+        self.clock = FastClock()
         self.all = Reservations(
             Config(),
             on_line=self.lines.append,
             on_finish=self.finished.append,
             prompter=GuiPrompter(lambda request: None, lambda request: None),
             store=self.store,
-            clock=FastClock(),
+            clock=self.clock,
             mac=SharedMac(lambda: self.mac, lambda: Speakers(self.mac)),
         )
 
@@ -272,12 +296,17 @@ class TestTogether:
         Expected: each starts and ends at its time, the second goes on when the first ends, and
             each file shows its own window.
         """
+        window.clock.hold("20:59:30")
         window.add(SAFARI, end="21:01")
         window.add(CHROME, start="21:00", end="21:02")
+        window.until(lambda: window.recording() == {1})
         assert window.statuses()[2] in (None, Status.WAITING)
+        window.clock.hold("21:00:30")
         window.until(lambda: window.recording() == {1, 2})
+        window.clock.hold("21:01:30")
         window.until(lambda: window.recording() == {2})
         assert window.all.running
+        window.clock.go()
         window.all.wait(PATIENCE)
         assert window.mac.events == [("start", 1), ("start", 2), ("stop", 1), ("stop", 2)]
         assert [one.outcome for one in window.finished] == [Outcome.COMPLETED] * 2
@@ -321,8 +350,11 @@ class TestTogether:
             folder later.
         """
         first, second = tmp_path / "first", tmp_path / "second"
+        window.clock.hold("21:00:30")
         window.add(SAFARI, end="21:01", output_dir=str(first))
         window.add(CHROME, start="21:00", end="21:02", output_dir=str(second))
+        window.until(lambda: window.recording() == {1, 2})
+        window.clock.go()
         window.all.wait(PATIENCE)
         assert [p.read_bytes() for p in first.iterdir()] == [b"video of 1"]
         assert [p.read_bytes() for p in second.iterdir()] == [b"video of 2"]
@@ -372,8 +404,11 @@ class TestTogether:
             return stop(self)
 
         monkeypatch.setattr(Stream, "stop", broken)
+        window.clock.hold("20:59:30")
         window.add(SAFARI, end="21:00")
         window.add(CHROME, end="21:01")
+        window.until(lambda: window.recording() == {1, 2})
+        window.clock.go()
         window.all.wait(PATIENCE)
         outcomes = {one.name: one.outcome for one in window.finished}
         assert outcomes == {"予約 1": None, "予約 2": Outcome.COMPLETED}
@@ -624,12 +659,14 @@ class TestSeveralWindows:
         Expected: both are listed while they record; the closed one is finished before the other,
             and the result tells that not all was recorded.
         """
+        window.clock.hold("20:59:30")
         window.add(SAFARI, CHROME, end="21:01")
         window.until(lambda: window.recording() == {1, 2})
         assert [bool(video.growing) for video in window.all.videos()] == [True, True]
         window.mac.closed.add(1)
         window.until(lambda: window.all.videos()[0].outcome is Outcome.ENDED_EARLY)
         assert window.all.videos()[1].growing is not None
+        window.clock.go()
         window.all.wait(PATIENCE)
         assert window.finished[0].outcome is Outcome.PARTIAL and window.finished[0].error
         first, second = window.all.videos()
@@ -656,10 +693,12 @@ class TestSeveralWindows:
 
         looking = threading.Thread(target=look)
         looking.start()
+        window.clock.hold("21:00:30")
         window.add(SAFARI, CHROME, start="21:00", end="21:01")
-        # Not 21:00: a slow machine reaches that time before the recording begins.
         window.add(BRAVE, end="21:02")
         window.add(PLAYER, end="21:01")
+        window.until(lambda: window.recording() == {1, 2, 3, 5})
+        window.clock.go()
         window.all.wait(PATIENCE)
         done.set()
         looking.join()
