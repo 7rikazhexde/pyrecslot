@@ -1949,7 +1949,7 @@ class RecslotApp:
         return ft.Text(spans=spans, size=12, color=ft.Colors.ON_SURFACE_VARIANT)
 
     def _append_spans(self, line: str) -> None:
-        """Add a line as spans; an output path becomes a link that shows it in Explorer."""
+        """Add a line as spans; the path in it becomes a link that shows it in Explorer."""
         spans = self.log_text.spans
         if spans is None:
             spans = self.log_text.spans = []
@@ -1972,7 +1972,7 @@ class RecslotApp:
             spans.append(ft.TextSpan(after))
 
     def _reveal(self, shown_path: str) -> None:
-        """Show an output in Explorer: the file selected in its folder, never opened."""
+        """Show a path in Explorer: a file selected in its folder, never opened, or a folder."""
         self._event(f"link: {shown_path}")
         command = reveal_command(shown_path)
         if command is None:

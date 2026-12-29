@@ -38,6 +38,12 @@ shown either way.
 
 Hidden lines are kept, so switching the filter shows them again.
 
-The output paths in `CROP done`, `VIDEO done` and `MOVE` lines are links: a click opens the folder
-with the file selected, in Explorer on Windows and in the Finder on macOS. On Linux only the folder is opened. The video itself is never opened. If the
-file is gone, its folder is opened instead.
+The paths of videos, folders and the config file in the log are underlined links. So is the path of
+a video that was recorded in part, in the line of an error. A click opens Explorer on Windows and
+the Finder on macOS:
+
+- **Videos and the config file**: the folder opens with the file selected. On Linux only the folder is opened. The file itself is never opened, so no video is played. If the file is not there, only its folder is opened.
+- **Folders**, such as the one recordings are saved in: that folder opens. If it does not exist yet, the folder above it is opened.
+
+The paths in the `UI` lines of "Detailed" are not links. What you copy, with "Copy all" or from a
+selection, is text without links.

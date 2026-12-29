@@ -1355,7 +1355,7 @@ class TestLog:
         video = tmp_path / "a_crop.mp4"
         video.write_bytes(b"x")
         app.app._log(f"VIDEO done: {video} (1.0 KB, 1.0 s)")
-        link = next(span for span in app.app.log_text.spans or [] if span.on_click)
+        link = next(span for span in app.app.log_text.spans or [] if span.text == str(video))
         link.on_click(None)  # type: ignore[misc, call-arg, operator]
         assert commands == [f'explorer /select,"{video}"']
 

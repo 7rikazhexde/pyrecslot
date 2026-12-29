@@ -319,17 +319,37 @@ def line_level(line: str) -> str:
     return "warn" if _WARN_LINE.match(line) else "info"
 
 
-# Lines whose path is a result the user may want to open: a processed video and a moved
-# recording. Groups: text before the path, the path, text after it.
+# Where a path starts: the home folder as hide_home writes it, a drive, a share or "/". Not inside
+# a URL or a relative path.
+_PATH_START = r"(?:\$HOME[\\/]|%USERPROFILE%[\\/]|(?<![\w.:/\\~-])(?:[A-Za-z]:[\\/]|\\\\|/))"
+
+# Lines with a path the user may want to open. The first pattern that matches counts. Groups: text
+# before the path, the path, text after it.
 _LINK_LINES = (
+    # What the user did is no result.
+    re.compile(r"^(?:\[[^\]]*\] )?UI ()()()"),
+    # Results: a processed video, a moved recording (where it is now) and a saved one.
     re.compile(r"^(.*\b(?:CROP|VIDEO) done: )(.+?)( \([^()]*\))$"),
     re.compile(r"^(.*\bMOVE .+ -> )(.+)()$"),
     re.compile(r"^(.*\bSAVED )(.+?)( \([^()]*\))$"),
+    # Folders, which end where the known text goes on.
+    re.compile(r"^(.*\bWATCH recording folder )(.+?)((?: \([^()]*\))?)$"),
+    re.compile(r"^(.*\bOUTPUT finished recordings will be moved to )(.+)()$"),
+    re.compile(r"^(.*\bMOVE dry-run: new recordings would be moved to )(.+)()$"),
+    re.compile(r"^(.*\bWARN no new recording found in )(.+?)(; .*)$"),
+    re.compile(r"^(.*\bCONFIG recorder .+? saves to )(.+)()$"),
+    re.compile(r"^(.*\bCONFIG watch_dir )(?!not set \()(.+)()$"),
+    re.compile(r"^(.*\bCONFIG file )(.+?)((?: \(not found: [^()]*\))?)$"),
+    # A video or a config file in any other line, such as an error in the user's language.
+    re.compile(
+        rf"^(.*?)({_PATH_START}.*?\.(?:mp4|mov|mkv|flv|recslot-video|toml))(?![\w.\\/-])(.*)$",
+        re.IGNORECASE | re.ASCII,
+    ),
 )
 
 
 def split_link(line: str) -> tuple[str, str, str] | None:
-    """Split a line that names an output file.
+    """Split a line that names a file or a folder to open.
 
     Returns:
         What is before the path, the path and what is after it, or None if it names none.
@@ -338,7 +358,7 @@ def split_link(line: str) -> tuple[str, str, str] | None:
         match = pattern.match(line)
         if match:
             before, path, after = match.groups()
-            return before, path, after
+            return (before, path, after) if path else None
     return None
 
 
@@ -351,12 +371,15 @@ def reveal_command(shown_path: str) -> str | list[str] | None:
 
     A file that exists is selected in its folder (``explorer /select,``, ``open -R``), so it is
     never opened or run (Linux: only its folder is opened); otherwise its folder is opened if
-    that still exists. ``%USERPROFILE%`` in the shown path is expanded back.
+    that still exists. A folder is opened itself. ``%USERPROFILE%`` in the shown path is expanded
+    back.
 
     Returns:
         The command, or None if there is nothing to show.
     """
     path = Path(expand(shown_path))
+    if path.is_dir():
+        return open_folder_command(shown_path)
     if path.is_file():
         if config_module.on_mac():
             return ["/usr/bin/open", "-R", str(path)]

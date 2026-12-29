@@ -83,15 +83,53 @@ class TestLogLinks:
         assert split_link(line) == parts
 
     @pytest.mark.parametrize(
+        ("before", "path", "after"),
+        [
+            ("SAVED ", "$HOME/Movies/recslot 18.02.06.mp4", " (266.9 KB)"),
+            ("ERROR it ended (X -5822: 失敗). It may be in ", "$HOME/m/a 18.02.51.mp4", ""),
+            ("エラー: 終了しました（X）。それまでの録画は ", "$HOME/m/a 1.mp4", " に残っています"),
+            ("エラー: 再生できないかもしれません: ", "/Volumes/v/a.mp4", ""),
+            ("ERROR The picture is still in ", "/srv/v/a.recslot-video", ""),
+            ("WARN crop failed for ", "C:\\v\\a b.mkv", ": ffmpeg failed"),
+            ("WARN not moved (still being written or locked): ", "\\\\nas\\v\\a.mp4", ""),
+            ("VIDEO failed: ", "%USERPROFILE%\\v\\a.mov", ": no /dev/x.mp4 found"),
+            ("CROP cancelled: ", "/srv/v/a.mp4", " (cancelled)"),
+            ("VIDEO queued a.mp4 -> ", "D:\\v\\a_crop.mp4", " (crop=1:1:0:0)"),
+            ("WATCH recording folder ", "$HOME/Movies/rec slot", " (--watch-dir)"),
+            ("OUTPUT finished recordings will be moved to ", "D:\\out (1)", ""),
+            ("MOVE dry-run: new recordings would be moved to ", "D:\\out", ""),
+            ("WARN no new recording found in ", "$HOME/Movies", "; nothing moved"),
+            ("CONFIG recorder nvidia, ffmpeg saves to ", "D:\\rec (1)", ""),
+            ("CONFIG watch_dir ", "D:\\rec", ""),
+            ("CONFIG file ", "$HOME/.config/recslot/config.toml", ""),
+            ("CONFIG file ", "/etc/my settings", " (not found: defaults are used)"),
+            ("設定を保存しました: ", "$HOME/.config/recslot/config.toml", ""),
+        ],
+    )
+    def test_every_path_is_a_link(self, before: str, path: str, after: str) -> None:
+        """Checks: the other lines with a path: errors in both languages, failed and cancelled
+            videos, folders, and the config file; with spaces, brackets, a share and a second path.
+        Expected: the line split into the text before, the path, and the text after.
+        """
+        before = f"[2026-12-27 18:03:01] {before}"
+        assert split_link(before + path + after) == (before, path, after)
+
+    @pytest.mark.parametrize(
         "line",
         [
+            "[2026-12-27 18:03:01] CONFIG watch_dir not set (NVIDIA App gallery location is used)",
+            "[2026-12-27 18:03:01] CONFIG recorder screencapturekit",
+            "[2026-12-27 18:03:01] NOTIFY Discord https://discord.com/api/webhooks/****/****",
+            "[2026-12-27 18:03:01] WARN see https://example.com/a.mp4",
+            "[2026-12-27 18:03:01] UI link: $HOME/Movies/a.mp4",
             "[2026-12-13 21:56:28] CROP [gpu] done in 1.4 s",
             "[2026-12-13 21:56:26] CROP queued a.mp4 -> a_crop.mp4 (crop=1:1:0:0)",
             "VIDEO failed: a.mp4: ffmpeg failed",
         ],
     )
     def test_no_link(self, line: str) -> None:
-        """Checks: log lines with no finished output: a timing line, a queued job, and a failure.
+        """Checks: log lines with nothing to open: settings without a folder, URLs, an operation of
+            the user, a timing line, and file names without a folder.
         Expected: None.
         """
         assert split_link(line) is None
@@ -111,6 +149,14 @@ class TestLogLinks:
         """
         assert reveal_command(str(tmp_path / "gone.mp4")) == f'explorer "{tmp_path}"'
         assert reveal_command(str(tmp_path / "no" / "gone.mp4")) is None
+
+    def test_reveal_opens_a_folder_itself(self, tmp_path: Path) -> None:
+        """Checks: reveal_command for a folder.
+        Expected: Explorer on that folder, not on the one above it.
+        """
+        folder = tmp_path / "rec slot"
+        folder.mkdir()
+        assert reveal_command(str(folder)) == f'explorer "{folder}"'
 
     def test_open_folder_opens_it_or_says_none(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
