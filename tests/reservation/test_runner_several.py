@@ -95,6 +95,42 @@ def test_one_is_closed(several: Several) -> None:
     assert runner.failure and len(list(several.folder.iterdir())) == 2
 
 
+def test_one_stays_empty(several: Several) -> None:
+    """Checks: macOS writes nothing for Safari and reports it only at the stop.
+    Expected: one warning within 10 s, without the program in the notification, also for those who
+        chose only the start or the end; Chrome is saved, and the end says that not all was
+        recorded.
+    """
+    seen: list[int] = []
+
+    def empty() -> None:
+        """Leave the file of Safari empty."""
+        stream = several.screen.streams[1]
+        stream.path.write_bytes(b"")
+        stream.trouble = "first sample"
+
+    def look() -> None:
+        """Count the warnings in the log."""
+        seen.append(several.harness.log.count("the file is still empty"))
+
+    several.harness.clock.at(START + timedelta(seconds=1), empty)
+    several.harness.clock.at(START + timedelta(seconds=10), look)
+    assert several.runner().run() is Outcome.PARTIAL
+    assert seen == [1] and several.harness.log.count("the file is still empty") == 1
+    assert "window 1 (Safari): nothing is being recorded" in several.harness.log
+    assert several.titles()[1:] == [
+        t("notify.part.empty", number=1),
+        t("notify.part.not_saved", number=1),
+        t("notify.partial.title"),
+    ]
+    notice = several.notices.sent[1]
+    assert notice.wanted(frozenset({"start"})) and notice.wanted(frozenset({"complete"}))
+    assert "Safari" not in repr(several.notices.sent)
+    assert [path.name for path in several.recorder.saved] == [
+        "recslot 2026-12-11 21.00.00 2 Google Chrome.mp4"
+    ]
+
+
 def test_both_are_closed(several: Several) -> None:
     """Checks: both windows are closed.
     Expected: the reservation ends early, as with a single window.

@@ -56,6 +56,9 @@ FIRST_WATCH = timedelta(seconds=10)
 WATCH_CONFIRM = timedelta(seconds=5)
 # The same right before the stop hotkey, where a recording that goes on must not wait long.
 STOP_CONFIRM_SECONDS = 2.0
+# A recording writes its first data within about a second. If its file is still empty after this
+# time, nothing is being recorded.
+EMPTY_AFTER = timedelta(seconds=5)
 # While recording, compare the free space with what the rest of the recording needs this often.
 SPACE_INTERVAL = timedelta(seconds=30)
 # How long to wait for notifications still being sent when the run ends.
@@ -134,6 +137,10 @@ class DirectRecorder(Protocol):
 
     def paused(self) -> bool:
         """Whether the picture stands still, as the window is not shown."""
+        ...
+
+    def empty(self) -> bool:
+        """Whether the file it writes into has no data yet. Asked once, soon after the start."""
         ...
 
     def stop(self) -> Path:
@@ -313,6 +320,7 @@ class Runner:
         self._label = label
         self._pause_reported = False
         self._black_reported = False
+        self._empty_checked = False
         # Set if several windows are recorded at the same time.
         self._several = direct if isinstance(direct, SeveralWindowsRecorder) else None
         self._mixed_reported: list[str] = []
@@ -686,6 +694,8 @@ class Runner:
             PartEvent.SILENT: f"{name} is recorded without sound: {part.recorder.sound_problem}",
             PartEvent.HIDDEN: f"{name} is not on the screen ({away}): "
             "its picture may stand still until it is shown again",
+            PartEvent.EMPTY: f"{name}: nothing is being recorded: the file is still empty. A "
+            "protected video may be the reason; the recording goes on in case data still comes",
             PartEvent.BLACK: f"{name}: about {part.recorder.black_part}% of the picture is black "
             "in one place: a protected video is recorded as black, but it can also be a dark "
             "scene or background; recording anyway",
@@ -722,9 +732,36 @@ class Runner:
             also_for=frozenset({"start", "complete"}),
         )
 
+    def _report_empty(self, recorder: DirectRecorder) -> None:
+        """Warn once if nothing was written soon after the start.
+
+        The recording goes on: the first data may still come.
+        """
+        if self._empty_checked or self._started_at is None:
+            return
+        if self._clock.now() - self._started_at < EMPTY_AFTER:
+            return
+        self._empty_checked = True
+        if not recorder.empty():
+            return
+        self._log.clear_status()
+        self._log.event(
+            "WARN",
+            "nothing is being recorded: the file is still empty. A protected video may be the "
+            "reason; the recording goes on in case data still comes",
+        )
+        # Also for those who chose no warnings: there may be no recording at all.
+        self._notify(
+            "warn",
+            t("notify.empty.title"),
+            description=t("notify.empty.body"),
+            also_for=frozenset({"start", "complete"}),
+        )
+
     def _watch_direct(self, recorder: DirectRecorder) -> None:
-        """Notice when the recording of recslot itself ended or stands still."""
+        """Notice when the recording of recslot itself ended, stands still or writes nothing."""
         self._report_black_part(recorder)
+        self._report_empty(recorder)
         over = recorder.ended()
         self._report_parts()
         if over:

@@ -161,6 +161,27 @@ def test_a_window_out_of_sight(tmp_path: Path) -> None:
         assert len(events(recorder)) == told
 
 
+def test_one_whose_file_stays_empty(tmp_path: Path) -> None:
+    """Checks: macOS writes nothing for the second window, and reports it only at the stop.
+    Expected: the news name only that window; the other one is saved, and the error says that the
+        file is empty.
+    """
+    recorder, screen = make(tmp_path, SAFARI, CHROME)
+    recorder.check()
+    recorder.start(T0)
+    screen.streams[2].path.write_bytes(b"")
+    assert not recorder.empty() and events(recorder) == [(PartEvent.EMPTY, 2)]
+    screen.streams[2].trouble = "first sample"
+    recorder.stop()
+    assert sorted(events(recorder), key=lambda one: one[1]) == [
+        (PartEvent.SAVED, 1),
+        (PartEvent.NOT_SAVED, 2),
+    ]
+    problem = recorder.parts[1].problem
+    assert problem is not None and problem.key == "sck_empty"
+    assert not recorder.as_planned
+
+
 def test_what_leaves_the_mac(tmp_path: Path) -> None:
     """Checks: the name of a file for a notification.
     Expected: the number, without the program.

@@ -42,6 +42,7 @@ class FakeRecorder:
         self.released = 0
         self.over = False
         self.minimized = False
+        self.nothing = False
         self.writing: Path | None = None
 
     def _call(self, name: str) -> None:
@@ -73,6 +74,10 @@ class FakeRecorder:
     def paused(self) -> bool:
         """Whether the window is minimized."""
         return self.minimized
+
+    def empty(self) -> bool:
+        """Whether nothing was written."""
+        return self.nothing
 
     def stop(self) -> Path:
         """Note the call and write the file."""
@@ -219,6 +224,27 @@ def test_a_black_part_is_reported_once_and_goes_on(direct: Direct, minutes: int 
     sent = [n for n in direct.notices.sent if n.kind == "warn"]
     assert len(sent) == 1 and "25%" in sent[0].description
     assert sent[0].wanted(frozenset({"start"})) and sent[0].wanted(frozenset({"complete"}))
+
+
+@pytest.mark.parametrize("empty_for", [0, 3, 30])
+def test_a_file_that_stays_empty_is_reported_once(direct: Direct, empty_for: int) -> None:
+    """Checks: nothing was written for some seconds after the start, or for all of the recording.
+    Expected: only the last is reported, within 10 s, once in the log and once for Discord, which
+        those who chose only the start or the end get too; the recording goes on to its end.
+    """
+    direct.recorder.nothing = empty_for > 0
+    if empty_for == 3:
+        direct.at(3 / 60, lambda: setattr(direct.recorder, "nothing", False))
+    seen: list[int] = []
+    direct.at(10 / 60, lambda: seen.append(direct.harness.log.count("the file is still empty")))
+    assert direct.runner().run() is Outcome.COMPLETED
+    expected = int(empty_for == 30)
+    assert seen == [expected]
+    assert direct.harness.log.count("the file is still empty") == expected
+    sent = [n for n in direct.notices.sent if n.kind == "warn"]
+    assert len(sent) == expected
+    for notice in sent:
+        assert notice.wanted(frozenset({"start"})) and notice.wanted(frozenset({"complete"}))
 
 
 def test_a_picture_nobody_looked_at(direct: Direct) -> None:

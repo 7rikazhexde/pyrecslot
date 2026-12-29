@@ -793,6 +793,7 @@ window_hidden = "The window to record gives no picture. It may be minimized or o
 no_answer = "macOS (ScreenCaptureKit) does not answer. Close other programs that record the screen, or an open recslot, and try again"
 sck_failed = "ScreenCaptureKit reported an error ({error})"
 sck_ended = "ScreenCaptureKit ended the recording ({error}). What was recorded until then may be in {file}"
+sck_empty = "ScreenCaptureKit reported an error ({error}). Nothing was recorded: {file} is empty"
 not_finished = "macOS did not complete the recording. It may not play: {file}"
 not_joined = "The recording could not be made into an MP4. The picture is still in {file}"
 no_x11grab = "This ffmpeg cannot record the screen (x11grab is missing). Install the ffmpeg of the distribution"
@@ -819,6 +820,8 @@ not_saved = "The recording of window {number} could not be saved"
 not_saved_body = "The log tells why."
 hidden = "Window {number} is minimized"
 hidden_body = "Its picture may stand still until the window is restored. The sound is recorded."
+empty = "Nothing is being recorded of window {number}"
+empty_body = "The recording has started, but its file is still empty. A protected video may be the reason. recslot goes on in case data still comes, but there may be no recording of this window at the end."
 black = "A part of window {number} is black"
 black_body = "About {percent}% of it is black in one place. Protected videos cannot be recorded and are black. It can also be a dark scene or a black background. The recording goes on."
 
@@ -841,6 +844,10 @@ title = "Recording without sound"
 [notify.hidden]
 title = "The window being recorded is not on the screen"
 body = "It is minimized or on another desktop. Its picture may stand still until it is shown again. The sound is recorded."
+
+[notify.empty]
+title = "Nothing is being recorded"
+body = "The recording has started, but its file is still empty. A protected video may be the reason. recslot goes on in case data still comes, but there may be no recording at the end."
 
 [notify.black_part]
 title = "A part of the picture is black"

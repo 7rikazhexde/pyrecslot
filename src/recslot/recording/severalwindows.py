@@ -85,6 +85,10 @@ class WindowRecorder(Protocol):
         """Whether the picture may stand still, as the window is not shown."""
         ...
 
+    def empty(self) -> bool:
+        """Whether the file has no data yet."""
+        ...
+
     def stop(self) -> Path:
         """End the recording and save it."""
         ...
@@ -110,6 +114,7 @@ class PartEvent(Enum):
     LOST = "lost"  # it cannot be recorded
     UNCHECKED = "unchecked"  # nobody could look at the picture
     BLACK = "black"  # a part of the picture is black
+    EMPTY = "empty"  # nothing was written soon after the start
     HIDDEN = "hidden"  # it is not on the screen, so that its picture may stand still
     SILENT = "silent"  # recorded without its sound
     ENDED = "ended"  # over before its time
@@ -371,6 +376,13 @@ class SeveralWindowsRecorder:
 
     def paused(self) -> bool:
         """Always False: the news tell it for each window."""
+        return False
+
+    def empty(self) -> bool:
+        """Always False: the news tell which windows have a file without data."""
+        for part in self._with(PartState.RECORDING):
+            if part.recorder.empty():
+                self._news.append((PartEvent.EMPTY, part))
         return False
 
     def _save(self, part: Part) -> None:

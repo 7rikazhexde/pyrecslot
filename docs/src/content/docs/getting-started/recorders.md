@@ -178,6 +178,7 @@ set up.
 | Permission | Not needed | Recording the screen is not allowed | Nothing was chosen in the dialog, or the screen was locked before the choice (Wayland) |
 
 Videos and programs that forbid recording can show up as black.
+On macOS, [the file of the recording can also be empty](/recslot/reference/troubleshooting/#the-file-of-a-recording-is-empty).
 
 :::caution[Only a warning when just a part of the picture is black]
 A protected video inside a browser is black, but the buttons and text around it are visible. The recording

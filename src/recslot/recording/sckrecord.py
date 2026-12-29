@@ -408,6 +408,18 @@ class ScreenCaptureKitRecorder:
         """Whether the window is not on the screen, so that its picture may stand still."""
         return bool(self._handle) and self._screen.hidden(self._handle)
 
+    def empty(self) -> bool:
+        """Whether the file has no data yet.
+
+        macOS makes the file at once and says that it records, also when it never gets a first
+        picture. It reports that error only at the stop.
+        """
+        path = self.writing
+        try:
+            return path is not None and path.stat().st_size == 0
+        except OSError:
+            return False  # not known
+
     @property
     def writing(self) -> Path | None:
         """The file that grows while recording, or None."""
@@ -431,7 +443,8 @@ class ScreenCaptureKitRecorder:
                 self.speaker_problem = "the sound of the Mac may still be muted"
         problem = stream.problem()
         if problem is not None:
-            raise CaptureError("sck_ended", error=problem, file=path)
+            key = "sck_empty" if self.empty() else "sck_ended"
+            raise CaptureError(key, error=problem, file=path)
         if not complete or not path.is_file() or not path.stat().st_size:
             raise CaptureError("not_finished", file=path)
         self.path = path

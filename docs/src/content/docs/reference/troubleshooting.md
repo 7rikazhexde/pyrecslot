@@ -15,6 +15,7 @@ Find the cause and the fix by the message or by what happens. For anything else,
 | [The GPU is not used](#the-gpu-is-not-used) | Linux, WSL2 |
 | [ffmpeg is too old](#ffmpeg-is-too-old) | Linux, WSL2 |
 | [Recording on Wayland does not work](#recording-on-wayland-does-not-work) | Linux |
+| [The file of a recording is empty](#the-file-of-a-recording-is-empty) | macOS |
 | [A recording ends too early](#a-recording-ends-too-early) | Linux |
 | [Files cannot be found on WSL2](#files-cannot-be-found-on-wsl2) | WSL2 |
 
@@ -194,6 +195,38 @@ wsl --install Ubuntu-26.04
 | "The desktop does not let programs record the screen" | The desktop cannot show the dialog for choosing the screen | Use the standard desktop of Ubuntu |
 
 WSL2 has no desktop to record, so recording does not work there, whatever you install.
+
+## The file of a recording is empty
+
+A video that is protected against copying cannot be recorded. It is not recslot that prevents this, but the protection
+that the provider of the video has put on it. A protected video shows up as black, or the file of the recording stays
+empty.
+
+**This is how it is meant to work.** Nothing is wrong with recslot or with your settings. Apple says this about what
+cannot be recorded:
+
+- "Some apps, such as the Apple TV app, might not let you record their windows."
+  ([How to record the screen on Mac](https://support.apple.com/en-us/102618))
+- Videos with the protection of Apple (FairPlay Streaming) are not captured by the screen recording of iOS or by QuickTime
+  Player on a Mac ([technical note from Apple](https://developer.apple.com/library/archive/qa/qa1970/_index.html)).
+
+If the file is still empty about 5 seconds after the start, the GUI and the log show this warning. It is also posted on
+Discord if that is set up.
+
+```text
+WARN nothing is being recorded: the file is still empty.
+```
+
+The recording goes on in case data still comes. If the file stays empty until the end, this error follows:
+
+```text
+ScreenCaptureKit reported an error (...). Nothing was recorded
+```
+
+- **With a protected video**: recslot cannot record it. You can delete the empty file.
+- **With several windows**: the warning gives the number of the window whose file is empty. The recordings of the other
+  windows are not affected.
+- **If it also happens with a video that is not protected**: please [report it](/recslot/reference/bug-report/).
 
 ## A recording ends too early
 

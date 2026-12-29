@@ -748,6 +748,10 @@ class FfmpegRecorder:
         """Whether the window is minimized, so that its picture stands still."""
         return bool(self._handle) and self._minimized(self._handle)
 
+    def empty(self) -> bool:
+        """Always False: the file of ffmpeg is not looked at."""
+        return False
+
     @property
     def writing(self) -> Path | None:
         """The file that grows while recording, or None."""

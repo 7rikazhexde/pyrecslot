@@ -430,6 +430,22 @@ class TestRecording:
             assert info.value.key == key and str(screen.stream.path) in info.value.reason()
             assert screen.stream.path.is_file()
 
+    def test_nothing_was_written(self, tmp_path: Path) -> None:
+        """Checks: macOS says that it records, but the file stays empty until it reports an error.
+        Expected: that is known while recording, and the error says that the file is empty
+            instead of that something may be in it.
+        """
+        recorder, screen = make(tmp_path)
+        assert not recorder.empty()  # there is no file yet
+        recorder.start(T0)
+        assert screen.stream is not None and not recorder.empty()
+        screen.stream.path.write_bytes(b"")
+        assert recorder.empty()
+        screen.stream.trouble = "first sample"
+        with pytest.raises(CaptureError) as info:
+            recorder.stop()
+        assert info.value.key == "sck_empty" and str(screen.stream.path) in info.value.reason()
+
     def test_a_start_that_fails(self, tmp_path: Path) -> None:
         """Checks: macOS refuses to start.
         Expected: the error is passed on, the stream is ended and no file is left.
