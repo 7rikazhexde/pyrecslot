@@ -181,26 +181,30 @@
 
 例：`cropping/crop.py` と `tests/cropping/test_crop.py`
 
+左側のファイル名をクリックすると、そのテストファイルが開きます。
+
+右側のファイル名をクリックすると、ソースファイル構造の行に移動します。
+
 <!-- begin: tests -->
 
 <details>
 <summary><b>gui</b>（recslot の画面）</summary>
 
 <pre>tests/gui/
-├── __init__.py                  # フォルダを Python のパッケージにする
-├── test_reservations_ffmpeg.py  # 時間の重なる複数の予約（Windows の ffmpeg）
-├── test_app.py                  # <a href="#user-content-source-gui-app.py">app.py</a> のテスト
-├── test_cropselect_view.py      # <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a> のテスト
-├── test_macapp.py               # <a href="#user-content-source-gui-macapp.py">macapp.py</a> のテスト
-├── test_macinstall.py           # <a href="#user-content-source-gui-macinstall.py">macinstall.py</a> のテスト
-├── test_macpicker.py            # <a href="#user-content-source-gui-macpicker.py">macpicker.py</a> のテスト
-├── test_reservations.py         # <a href="#user-content-source-gui-reservations.py">reservations.py</a> のテスト
-├── test_session.py              # <a href="#user-content-source-gui-session.py">session.py</a> のテスト
-├── test_taskbar.py              # <a href="#user-content-source-gui-taskbar.py">taskbar.py</a> のテスト
-├── test_timecheck.py            # <a href="#user-content-source-gui-timecheck.py">timecheck.py</a> のテスト
-├── test_update.py               # <a href="#user-content-source-gui-update.py">update.py</a> のテスト
-├── test_versions.py             # <a href="#user-content-source-gui-versions.py">versions.py</a> のテスト
-└── test_window.py               # <a href="#user-content-source-gui-window.py">window.py</a> のテスト</pre>
+├── <a href="tests/gui/__init__.py">__init__.py</a>                  # フォルダを Python のパッケージにする
+├── <a href="tests/gui/test_reservations_ffmpeg.py">test_reservations_ffmpeg.py</a>  # 時間の重なる複数の予約（Windows の ffmpeg）
+├── <a href="tests/gui/test_app.py">test_app.py</a>                  # <a href="#user-content-source-gui-app.py">app.py</a> のテスト
+├── <a href="tests/gui/test_cropselect_view.py">test_cropselect_view.py</a>      # <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a> のテスト
+├── <a href="tests/gui/test_macapp.py">test_macapp.py</a>               # <a href="#user-content-source-gui-macapp.py">macapp.py</a> のテスト
+├── <a href="tests/gui/test_macinstall.py">test_macinstall.py</a>           # <a href="#user-content-source-gui-macinstall.py">macinstall.py</a> のテスト
+├── <a href="tests/gui/test_macpicker.py">test_macpicker.py</a>            # <a href="#user-content-source-gui-macpicker.py">macpicker.py</a> のテスト
+├── <a href="tests/gui/test_reservations.py">test_reservations.py</a>         # <a href="#user-content-source-gui-reservations.py">reservations.py</a> のテスト
+├── <a href="tests/gui/test_session.py">test_session.py</a>              # <a href="#user-content-source-gui-session.py">session.py</a> のテスト
+├── <a href="tests/gui/test_taskbar.py">test_taskbar.py</a>              # <a href="#user-content-source-gui-taskbar.py">taskbar.py</a> のテスト
+├── <a href="tests/gui/test_timecheck.py">test_timecheck.py</a>            # <a href="#user-content-source-gui-timecheck.py">timecheck.py</a> のテスト
+├── <a href="tests/gui/test_update.py">test_update.py</a>               # <a href="#user-content-source-gui-update.py">update.py</a> のテスト
+├── <a href="tests/gui/test_versions.py">test_versions.py</a>             # <a href="#user-content-source-gui-versions.py">versions.py</a> のテスト
+└── <a href="tests/gui/test_window.py">test_window.py</a>               # <a href="#user-content-source-gui-window.py">window.py</a> のテスト</pre>
 
 </details>
 
@@ -208,11 +212,11 @@
 <summary><b>cli</b>（recslot コマンド）</summary>
 
 <pre>tests/cli/
-├── __init__.py       # フォルダを Python のパッケージにする
-├── test_show.py      # 最後に完了した動画のフォルダを開く recslot show
-├── test_app.py       # <a href="#user-content-source-cli-app.py">app.py</a> のテスト
-├── test_helptext.py  # <a href="#user-content-source-cli-helptext.py">helptext.py</a> のテスト
-└── test_picker.py    # <a href="#user-content-source-cli-picker.py">picker.py</a> のテスト</pre>
+├── <a href="tests/cli/__init__.py">__init__.py</a>       # フォルダを Python のパッケージにする
+├── <a href="tests/cli/test_show.py">test_show.py</a>      # 最後に完了した動画のフォルダを開く recslot show
+├── <a href="tests/cli/test_app.py">test_app.py</a>       # <a href="#user-content-source-cli-app.py">app.py</a> のテスト
+├── <a href="tests/cli/test_helptext.py">test_helptext.py</a>  # <a href="#user-content-source-cli-helptext.py">helptext.py</a> のテスト
+└── <a href="tests/cli/test_picker.py">test_picker.py</a>    # <a href="#user-content-source-cli-picker.py">picker.py</a> のテスト</pre>
 
 </details>
 
@@ -220,20 +224,20 @@
 <summary><b>reservation</b>（予約の待機、録画の開始と停止、ファイルの移動）</summary>
 
 <pre>tests/reservation/
-├── __init__.py             # フォルダを Python のパッケージにする
-├── test_runner_direct.py   # NVIDIA App を使わず、recslot 自身が録画する予約
-├── test_runner_several.py  # ほかの予約と並行して動く予約
-├── test_capture.py         # <a href="#user-content-source-reservation-capture.py">capture.py</a> のテスト
-├── test_detect.py          # <a href="#user-content-source-reservation-detect.py">detect.py</a> のテスト
-├── test_hotkey.py          # <a href="#user-content-source-reservation-hotkey.py">hotkey.py</a> のテスト
-├── test_mover.py           # <a href="#user-content-source-reservation-mover.py">mover.py</a> のテスト
-├── test_power.py           # <a href="#user-content-source-reservation-power.py">power.py</a> のテスト
-├── test_runner.py          # <a href="#user-content-source-reservation-runner.py">runner.py</a> のテスト
-├── test_schedule.py        # <a href="#user-content-source-reservation-schedule.py">schedule.py</a> のテスト
-├── test_sender.py          # <a href="#user-content-source-reservation-sender.py">sender.py</a> のテスト
-├── test_several.py         # <a href="#user-content-source-reservation-several.py">several.py</a> のテスト
-├── test_space.py           # <a href="#user-content-source-reservation-space.py">space.py</a> のテスト
-└── test_watch.py           # <a href="#user-content-source-reservation-watch.py">watch.py</a> のテスト</pre>
+├── <a href="tests/reservation/__init__.py">__init__.py</a>             # フォルダを Python のパッケージにする
+├── <a href="tests/reservation/test_runner_direct.py">test_runner_direct.py</a>   # NVIDIA App を使わず、recslot 自身が録画する予約
+├── <a href="tests/reservation/test_runner_several.py">test_runner_several.py</a>  # ほかの予約と並行して動く予約
+├── <a href="tests/reservation/test_capture.py">test_capture.py</a>         # <a href="#user-content-source-reservation-capture.py">capture.py</a> のテスト
+├── <a href="tests/reservation/test_detect.py">test_detect.py</a>          # <a href="#user-content-source-reservation-detect.py">detect.py</a> のテスト
+├── <a href="tests/reservation/test_hotkey.py">test_hotkey.py</a>          # <a href="#user-content-source-reservation-hotkey.py">hotkey.py</a> のテスト
+├── <a href="tests/reservation/test_mover.py">test_mover.py</a>           # <a href="#user-content-source-reservation-mover.py">mover.py</a> のテスト
+├── <a href="tests/reservation/test_power.py">test_power.py</a>           # <a href="#user-content-source-reservation-power.py">power.py</a> のテスト
+├── <a href="tests/reservation/test_runner.py">test_runner.py</a>          # <a href="#user-content-source-reservation-runner.py">runner.py</a> のテスト
+├── <a href="tests/reservation/test_schedule.py">test_schedule.py</a>        # <a href="#user-content-source-reservation-schedule.py">schedule.py</a> のテスト
+├── <a href="tests/reservation/test_sender.py">test_sender.py</a>          # <a href="#user-content-source-reservation-sender.py">sender.py</a> のテスト
+├── <a href="tests/reservation/test_several.py">test_several.py</a>         # <a href="#user-content-source-reservation-several.py">several.py</a> のテスト
+├── <a href="tests/reservation/test_space.py">test_space.py</a>           # <a href="#user-content-source-reservation-space.py">space.py</a> のテスト
+└── <a href="tests/reservation/test_watch.py">test_watch.py</a>           # <a href="#user-content-source-reservation-watch.py">watch.py</a> のテスト</pre>
 
 </details>
 
@@ -241,20 +245,20 @@
 <summary><b>recording</b>（映像と音の録画）</summary>
 
 <pre>tests/recording/
-├── __init__.py              # フォルダを Python のパッケージにする
-├── test_linux.py            # Linux での録画（Wayland、X11、音）
-├── test_recorder_choice.py  # 録画方式と、録画する画面の選択
-├── test_blackpart.py        # <a href="#user-content-source-recording-blackpart.py">blackpart.py</a> のテスト
-├── test_ffrecord.py         # <a href="#user-content-source-recording-ffrecord.py">ffrecord.py</a> のテスト
-├── test_ffseveral.py        # <a href="#user-content-source-recording-ffseveral.py">ffseveral.py</a> のテスト
-├── test_macmute.py          # <a href="#user-content-source-recording-macmute.py">macmute.py</a> のテスト
-├── test_programsound.py     # <a href="#user-content-source-recording-programsound.py">programsound.py</a> のテスト
-├── test_sckhelper.py        # <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a> のテスト
-├── test_sckrecord.py        # <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a> のテスト
-├── test_sckseveral.py       # <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a> のテスト
-├── test_sckshared.py        # <a href="#user-content-source-recording-sckshared.py">sckshared.py</a> のテスト
-├── test_severalwindows.py   # <a href="#user-content-source-recording-severalwindows.py">severalwindows.py</a> のテスト
-└── test_windowchoice.py     # <a href="#user-content-source-recording-windowchoice.py">windowchoice.py</a> のテスト</pre>
+├── <a href="tests/recording/__init__.py">__init__.py</a>              # フォルダを Python のパッケージにする
+├── <a href="tests/recording/test_linux.py">test_linux.py</a>            # Linux での録画（Wayland、X11、音）
+├── <a href="tests/recording/test_recorder_choice.py">test_recorder_choice.py</a>  # 録画方式と、録画する画面の選択
+├── <a href="tests/recording/test_blackpart.py">test_blackpart.py</a>        # <a href="#user-content-source-recording-blackpart.py">blackpart.py</a> のテスト
+├── <a href="tests/recording/test_ffrecord.py">test_ffrecord.py</a>         # <a href="#user-content-source-recording-ffrecord.py">ffrecord.py</a> のテスト
+├── <a href="tests/recording/test_ffseveral.py">test_ffseveral.py</a>        # <a href="#user-content-source-recording-ffseveral.py">ffseveral.py</a> のテスト
+├── <a href="tests/recording/test_macmute.py">test_macmute.py</a>          # <a href="#user-content-source-recording-macmute.py">macmute.py</a> のテスト
+├── <a href="tests/recording/test_programsound.py">test_programsound.py</a>     # <a href="#user-content-source-recording-programsound.py">programsound.py</a> のテスト
+├── <a href="tests/recording/test_sckhelper.py">test_sckhelper.py</a>        # <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a> のテスト
+├── <a href="tests/recording/test_sckrecord.py">test_sckrecord.py</a>        # <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a> のテスト
+├── <a href="tests/recording/test_sckseveral.py">test_sckseveral.py</a>       # <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a> のテスト
+├── <a href="tests/recording/test_sckshared.py">test_sckshared.py</a>        # <a href="#user-content-source-recording-sckshared.py">sckshared.py</a> のテスト
+├── <a href="tests/recording/test_severalwindows.py">test_severalwindows.py</a>   # <a href="#user-content-source-recording-severalwindows.py">severalwindows.py</a> のテスト
+└── <a href="tests/recording/test_windowchoice.py">test_windowchoice.py</a>     # <a href="#user-content-source-recording-windowchoice.py">windowchoice.py</a> のテスト</pre>
 
 </details>
 
@@ -262,12 +266,12 @@
 <summary><b>cropping</b>（動画のクロップとリサイズ）</summary>
 
 <pre>tests/cropping/
-├── __init__.py                   # フォルダを Python のパッケージにする
-├── test_crop_after_recording.py  # 録画後の自動処理と、画面で選んだ動画の処理
-├── test_crop_control.py          # 処理の進み具合の表示と、取り消し
-├── test_crop.py                  # <a href="#user-content-source-cropping-crop.py">crop.py</a> のテスト
-├── test_cropdetect.py            # <a href="#user-content-source-cropping-cropdetect.py">cropdetect.py</a> のテスト
-└── test_cropselect.py            # <a href="#user-content-source-cropping-cropselect.py">cropselect.py</a> のテスト</pre>
+├── <a href="tests/cropping/__init__.py">__init__.py</a>                   # フォルダを Python のパッケージにする
+├── <a href="tests/cropping/test_crop_after_recording.py">test_crop_after_recording.py</a>  # 録画後の自動処理と、画面で選んだ動画の処理
+├── <a href="tests/cropping/test_crop_control.py">test_crop_control.py</a>          # 処理の進み具合の表示と、取り消し
+├── <a href="tests/cropping/test_crop.py">test_crop.py</a>                  # <a href="#user-content-source-cropping-crop.py">crop.py</a> のテスト
+├── <a href="tests/cropping/test_cropdetect.py">test_cropdetect.py</a>            # <a href="#user-content-source-cropping-cropdetect.py">cropdetect.py</a> のテスト
+└── <a href="tests/cropping/test_cropselect.py">test_cropselect.py</a>            # <a href="#user-content-source-cropping-cropselect.py">cropselect.py</a> のテスト</pre>
 
 </details>
 
@@ -275,12 +279,12 @@
 <summary><b>discord</b>（通知と、状況を答えるボット）</summary>
 
 <pre>tests/discord/
-├── __init__.py          # フォルダを Python のパッケージにする
-├── test_credentials.py  # <a href="#user-content-source-discord-credentials.py">credentials.py</a> のテスト
-├── test_discord_bot.py  # <a href="#user-content-source-discord-discord_bot.py">discord_bot.py</a> のテスト
-├── test_keychain.py     # <a href="#user-content-source-discord-keychain.py">keychain.py</a> のテスト
-├── test_notify.py       # <a href="#user-content-source-discord-notify.py">notify.py</a> のテスト
-└── test_report.py       # <a href="#user-content-source-discord-report.py">report.py</a> のテスト</pre>
+├── <a href="tests/discord/__init__.py">__init__.py</a>          # フォルダを Python のパッケージにする
+├── <a href="tests/discord/test_credentials.py">test_credentials.py</a>  # <a href="#user-content-source-discord-credentials.py">credentials.py</a> のテスト
+├── <a href="tests/discord/test_discord_bot.py">test_discord_bot.py</a>  # <a href="#user-content-source-discord-discord_bot.py">discord_bot.py</a> のテスト
+├── <a href="tests/discord/test_keychain.py">test_keychain.py</a>     # <a href="#user-content-source-discord-keychain.py">keychain.py</a> のテスト
+├── <a href="tests/discord/test_notify.py">test_notify.py</a>       # <a href="#user-content-source-discord-notify.py">notify.py</a> のテスト
+└── <a href="tests/discord/test_report.py">test_report.py</a>       # <a href="#user-content-source-discord-report.py">report.py</a> のテスト</pre>
 
 </details>
 
@@ -288,9 +292,9 @@
 <summary><b>console</b>（ターミナルへの表示と質問）</summary>
 
 <pre>tests/console/
-├── __init__.py       # フォルダを Python のパッケージにする
-├── test_launcher.py  # <a href="#user-content-source-console-launcher.py">launcher.py</a> のテスト
-└── test_links.py     # <a href="#user-content-source-console-links.py">links.py</a> のテスト</pre>
+├── <a href="tests/console/__init__.py">__init__.py</a>       # フォルダを Python のパッケージにする
+├── <a href="tests/console/test_launcher.py">test_launcher.py</a>  # <a href="#user-content-source-console-launcher.py">launcher.py</a> のテスト
+└── <a href="tests/console/test_links.py">test_links.py</a>     # <a href="#user-content-source-console-links.py">links.py</a> のテスト</pre>
 
 </details>
 
@@ -298,16 +302,16 @@
 <summary><b>tests 直下</b>（共通の準備など）</summary>
 
 <pre>tests/
-├── __init__.py          # フォルダを Python のパッケージにする
-├── conftest.py          # 全テスト共通の準備。偽の時計などを用意し、Discord への送信を防ぐ
-├── test_connections.py  # recslot の通信先が、プライバシーポリシーに書いた所だけか
-├── test_config.py       # <a href="#user-content-source-config.py">config.py</a> のテスト
-├── test_home.py         # <a href="#user-content-source-home.py">home.py</a> のテスト
-├── test_i18n.py         # <a href="#user-content-source-i18n.py">i18n.py</a> のテスト
-├── test_processes.py    # <a href="#user-content-source-processes.py">processes.py</a> のテスト
-├── test_settings.py     # <a href="#user-content-source-settings.py">settings.py</a> のテスト
-├── test_state.py        # <a href="#user-content-source-state.py">state.py</a> のテスト
-└── test_tls.py          # <a href="#user-content-source-tls.py">tls.py</a> のテスト</pre>
+├── <a href="tests/__init__.py">__init__.py</a>          # フォルダを Python のパッケージにする
+├── <a href="tests/conftest.py">conftest.py</a>          # 全テスト共通の準備。偽の時計などを用意し、Discord への送信を防ぐ
+├── <a href="tests/test_connections.py">test_connections.py</a>  # recslot の通信先が、プライバシーポリシーに書いた所だけか
+├── <a href="tests/test_config.py">test_config.py</a>       # <a href="#user-content-source-config.py">config.py</a> のテスト
+├── <a href="tests/test_home.py">test_home.py</a>         # <a href="#user-content-source-home.py">home.py</a> のテスト
+├── <a href="tests/test_i18n.py">test_i18n.py</a>         # <a href="#user-content-source-i18n.py">i18n.py</a> のテスト
+├── <a href="tests/test_processes.py">test_processes.py</a>    # <a href="#user-content-source-processes.py">processes.py</a> のテスト
+├── <a href="tests/test_settings.py">test_settings.py</a>     # <a href="#user-content-source-settings.py">settings.py</a> のテスト
+├── <a href="tests/test_state.py">test_state.py</a>        # <a href="#user-content-source-state.py">state.py</a> のテスト
+└── <a href="tests/test_tls.py">test_tls.py</a>          # <a href="#user-content-source-tls.py">tls.py</a> のテスト</pre>
 
 </details>
 
@@ -315,11 +319,11 @@
 <summary><b>project</b>（開発用のスクリプトと配布物）</summary>
 
 <pre>tests/project/
-├── __init__.py                    # フォルダを Python のパッケージにする
-├── test_check_secrets.py          # 秘密情報のコミットを止める検査
-├── test_check_test_docstrings.py  # テストの説明の書き忘れを止める検査
-├── test_packaging.py              # インストーラーのライセンス表示と、名前で起動するモジュール
-└── test_update_architecture.py    # このページを更新するスクリプト</pre>
+├── <a href="tests/project/__init__.py">__init__.py</a>                    # フォルダを Python のパッケージにする
+├── <a href="tests/project/test_check_secrets.py">test_check_secrets.py</a>          # 秘密情報のコミットを止める検査
+├── <a href="tests/project/test_check_test_docstrings.py">test_check_test_docstrings.py</a>  # テストの説明の書き忘れを止める検査
+├── <a href="tests/project/test_packaging.py">test_packaging.py</a>              # インストーラーのライセンス表示と、名前で起動するモジュール
+└── <a href="tests/project/test_update_architecture.py">test_update_architecture.py</a>    # このページを更新するスクリプト</pre>
 
 </details>
 

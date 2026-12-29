@@ -74,9 +74,9 @@ def describe(root: Path, line: str) -> None:
 
 def test_document_that_matches(repository: Path) -> None:
     """Checks: a second run without a change in the code.
-    Expected: exit code 0, both languages with the file and its system, a link from the test to
-    the line of the source and from there to the file, only the source folder open, and the text
-    by hand kept.
+    Expected: exit code 0, both languages with the file and its system, links to the source file
+    and to the test file, a link from the test to the line of the source, only the source folder
+    open, and the text by hand kept.
     """
     assert update_architecture.main([], repository) == 0
     assert document(repository).startswith("# By hand\n")
@@ -88,8 +88,9 @@ def test_document_that_matches(repository: Path) -> None:
     assert "<details open>\n<summary><b>cropping</b>" in japanese
     assert "<details>\n<summary><b>cropping</b>" in japanese
     link = '<a href="#user-content-source-cropping-crop.py">crop.py</a>'
-    assert f"── test_crop.py  # {link} のテスト</pre>" in japanese
-    assert f"── test_crop.py  # Tests {link}</pre>" in document(repository)
+    test = '── <a href="tests/cropping/test_crop.py">test_crop.py</a>  # '
+    assert f"{test}{link} のテスト</pre>" in japanese
+    assert f"{test}Tests {link}</pre>" in document(repository)
 
 
 def test_links_of_the_documents() -> None:
@@ -102,9 +103,11 @@ def test_links_of_the_documents() -> None:
         ids = re.findall(r'id="([^"]+)"', text)
         links = re.findall(r'href="([^"]+)"', text)
         files = {link for link in links if not link.startswith("#")}
-        assert len(ids) == len(set(ids)) == len(files)
         assert {link[1:] for link in links if link.startswith("#")} <= set(ids)
-        assert files == set(update_architecture.tracked(update_architecture.ROOT, "src/recslot"))
+        root = update_architecture.ROOT
+        sources = update_architecture.tracked(root, "src/recslot")
+        assert len(ids) == len(set(ids)) == len(sources)
+        assert files == {*sources, *update_architecture.tracked(root, "tests")}
 
 
 def test_new_file_and_import(repository: Path) -> None:
@@ -169,18 +172,22 @@ def test_needs_role(path: str, source: str, needed: bool) -> None:
 
 def test_tree_with_a_folder_inside() -> None:
     """Checks: a folder with another one in it, before its last file.
-    Expected: the files inside are indented below it, and all descriptions start in one column.
+    Expected: the files inside are indented below it, and all descriptions start in one column
+    of the page, where the links do not show. Each link has the whole path of its file.
     """
     role = update_architecture.Role("Words", "説明")
     files = {"a.py": role, "assets/icon.png": role, "assets/icon.ico": role, "b.py": role}
-    assert update_architecture.tree("src/gui", files, "en").splitlines() == [
-        "<pre>src/gui/",
+    drawn = update_architecture.tree("tests/gui", files, "en")
+    assert re.sub("</?a[^>]*>", "", drawn).splitlines() == [
+        "<pre>tests/gui/",
         "├── a.py          # Words",
         "├── assets/",
         "│   ├── icon.png  # Words",
         "│   └── icon.ico  # Words",
         "└── b.py          # Words</pre>",
     ]
+    links = re.findall('href="([^"]+)"', drawn)
+    assert links == [f"tests/gui/{path}" for path in files]
 
 
 def test_tree_with_special_characters() -> None:

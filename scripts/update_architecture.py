@@ -186,8 +186,8 @@ def tree(title: str, files: Mapping[str, Role], language: str) -> str:
 
     Args:
         title: The folder, for the first line. The block is HTML, as a code block of Markdown
-            cannot hold links. The name of a source file links to the file, and has an id, which
-            its test links to.
+            cannot hold links. Each file name links to the file. That of a source file has an id,
+            too, which its test links to.
         files: The files by their path inside the folder. Those of a folder inside it stand
             together, where the first of them is.
         language: One of ``LANGUAGES``.
@@ -210,11 +210,10 @@ def tree(title: str, files: Mapping[str, Role], language: str) -> str:
                 rows.append((branch + name, branch + shown, ""))
                 add(entries, indent + ("    " if last else "│   "), folder + name)
             else:
-                if is_source:
-                    target = html.escape(f"{PACKAGE}/{folder}{name}")
-                    shown = (
-                        f'<a id="{html.escape(anchor(folder + name))}" href="{target}">{shown}</a>'
-                    )
+                path = folder + name
+                target = html.escape(f"{PACKAGE}/{path}" if is_source else path)
+                mark = f'id="{html.escape(anchor(path))}" ' if is_source else ""
+                shown = f'<a {mark}href="{target}">{shown}</a>'
                 rows.append((branch + name, branch + shown, entries[""].words(language)))
 
     add(files, "", inside_package)

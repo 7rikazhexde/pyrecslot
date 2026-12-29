@@ -181,26 +181,30 @@ Most tests have the folder and file name of the source file they test.
 
 For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 
+Click a file name on the left to open it.
+
+Click a file name on the right to go to its line in the source file structure.
+
 <!-- begin: tests -->
 
 <details>
 <summary><b>gui</b>: the window of recslot</summary>
 
 <pre>tests/gui/
-├── __init__.py                  # Makes the folder a Python package
-├── test_reservations_ffmpeg.py  # Several reservations at overlapping times with ffmpeg on Windows
-├── test_app.py                  # Tests <a href="#user-content-source-gui-app.py">app.py</a>
-├── test_cropselect_view.py      # Tests <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a>
-├── test_macapp.py               # Tests <a href="#user-content-source-gui-macapp.py">macapp.py</a>
-├── test_macinstall.py           # Tests <a href="#user-content-source-gui-macinstall.py">macinstall.py</a>
-├── test_macpicker.py            # Tests <a href="#user-content-source-gui-macpicker.py">macpicker.py</a>
-├── test_reservations.py         # Tests <a href="#user-content-source-gui-reservations.py">reservations.py</a>
-├── test_session.py              # Tests <a href="#user-content-source-gui-session.py">session.py</a>
-├── test_taskbar.py              # Tests <a href="#user-content-source-gui-taskbar.py">taskbar.py</a>
-├── test_timecheck.py            # Tests <a href="#user-content-source-gui-timecheck.py">timecheck.py</a>
-├── test_update.py               # Tests <a href="#user-content-source-gui-update.py">update.py</a>
-├── test_versions.py             # Tests <a href="#user-content-source-gui-versions.py">versions.py</a>
-└── test_window.py               # Tests <a href="#user-content-source-gui-window.py">window.py</a></pre>
+├── <a href="tests/gui/__init__.py">__init__.py</a>                  # Makes the folder a Python package
+├── <a href="tests/gui/test_reservations_ffmpeg.py">test_reservations_ffmpeg.py</a>  # Several reservations at overlapping times with ffmpeg on Windows
+├── <a href="tests/gui/test_app.py">test_app.py</a>                  # Tests <a href="#user-content-source-gui-app.py">app.py</a>
+├── <a href="tests/gui/test_cropselect_view.py">test_cropselect_view.py</a>      # Tests <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a>
+├── <a href="tests/gui/test_macapp.py">test_macapp.py</a>               # Tests <a href="#user-content-source-gui-macapp.py">macapp.py</a>
+├── <a href="tests/gui/test_macinstall.py">test_macinstall.py</a>           # Tests <a href="#user-content-source-gui-macinstall.py">macinstall.py</a>
+├── <a href="tests/gui/test_macpicker.py">test_macpicker.py</a>            # Tests <a href="#user-content-source-gui-macpicker.py">macpicker.py</a>
+├── <a href="tests/gui/test_reservations.py">test_reservations.py</a>         # Tests <a href="#user-content-source-gui-reservations.py">reservations.py</a>
+├── <a href="tests/gui/test_session.py">test_session.py</a>              # Tests <a href="#user-content-source-gui-session.py">session.py</a>
+├── <a href="tests/gui/test_taskbar.py">test_taskbar.py</a>              # Tests <a href="#user-content-source-gui-taskbar.py">taskbar.py</a>
+├── <a href="tests/gui/test_timecheck.py">test_timecheck.py</a>            # Tests <a href="#user-content-source-gui-timecheck.py">timecheck.py</a>
+├── <a href="tests/gui/test_update.py">test_update.py</a>               # Tests <a href="#user-content-source-gui-update.py">update.py</a>
+├── <a href="tests/gui/test_versions.py">test_versions.py</a>             # Tests <a href="#user-content-source-gui-versions.py">versions.py</a>
+└── <a href="tests/gui/test_window.py">test_window.py</a>               # Tests <a href="#user-content-source-gui-window.py">window.py</a></pre>
 
 </details>
 
@@ -208,11 +212,11 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>cli</b>: the recslot command</summary>
 
 <pre>tests/cli/
-├── __init__.py       # Makes the folder a Python package
-├── test_show.py      # recslot show, which opens the folder of the last finished video
-├── test_app.py       # Tests <a href="#user-content-source-cli-app.py">app.py</a>
-├── test_helptext.py  # Tests <a href="#user-content-source-cli-helptext.py">helptext.py</a>
-└── test_picker.py    # Tests <a href="#user-content-source-cli-picker.py">picker.py</a></pre>
+├── <a href="tests/cli/__init__.py">__init__.py</a>       # Makes the folder a Python package
+├── <a href="tests/cli/test_show.py">test_show.py</a>      # recslot show, which opens the folder of the last finished video
+├── <a href="tests/cli/test_app.py">test_app.py</a>       # Tests <a href="#user-content-source-cli-app.py">app.py</a>
+├── <a href="tests/cli/test_helptext.py">test_helptext.py</a>  # Tests <a href="#user-content-source-cli-helptext.py">helptext.py</a>
+└── <a href="tests/cli/test_picker.py">test_picker.py</a>    # Tests <a href="#user-content-source-cli-picker.py">picker.py</a></pre>
 
 </details>
 
@@ -220,20 +224,20 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>reservation</b>: a reservation: waiting, starting, stopping, moving the file</summary>
 
 <pre>tests/reservation/
-├── __init__.py             # Makes the folder a Python package
-├── test_runner_direct.py   # A reservation that recslot records itself, without NVIDIA App
-├── test_runner_several.py  # A reservation that runs next to others
-├── test_capture.py         # Tests <a href="#user-content-source-reservation-capture.py">capture.py</a>
-├── test_detect.py          # Tests <a href="#user-content-source-reservation-detect.py">detect.py</a>
-├── test_hotkey.py          # Tests <a href="#user-content-source-reservation-hotkey.py">hotkey.py</a>
-├── test_mover.py           # Tests <a href="#user-content-source-reservation-mover.py">mover.py</a>
-├── test_power.py           # Tests <a href="#user-content-source-reservation-power.py">power.py</a>
-├── test_runner.py          # Tests <a href="#user-content-source-reservation-runner.py">runner.py</a>
-├── test_schedule.py        # Tests <a href="#user-content-source-reservation-schedule.py">schedule.py</a>
-├── test_sender.py          # Tests <a href="#user-content-source-reservation-sender.py">sender.py</a>
-├── test_several.py         # Tests <a href="#user-content-source-reservation-several.py">several.py</a>
-├── test_space.py           # Tests <a href="#user-content-source-reservation-space.py">space.py</a>
-└── test_watch.py           # Tests <a href="#user-content-source-reservation-watch.py">watch.py</a></pre>
+├── <a href="tests/reservation/__init__.py">__init__.py</a>             # Makes the folder a Python package
+├── <a href="tests/reservation/test_runner_direct.py">test_runner_direct.py</a>   # A reservation that recslot records itself, without NVIDIA App
+├── <a href="tests/reservation/test_runner_several.py">test_runner_several.py</a>  # A reservation that runs next to others
+├── <a href="tests/reservation/test_capture.py">test_capture.py</a>         # Tests <a href="#user-content-source-reservation-capture.py">capture.py</a>
+├── <a href="tests/reservation/test_detect.py">test_detect.py</a>          # Tests <a href="#user-content-source-reservation-detect.py">detect.py</a>
+├── <a href="tests/reservation/test_hotkey.py">test_hotkey.py</a>          # Tests <a href="#user-content-source-reservation-hotkey.py">hotkey.py</a>
+├── <a href="tests/reservation/test_mover.py">test_mover.py</a>           # Tests <a href="#user-content-source-reservation-mover.py">mover.py</a>
+├── <a href="tests/reservation/test_power.py">test_power.py</a>           # Tests <a href="#user-content-source-reservation-power.py">power.py</a>
+├── <a href="tests/reservation/test_runner.py">test_runner.py</a>          # Tests <a href="#user-content-source-reservation-runner.py">runner.py</a>
+├── <a href="tests/reservation/test_schedule.py">test_schedule.py</a>        # Tests <a href="#user-content-source-reservation-schedule.py">schedule.py</a>
+├── <a href="tests/reservation/test_sender.py">test_sender.py</a>          # Tests <a href="#user-content-source-reservation-sender.py">sender.py</a>
+├── <a href="tests/reservation/test_several.py">test_several.py</a>         # Tests <a href="#user-content-source-reservation-several.py">several.py</a>
+├── <a href="tests/reservation/test_space.py">test_space.py</a>           # Tests <a href="#user-content-source-reservation-space.py">space.py</a>
+└── <a href="tests/reservation/test_watch.py">test_watch.py</a>           # Tests <a href="#user-content-source-reservation-watch.py">watch.py</a></pre>
 
 </details>
 
@@ -241,20 +245,20 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>recording</b>: recording picture and sound</summary>
 
 <pre>tests/recording/
-├── __init__.py              # Makes the folder a Python package
-├── test_linux.py            # Recording on Linux: Wayland, X11 and the sound
-├── test_recorder_choice.py  # Choosing the recorder and what to record
-├── test_blackpart.py        # Tests <a href="#user-content-source-recording-blackpart.py">blackpart.py</a>
-├── test_ffrecord.py         # Tests <a href="#user-content-source-recording-ffrecord.py">ffrecord.py</a>
-├── test_ffseveral.py        # Tests <a href="#user-content-source-recording-ffseveral.py">ffseveral.py</a>
-├── test_macmute.py          # Tests <a href="#user-content-source-recording-macmute.py">macmute.py</a>
-├── test_programsound.py     # Tests <a href="#user-content-source-recording-programsound.py">programsound.py</a>
-├── test_sckhelper.py        # Tests <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a>
-├── test_sckrecord.py        # Tests <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a>
-├── test_sckseveral.py       # Tests <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a>
-├── test_sckshared.py        # Tests <a href="#user-content-source-recording-sckshared.py">sckshared.py</a>
-├── test_severalwindows.py   # Tests <a href="#user-content-source-recording-severalwindows.py">severalwindows.py</a>
-└── test_windowchoice.py     # Tests <a href="#user-content-source-recording-windowchoice.py">windowchoice.py</a></pre>
+├── <a href="tests/recording/__init__.py">__init__.py</a>              # Makes the folder a Python package
+├── <a href="tests/recording/test_linux.py">test_linux.py</a>            # Recording on Linux: Wayland, X11 and the sound
+├── <a href="tests/recording/test_recorder_choice.py">test_recorder_choice.py</a>  # Choosing the recorder and what to record
+├── <a href="tests/recording/test_blackpart.py">test_blackpart.py</a>        # Tests <a href="#user-content-source-recording-blackpart.py">blackpart.py</a>
+├── <a href="tests/recording/test_ffrecord.py">test_ffrecord.py</a>         # Tests <a href="#user-content-source-recording-ffrecord.py">ffrecord.py</a>
+├── <a href="tests/recording/test_ffseveral.py">test_ffseveral.py</a>        # Tests <a href="#user-content-source-recording-ffseveral.py">ffseveral.py</a>
+├── <a href="tests/recording/test_macmute.py">test_macmute.py</a>          # Tests <a href="#user-content-source-recording-macmute.py">macmute.py</a>
+├── <a href="tests/recording/test_programsound.py">test_programsound.py</a>     # Tests <a href="#user-content-source-recording-programsound.py">programsound.py</a>
+├── <a href="tests/recording/test_sckhelper.py">test_sckhelper.py</a>        # Tests <a href="#user-content-source-recording-sckhelper.py">sckhelper.py</a>
+├── <a href="tests/recording/test_sckrecord.py">test_sckrecord.py</a>        # Tests <a href="#user-content-source-recording-sckrecord.py">sckrecord.py</a>
+├── <a href="tests/recording/test_sckseveral.py">test_sckseveral.py</a>       # Tests <a href="#user-content-source-recording-sckseveral.py">sckseveral.py</a>
+├── <a href="tests/recording/test_sckshared.py">test_sckshared.py</a>        # Tests <a href="#user-content-source-recording-sckshared.py">sckshared.py</a>
+├── <a href="tests/recording/test_severalwindows.py">test_severalwindows.py</a>   # Tests <a href="#user-content-source-recording-severalwindows.py">severalwindows.py</a>
+└── <a href="tests/recording/test_windowchoice.py">test_windowchoice.py</a>     # Tests <a href="#user-content-source-recording-windowchoice.py">windowchoice.py</a></pre>
 
 </details>
 
@@ -262,12 +266,12 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>cropping</b>: cropping and resizing videos</summary>
 
 <pre>tests/cropping/
-├── __init__.py                   # Makes the folder a Python package
-├── test_crop_after_recording.py  # Processing after a recording, and of videos chosen in the window
-├── test_crop_control.py          # The progress of the processing, and cancelling it
-├── test_crop.py                  # Tests <a href="#user-content-source-cropping-crop.py">crop.py</a>
-├── test_cropdetect.py            # Tests <a href="#user-content-source-cropping-cropdetect.py">cropdetect.py</a>
-└── test_cropselect.py            # Tests <a href="#user-content-source-cropping-cropselect.py">cropselect.py</a></pre>
+├── <a href="tests/cropping/__init__.py">__init__.py</a>                   # Makes the folder a Python package
+├── <a href="tests/cropping/test_crop_after_recording.py">test_crop_after_recording.py</a>  # Processing after a recording, and of videos chosen in the window
+├── <a href="tests/cropping/test_crop_control.py">test_crop_control.py</a>          # The progress of the processing, and cancelling it
+├── <a href="tests/cropping/test_crop.py">test_crop.py</a>                  # Tests <a href="#user-content-source-cropping-crop.py">crop.py</a>
+├── <a href="tests/cropping/test_cropdetect.py">test_cropdetect.py</a>            # Tests <a href="#user-content-source-cropping-cropdetect.py">cropdetect.py</a>
+└── <a href="tests/cropping/test_cropselect.py">test_cropselect.py</a>            # Tests <a href="#user-content-source-cropping-cropselect.py">cropselect.py</a></pre>
 
 </details>
 
@@ -275,12 +279,12 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>discord</b>: notifications and the status bot</summary>
 
 <pre>tests/discord/
-├── __init__.py          # Makes the folder a Python package
-├── test_credentials.py  # Tests <a href="#user-content-source-discord-credentials.py">credentials.py</a>
-├── test_discord_bot.py  # Tests <a href="#user-content-source-discord-discord_bot.py">discord_bot.py</a>
-├── test_keychain.py     # Tests <a href="#user-content-source-discord-keychain.py">keychain.py</a>
-├── test_notify.py       # Tests <a href="#user-content-source-discord-notify.py">notify.py</a>
-└── test_report.py       # Tests <a href="#user-content-source-discord-report.py">report.py</a></pre>
+├── <a href="tests/discord/__init__.py">__init__.py</a>          # Makes the folder a Python package
+├── <a href="tests/discord/test_credentials.py">test_credentials.py</a>  # Tests <a href="#user-content-source-discord-credentials.py">credentials.py</a>
+├── <a href="tests/discord/test_discord_bot.py">test_discord_bot.py</a>  # Tests <a href="#user-content-source-discord-discord_bot.py">discord_bot.py</a>
+├── <a href="tests/discord/test_keychain.py">test_keychain.py</a>     # Tests <a href="#user-content-source-discord-keychain.py">keychain.py</a>
+├── <a href="tests/discord/test_notify.py">test_notify.py</a>       # Tests <a href="#user-content-source-discord-notify.py">notify.py</a>
+└── <a href="tests/discord/test_report.py">test_report.py</a>       # Tests <a href="#user-content-source-discord-report.py">report.py</a></pre>
 
 </details>
 
@@ -288,9 +292,9 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>console</b>: terminal output and questions</summary>
 
 <pre>tests/console/
-├── __init__.py       # Makes the folder a Python package
-├── test_launcher.py  # Tests <a href="#user-content-source-console-launcher.py">launcher.py</a>
-└── test_links.py     # Tests <a href="#user-content-source-console-links.py">links.py</a></pre>
+├── <a href="tests/console/__init__.py">__init__.py</a>       # Makes the folder a Python package
+├── <a href="tests/console/test_launcher.py">test_launcher.py</a>  # Tests <a href="#user-content-source-console-launcher.py">launcher.py</a>
+└── <a href="tests/console/test_links.py">test_links.py</a>     # Tests <a href="#user-content-source-console-links.py">links.py</a></pre>
 
 </details>
 
@@ -298,16 +302,16 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>tests itself</b>: the shared setup and more</summary>
 
 <pre>tests/
-├── __init__.py          # Makes the folder a Python package
-├── conftest.py          # The setup of all tests: a fake clock and more, and no way to reach Discord
-├── test_connections.py  # recslot connects only to what the Privacy Policy names
-├── test_config.py       # Tests <a href="#user-content-source-config.py">config.py</a>
-├── test_home.py         # Tests <a href="#user-content-source-home.py">home.py</a>
-├── test_i18n.py         # Tests <a href="#user-content-source-i18n.py">i18n.py</a>
-├── test_processes.py    # Tests <a href="#user-content-source-processes.py">processes.py</a>
-├── test_settings.py     # Tests <a href="#user-content-source-settings.py">settings.py</a>
-├── test_state.py        # Tests <a href="#user-content-source-state.py">state.py</a>
-└── test_tls.py          # Tests <a href="#user-content-source-tls.py">tls.py</a></pre>
+├── <a href="tests/__init__.py">__init__.py</a>          # Makes the folder a Python package
+├── <a href="tests/conftest.py">conftest.py</a>          # The setup of all tests: a fake clock and more, and no way to reach Discord
+├── <a href="tests/test_connections.py">test_connections.py</a>  # recslot connects only to what the Privacy Policy names
+├── <a href="tests/test_config.py">test_config.py</a>       # Tests <a href="#user-content-source-config.py">config.py</a>
+├── <a href="tests/test_home.py">test_home.py</a>         # Tests <a href="#user-content-source-home.py">home.py</a>
+├── <a href="tests/test_i18n.py">test_i18n.py</a>         # Tests <a href="#user-content-source-i18n.py">i18n.py</a>
+├── <a href="tests/test_processes.py">test_processes.py</a>    # Tests <a href="#user-content-source-processes.py">processes.py</a>
+├── <a href="tests/test_settings.py">test_settings.py</a>     # Tests <a href="#user-content-source-settings.py">settings.py</a>
+├── <a href="tests/test_state.py">test_state.py</a>        # Tests <a href="#user-content-source-state.py">state.py</a>
+└── <a href="tests/test_tls.py">test_tls.py</a>          # Tests <a href="#user-content-source-tls.py">tls.py</a></pre>
 
 </details>
 
@@ -315,11 +319,11 @@ For example, `tests/cropping/test_crop.py` tests `cropping/crop.py`.
 <summary><b>project</b>: development scripts and packaging</summary>
 
 <pre>tests/project/
-├── __init__.py                    # Makes the folder a Python package
-├── test_check_secrets.py          # The check that keeps secrets out of commits
-├── test_check_test_docstrings.py  # The check that every test says what it tests
-├── test_packaging.py              # The license pages of the installer, and the modules started by name
-└── test_update_architecture.py    # The script that updates this page</pre>
+├── <a href="tests/project/__init__.py">__init__.py</a>                    # Makes the folder a Python package
+├── <a href="tests/project/test_check_secrets.py">test_check_secrets.py</a>          # The check that keeps secrets out of commits
+├── <a href="tests/project/test_check_test_docstrings.py">test_check_test_docstrings.py</a>  # The check that every test says what it tests
+├── <a href="tests/project/test_packaging.py">test_packaging.py</a>              # The license pages of the installer, and the modules started by name
+└── <a href="tests/project/test_update_architecture.py">test_update_architecture.py</a>    # The script that updates this page</pre>
 
 </details>
 
