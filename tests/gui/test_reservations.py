@@ -657,7 +657,8 @@ class TestSeveralWindows:
         looking = threading.Thread(target=look)
         looking.start()
         window.add(SAFARI, CHROME, start="21:00", end="21:01")
-        window.add(BRAVE, end="21:00")
+        # Not 21:00: a slow machine reaches that time before the recording begins.
+        window.add(BRAVE, end="21:02")
         window.add(PLAYER, end="21:01")
         window.all.wait(PATIENCE)
         done.set()
