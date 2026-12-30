@@ -90,7 +90,7 @@ module.exports = {
       {
         assets: ["pyproject.toml", "uv.lock", "src/recslot/__init__.py", "CHANGELOG.md"],
         message:
-          ":bookmark: chore(release): v${nextRelease.version} [skip ci]\n\n${nextRelease.notes}",
+          "🔖 Release v${nextRelease.version} [skip ci]\n\n${nextRelease.notes}",
       },
     ],
     [
