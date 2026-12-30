@@ -21,7 +21,9 @@ FONTS = Path("C:/Windows/Fonts")
 WIDTH, HEIGHT = 1280, 640
 SUPERSAMPLE = 2
 
-EYEBROW = "WINDOWS, MACOS & LINUX"
+# The same badge as in the README: label and value.
+BADGE = ("platform", "Windows  |  macOS  |  Linux")
+BADGE_COLORS = ((85, 85, 85), (0, 120, 214))
 TITLE = "pyrecslot"
 # Each line is a list of (text, is_code) pieces.
 SUBTITLE = [
@@ -38,7 +40,6 @@ class Theme:
     background_left: tuple[int, int, int]
     background_right: tuple[int, int, int]
     shadow: tuple[int, int, int, int]
-    accent: tuple[int, int, int]
     title: tuple[int, int, int]
     text: tuple[int, int, int]
     code_background: tuple[int, int, int]
@@ -50,7 +51,6 @@ DARK = Theme(
     background_left=(13, 15, 24),
     background_right=(24, 28, 56),  # toward the GUI's indigo
     shadow=(0, 0, 0, 150),
-    accent=(229, 57, 53),  # the record dot of the icon
     title=(240, 242, 248),
     text=(168, 174, 190),
     code_background=(38, 42, 58),
@@ -61,7 +61,6 @@ LIGHT = Theme(
     background_left=(250, 250, 253),
     background_right=(228, 232, 250),
     shadow=(40, 53, 147, 60),
-    accent=(211, 47, 47),
     title=(22, 26, 40),
     text=(84, 90, 110),
     code_background=(232, 235, 245),
@@ -107,12 +106,20 @@ def draw(theme: Theme) -> Image.Image:
     # Text column.
     d = ImageDraw.Draw(image)
     x = 500 * s
-    eyebrow_font = font("consolab.ttf", 17)
-    d.ellipse((x, 221 * s, x + 10 * s, 231 * s), fill=theme.accent)
-    cursor = x + 22 * s
-    for char in EYEBROW:  # drawn one by one for a little letter spacing
-        d.text((cursor, 216 * s), char, font=eyebrow_font, fill=theme.accent)
-        cursor += d.textlength(char, font=eyebrow_font) + 3 * s
+    badge_font = font("seguisb.ttf", 19)
+    label, value = BADGE
+    y, height, pad = 204 * s, 34 * s, 13 * s
+    middle = x + d.textlength(label, font=badge_font) + 2 * pad
+    end = middle + d.textlength(value, font=badge_font) + 2 * pad
+    d.rounded_rectangle((x, y, end, y + height), radius=6 * s, fill=BADGE_COLORS[1])
+    d.rounded_rectangle(
+        (x, y, middle, y + height),
+        radius=6 * s,
+        fill=BADGE_COLORS[0],
+        corners=(True, False, False, True),
+    )
+    for left, text in ((x + pad, label), (middle + pad, value)):
+        d.text((left, y + height / 2), text, font=badge_font, fill="white", anchor="lm")
 
     d.text((x - 4 * s, 244 * s), TITLE, font=font("segoeuib.ttf", 88), fill=theme.title)
 
