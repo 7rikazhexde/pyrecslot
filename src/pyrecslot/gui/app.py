@@ -122,6 +122,8 @@ NOTICE_SECONDS = 8.0
 _STAMPED = re.compile(r"^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\] ")
 ICON = Path(__file__).parent / "assets" / "pyrecslot.ico"
 CLOSE_WAIT_SECONDS = 15.0
+# A normal exit after the window closed takes less than this.
+EXIT_WAIT_SECONDS = 5.0
 REPOSITORY_URL = "https://github.com/7rikazhexde/pyrecslot"
 DOCS_URLS = {
     "en": "https://7rikazhexde.github.io/pyrecslot/",
@@ -2389,6 +2391,11 @@ class PyrecslotApp:
         if self.session.crop_queue.pending:
             self._confirm_close_while_cropping()
             return
+        await self._close_window()
+
+    async def _close_window(self) -> None:
+        """Close the window and make sure that the process ends."""
+        end_process_later()
         await self.page.window.destroy()
 
     def _confirm_close_while_cropping(self) -> None:
@@ -2406,7 +2413,7 @@ class PyrecslotApp:
             # End the ffmpeg too: it used to keep running after the window closed.
             crops.cancel_all()
             await asyncio.to_thread(crops.wait, CLOSE_WAIT_SECONDS)
-            await self.page.window.destroy()
+            await self._close_window()
 
         async def close_after(e: ft.Event[ft.Button]) -> None:
             """Close once the videos are done."""
@@ -2414,7 +2421,7 @@ class PyrecslotApp:
             self._announce(t("gui.log.close_after"))
             self.page.update()
             await asyncio.to_thread(crops.wait)
-            await self.page.window.destroy()
+            await self._close_window()
 
         self.page.show_dialog(
             ft.AlertDialog(
@@ -2428,6 +2435,16 @@ class PyrecslotApp:
                 ],
             )
         )
+
+
+def end_process_later() -> None:
+    """End the process if it is still there some seconds after the window closed.
+
+    On Windows a reset connection to the Flet client can keep Flet waiting without end.
+    """
+    timer = threading.Timer(EXIT_WAIT_SECONDS, os._exit, args=(0,))
+    timer.daemon = True  # a normal exit does not wait for it
+    timer.start()
 
 
 def main(config_path: Path | None = None, language: str | None = None) -> None:

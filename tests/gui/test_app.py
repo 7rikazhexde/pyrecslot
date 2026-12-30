@@ -280,6 +280,15 @@ class App:
         asyncio.run(self.app._on_window_event(event))  # type: ignore[arg-type]
 
 
+@pytest.fixture(autouse=True)
+def exits(monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    """The exit codes of the forced ends of the process, which the tests survive."""
+    codes: list[int] = []
+    monkeypatch.setattr("pyrecslot.gui.app.os._exit", codes.append)
+    monkeypatch.setattr("pyrecslot.gui.app.EXIT_WAIT_SECONDS", 0.0)
+    return codes
+
+
 @pytest.fixture
 def app(ffmpeg: Ffmpeg, tmp_path: Path) -> App:
     """The window with an ffmpeg that waits."""
@@ -1249,6 +1258,29 @@ class TestClosing:
         """
         app.close_window()
         assert app.page.window.destroyed
+
+    def test_the_process_ends_even_if_flet_does_not(
+        self, app: App, exits: list[int], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Checks: the timer that closing the window starts.
+        Expected: it ends the process with the exit code 0, and does not hold up a normal exit.
+        """
+        timers: list[threading.Timer] = []
+
+        class Timer(threading.Timer):
+            """Keeps the timer for the test."""
+
+            def start(self) -> None:
+                """Note it and start it."""
+                timers.append(self)
+                super().start()
+
+        monkeypatch.setattr("pyrecslot.gui.app.threading.Timer", Timer)
+        app.close_window()
+        [timer] = timers
+        timer.join(5)
+        assert timer.daemon
+        assert exits == [0]
 
     def test_a_recording_is_stopped_first(self, app: App) -> None:
         """Checks: closing while a run is going.
