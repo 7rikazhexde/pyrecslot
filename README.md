@@ -1,10 +1,10 @@
-# 🎬 recslot
+# 🎬 pyrecslot
 
 <a href="https://7rikazhexde.github.io/pyrecslot/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
-  <img alt="recslot" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
+  <img alt="pyrecslot" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
 </picture>
 </a>
 
@@ -28,7 +28,7 @@
 A Python tool for Windows, macOS and Linux that schedules screen recordings, then crops and resizes them with ffmpeg.
 
 <a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/">
-<img alt="recslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-en.webp" width="960">
+<img alt="pyrecslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-en.webp" width="960">
 </a>
 
 - **Features**: scheduled recording, crop, resize, Discord notifications (GUI / CLI), status check (`/status` command on Discord, GUI)
@@ -66,7 +66,7 @@ This installs the same package with pip instead.
 pip install pyrecslot
 ```
 
-To update recslot, see [how to update](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#update).
+To update pyrecslot, see [how to update](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#update).
 
 ### ffmpeg
 
@@ -83,11 +83,11 @@ See [Installation](https://7rikazhexde.github.io/pyrecslot/getting-started/insta
 
 ### With the GUI
 
-1. Open recslot.
+1. Open the GUI.
    - **On Windows**: from the Start menu (`recslot-gui` if you installed it with uv).
    - **On macOS**: run `recslot-gui` in Terminal. The first time,
      [allow the recording](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#permission-to-record-the-screen).
-   - **On Linux**: install [what recslot needs](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#on-linux)
+   - **On Linux**: install [what pyrecslot needs](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#on-linux)
      first, then run `recslot-gui` in a terminal.
 2. Set the start, and the end time or the duration.
 3. Press **Start reservation**. The recording starts and stops at the times you set.
@@ -139,14 +139,14 @@ See [Schedule a recording](https://7rikazhexde.github.io/pyrecslot/cli/run/) and
 - [GUI](https://7rikazhexde.github.io/pyrecslot/gui/overview/) / [CLI](https://7rikazhexde.github.io/pyrecslot/cli/run/)
 - [Important notes](https://7rikazhexde.github.io/pyrecslot/reference/notes/): read them before the first recording
 - [Reporting a bug](https://7rikazhexde.github.io/pyrecslot/reference/bug-report/) / [Development](https://7rikazhexde.github.io/pyrecslot/reference/development/)
-- [Privacy Policy](https://7rikazhexde.github.io/pyrecslot/reference/privacy-policy/): where recslot connects (outside), and what it does within the PC (inside)
+- [Privacy Policy](https://7rikazhexde.github.io/pyrecslot/reference/privacy-policy/): where pyrecslot connects (outside), and what it does within the PC (inside)
 
 ## 💬 Disclaimer
 
-recslot is an unofficial tool. It is not affiliated with, endorsed by, or supported by NVIDIA.
+pyrecslot is an unofficial tool. It is not affiliated with, endorsed by, or supported by NVIDIA.
 NVIDIA and NVIDIA App are trademarks of NVIDIA Corporation; other product names and trademarks
 belong to their owners.
 
 ## 📄 License
 
-recslot is released under the [MIT License](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE).
+pyrecslot is released under the [MIT License](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE).

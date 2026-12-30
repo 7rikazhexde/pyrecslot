@@ -21,8 +21,8 @@ FONTS = Path("C:/Windows/Fonts")
 WIDTH, HEIGHT = 1280, 640
 SUPERSAMPLE = 2
 
-EYEBROW = "WINDOWS CLI & GUI"
-TITLE = "recslot"
+EYEBROW = "WINDOWS, MACOS & LINUX"
+TITLE = "pyrecslot"
 # Each line is a list of (text, is_code) pieces.
 SUBTITLE = [
     [("Start and stop your screen recorder at the times you set,", False)],

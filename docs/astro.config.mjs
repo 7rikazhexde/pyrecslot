@@ -18,7 +18,7 @@ export default defineConfig({
   markdown: { processor: satteri({ hastPlugins: [codeLineBreaks, japaneseLineBreaks] }) },
   integrations: [
     starlight({
-      title: "recslot",
+      title: "pyrecslot",
       // Click an image (a screenshot) to see it full size.
       plugins: [starlightImageZoom()],
       components: {

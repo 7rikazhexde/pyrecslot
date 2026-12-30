@@ -1,10 +1,10 @@
-# 🎬 recslot
+# 🎬 pyrecslot
 
 <a href="https://7rikazhexde.github.io/pyrecslot/ja/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
-  <img alt="recslot" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
+  <img alt="pyrecslot" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
 </picture>
 </a>
 
@@ -28,7 +28,7 @@
 画面の録画を予約し、録画した動画を ffmpeg でクロップ、リサイズする、Windows、macOS、Linux 用の Python ツールです。
 
 <a href="https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/">
-<img alt="recslot が予約した録画の開始までカウントダウンし、録画のあとに動画をクロップしてリサイズする様子" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-ja.webp" width="960">
+<img alt="pyrecslot が予約した録画の開始までカウントダウンし、録画のあとに動画をクロップしてリサイズする様子" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-ja.webp" width="960">
 </a>
 
 - **機能**：予約録画、クロップ、リサイズ、Discord 通知（GUI / CLI）、状態確認（Discord の `/status` コマンド、GUI）
@@ -83,7 +83,7 @@ pip install pyrecslot
 
 ### GUI で録画する
 
-1. recslot を開きます。
+1. GUI を開きます。
    - **Windows の場合**：スタートメニューから開きます（uv でインストールした場合は `recslot-gui`）。
    - **macOS の場合**：ターミナルで `recslot-gui` を実行します。最初に、[画面の録画を許可](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#画面の録画の許可)してください。
    - **Linux の場合**：先に[必要なもの](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#linux-の場合)をインストールし、ターミナルで `recslot-gui` を実行します。
@@ -139,15 +139,15 @@ recslot resize video.mp4 -w 640
 - [GUI](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/) / [CLI](https://7rikazhexde.github.io/pyrecslot/ja/cli/run/)
 - [注意事項](https://7rikazhexde.github.io/pyrecslot/ja/reference/notes/)：最初の録画の前に読んでください
 - [不具合の報告](https://7rikazhexde.github.io/pyrecslot/ja/reference/bug-report/) / [開発](https://7rikazhexde.github.io/pyrecslot/ja/reference/development/)
-- [プライバシーポリシー](https://7rikazhexde.github.io/pyrecslot/ja/reference/privacy-policy/)：recslotの接続先（外部）とPC内で閉じた処理（内部）について
+- [プライバシーポリシー](https://7rikazhexde.github.io/pyrecslot/ja/reference/privacy-policy/)：pyrecslotの接続先（外部）とPC内で閉じた処理（内部）について
 
 ## 💬 免責事項
 
-recslot は非公式のツールです。
+pyrecslot は非公式のツールです。
 NVIDIA とは関係がなく、NVIDIA による承認やサポートも受けていません。
 NVIDIA と NVIDIA App は NVIDIA Corporation の商標です。
 そのほかの製品名と商標は、それぞれの所有者に帰属します。
 
 ## 📄 ライセンス
 
-recslot は、[MIT ライセンス](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE)に基づいて公開されています。
+pyrecslot は、[MIT ライセンス](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE)に基づいて公開されています。
