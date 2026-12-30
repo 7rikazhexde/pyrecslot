@@ -157,6 +157,7 @@ After a change to the front matter, update the table with
 | --- | --- | --- | --- |
 | [0004](0004-support-japanese-english.md) | Support Japanese and English | feature | done |
 | [0012](0012-translate-validation-errors.md) | Translate validation errors | feature | done |
+| [0073](0073-describe-all-recorders-help.md) | Describe all recorders in the help | docs | done |
 
 ### Discord
 
