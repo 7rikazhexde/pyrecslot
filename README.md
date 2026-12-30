@@ -34,8 +34,8 @@ A Python tool for Windows, macOS and Linux that schedules screen recordings, the
 - **Features**: scheduled recording, crop, resize, Discord notifications (GUI / CLI), status check (`/status` command on Discord, GUI)
 - **Workflow**: record with NVIDIA App or ffmpeg (Windows), ScreenCaptureKit (macOS), or ffmpeg (Linux) → crop and resize with ffmpeg
 - **Requirements (Windows)**: Windows 10 / 11, an NVIDIA GPU, ffmpeg, NVIDIA App (not needed to record with ffmpeg 8.1 or later; see [Choose the recorder](https://7rikazhexde.github.io/pyrecslot/getting-started/recorders/))
-- **Requirements (macOS)**: Apple silicon, macOS 15 or later, ffmpeg to crop and resize; from version 0.9.0 (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-macos))
-- **Requirements (Linux)**: Ubuntu 24.04 or later, ffmpeg, GStreamer on Wayland; from version 0.11.0 (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-linux))
+- **Requirements (macOS)**: Apple silicon, macOS 15 or later, ffmpeg to crop and resize (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-macos))
+- **Requirements (Linux)**: Ubuntu 24.04 or later, ffmpeg, GStreamer on Wayland (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-linux))
 
 ## 📦 Installation
 

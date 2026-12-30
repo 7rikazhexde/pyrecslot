@@ -34,8 +34,8 @@ account can still read it by its name.
 
 ### Move values left in environment variables (Windows)
 
-Up to pyrecslot 0.10.0, the webhook URL and the bot token were saved in user environment variables. A
-value left there still works, but every program you start gets it. To move it:
+pyrecslot also uses a webhook URL and a bot token from user environment variables, but every program you
+start gets such a value. To move it:
 
 1. Open the GUI settings and choose "Move to the Credential Manager" under "Values left in environment
    variables".

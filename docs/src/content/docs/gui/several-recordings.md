@@ -2,7 +2,7 @@
 title: Record several windows
 ---
 
-On Windows with ffmpeg, on macOS and on Linux, pyrecslot can record several windows at the same time (0.13.0 or later).
+On Windows with ffmpeg, on macOS and on Linux, pyrecslot can record several windows at the same time.
 They can share their times, or each can have its own.
 
 | Times | How |

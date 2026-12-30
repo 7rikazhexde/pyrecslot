@@ -119,7 +119,7 @@ Linux の場合は入力する欄がありません。[環境変数のファイ�
 
 - **資格情報マネージャー**（Windows）、**キーチェーン**（macOS）、**環境変数**（Linux）：今の Webhook URL を伏せ字で表示します。
   `config.toml` にも `webhook_url` がある場合は、その行も表示します。
-- **環境変数に残っている値**（Windows）：以前の版がユーザー環境変数に保存した Webhook URL や bot トークンを、移すか消すかを選びます。
+- **環境変数に残っている値**（Windows）：ユーザー環境変数にある Webhook URL や bot トークンを、移すか消すかを選びます。
   残っているときだけ表示します（[環境変数に残っている値を移す](/pyrecslot/ja/settings/notifications/#環境変数に残っている値を移すwindows-の場合)を参照）。
 - **新しい Webhook URL**（Windows、macOS）：URL を変えるときだけ入力します。
   入力した文字は伏せて表示します。
@@ -137,8 +137,6 @@ Webhook URL そのものは、この画面のどこにも表示しません。
 `config.toml` にすでに `webhook_url` がある場合は、そのまま残します。
 
 ### 状態確認（/status コマンド）
-
-0.12.0 までは、欄の名前が「Discord の /status」です。
 
 - **状態**：bot が Discord に接続しているかを表示します。
 - **bot トークン**（Windows、macOS）：トークンを変えるときだけ入力します。

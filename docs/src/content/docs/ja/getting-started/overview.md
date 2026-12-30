@@ -3,7 +3,7 @@ title: 概要
 ---
 
 pyrecslot は、画面の録画を予約し、録画した動画を ffmpeg でクロップ、リサイズする Python ツールです。
-Windows、macOS（0.9.0 以降）、Linux（Ubuntu、0.11.0 以降）で使えます。
+Windows、macOS、Linux（Ubuntu）で使えます。
 
 ## 機能
 
