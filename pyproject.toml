@@ -1,6 +1,6 @@
 [project]
 name = "pyrecslot"
-version = "0.14.0"
+version = "0.14.1"
 description = "Schedule screen recordings on Windows, macOS and Linux, then crop and resize them with ffmpeg."
 readme = "README.md"
 license = "MIT"

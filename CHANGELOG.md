@@ -1,3 +1,41 @@
+# [v0.14.1](https://github.com/7rikazhexde/pyrecslot/compare/v0.14.0...v0.14.1) (2026-12-30)
+
+## 🐛 Bug Fixes
+
+- 🐛 [`2b289ed`](https://github.com/7rikazhexde/pyrecslot/commit/2b289edf52b473414f9793341fb1cabac9b44b5a10703df96e0f6bf383cfc308) Exit the process after the GUI closes
+- 🐛 [`19ca4b5`](https://github.com/7rikazhexde/pyrecslot/commit/19ca4b58b731fa63c5373a7ed05a6eaf06719c7da8d774361e72633a2784a11b) Use the --config option in pyrecslot-gui
+
+## 💬 Texts
+
+- 💬 [`6fdc1e7`](https://github.com/7rikazhexde/pyrecslot/commit/6fdc1e718d6ded8458c82ef5732d8a24cf63794cc88c1263b2a70712b993d674) Describe all recorders in the help
+
+## 📝 Documentation
+
+- 📝 [`6e8ccc2`](https://github.com/7rikazhexde/pyrecslot/commit/6e8ccc21b7886b65215ab81e7828ded2e16bd2b3fa82a4e927a38835670b34fc) Add 0.14.0 release notes to CHANGELOG
+- 📝 [`0e39bdd`](https://github.com/7rikazhexde/pyrecslot/commit/0e39bdd957687fd6226fd98cab479664dd5d3c556dbbb4674e75f5eb3f708d9b) Add the issues
+- 📝 [`f97f418`](https://github.com/7rikazhexde/pyrecslot/commit/f97f418faf08b7408ec235abd7c50574735f329df8e88502740280b8c3a5984e) Update the commit links in CHANGELOG
+- 📝 [`6bb4ed6`](https://github.com/7rikazhexde/pyrecslot/commit/6bb4ed6deb68ad30822987e2bf11119c54b11d28b1f7504a65c2039528ab738c) Add the contribution rules
+- 📝 [`662877a`](https://github.com/7rikazhexde/pyrecslot/commit/662877aabbce58b6098b4fd2e84fadf38e28b411d5bb6a07d9a3424ac804745c) Remove the notes on earlier versions
+
+## 🍱 Assets
+
+- 🍱 [`155b3d3`](https://github.com/7rikazhexde/pyrecslot/commit/155b3d3430046afa7e736ca290d23bcb5f0db189951615b8e17aa2ccc9077adb) Show the supported platforms on the README banner
+
+## 🔧 Configuration
+
+- 🔧 [`8437dff`](https://github.com/7rikazhexde/pyrecslot/commit/8437dff1e121d752b4ef985ee923e0137df085bfcd486657a7d038f8530da8ff) Point the repository and docs URLs to pyrecslot
+- 🔧 [`c457ff1`](https://github.com/7rikazhexde/pyrecslot/commit/c457ff15a5bf1072427608c40c72f7866f1c1ff5c41f99556a33b703c4fdd113) Name the PyPI package pyrecslot
+
+## 👷 CI
+
+- 👷 [`d23e13d`](https://github.com/7rikazhexde/pyrecslot/commit/d23e13dd51741bc0434cd9874c554a4aa8bdbb8631348e94e461e1cec114913e) Use emoji characters in release and Dependabot commits
+- 👷 [`6b31f55`](https://github.com/7rikazhexde/pyrecslot/commit/6b31f55119e7681ce9b2df5db3015da9bd37d1eb19533e81f887d25e1b734dd5) Enforce the format of commit messages and issues
+
+## 🚚 Moves and Renames
+
+- 🚚 [`152ab3b`](https://github.com/7rikazhexde/pyrecslot/commit/152ab3b4f2fbe3f9414ffb6d965a61e828d6a256d6d40c83c1b73568259eb592) Name the project pyrecslot
+- 🚚 [`9e28501`](https://github.com/7rikazhexde/pyrecslot/commit/9e28501a3b4cee6fcc2485a4b3faa6545c3023d6cf40865c28bb468801a9fd79) Rename the application and the commands to pyrecslot
+
 # [v0.14.0](https://github.com/7rikazhexde/pyrecslot/compare/v0.13.0...v0.14.0) (2026-12-29)
 
 ## ⚠️ Before the update (macOS, from 0.11.0 or earlier)
