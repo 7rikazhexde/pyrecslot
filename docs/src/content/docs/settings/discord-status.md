@@ -52,7 +52,6 @@ leaked, reset it in the Developer Portal; the old one then stops working.
 ### Enter both in pyrecslot
 
 1. Press the gear button in the GUI and scroll down to "Status check (/status command)".
-   Up to version 0.12.0, it is named "/status on Discord".
 2. Paste them into "Bot token" and "Discord user ID", then press "Save".
    On Linux, first write the line `PYRECSLOT_DISCORD_BOT_TOKEN=<token>` in the
    [file for environment variables](/pyrecslot/settings/notifications/#write-it-in-a-file-for-environment-variables-linux)

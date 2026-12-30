@@ -235,8 +235,6 @@ On Linux, these are different:
 - **Locked screen (Linux with Wayland)**: when the screen is locked, Ubuntu stops sharing it, so the recording ends and
   what was recorded is saved. Do not lock the screen until the recording has ended. During a recording, the screen
   does not lock by itself when the PC is left alone.
-- **Sound on Linux**: up to 0.12.0, a recording of a window has the sound of the whole PC, not only that of the
-  program.
 
 ## Files during a recording
 

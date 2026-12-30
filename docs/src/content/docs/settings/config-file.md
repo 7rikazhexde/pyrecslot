@@ -121,7 +121,7 @@ keychain on macOS. On Linux there is no field for it: write it in the
 - **Credential Manager** (Windows), **Keychain** (macOS) or **Environment variable** (Linux): the current webhook URL, masked. If `config.toml` also has a
   `webhook_url`, that line is shown too.
 - **Values left in environment variables** (Windows): whether to move or delete a webhook URL or bot token
-  that an earlier version saved in the user environment variables. It is shown only when there is one (see
+  in the user environment variables. It is shown only when there is one (see
   [Move values left in environment variables](/pyrecslot/settings/notifications/#move-values-left-in-environment-variables-windows)).
 - **New webhook URL** (Windows, macOS): fill it in only to change the URL. What you type is hidden.
 - **Delete the saved webhook URL** (Windows, macOS): tick it and press **Save** to delete the saved URL and stop the
@@ -137,8 +137,6 @@ The webhook URL itself is never shown on this screen: only a masked form such as
 as it is.
 
 ### Status check (/status command)
-
-Up to version 0.12.0, this section is named "/status on Discord".
 
 - **State**: whether the bot is connected to Discord.
 - **Bot token** (Windows, macOS): fill it in only to change the token. A saved one shows as `XXXX`. Saving writes it to the

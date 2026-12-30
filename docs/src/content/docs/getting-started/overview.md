@@ -3,7 +3,7 @@ title: Overview
 ---
 
 pyrecslot is a Python tool that schedules screen recordings, then crops and resizes them with ffmpeg.
-It runs on Windows, macOS (from version 0.9.0) and Linux (Ubuntu, from version 0.11.0).
+It runs on Windows, macOS and Linux (Ubuntu).
 
 ## Features
 

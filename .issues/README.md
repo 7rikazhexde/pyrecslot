@@ -196,6 +196,7 @@ After a change to the front matter, update the table with
 | [0051](0051-document-usage-recslot.md) | Document the usage of recslot | docs | done |
 | [0059](0059-provide-privacy-policy.md) | Provide a Privacy Policy | docs | done |
 | [0071](0071-publish-contribution-rules.md) | Publish the contribution rules | docs | done |
+| [0075](0075-remove-notes-earlier-versions.md) | Remove the notes on earlier versions | docs | done |
 
 ### Development
 
