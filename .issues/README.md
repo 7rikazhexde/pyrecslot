@@ -142,6 +142,7 @@ After a change to the front matter, update the table with
 | [0063](0063-correct-status-dry-run.md) | Correct the status of a dry run | bug | done |
 | [0066](0066-support-macos-gui.md) | Support macOS in the GUI | feature | done |
 | [0072](0072-exit-process-after-gui-closes.md) | Exit the process after the GUI closes | bug | done |
+| [0074](0074-use-config-option-gui.md) | Use the --config option in pyrecslot-gui | bug | done |
 
 ### CLI
 

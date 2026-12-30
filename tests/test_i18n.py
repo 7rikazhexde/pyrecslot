@@ -191,6 +191,29 @@ def test_the_gui_command_takes_a_language(
     assert opened == [expected]
 
 
+@pytest.mark.parametrize(
+    ("argv", "given", "expected"),
+    [
+        (["--config", "a.toml"], None, Path("a.toml")),
+        (["--config=a.toml"], None, Path("a.toml")),
+        ([], None, None),
+        (["--config", "a.toml"], Path("b.toml"), Path("b.toml")),
+    ],
+)
+def test_the_gui_command_takes_a_config(
+    argv: list[str], given: Path | None, expected: Path | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Checks: pyrecslot-gui with --config, without it, and called with a file by pyrecslot gui.
+    Expected: the window uses the file of the command line; the one given wins.
+    """
+    pytest.importorskip("flet")
+    opened: list[Path | None] = []
+    monkeypatch.setattr("pyrecslot.gui.app.main", lambda path, language: opened.append(path))
+    monkeypatch.setattr("sys.argv", ["pyrecslot-gui", *argv])
+    assert gui_main(given) == 0
+    assert opened == [expected]
+
+
 def test_config_language() -> None:
     """Checks: language in config.toml: "en", missing and "fr".
     Expected: "en", None, and ConfigError naming ja and en.

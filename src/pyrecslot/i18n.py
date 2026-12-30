@@ -163,11 +163,16 @@ def choose_language(
     return system or system_language()
 
 
-def peek_language(argv: list[str]) -> str | None:
-    """``--lang`` from the command line before argparse runs (its help is translated)."""
+def peek_option(argv: list[str], name: str) -> str | None:
+    """The value of an option from the command line, without argparse."""
     for index, arg in enumerate(argv):
-        if arg == "--lang" and index + 1 < len(argv):
+        if arg == name and index + 1 < len(argv):
             return argv[index + 1]
-        if arg.startswith("--lang="):
+        if arg.startswith(f"{name}="):
             return arg.split("=", 1)[1]
     return None
+
+
+def peek_language(argv: list[str]) -> str | None:
+    """``--lang`` from the command line before argparse runs (its help is translated)."""
+    return peek_option(argv, "--lang")
