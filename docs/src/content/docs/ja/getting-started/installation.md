@@ -7,7 +7,7 @@ title: インストール
 ### Windows の場合
 
 インストーラーを使います（推奨）。\
-[最新のリリース](https://github.com/7rikazhexde/recslot/releases/latest)の `recslot-Setup-X.Y.Z.exe` を実行し、スタートメニューから開きます。
+[最新のリリース](https://github.com/7rikazhexde/pyrecslot/releases/latest)の `recslot-Setup-X.Y.Z.exe` を実行し、スタートメニューから開きます。
 
 :::note
 インストーラーには署名がありません。
@@ -18,7 +18,7 @@ Windows の警告が出たら、ファイルの SHA-256 をリリースの `.sha
 次のコマンドは、インストーラーが GitHub 上の recslot のワークフローで作られたことを確かめます。
 
 ```powershell
-gh attestation verify recslot-Setup-X.Y.Z.exe --repo 7rikazhexde/recslot
+gh attestation verify recslot-Setup-X.Y.Z.exe --repo 7rikazhexde/pyrecslot
 ```
 
 uv でもインストールできます。
@@ -380,4 +380,4 @@ pip でインストールした recslot を削除します。
 pip uninstall recslot
 ```
 
-設定ファイルなどは残ります（[recslot が作るファイル](/recslot/ja/settings/config-file/#recslot-が作るファイル)を参照）。
+設定ファイルなどは残ります（[recslot が作るファイル](/pyrecslot/ja/settings/config-file/#recslot-が作るファイル)を参照）。

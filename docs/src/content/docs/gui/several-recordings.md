@@ -60,17 +60,17 @@ In these videos, recslot really records two windows that play sample videos, wit
 
 **On Windows**:
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/win-several-flow-en.jpg" width="1280" height="676" src="/recslot/videos/win-several-flow-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/win-several-flow-en.jpg" width="1280" height="676" src="/pyrecslot/videos/win-several-flow-en.mp4"></video>
 
 **On macOS**:
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-several-flow-en.jpg" width="1280" height="660" src="/recslot/videos/mac-several-flow-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-several-flow-en.jpg" width="1280" height="660" src="/pyrecslot/videos/mac-several-flow-en.mp4"></video>
 
 **On Linux**:
 
 This example is on Wayland. After **Start reservation**, the windows are chosen one by one in the dialog of Ubuntu.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-several-flow-en.jpg" width="1280" height="660" src="/recslot/videos/linux-several-flow-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-several-flow-en.jpg" width="1280" height="660" src="/pyrecslot/videos/linux-several-flow-en.mp4"></video>
 
 ## Record at different times
 
@@ -101,7 +101,7 @@ This example is on Wayland. After **Start reservation**, the windows are chosen 
 - **One of them**: press the button at the right end of its line at the top right. If it is recording, what was
   recorded is saved. If it is waiting, it is cancelled without a recording. The others go on.
 - **All of them**: press **Stop all**, and **Stop all** again in the dialog.
-  [`recslot stop`](/recslot/cli/stop-and-status/) also stops all of them.
+  [`recslot stop`](/pyrecslot/cli/stop-and-status/) also stops all of them.
 
 :::caution[Keep recslot open while a reservation waits]
 When you close the window of recslot, reservations that are recording end, and what was recorded is saved. Those that
@@ -136,7 +136,7 @@ A reservation that starts when another one stops does not overlap it.
 ## Place the windows (Windows)
 
 When you record Google Chrome or Microsoft Edge, do not cover the window completely. While it is covered, the picture
-stands still (see [When the window changes during a recording](/recslot/getting-started/recorders/#when-the-window-changes-during-a-recording)).
+stands still (see [When the window changes during a recording](/pyrecslot/getting-started/recorders/#when-the-window-changes-during-a-recording)).
 
 ## When a window is closed
 

@@ -11,9 +11,9 @@ AppId={{6E0B5C1C-6A0E-4B0B-9A52-2E7B1B0C9D41}
 AppName=recslot
 AppVersion={#AppVersion}
 AppPublisher=7rikazhexde
-AppPublisherURL=https://github.com/7rikazhexde/recslot
-AppSupportURL=https://github.com/7rikazhexde/recslot/issues
-AppUpdatesURL=https://github.com/7rikazhexde/recslot/releases
+AppPublisherURL=https://github.com/7rikazhexde/pyrecslot
+AppSupportURL=https://github.com/7rikazhexde/pyrecslot/issues
+AppUpdatesURL=https://github.com/7rikazhexde/pyrecslot/releases
 VersionInfoVersion={#AppVersion}
 ; Per user: no administrator rights, and recslot never runs elevated.
 PrivilegesRequired=lowest

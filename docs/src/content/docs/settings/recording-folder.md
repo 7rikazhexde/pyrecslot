@@ -32,7 +32,7 @@ log warns that recordings will not be found there.
 The folder is chosen in this order:
 
 1. The recording folder field in the GUI, or `--watch-dir` in the CLI
-2. `folder` in `[recorder]` of the configuration file (see [Recorder](/recslot/settings/config-file/#recorder))
+2. `folder` in `[recorder]` of the configuration file (see [Recorder](/pyrecslot/settings/config-file/#recorder))
 3. The folder used at first
 
 The folder is made if it does not exist.
@@ -63,7 +63,7 @@ With ffmpeg on Windows, and on macOS and Linux, recslot records by itself and do
 
 The NVIDIA App writes a recording into a subfolder of the gallery location (for example
 `Desktop`) while it is being recorded, so a running recording can be detected there. See
-[Important notes](/recslot/reference/notes/#estimating-whether-a-recording-is-in-progress)
+[Important notes](/pyrecslot/reference/notes/#estimating-whether-a-recording-is-in-progress)
 for what counts as a recording.
 
 After the stop hotkey, recslot checks the folder again. If a video file is still growing, it warns

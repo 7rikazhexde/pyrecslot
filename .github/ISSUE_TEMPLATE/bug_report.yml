@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: >-
-        [What to write](https://7rikazhexde.github.io/recslot/reference/bug-report/) /
-        [書く内容の説明](https://7rikazhexde.github.io/recslot/ja/reference/bug-report/)
+        [What to write](https://7rikazhexde.github.io/pyrecslot/reference/bug-report/) /
+        [書く内容の説明](https://7rikazhexde.github.io/pyrecslot/ja/reference/bug-report/)
 
   - type: checkboxes
     id: checks
@@ -14,12 +14,12 @@ body:
       label: Before you report / 報告の前に
       options:
         - label: >-
-            I read the [important notes](https://7rikazhexde.github.io/recslot/reference/notes/). /
-            [注意事項](https://7rikazhexde.github.io/recslot/ja/reference/notes/)を読みました。
+            I read the [important notes](https://7rikazhexde.github.io/pyrecslot/reference/notes/). /
+            [注意事項](https://7rikazhexde.github.io/pyrecslot/ja/reference/notes/)を読みました。
           required: true
         - label: >-
-            I searched the [existing issues](https://github.com/7rikazhexde/recslot/issues?q=is%3Aissue). /
-            同じ報告がないか、[既存の issue](https://github.com/7rikazhexde/recslot/issues?q=is%3Aissue) を探しました。
+            I searched the [existing issues](https://github.com/7rikazhexde/pyrecslot/issues?q=is%3Aissue). /
+            同じ報告がないか、[既存の issue](https://github.com/7rikazhexde/pyrecslot/issues?q=is%3Aissue) を探しました。
           required: true
 
   - type: textarea

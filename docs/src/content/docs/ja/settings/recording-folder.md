@@ -31,7 +31,7 @@ NVIDIA App のギャラリーの場所を含まないフォルダを指定する
 次の順で保存先を決めます。
 
 1. GUI の「録画の保存先」の欄、または CLI の `--watch-dir`
-2. 設定ファイルの `[recorder]` にある `folder`（[録画ソフト](/recslot/ja/settings/config-file/#録画ソフト)を参照）
+2. 設定ファイルの `[recorder]` にある `folder`（[録画ソフト](/pyrecslot/ja/settings/config-file/#録画ソフト)を参照）
 3. 最初の保存先
 
 フォルダがなければ作ります。
@@ -63,7 +63,7 @@ Windows の ffmpeg、macOS、Linux では recslot が直接録画するため、
 
 NVIDIA App は、録画中のファイルをギャラリーの場所のサブフォルダ（たとえば `Desktop`）に直接書き込みます。
 そのため、そこを見れば録画中かどうかを推定できます。
-推定の条件は、[注意事項](/recslot/ja/reference/notes/#録画中かどうかの推定)を参照してください。
+推定の条件は、[注意事項](/pyrecslot/ja/reference/notes/#録画中かどうかの推定)を参照してください。
 
 停止キーを送ったあと、recslot は保存先をもう一度調べます。
 動画ファイルがまだ大きくなり続けていれば、録画ソフトの状態と食い違っている可能性があると警告します。

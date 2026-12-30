@@ -7,7 +7,7 @@ title: クロップ範囲の解析（recslot detect-crop）
 :::caution[解析の前提]
 画面に動画のウインドウが 1 つだけあり、ほかは止まっている録画を前提にしています。
 希望どおりの範囲にならないことや、別の範囲を選ぶことがあります。
-確認用の画像で結果を確かめ、合わないときはプリセットを手で登録してください（[GUI での crop処理と resize処理](/recslot/ja/gui/crop-and-resize/)を参照）。
+確認用の画像で結果を確かめ、合わないときはプリセットを手で登録してください（[GUI での crop処理と resize処理](/pyrecslot/ja/gui/crop-and-resize/)を参照）。
 :::
 
 ## 使い方の例

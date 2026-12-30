@@ -7,7 +7,7 @@ recslot で録画した動画に限らず、どの動画にも使えます。
 対象は動画 1 本、またはフォルダ直下の mp4/mov すべてです。
 
 :::note[必要なもの]
-どの OS でも、`ffmpeg` と `ffprobe` を使います（[設定方法](/recslot/ja/getting-started/installation/#ffmpeg)）。
+どの OS でも、`ffmpeg` と `ffprobe` を使います（[設定方法](/pyrecslot/ja/getting-started/installation/#ffmpeg)）。
 
 - **Windows の場合**：NVIDIA GPU と、NVENC と CUDA に対応した ffmpeg 5.1 以降が必要です。
 - **macOS の場合**：Mac の動画処理機能（VideoToolbox）を使うため、NVIDIA GPU は不要です。
@@ -49,7 +49,7 @@ recslot crop video.mp4 -c auto
 
 :::caution
 解析は、画面に動画のウインドウが 1 つだけあり、ほかは止まっている録画を前提にしています。
-希望どおりの範囲にならないことがあるので、[`recslot detect-crop`](/recslot/ja/cli/detect-crop/) の確認用の画像で結果を確かめてください。
+希望どおりの範囲にならないことがあるので、[`recslot detect-crop`](/pyrecslot/ja/cli/detect-crop/) の確認用の画像で結果を確かめてください。
 :::
 
 ### フォルダの動画の resize処理をまとめて実行する
@@ -91,7 +91,7 @@ recslot crop video.mp4 -c auto
 
 | オプション | 内容 |
 | --- | --- |
-| `-c`、`--crop` | （`crop` のみ）`W:H:X:Y`（`crop=W:H:X:Y` でも可）、`[crop.presets]` のプリセット名、または `auto`（動画ごとに解析。[クロップ範囲の解析](/recslot/ja/cli/detect-crop/)を参照） |
+| `-c`、`--crop` | （`crop` のみ）`W:H:X:Y`（`crop=W:H:X:Y` でも可）、`[crop.presets]` のプリセット名、または `auto`（動画ごとに解析。[クロップ範囲の解析](/pyrecslot/ja/cli/detect-crop/)を参照） |
 | `-w`、`--resize-width` | リサイズ後の幅。縦横比は保ちます。`crop` では省略可（省略するとリサイズしない）。`resize` での既定は `[resize]` の `width` |
 | `-o`、`--output` | 出力ファイル。フォルダを入力したときは出力フォルダ |
 | `--crf` | 画質。小さいほど高画質（既定 23） |
@@ -110,7 +110,7 @@ recslot crop video.mp4 -c auto
 元の動画は消さずに残します。
 
 動画の処理が終わると、出力先のパスを表示します。
-そこから、[格納先のフォルダを開けます](/recslot/ja/cli/run/#ログの出力先)。
+そこから、[格納先のフォルダを開けます](/pyrecslot/ja/cli/run/#ログの出力先)。
 
 ## 処理の方式
 
@@ -144,7 +144,7 @@ ffprobe で入力を読めない場合、GPU でデコードできないコー�
 `gpu` は、NVIDIA GPU で Windows の場合と同じように処理します。
 NVIDIA GPU がなければ、`gpu` はすぐに失敗し、`legacy` で処理し直します。
 このとき、ログに `falling back to the legacy method` と出ます。
-GPU を使えるかの確かめ方は、[GPU を使う](/recslot/ja/getting-started/installation/#gpu-を使う)を参照してください。
+GPU を使えるかの確かめ方は、[GPU を使う](/pyrecslot/ja/getting-started/installation/#gpu-を使う)を参照してください。
 
 ## プリセットとリサイズの幅
 

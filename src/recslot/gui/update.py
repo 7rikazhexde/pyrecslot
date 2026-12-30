@@ -8,7 +8,7 @@ from collections.abc import Callable
 from recslot import __version__
 from recslot.tls import tls_context
 
-RELEASES_URL = "https://github.com/7rikazhexde/recslot/releases"
+RELEASES_URL = "https://github.com/7rikazhexde/pyrecslot/releases"
 CHECK_TIMEOUT = 5.0
 _VERSION = re.compile(r"\d+\.\d+\.\d+")
 

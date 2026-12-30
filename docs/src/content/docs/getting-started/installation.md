@@ -7,7 +7,7 @@ title: Installation
 ### On Windows
 
 Use the installer (recommended): run `recslot-Setup-X.Y.Z.exe` from the
-[latest release](https://github.com/7rikazhexde/recslot/releases/latest), and open recslot from the Start
+[latest release](https://github.com/7rikazhexde/pyrecslot/releases/latest), and open recslot from the Start
 menu.
 
 :::note
@@ -19,7 +19,7 @@ From version 0.9.0, the [GitHub CLI](https://cli.github.com/) can also check tha
 built by recslot's workflow on GitHub.
 
 ```powershell
-gh attestation verify recslot-Setup-X.Y.Z.exe --repo 7rikazhexde/recslot
+gh attestation verify recslot-Setup-X.Y.Z.exe --repo 7rikazhexde/pyrecslot
 ```
 
 You can also install it with uv, with the same command as on macOS below.
@@ -367,4 +367,4 @@ pip uninstall recslot
 ```
 
 The configuration file and other files stay (see
-[Files recslot makes](/recslot/settings/config-file/#files-recslot-makes)).
+[Files recslot makes](/pyrecslot/settings/config-file/#files-recslot-makes)).

@@ -5,7 +5,7 @@ title: Discord notifications
 recslot can post to a Discord channel through an incoming webhook when a recording starts and
 when it is finished (with the recorded length and the moved file).
 
-To check the state whenever you need it, use the [status check (`/status` command)](/recslot/settings/discord-status/).
+To check the state whenever you need it, use the [status check (`/status` command)](/pyrecslot/settings/discord-status/).
 
 :::caution[The webhook URL is a secret]
 Anyone who has it can post to the channel. Never put it in the project folder or commit it.
@@ -22,7 +22,7 @@ recslot reads the URL from one of these places (the first one found wins):
 3. `webhook_url` under `[notify.discord]` in the configuration file
 
 On Windows and macOS, paste it into "New webhook URL" in the GUI settings and save (see
-[Configuration file](/recslot/settings/config-file/#editing-the-settings-in-the-gui)).
+[Configuration file](/pyrecslot/settings/config-file/#editing-the-settings-in-the-gui)).
 
 - **On Windows**: it is saved in the Credential Manager.
 - **On macOS**: it is saved in the keychain.
@@ -107,13 +107,13 @@ mention = ""
 
 With NVIDIA App on Windows, a hotkey that could not be sent is reported even when `error` is not chosen: a failed start when
 `start` is chosen, a failed stop when `complete` is chosen (see
-[When the hotkey cannot be sent](/recslot/reference/notes/#when-the-hotkey-cannot-be-sent)).
+[When the hotkey cannot be sent](/pyrecslot/reference/notes/#when-the-hotkey-cannot-be-sent)).
 
 In the same way, a recording that stopped early is reported when `complete` is chosen, and, with NVIDIA App
 on Windows, a missing recording file when `start` is chosen (see
-[When a recording stops early](/recslot/reference/notes/#when-a-recording-stops-early)).
+[When a recording stops early](/pyrecslot/reference/notes/#when-a-recording-stops-early)).
 
-A warning that the [disk may be too small](/recslot/reference/notes/#free-disk-space) is posted with `warn`.
+A warning that the [disk may be too small](/pyrecslot/reference/notes/#free-disk-space) is posted with `warn`.
 While recording, it is posted also when only `start` or `complete` is chosen.
 
 ## Try it

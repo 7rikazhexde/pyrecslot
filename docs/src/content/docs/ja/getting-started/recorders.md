@@ -8,11 +8,11 @@ title: 録画ソフトの選び方
 
 | | Windows：NVIDIA App | Windows：ffmpeg | macOS：ScreenCaptureKit | Linux：ffmpeg |
 | --- | --- | --- | --- | --- |
-| 録画する範囲 | NVIDIA App の設定による | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/recslot/ja/gui/several-recordings/) |
+| 録画する範囲 | NVIDIA App の設定による | 画面全体、または [4 つまでのウインドウ](/pyrecslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/pyrecslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/pyrecslot/ja/gui/several-recordings/) |
 | 音 | NVIDIA App の設定による | 画面全体なら PC 全体の音、ウインドウならそのアプリの音 | 画面全体なら Mac 全体の音、ウインドウならそのアプリの音 | 画面全体なら PC 全体の音、ウインドウならそのアプリの音 |
 | 開始と停止 | 録画のホットキーを送る | recslot が直接行う | recslot が直接行う | recslot が直接行う |
 | 最初の保存先 | NVIDIA App のギャラリーの場所 | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/ビデオ/recslot`（英語の環境では `$HOME/Videos/recslot`） |
-| 必要なもの | NVIDIA App、NVIDIA GPU | `gfxcapture` を含む ffmpeg 8.1 以降、NVIDIA GPU | [画面の録画の許可](/recslot/ja/getting-started/installation/#画面の録画の許可) | [ffmpeg](/recslot/ja/getting-started/installation/#ffmpeg)、Wayland では [GStreamer](/recslot/ja/getting-started/installation/#gstreamer) も |
+| 必要なもの | NVIDIA App、NVIDIA GPU | `gfxcapture` を含む ffmpeg 8.1 以降、NVIDIA GPU | [画面の録画の許可](/pyrecslot/ja/getting-started/installation/#画面の録画の許可) | [ffmpeg](/pyrecslot/ja/getting-started/installation/#ffmpeg)、Wayland では [GStreamer](/pyrecslot/ja/getting-started/installation/#gstreamer) も |
 
 録画後の crop処理と resize処理は、どれで録画しても使えます。
 
@@ -21,7 +21,7 @@ ffmpeg での録画には、Windows 10 バージョン 1903 以降が必要で�
 Windows から音を受け取れないときは、音なしで録画し、通知します。
 
 このあとの説明は、Windows の ffmpeg と、macOS、Linux の場合のものです。
-NVIDIA App については、[録画の保存先](/recslot/ja/settings/recording-folder/)と[注意事項](/recslot/ja/reference/notes/)を参照してください。
+NVIDIA App については、[録画の保存先](/pyrecslot/ja/settings/recording-folder/)と[注意事項](/pyrecslot/ja/reference/notes/)を参照してください。
 
 ## GUI で録画する範囲を選ぶ
 
@@ -141,7 +141,7 @@ recslot run --now --duration 30m --choose-screen
 
 ### 設定ファイルに書く
 
-毎回同じ指定をする場合は、[設定ファイル](/recslot/ja/settings/config-file/#録画ソフト)に書いておけます。
+毎回同じ指定をする場合は、[設定ファイル](/pyrecslot/ja/settings/config-file/#録画ソフト)に書いておけます。
 
 ## 録画中にスピーカーの音を消す
 
@@ -176,7 +176,7 @@ recslot は、開始の約 10 秒前（「今すぐ」ならすぐ）に画面�
 | 許可 | なし | 画面の録画を許可していない | ダイアログで選ばなかった、または選ぶ前に画面をロックした（Wayland） |
 
 録画を禁止している動画やアプリは、真っ黒に映ることがあります。
-macOS の場合は、[録画のファイルが空になる](/recslot/ja/reference/troubleshooting/#録画のファイルが空になる)こともあります。
+macOS の場合は、[録画のファイルが空になる](/pyrecslot/ja/reference/troubleshooting/#録画のファイルが空になる)こともあります。
 
 :::caution[画面の一部だけが黒い場合は、警告して録画します]
 ブラウザーの中の保護された動画は黒く映りますが、周りのボタンや文字は映ります。
@@ -215,10 +215,10 @@ Linux の場合は、次の点が違います。
 ## 制限事項
 
 - **ウインドウごとの音**：同じアプリのウインドウを 2 つ以上開いている場合、選んだウインドウの音だけを録ることはできません。映像は選んだウインドウだけですが、音はアプリ全体のものが入ります。たとえばブラウザーでは、同じブラウザーの別のウインドウやタブの音も入ります。録画しないほうは、ミュートするか別のブラウザーで開いてください。
-- **画面共有のボタン（macOS の場合）**：ウインドウを録画すると、macOS がそのウインドウの左上に出すボタンも録画に写ります。タイトルバーごと除くには、[crop処理](/recslot/ja/gui/crop-and-resize/)を使います。
-- **黒い四隅（macOS の場合）**：ウインドウを録画すると、四隅が黒くなります。録画は四角い映像で、macOS のウインドウは角が丸いためです。これは macOS の仕様です。[crop処理](/recslot/ja/gui/crop-and-resize/#四隅が黒くなる理由)で、枠を内側に取って除きます。
+- **画面共有のボタン（macOS の場合）**：ウインドウを録画すると、macOS がそのウインドウの左上に出すボタンも録画に写ります。タイトルバーごと除くには、[crop処理](/pyrecslot/ja/gui/crop-and-resize/)を使います。
+- **黒い四隅（macOS の場合）**：ウインドウを録画すると、四隅が黒くなります。録画は四角い映像で、macOS のウインドウは角が丸いためです。これは macOS の仕様です。[crop処理](/pyrecslot/ja/gui/crop-and-resize/#四隅が黒くなる理由)で、枠を内側に取って除きます。
 - **画面のロック（macOS の場合）**：ロック中は録画できないことがあります。録画が終わるまでロックしないでください。
-- **黒い角（Linux の Wayland の場合）**：ウインドウを録画すると、タイトルバーの角の外側が黒くなります。タイトルバーごと除くには、[crop処理](/recslot/ja/gui/crop-and-resize/#linux-の場合)を使います。
+- **黒い角（Linux の Wayland の場合）**：ウインドウを録画すると、タイトルバーの角の外側が黒くなります。タイトルバーごと除くには、[crop処理](/pyrecslot/ja/gui/crop-and-resize/#linux-の場合)を使います。
 - **画面のロック（Linux の Wayland の場合）**：ロックすると、Ubuntu が画面の共有を止めるため、そこまでの録画を保存して終わります。録画が終わるまでロックしないでください。録画中は、操作しない時間が続いても自動ではロックしません。
 - **Linux の音**：0.12.0 までは、ウインドウを録画しても、そのアプリだけでなく PC 全体の音が入ります。
 

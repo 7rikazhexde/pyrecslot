@@ -1,20 +1,20 @@
 # 🎬 recslot
 
-<a href="https://7rikazhexde.github.io/recslot/ja/">
+<a href="https://7rikazhexde.github.io/pyrecslot/ja/">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/banner-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/banner-light.png">
-  <img alt="recslot" src="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/banner-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
+  <img alt="recslot" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
 </picture>
 </a>
 
 <p align="center">
-<a href="https://github.com/7rikazhexde/recslot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
+<a href="https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
 <a href="https://pypi.org/project/recslot/"><img src="https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white" alt="Python 3.12+"/></a>
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6" alt="Platform: Windows, macOS and Linux"/>
 <a href="https://flet.dev"><img src="https://img.shields.io/badge/GUI-Flet-5c6bc0" alt="GUI: Flet"/></a>
 <img src="https://img.shields.io/badge/i18n-ja%20%7C%20en-informational" alt="i18n: ja | en"/>
-<a href="https://7rikazhexde.github.io/recslot/ja/"><img src="https://img.shields.io/badge/docs-Starlight-8B5CF6?logo=astro&logoColor=white" alt="Docs: Starlight"/></a>
+<a href="https://7rikazhexde.github.io/pyrecslot/ja/"><img src="https://img.shields.io/badge/docs-Starlight-8B5CF6?logo=astro&logoColor=white" alt="Docs: Starlight"/></a>
 <br/>
 <a href="https://github.com/astral-sh/uv"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json" alt="uv"/></a>
 <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"/></a>
@@ -23,25 +23,25 @@
 <a href="https://github.com/j178/prek"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/j178/prek/main/docs/assets/badge-v0.json" alt="prek"/></a>
 </p>
 
-[English README](https://github.com/7rikazhexde/recslot/blob/main/README.md)
+[English README](https://github.com/7rikazhexde/pyrecslot/blob/main/README.md)
 
 画面の録画を予約し、録画した動画を ffmpeg でクロップ、リサイズする、Windows、macOS、Linux 用の Python ツールです。
 
-<a href="https://7rikazhexde.github.io/recslot/ja/gui/overview/">
-<img alt="recslot が予約した録画の開始までカウントダウンし、録画のあとに動画をクロップしてリサイズする様子" src="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/demo-ja.webp" width="960">
+<a href="https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/">
+<img alt="recslot が予約した録画の開始までカウントダウンし、録画のあとに動画をクロップしてリサイズする様子" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-ja.webp" width="960">
 </a>
 
 - **機能**：予約録画、クロップ、リサイズ、Discord 通知（GUI / CLI）、状態確認（Discord の `/status` コマンド、GUI）
 - **処理の流れ**：NVIDIA App か ffmpeg（Windows）、ScreenCaptureKit（macOS）、ffmpeg（Linux）で録画 → ffmpeg でクロップ、リサイズ
-- **動作環境（Windows）**：Windows 10 / 11、NVIDIA GPU、ffmpeg、NVIDIA App（8.1 以降の ffmpeg で録画するなら不要。[録画ソフトの選び方](https://7rikazhexde.github.io/recslot/ja/getting-started/recorders/)）
-- **動作環境（macOS）**：Apple シリコン、macOS 15 以降、ffmpeg（クロップとリサイズ）。0.9.0 以降で使えます（[概要](https://7rikazhexde.github.io/recslot/ja/getting-started/overview/#macos-の場合)）
-- **動作環境（Linux）**：Ubuntu 24.04 以降、ffmpeg、Wayland では GStreamer も。0.11.0 以降で使えます（[概要](https://7rikazhexde.github.io/recslot/ja/getting-started/overview/#linux-の場合)）
+- **動作環境（Windows）**：Windows 10 / 11、NVIDIA GPU、ffmpeg、NVIDIA App（8.1 以降の ffmpeg で録画するなら不要。[録画ソフトの選び方](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/recorders/)）
+- **動作環境（macOS）**：Apple シリコン、macOS 15 以降、ffmpeg（クロップとリサイズ）。0.9.0 以降で使えます（[概要](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/overview/#macos-の場合)）
+- **動作環境（Linux）**：Ubuntu 24.04 以降、ffmpeg、Wayland では GStreamer も。0.11.0 以降で使えます（[概要](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/overview/#linux-の場合)）
 
 ## 📦 インストール
 
 ### GUI
 
-Windows では、[最新のリリース](https://github.com/7rikazhexde/recslot/releases/latest)の `recslot-Setup-X.Y.Z.exe` を実行します（推奨）。
+Windows では、[最新のリリース](https://github.com/7rikazhexde/pyrecslot/releases/latest)の `recslot-Setup-X.Y.Z.exe` を実行します（推奨）。
 
 macOS、Linux の場合や、インストーラーを使用しない場合は、[uv](https://docs.astral.sh/uv/) でインストールします。
 次のコマンドは、GUI と CLI の両方をインストールします。
@@ -64,13 +64,13 @@ pip を使用する場合は、次のコマンドで同じパッケージをイ�
 pip install recslot
 ```
 
-更新する場合は、[こちら](https://7rikazhexde.github.io/recslot/ja/getting-started/installation/#更新)を参照してください。
+更新する場合は、[こちら](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#更新)を参照してください。
 
 ### ffmpeg
 
-クロップとリサイズ、ffmpeg での録画には、`PATH` の通った `ffmpeg` と `ffprobe` が必要です（[設定方法](https://7rikazhexde.github.io/recslot/ja/getting-started/installation/#ffmpeg)）。
+クロップとリサイズ、ffmpeg での録画には、`PATH` の通った `ffmpeg` と `ffprobe` が必要です（[設定方法](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#ffmpeg)）。
 
-更新とアンインストールの方法は、[インストール](https://7rikazhexde.github.io/recslot/ja/getting-started/installation/)を参照してください。
+更新とアンインストールの方法は、[インストール](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/)を参照してください。
 
 ## 🚀 クイックスタート
 
@@ -83,13 +83,13 @@ pip install recslot
 
 1. recslot を開きます。
    - **Windows の場合**：スタートメニューから開きます（uv でインストールした場合は `recslot-gui`）。
-   - **macOS の場合**：ターミナルで `recslot-gui` を実行します。最初に、[画面の録画を許可](https://7rikazhexde.github.io/recslot/ja/getting-started/installation/#画面の録画の許可)してください。
-   - **Linux の場合**：先に[必要なもの](https://7rikazhexde.github.io/recslot/ja/getting-started/installation/#linux-の場合)をインストールし、ターミナルで `recslot-gui` を実行します。
+   - **macOS の場合**：ターミナルで `recslot-gui` を実行します。最初に、[画面の録画を許可](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#画面の録画の許可)してください。
+   - **Linux の場合**：先に[必要なもの](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#linux-の場合)をインストールし、ターミナルで `recslot-gui` を実行します。
 2. 開始時刻と、終了時刻または録画時間を設定します。
 3. 「予約を開始」を押します。指定した時刻に録画が始まり、終わります。
 
 録画せずに試すには、手順 3 の前に、`--dry-run` と書かれた項目にチェックを入れます。
-詳細は [GUI の使い方](https://7rikazhexde.github.io/recslot/ja/gui/overview/)を参照してください。
+詳細は [GUI の使い方](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/)を参照してください。
 
 ### CLI で録画する
 
@@ -127,17 +127,17 @@ recslot run --now --duration 30m --window "VLC"
 recslot resize video.mp4 -w 640
 ```
 
-詳細は[予約録画](https://7rikazhexde.github.io/recslot/ja/cli/run/)と[動画の crop処理と resize処理](https://7rikazhexde.github.io/recslot/ja/cli/crop-and-resize/)を参照してください。
+詳細は[予約録画](https://7rikazhexde.github.io/pyrecslot/ja/cli/run/)と[動画の crop処理と resize処理](https://7rikazhexde.github.io/pyrecslot/ja/cli/crop-and-resize/)を参照してください。
 
 ## 📖 ドキュメント
 
-**<https://7rikazhexde.github.io/recslot/ja/>**（[English](https://7rikazhexde.github.io/recslot/)）
+**<https://7rikazhexde.github.io/pyrecslot/ja/>**（[English](https://7rikazhexde.github.io/pyrecslot/)）
 
-- [概要](https://7rikazhexde.github.io/recslot/ja/getting-started/overview/) / [インストール](https://7rikazhexde.github.io/recslot/ja/getting-started/installation/)
-- [GUI](https://7rikazhexde.github.io/recslot/ja/gui/overview/) / [CLI](https://7rikazhexde.github.io/recslot/ja/cli/run/)
-- [注意事項](https://7rikazhexde.github.io/recslot/ja/reference/notes/)：最初の録画の前に読んでください
-- [不具合の報告](https://7rikazhexde.github.io/recslot/ja/reference/bug-report/) / [開発](https://7rikazhexde.github.io/recslot/ja/reference/development/)
-- [プライバシーポリシー](https://7rikazhexde.github.io/recslot/ja/reference/privacy-policy/)：recslotの接続先（外部）とPC内で閉じた処理（内部）について
+- [概要](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/overview/) / [インストール](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/)
+- [GUI](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/) / [CLI](https://7rikazhexde.github.io/pyrecslot/ja/cli/run/)
+- [注意事項](https://7rikazhexde.github.io/pyrecslot/ja/reference/notes/)：最初の録画の前に読んでください
+- [不具合の報告](https://7rikazhexde.github.io/pyrecslot/ja/reference/bug-report/) / [開発](https://7rikazhexde.github.io/pyrecslot/ja/reference/development/)
+- [プライバシーポリシー](https://7rikazhexde.github.io/pyrecslot/ja/reference/privacy-policy/)：recslotの接続先（外部）とPC内で閉じた処理（内部）について
 
 ## 💬 免責事項
 
@@ -148,4 +148,4 @@ NVIDIA と NVIDIA App は NVIDIA Corporation の商標です。
 
 ## 📄 ライセンス
 
-recslot は、[MIT ライセンス](https://github.com/7rikazhexde/recslot/blob/main/LICENSE)に基づいて公開されています。
+recslot は、[MIT ライセンス](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE)に基づいて公開されています。

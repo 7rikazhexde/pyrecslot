@@ -5,7 +5,7 @@ title: Using the GUI
 - **On Windows**: open recslot from the Start menu, or with the `recslot-gui` command if you installed it with
   uv or pip.
 - **On macOS and Linux**: open it with the `recslot-gui` command in a terminal. On macOS, you can also
-  [add recslot to Applications](/recslot/getting-started/installation/#add-recslot-to-applications) and open it from
+  [add recslot to Applications](/pyrecslot/getting-started/installation/#add-recslot-to-applications) and open it from
   there.
 
 **On Windows (ffmpeg)**:
@@ -23,19 +23,19 @@ title: Using the GUI
 - The form has the same options as `recslot run`; empty fields fall back to `config.toml` and the
   defaults. Some fields depend on the recorder.
   - **NVIDIA App on Windows**: there are fields for the hotkeys. The
-    [recording folder](/recslot/settings/recording-folder/) is read from NVIDIA App.
+    [recording folder](/pyrecslot/settings/recording-folder/) is read from NVIDIA App.
   - **ffmpeg on Windows, macOS and Linux**: there are fields for what to record, the sound and the folder (see
-    [Choose what to record in the GUI](/recslot/getting-started/recorders/#choose-what-to-record-in-the-gui)).
+    [Choose what to record in the GUI](/pyrecslot/getting-started/recorders/#choose-what-to-record-in-the-gui)).
     On macOS you can also mute the Mac while recording.
 - Click the recording folder to open it in Explorer on Windows, in the Finder on macOS, or in the file
   manager on Linux.
 - While "Recording folder", "Move to" or "Videos to process" holds a path, an × is shown at the right
   end of the field. It empties the field.
 - While "Recording folder" is empty, recordings are saved in
-  [the folder of the config file or the default one](/recslot/settings/recording-folder/#change-the-folder).
+  [the folder of the config file or the default one](/pyrecslot/settings/recording-folder/#change-the-folder).
   The path is shown below the field.
 - The right-hand side counts down to the start, then to the stop, and shows the
-  [list of videos](#the-list-of-videos). "Show log" opens the [log](/recslot/gui/log/).
+  [list of videos](#the-list-of-videos). "Show log" opens the [log](/pyrecslot/gui/log/).
 - Text that is no valid time or duration, such as `24:01`, turns the field red with "(invalid)" in its
   label. The reservation cannot start with it. Hover over the field to see the reason.
   Full-width digits and signs (`１：００`) are read like plain ones.
@@ -44,13 +44,13 @@ title: Using the GUI
 - **Stop** stops the reservation or the recording (the same as `recslot stop`). A run started
   from the GUI can also be checked and stopped with `recslot status` and `recslot stop`.
 - With ffmpeg on Windows, on macOS and on Linux, you can record several windows at the same time, and add
-  reservations with other times (see [Record several windows](/recslot/gui/several-recordings/)).
+  reservations with other times (see [Record several windows](/pyrecslot/gui/several-recordings/)).
 - With NVIDIA App on Windows, if a recording seems to be in progress already, a dialog asks whether to continue.
 - If a recording stops early, the reservation ends and the time it stopped is shown in red (see
-  [When a recording stops early](/recslot/reference/notes/#when-a-recording-stops-early)).
+  [When a recording stops early](/pyrecslot/reference/notes/#when-a-recording-stops-early)).
 - The × beside a reason shown in red removes it.
 - Closing the window during a recording stops the recording before the window closes.
-- The window is in Japanese or English (see [Display language](/recslot/settings/config-file/#display-language));
+- The window is in Japanese or English (see [Display language](/pyrecslot/settings/config-file/#display-language));
   `recslot --lang en gui`, or `recslot-gui --lang en`, opens it in English.
 
 ## Start and end times
@@ -134,7 +134,7 @@ browser.
 
 ![The Update available link, left of the buttons at the top right.](../../../assets/screenshots/update-en.png)
 
-See [Installation](/recslot/getting-started/installation/#update) for how to update. Without
+See [Installation](/pyrecslot/getting-started/installation/#update) for how to update. Without
 an internet connection nothing is shown, and recslot works as usual.
 
 ## Version and app information
@@ -147,7 +147,7 @@ GitHub repository.
 
 **Versions** opens a window with the versions of recslot, Python, Flet, the `ffmpeg` on `PATH` and
 the system. **Copy** copies all of them as text, to paste into a
-[bug report](/recslot/reference/bug-report/).
+[bug report](/pyrecslot/reference/bug-report/).
 
 **On Windows**:
 
@@ -176,7 +176,7 @@ In this video, ffmpeg really records a window that plays a sample video.
 
 The video shows only the windows of the sample video and of recslot, placed side by side.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/reserve-flow-en.jpg" width="1280" height="652" src="/recslot/videos/reserve-flow-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/reserve-flow-en.jpg" width="1280" height="652" src="/pyrecslot/videos/reserve-flow-en.mp4"></video>
 
 ### On macOS
 
@@ -192,7 +192,7 @@ In this video, ScreenCaptureKit really records a window that plays a sample vide
 While a window is recorded, macOS shows a button for screen sharing at its top left. The video shows only
 the windows of the sample video and of recslot, placed side by side.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-reserve-flow-en.jpg" width="1280" height="660" src="/recslot/videos/mac-reserve-flow-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-reserve-flow-en.jpg" width="1280" height="660" src="/pyrecslot/videos/mac-reserve-flow-en.mp4"></video>
 
 ### On Linux
 
@@ -205,4 +205,4 @@ In this video, recslot really records a window that plays a sample video, on Ubu
 - **What happens**: the countdown runs out and the recording starts, then stops at its time. The recording is cropped
   and resized, and the list says "done".
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-reserve-flow-en.jpg" width="1280" height="660" src="/recslot/videos/linux-reserve-flow-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-reserve-flow-en.jpg" width="1280" height="660" src="/pyrecslot/videos/linux-reserve-flow-en.mp4"></video>

@@ -122,10 +122,10 @@ NOTICE_SECONDS = 8.0
 _STAMPED = re.compile(r"^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\] ")
 ICON = Path(__file__).parent / "assets" / "recslot.ico"
 CLOSE_WAIT_SECONDS = 15.0
-REPOSITORY_URL = "https://github.com/7rikazhexde/recslot"
+REPOSITORY_URL = "https://github.com/7rikazhexde/pyrecslot"
 DOCS_URLS = {
-    "en": "https://7rikazhexde.github.io/recslot/",
-    "ja": "https://7rikazhexde.github.io/recslot/ja/",
+    "en": "https://7rikazhexde.github.io/pyrecslot/",
+    "ja": "https://7rikazhexde.github.io/pyrecslot/ja/",
 }
 # Message keys (recslot/locales/*.toml); looked up when used, after the language is set.
 SOURCE_KEYS = {

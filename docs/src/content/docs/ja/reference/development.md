@@ -9,7 +9,7 @@ title: 開発
 ソースコードをダウンロードします。
 
 ```sh
-git clone https://github.com/7rikazhexde/recslot.git
+git clone https://github.com/7rikazhexde/pyrecslot.git
 ```
 
 ダウンロードしたフォルダに移動します。
@@ -71,7 +71,7 @@ docstring は英語で書きます。
 
 ## コードの構成図
 
-[ARCHITECTURE.ja.md](https://github.com/7rikazhexde/recslot/blob/main/ARCHITECTURE.ja.md) に、フォルダの関係図と、役割を添えたファイルツリーがあります。
+[ARCHITECTURE.ja.md](https://github.com/7rikazhexde/pyrecslot/blob/main/ARCHITECTURE.ja.md) に、フォルダの関係図と、役割を添えたファイルツリーがあります。
 どちらも、コミット時の hook で動く `scripts/update_architecture.py` が、コードから作ります。
 
 図やファイルツリーが変わる場合は、hook がファイルを更新してコミットを止めます。
@@ -140,7 +140,7 @@ uv run python scripts/check_secrets.py --message PR_BODY.md
    ```
 
 3. PyPI への公開を承認します。リリースが公開されると「Publish to PyPI」が自動で始まり、承認を待ちます。
-   [Actions の画面](https://github.com/7rikazhexde/recslot/actions/workflows/pypi.yml)で実行を開き、**Review deployments** から `pypi` を承認してください。
+   [Actions の画面](https://github.com/7rikazhexde/pyrecslot/actions/workflows/pypi.yml)で実行を開き、**Review deployments** から `pypi` を承認してください。
 
 4. リリースのコミットを取り込みます。
 

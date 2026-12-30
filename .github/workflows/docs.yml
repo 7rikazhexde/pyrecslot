@@ -1,7 +1,7 @@
 name: Docs
 
 # Builds the documentation site in docs/ (Starlight) and publishes it with
-# GitHub Pages at https://7rikazhexde.github.io/recslot/.
+# GitHub Pages at https://7rikazhexde.github.io/pyrecslot/.
 # - Pull requests that touch docs/ build the site only, so a broken page fails
 #   the PR before it reaches main.
 # - Pushes to main (and manual runs) build and deploy it.

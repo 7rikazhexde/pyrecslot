@@ -9,7 +9,7 @@ The version and the packages of this project are managed with [uv](https://docs.
 Download the source code.
 
 ```sh
-git clone https://github.com/7rikazhexde/recslot.git
+git clone https://github.com/7rikazhexde/pyrecslot.git
 ```
 
 Move to its folder.
@@ -70,7 +70,7 @@ them.
 
 ## Diagrams of the code
 
-[ARCHITECTURE.md](https://github.com/7rikazhexde/recslot/blob/main/ARCHITECTURE.md) shows the folders,
+[ARCHITECTURE.md](https://github.com/7rikazhexde/pyrecslot/blob/main/ARCHITECTURE.md) shows the folders,
 which one uses which, and what each file is for.
 A commit hook runs `scripts/update_architecture.py`, which makes the picture and the file trees from the code.
 
@@ -146,7 +146,7 @@ edit. By then they are public, so a finding there means: remove it, and treat it
    ```
 
 3. Approve the upload to PyPI. The "Publish to PyPI" run starts by itself after the release is
-   published and waits: open it on the [Actions page](https://github.com/7rikazhexde/recslot/actions/workflows/pypi.yml),
+   published and waits: open it on the [Actions page](https://github.com/7rikazhexde/pyrecslot/actions/workflows/pypi.yml),
    select **Review deployments**, then approve `pypi`.
 
 4. Pull the release commit.

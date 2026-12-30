@@ -11,14 +11,14 @@ recorder depends on the system.
 - **On macOS**: it records with ScreenCaptureKit. No hotkey is used.
 - **On Linux**: it records with ffmpeg. No hotkey is used.
 
-See [Choose the recorder](/recslot/getting-started/recorders/#choose-what-to-record-in-the-cli) for what to
+See [Choose the recorder](/pyrecslot/getting-started/recorders/#choose-what-to-record-in-the-cli) for what to
 record and the sound.
 
 :::caution[NVIDIA App's hotkey is a toggle]
 recslot cannot read NVIDIA App's state. If a recording is already running when the start
 hotkey is sent, that recording stops instead of starting. So right before the start, recslot
 estimates whether a recording is in progress and, if one seems to be, asks whether to continue.
-See [Important notes](/recslot/reference/notes/) for how the estimate works.
+See [Important notes](/pyrecslot/reference/notes/) for how the estimate works.
 :::
 
 ## Examples
@@ -68,7 +68,7 @@ recslot run --start 21:00 --duration 30m --hotkey ctrl+shift+f9
 ```
 
 Add `--stop-hotkey` if the recorder stops with a different key. To use the same key every time,
-put it in `hotkey` in the configuration file (see [Configuration file](/recslot/settings/config-file/)).
+put it in `hotkey` in the configuration file (see [Configuration file](/pyrecslot/settings/config-file/)).
 
 ### Try it without recording
 
@@ -110,7 +110,7 @@ a `recordings` folder, crops it to the preset `ip`, then resizes it to a width o
   recslot run --start 21:00 --duration 30m --output "$HOME/recordings" --crop ip --resize-width 640
   ```
 
-See [Crop and resize videos](/recslot/cli/crop-and-resize/) for how to register presets and how
+See [Crop and resize videos](/pyrecslot/cli/crop-and-resize/) for how to register presets and how
 the outputs are named.
 
 ### Keep the log in a file
@@ -140,17 +140,17 @@ in `recslot.log` in your home folder.
 | `--now` | Start recording immediately |
 | `--end HH:MM[:SS]` | Stop time. Mutually exclusive with `--duration` |
 | `--duration` | Recording length: `90m`, `1h30m`, `45s`, `2h` |
-| `--window [TITLE]` | Title of the window to record; a part is enough. Without a title, choose it from a list. Except with NVIDIA App, repeat it to [record up to 4 windows](/recslot/gui/several-recordings/#record-in-the-cli). Mutually exclusive with `--display` |
+| `--window [TITLE]` | Title of the window to record; a part is enough. Without a title, choose it from a list. Except with NVIDIA App, repeat it to [record up to 4 windows](/pyrecslot/gui/several-recordings/#record-in-the-cli). Mutually exclusive with `--display` |
 | `--display NUMBER` | Number of the display to record (default: the main one) |
 | `--sound`, `--no-sound` | Whether the sound is recorded (default: the configuration file, else yes). Not used with NVIDIA App |
-| `--watch-dir PATH` | Folder to save recordings in. With NVIDIA App, it tells recslot where NVIDIA App saves (see [Recording folder](/recslot/settings/recording-folder/)) |
+| `--watch-dir PATH` | Folder to save recordings in. With NVIDIA App, it tells recslot where NVIDIA App saves (see [Recording folder](/pyrecslot/settings/recording-folder/)) |
 | `--output DIR` | After the run, move this run's recordings from the recording folder to `DIR` |
 | `--dry-run` | Record nothing; only log when the recording would start and stop |
 | `--lead` | Seconds of countdown shown before the start (default 10) |
 | `--margin DURATION` | Start this much earlier and stop this much later: seconds (`2`, `1.5`) or a duration (`2s`). Default `0` |
 | `--log-file PATH` | Also append the log to a file |
 | `--no-notify` | Do not send Discord notifications for this run |
-| `--crop PRESET` | After the run, crop each new recording to a preset from `[crop.presets]` (see [Crop and resize videos](/recslot/cli/crop-and-resize/)), or `auto` to detect the rectangle in each recording (see [Find the crop area](/recslot/cli/detect-crop/)). Ignored when no presets are registered |
+| `--crop PRESET` | After the run, crop each new recording to a preset from `[crop.presets]` (see [Crop and resize videos](/pyrecslot/cli/crop-and-resize/)), or `auto` to detect the rectangle in each recording (see [Find the crop area](/pyrecslot/cli/detect-crop/)). Ignored when no presets are registered |
 | `--resize-width PIXELS` | After the run, resize each new recording to this width, keeping the aspect ratio. Works alone or together with `--crop` (one pass) |
 
 ### Windows only
@@ -172,10 +172,10 @@ in `recslot.log` in your home folder.
 
 | Option | Description |
 | --- | --- |
-| `--sound-app NAME` | Name of the app whose sound is recorded (default: the sound of the whole PC). If `--window` is repeated, repeat it in the same order (see [On Linux with Wayland (CLI)](/recslot/getting-started/recorders/#on-linux-with-wayland-cli)). For Wayland |
+| `--sound-app NAME` | Name of the app whose sound is recorded (default: the sound of the whole PC). If `--window` is repeated, repeat it in the same order (see [On Linux with Wayland (CLI)](/pyrecslot/getting-started/recorders/#on-linux-with-wayland-cli)). For Wayland |
 | `--choose-screen` | Ask again which screen to record, instead of taking the one chosen last. For Wayland |
 
-On Wayland, `--window` takes no title and `--display` cannot be used (see [Choose what to record in the CLI](/recslot/getting-started/recorders/#choose-what-to-record-in-the-cli)).
+On Wayland, `--window` takes no title and `--display` cannot be used (see [Choose what to record in the CLI](/pyrecslot/getting-started/recorders/#choose-what-to-record-in-the-cli)).
 
 ## How times are handled
 
@@ -189,7 +189,7 @@ On Wayland, `--window` takes no title and `--display` cannot be used (see [Choos
 :::caution[Keep the PC and the terminal running]
 Do not close the terminal running `recslot run` during a recording. With NVIDIA App the stop hotkey is not
 sent, so the recording goes on. With ffmpeg on Windows, and on macOS and Linux, the recording may not be saved
-properly. To end a run early, use [`recslot stop`](/recslot/cli/stop-and-status/).
+properly. To end a run early, use [`recslot stop`](/pyrecslot/cli/stop-and-status/).
 :::
 
 ## Where the log goes
@@ -216,7 +216,7 @@ finished videos are underlined links. A link never plays the video. What it does
 - **Other terminals**: only the folder is opened.
 
 The links that select a video work for the newest 50. There are no links when connected over SSH. Where links
-do not work, [`recslot show`](/recslot/cli/show/) shows the last video.
+do not work, [`recslot show`](/pyrecslot/cli/show/) shows the last video.
 
 Pointing at a link can show the full path, with your user name. The log text and the `--log-file`
 file show the home folder as a variable.
@@ -227,14 +227,14 @@ closes. Each run appends to the `--log-file` file.
 :::note[You can delete the log file at any time]
 recslot never reads the `--log-file` file back, and never deletes or trims it. Delete it by hand
 whenever no `recslot run` is running. For the other files recslot makes, and whether they can be
-deleted, see [Files recslot makes](/recslot/settings/config-file/#files-recslot-makes).
+deleted, see [Files recslot makes](/pyrecslot/settings/config-file/#files-recslot-makes).
 :::
 
 ## Exit codes
 
 - **0**: the recording finished (including when stopped with `recslot stop` while recording)
-- **1**: error, including when a hotkey could not be sent to NVIDIA App (see [When the hotkey cannot be sent](/recslot/reference/notes/#when-the-hotkey-cannot-be-sent)) or when recslot itself could not record (see [When it cannot record](/recslot/getting-started/recorders/#when-it-cannot-record))
+- **1**: error, including when a hotkey could not be sent to NVIDIA App (see [When the hotkey cannot be sent](/pyrecslot/reference/notes/#when-the-hotkey-cannot-be-sent)) or when recslot itself could not record (see [When it cannot record](/pyrecslot/getting-started/recorders/#when-it-cannot-record))
 - **2**: invalid arguments
 - **3**: cancelled before the recording started, including when the end time passed first
-- **4**: the recording had stopped before recslot stopped it (see [When a recording stops early](/recslot/reference/notes/#when-a-recording-stops-early))
+- **4**: the recording had stopped before recslot stopped it (see [When a recording stops early](/pyrecslot/reference/notes/#when-a-recording-stops-early))
 - **130**: interrupted with Ctrl+C

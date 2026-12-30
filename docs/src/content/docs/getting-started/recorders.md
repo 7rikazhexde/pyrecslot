@@ -8,11 +8,11 @@ title: Choose the recorder
 
 | | Windows: NVIDIA App | Windows: ffmpeg | macOS: ScreenCaptureKit | Linux: ffmpeg |
 | --- | --- | --- | --- | --- |
-| What is recorded | As set in NVIDIA App | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/recslot/gui/several-recordings/) |
+| What is recorded | As set in NVIDIA App | A whole display, or [up to 4 windows](/pyrecslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/pyrecslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/pyrecslot/gui/several-recordings/) |
 | Sound | As set in NVIDIA App | The whole PC for a display, that program only for a window | The whole Mac for a display, that app only for a window | The whole PC for a display, that program only for a window |
 | Start and stop | Sends the recording hotkey | recslot does it itself | recslot does it itself | recslot does it itself |
 | Saved to at first | NVIDIA App's gallery location | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/Videos/recslot` (the name of `Videos` follows the language of Ubuntu) |
-| Needs | NVIDIA App and an NVIDIA GPU | ffmpeg 8.1 or later with `gfxcapture`, and an NVIDIA GPU | [Permission to record the screen](/recslot/getting-started/installation/#permission-to-record-the-screen) | [ffmpeg](/recslot/getting-started/installation/#ffmpeg), and [GStreamer](/recslot/getting-started/installation/#gstreamer) on Wayland |
+| Needs | NVIDIA App and an NVIDIA GPU | ffmpeg 8.1 or later with `gfxcapture`, and an NVIDIA GPU | [Permission to record the screen](/pyrecslot/getting-started/installation/#permission-to-record-the-screen) | [ffmpeg](/pyrecslot/getting-started/installation/#ffmpeg), and [GStreamer](/pyrecslot/getting-started/installation/#gstreamer) on Wayland |
 
 Crop and resize work on recordings from any of them.
 
@@ -21,7 +21,7 @@ the sound only from build 20348, which means Windows 11 on a PC. If Windows does
 recslot records without it and notifies you.
 
 The rest of this page is about ffmpeg on Windows, macOS and Linux. For NVIDIA App, see
-[Recording folder](/recslot/settings/recording-folder/) and [Important notes](/recslot/reference/notes/).
+[Recording folder](/pyrecslot/settings/recording-folder/) and [Important notes](/pyrecslot/reference/notes/).
 
 ## Choose what to record in the GUI
 
@@ -144,7 +144,7 @@ recslot run --now --duration 30m --choose-screen
 
 ### In the configuration file
 
-To use the same choice every time, set it in the [configuration file](/recslot/settings/config-file/#recorder).
+To use the same choice every time, set it in the [configuration file](/pyrecslot/settings/config-file/#recorder).
 
 ## Silence the speakers while recording
 
@@ -178,7 +178,7 @@ set up.
 | Permission | Not needed | Recording the screen is not allowed | Nothing was chosen in the dialog, or the screen was locked before the choice (Wayland) |
 
 Videos and programs that forbid recording can show up as black.
-On macOS, [the file of the recording can also be empty](/recslot/reference/troubleshooting/#the-file-of-a-recording-is-empty).
+On macOS, [the file of the recording can also be empty](/pyrecslot/reference/troubleshooting/#the-file-of-a-recording-is-empty).
 
 :::caution[Only a warning when just a part of the picture is black]
 A protected video inside a browser is black, but the buttons and text around it are visible. The recording
@@ -224,14 +224,14 @@ On Linux, these are different:
   program. With a browser, for example, the other windows and tabs of that browser are heard too. Mute the
   other one, or open it in a different browser.
 - **Button for screen sharing (macOS)**: a recording of a window also shows the button that macOS puts at the
-  top left of that window. To remove it together with the title bar, [crop](/recslot/gui/crop-and-resize/) the
+  top left of that window. To remove it together with the title bar, [crop](/pyrecslot/gui/crop-and-resize/) the
   recording.
 - **Black corners (macOS)**: the four corners of a recorded window are black, because a recording is a
   rectangle and windows on macOS have rounded corners. This is how macOS works. Leave them out with a
-  [crop area a little inside](/recslot/gui/crop-and-resize/#why-the-corners-are-black).
+  [crop area a little inside](/pyrecslot/gui/crop-and-resize/#why-the-corners-are-black).
 - **Locked screen (macOS)**: a locked Mac may not be recorded. Do not lock it until the recording has ended.
 - **Black corners (Linux with Wayland)**: in a recording of a window, the outside of the rounded corners of the title
-  bar is black. To remove it together with the title bar, [crop](/recslot/gui/crop-and-resize/#on-linux) the recording.
+  bar is black. To remove it together with the title bar, [crop](/pyrecslot/gui/crop-and-resize/#on-linux) the recording.
 - **Locked screen (Linux with Wayland)**: when the screen is locked, Ubuntu stops sharing it, so the recording ends and
   what was recorded is saved. Do not lock the screen until the recording has ended. During a recording, the screen
   does not lock by itself when the PC is left alone.

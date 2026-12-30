@@ -14,7 +14,7 @@ title: 注意事項
 | [キーを送れないとき](#キーを送れないとき) | 関係する | なし | なし | なし |
 | [録画中かどうかの推定](#録画中かどうかの推定) | 関係する | なし | なし | なし |
 
-Windows の ffmpeg、macOS、Linux での制限は、[録画ソフトの選び方](/recslot/ja/getting-started/recorders/#制限事項)も参照してください。
+Windows の ffmpeg、macOS、Linux での制限は、[録画ソフトの選び方](/pyrecslot/ja/getting-started/recorders/#制限事項)も参照してください。
 
 ## 録画中のスリープ
 
@@ -41,7 +41,7 @@ Windows の ffmpeg、macOS、Linux での制限は、[録画ソフトの選び�
 - **Windows の ffmpeg では 2 倍の空きが必要**：停止すると、映像と音を新しい MP4 にまとめ、そのあとで元のファイルを消します。見積もりには、この分も含めています。
 - **1 GB の余裕**：残りが 1 GB を下回る見込みのときに警告します。
 - **見積もりに含まないもの**：録画後の crop処理とリサイズ、録画の移動先が別のドライブにある場合のその空き容量。
-- **Discord**：録画中の警告は、1 回の録画につき 1 度だけ通知します（[Discord 通知](/recslot/ja/settings/notifications/)を参照）。
+- **Discord**：録画中の警告は、1 回の録画につき 1 度だけ通知します（[Discord 通知](/pyrecslot/ja/settings/notifications/)を参照）。
 
 録画中に警告が出たら、不要なファイルを消すか、早めに録画を停止してください。
 
@@ -95,7 +95,7 @@ recslot は、キーを送る直前に、前面のウインドウが recslot よ
 ```
 
 Discord への通知を設定していれば、`error` を選んでいなくても通知します。
-開始キーの失敗は `start` を、停止キーの失敗は `complete` を選んでいれば届きます（[Discord への通知](/recslot/ja/settings/notifications/)を参照）。
+開始キーの失敗は `start` を、停止キーの失敗は `complete` を選んでいれば届きます（[Discord への通知](/pyrecslot/ja/settings/notifications/)を参照）。
 GUI では、エラーとして画面とログに表示します。
 
 停止キーを recslot から送り直すときは、管理者権限のアプリを前面から外してから、次のコマンドを 1 回だけ実行してください。
@@ -158,7 +158,7 @@ recslot は、開始時刻の直前に、すでに録画中かどうかを推定
 `--yes` を付けると尋ねません。
 コンソールから実行していない場合は、予約を取り消します。
 
-推定には、録画の保存先が分かっている必要があります（[録画の保存先](/recslot/ja/settings/recording-folder/)を参照）。
+推定には、録画の保存先が分かっている必要があります（[録画の保存先](/pyrecslot/ja/settings/recording-folder/)を参照）。
 recslot は、そのフォルダ（サブフォルダを含む）にある動画ファイル（`.mp4`、`.mkv`、`.mov`、`.flv`）のうち、更新日時が新しいものについて、約 3 秒の間にサイズが増えたかを調べます。
 サイズが増えたファイルは、次の 2 つの条件を両方満たすときだけ、録画中のファイルとして数えます。
 
@@ -182,7 +182,7 @@ recslot 自身の crop処理と resize処理の出力（名前が `_crop`、`_re
 :::note[推定が外れる場合]
 この判定は推定です。
 録画ソフトが別のフォルダに書き込んでいる場合や、書き込みの間隔が長い場合は検出できません。
-NVIDIA App 以外の録画ソフトを使う場合は、名前の形とプログラムの名前を設定ファイルの `[detect]` で変えてください（[録画中の判定の対象](/recslot/ja/settings/config-file/#録画中の判定の対象)を参照）。
+NVIDIA App 以外の録画ソフトを使う場合は、名前の形とプログラムの名前を設定ファイルの `[detect]` で変えてください（[録画中の判定の対象](/pyrecslot/ja/settings/config-file/#録画中の判定の対象)を参照）。
 :::
 
 ## クロップ範囲の自動解析
@@ -200,7 +200,7 @@ NVIDIA と NVIDIA App は NVIDIA Corporation の商標です。
 
 ## ライセンス
 
-recslot は、[MIT ライセンス](https://github.com/7rikazhexde/recslot/blob/main/LICENSE)に基づいて公開されています。
+recslot は、[MIT ライセンス](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE)に基づいて公開されています。
 無保証で提供され、作者は recslot の使用によって生じた損害に責任を負いません。
 
 Windows のインストーラーには、Python や Flet など、ほかのソフトウェアも含まれています。

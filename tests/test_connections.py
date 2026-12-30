@@ -53,7 +53,7 @@ def test_addresses_are_github_and_discord() -> None:
     """Checks: the addresses in the code of the three parts that connect.
     Expected: GitHub for the update check, and Discord for the notifications and the bot.
     """
-    assert update.RELEASES_URL.startswith("https://github.com/7rikazhexde/recslot/")
+    assert update.RELEASES_URL.startswith("https://github.com/7rikazhexde/pyrecslot/")
     assert discord_bot.API.startswith("https://discord.com/")
     assert discord_bot.GATEWAY.startswith("wss://gateway.discord.gg/")
     assert all(re.fullmatch(r"([a-z]+\.)?discord(app)?\.com", host) for host in ALLOWED_HOSTS)

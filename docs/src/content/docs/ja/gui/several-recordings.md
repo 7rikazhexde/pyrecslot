@@ -60,17 +60,17 @@ Wayland では、アプリからほかのウインドウの一覧を読み取れ
 
 **Windows の場合**：
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/win-several-flow-ja.jpg" width="1280" height="676" src="/recslot/videos/win-several-flow-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/win-several-flow-ja.jpg" width="1280" height="676" src="/pyrecslot/videos/win-several-flow-ja.mp4"></video>
 
 **macOS の場合**：
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-several-flow-ja.jpg" width="1280" height="660" src="/recslot/videos/mac-several-flow-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-several-flow-ja.jpg" width="1280" height="660" src="/pyrecslot/videos/mac-several-flow-ja.mp4"></video>
 
 **Linux の場合**：
 
 Wayland の例です。「予約を開始」を押したあとに、Ubuntu のダイアログでウインドウを 1 つずつ選びます。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-several-flow-ja.jpg" width="1280" height="660" src="/recslot/videos/linux-several-flow-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-several-flow-ja.jpg" width="1280" height="660" src="/pyrecslot/videos/linux-several-flow-ja.mp4"></video>
 
 ## 別々の時刻に録画する
 
@@ -97,7 +97,7 @@ Wayland の例です。「予約を開始」を押したあとに、Ubuntu の�
 ### 予約を止める
 
 - **1 件のみ止める場合**：右上の一覧で、その予約の右のボタンを押します。録画中なら、そこまでの録画を保存します。待機中なら、録画せずに取り消します。ほかの予約は続きます。
-- **すべて止める場合**：「すべて停止」を押します。確認のダイアログで「すべて停止」を選ぶと、すべての予約を止めます。[`recslot stop`](/recslot/ja/cli/stop-and-status/) も、すべての予約を止めます。
+- **すべて止める場合**：「すべて停止」を押します。確認のダイアログで「すべて停止」を選ぶと、すべての予約を止めます。[`recslot stop`](/pyrecslot/ja/cli/stop-and-status/) も、すべての予約を止めます。
 
 :::caution[待機中は recslot を閉じないでください]
 recslot のウインドウを閉じると、録画中の予約はそこまでの録画を保存して終わります。
@@ -125,7 +125,7 @@ recslot のウインドウを閉じると、録画中の予約はそこまでの
 ## ウインドウの並べ方（Windows）
 
 Google Chrome や Microsoft Edge を録画するときは、ウインドウが完全に隠れないように並べます。
-完全に隠れている間は、映像が止まります（[録画中にウインドウが変わったとき](/recslot/ja/getting-started/recorders/#録画中にウインドウが変わったとき)を参照）。
+完全に隠れている間は、映像が止まります（[録画中にウインドウが変わったとき](/pyrecslot/ja/getting-started/recorders/#録画中にウインドウが変わったとき)を参照）。
 
 ## ウインドウを閉じたとき
 

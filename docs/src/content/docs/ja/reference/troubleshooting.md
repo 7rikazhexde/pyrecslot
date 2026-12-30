@@ -3,7 +3,7 @@ title: トラブルシューティング
 ---
 
 表示される文言や症状から、原因と直し方を探せます。
-ここにない問題は、[注意事項](/recslot/ja/reference/notes/)と[不具合の報告](/recslot/ja/reference/bug-report/)を参照してください。
+ここにない問題は、[注意事項](/pyrecslot/ja/reference/notes/)と[不具合の報告](/pyrecslot/ja/reference/bug-report/)を参照してください。
 
 | 症状 | 関係する環境 |
 | --- | --- |
@@ -72,7 +72,7 @@ sudo apt install fonts-noto-cjk
 recslot-gui --lang en
 ```
 
-- 参考：[fonts-noto-cjk](https://packages.ubuntu.com/resolute/fonts-noto-cjk)、[表示言語](/recslot/ja/settings/config-file/#表示言語)
+- 参考：[fonts-noto-cjk](https://packages.ubuntu.com/resolute/fonts-noto-cjk)、[表示言語](/pyrecslot/ja/settings/config-file/#表示言語)
 
 ## ファイルを選ぶ画面が開かない
 
@@ -191,7 +191,7 @@ GUI には次のように表示されます。ログには、同じ内容が英�
 
 | 表示 | 原因 | 直し方 |
 | --- | --- | --- |
-| 「録画に必要な GStreamer が見つかりません」「GStreamer の部品が見つかりません」 | 画面を受け取る部品がない | [GStreamer](/recslot/ja/getting-started/installation/#gstreamer) をインストールする |
+| 「録画に必要な GStreamer が見つかりません」「GStreamer の部品が見つかりません」 | 画面を受け取る部品がない | [GStreamer](/pyrecslot/ja/getting-started/installation/#gstreamer) をインストールする |
 | 「録画する対象が、システムのダイアログで選ばれませんでした」 | ダイアログを閉じた、または 3 分以内に選ばなかった | 予約し直し、画面かウインドウを選んで「共有」を押す |
 | 「デスクトップから画面の録画を許可してもらえません」 | 録画する画面を選ぶダイアログを、デスクトップが出せない | Ubuntu の標準のデスクトップで使う |
 
@@ -226,7 +226,7 @@ WARN nothing is being recorded: the file is still empty.
 
 - **保護された動画の場合**：recslot では録画できません。残った空のファイルは、削除してかまいません。
 - **複数のウインドウを録画している場合**：空になったウインドウの番号を知らせます。ほかのウインドウの録画には影響しません。
-- **保護されていない動画でも空になる場合**：[不具合の報告](/recslot/ja/reference/bug-report/)からお知らせください。
+- **保護されていない動画でも空になる場合**：[不具合の報告](/pyrecslot/ja/reference/bug-report/)からお知らせください。
 
 ## 録画が予定より早く終わる
 

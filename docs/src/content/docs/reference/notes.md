@@ -15,7 +15,7 @@ Which of these notes matter depends on the recorder.
 | [Estimating whether a recording is in progress](#estimating-whether-a-recording-is-in-progress) | Yes | No | No | No |
 
 For the limits of ffmpeg on Windows, of macOS and of Linux, see also
-[Choose the recorder](/recslot/getting-started/recorders/#limitations).
+[Choose the recorder](/pyrecslot/getting-started/recorders/#limitations).
 
 ## Sleep during a recording
 
@@ -47,7 +47,7 @@ enough, a warning is shown in the GUI and the log. The reservation and the recor
 - **Not included**: crop and resize after the recording, and the folder that finished recordings are moved to
   if it is on another drive.
 - **Discord**: the warning while recording is posted once for each recording (see
-  [Discord notifications](/recslot/settings/notifications/)).
+  [Discord notifications](/pyrecslot/settings/notifications/)).
 
 When the warning comes while recording, delete files you do not need, or stop the recording earlier.
 
@@ -103,7 +103,7 @@ Either way `recslot run` exits with code 1 and logs an `ERROR` line:
 
 With Discord notifications set up, a notification is sent even if `error` is not chosen: a start
 that failed is sent when `start` is chosen, a stop that failed when `complete` is chosen (see
-[Discord notifications](/recslot/settings/notifications/)). The GUI shows it as an error on the
+[Discord notifications](/pyrecslot/settings/notifications/)). The GUI shows it as an error on the
 screen and in the log.
 
 To send the stop hotkey from recslot again, move the administrator application out of the
@@ -163,7 +163,7 @@ Right before the start time, recslot estimates whether a recording is already in
 seems to be, you are asked whether to continue; `--yes` skips the question, and without a console
 the reservation is cancelled.
 
-The estimate needs the recording folder (see [Recording folder](/recslot/settings/recording-folder/)).
+The estimate needs the recording folder (see [Recording folder](/pyrecslot/settings/recording-folder/)).
 recslot looks at the newest video files (`.mp4`, `.mkv`, `.mov`, `.flv`, including subfolders) in
 that folder and checks whether their size grows over about 3 seconds. A growing file counts as a
 recording only when both of these hold:
@@ -191,7 +191,7 @@ like a recording.
 This is only an estimate: a recorder that writes to a different folder, or that buffers and
 writes rarely, is not detected. For a recorder other than NVIDIA App, change the name form and the
 program names in `[detect]` of the configuration file (see
-[Which files the recording check counts](/recslot/settings/config-file/#which-files-the-recording-check-counts)).
+[Which files the recording check counts](/pyrecslot/settings/config-file/#which-files-the-recording-check-counts)).
 :::
 
 ## Automatic crop detection
@@ -208,7 +208,7 @@ belong to their owners.
 
 ## License
 
-recslot is released under the [MIT License](https://github.com/7rikazhexde/recslot/blob/main/LICENSE). It comes without any warranty, and the author is not
+recslot is released under the [MIT License](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE). It comes without any warranty, and the author is not
 liable for damage that results from using it.
 
 The Windows installer also contains other software, such as Python and Flet. For their licenses, see

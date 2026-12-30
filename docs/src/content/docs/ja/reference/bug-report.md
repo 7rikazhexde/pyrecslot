@@ -13,9 +13,9 @@ Discord の Webhook URL は書かないでください。
 
 ## 報告の手順
 
-1. [注意事項](/recslot/ja/reference/notes/)と[トラブルシューティング](/recslot/ja/reference/troubleshooting/)を読み、説明されている動作や、直し方のある症状でないかを確かめます。
-2. [既存の issue](https://github.com/7rikazhexde/recslot/issues?q=is%3Aissue) に同じ報告がないかを探します。
-3. [不具合の報告フォーム](https://github.com/7rikazhexde/recslot/issues/new?template=bug_report.yml)を開きます。
+1. [注意事項](/pyrecslot/ja/reference/notes/)と[トラブルシューティング](/pyrecslot/ja/reference/troubleshooting/)を読み、説明されている動作や、直し方のある症状でないかを確かめます。
+2. [既存の issue](https://github.com/7rikazhexde/pyrecslot/issues?q=is%3Aissue) に同じ報告がないかを探します。
+3. [不具合の報告フォーム](https://github.com/7rikazhexde/pyrecslot/issues/new?template=bug_report.yml)を開きます。
 4. 次の節を参考に項目を埋めて、送信します。
 
 ## フォームに書く内容

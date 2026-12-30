@@ -55,7 +55,7 @@ leaked, reset it in the Developer Portal; the old one then stops working.
    Up to version 0.12.0, it is named "/status on Discord".
 2. Paste them into "Bot token" and "Discord user ID", then press "Save".
    On Linux, first write the line `RECSLOT_DISCORD_BOT_TOKEN=<token>` in the
-   [file for environment variables](/recslot/settings/notifications/#write-it-in-a-file-for-environment-variables-linux)
+   [file for environment variables](/pyrecslot/settings/notifications/#write-it-in-a-file-for-environment-variables-linux)
    and log in again. Here, save only the "Discord user ID".
 3. Open the settings again and check that the state is "connected".
 

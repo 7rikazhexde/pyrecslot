@@ -16,7 +16,7 @@ recslot stop
   - **Windows の ffmpeg、macOS、Linux の場合**：recslot が録画を止めて保存します。
 - `stop` は、`run` の終了を最大 5 秒待って結果を表示します。
 
-GUI に[複数の予約](/recslot/ja/gui/several-recordings/)がある場合は、すべての予約を止めます。
+GUI に[複数の予約](/pyrecslot/ja/gui/several-recordings/)がある場合は、すべての予約を止めます。
 
 `run` を実行しているターミナルで Ctrl+C を押した場合も、同じ扱いです。
 
@@ -37,7 +37,7 @@ recslot stop --force
 :::
 
 管理者権限のアプリが前面にあって停止キーを送れなかった場合は、キーを送らずに終了コード 1 で終わります。
-送り直しはしません（[キーを送れないとき](/recslot/ja/reference/notes/#キーを送れないとき)を参照）。
+送り直しはしません（[キーを送れないとき](/pyrecslot/ja/reference/notes/#キーを送れないとき)を参照）。
 
 #### macOS、Linux の場合
 
@@ -58,7 +58,7 @@ recslot status
 - **Windows の NVIDIA App の場合**：録画ファイルの増え方から推定した録画状態（`recording_likely`、`not_detected`）です。
   録画の保存先が分かっているときに表示します。
   予約が録画中なのに増えているファイルがないときは、録画が止まっている可能性があることも表示します。
-  推定の仕組みは[注意事項](/recslot/ja/reference/notes/#録画中かどうかの推定)を参照してください。
+  推定の仕組みは[注意事項](/pyrecslot/ja/reference/notes/#録画中かどうかの推定)を参照してください。
 - **Windows の ffmpeg、macOS、Linux の場合**：録画する範囲（ウインドウか全画面）と音です。ウインドウの題名は表示しません。
 
 GUI に複数の予約がある場合は、1 件の状態と、ほかの予約の件数を表示します。

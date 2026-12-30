@@ -631,7 +631,7 @@ class TestUpdateLink:
 
         assert link.visible
         assert link.content == t("gui.update.available")
-        assert link.url == "https://github.com/7rikazhexde/recslot/releases/tag/v9.8.7"
+        assert link.url == "https://github.com/7rikazhexde/pyrecslot/releases/tag/v9.8.7"
         assert "9.8.7" in str(link.tooltip)
 
     def test_nothing_is_shown_without_one(self, app: App) -> None:

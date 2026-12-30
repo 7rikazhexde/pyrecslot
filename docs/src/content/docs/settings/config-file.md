@@ -19,8 +19,8 @@ language = "ja"       # display language: "ja" or "en"
 ```
 
 For the other tables see [Recorder](#recorder),
-[Crop and resize](/recslot/cli/crop-and-resize/#presets-and-the-resize-width) and
-[Discord notifications](/recslot/settings/notifications/#what-is-posted).
+[Crop and resize](/pyrecslot/cli/crop-and-resize/#presets-and-the-resize-width) and
+[Discord notifications](/pyrecslot/settings/notifications/#what-is-posted).
 
 ## Settings for NVIDIA App (Windows)
 
@@ -87,7 +87,7 @@ The file name at the top is a link that shows the file in Explorer on Windows, i
 ![The settings on Ubuntu. There are no fields for the webhook URL and the bot token; it says to set environment variables.](../../../assets/screenshots/linux-settings-en.png)
 
 These examples set the margin, the events to notify, the resize width and the preset "player":
-the video area picked in the [crop and resize example](/recslot/gui/crop-and-resize/). The
+the video area picked in the [crop and resize example](/pyrecslot/gui/crop-and-resize/). The
 screen is taller than the window, so the lower sections (such as Crop and resize) appear when
 you scroll; the scrollbar on the right is always shown, so that you can see there is more. The
 pictures of Windows and macOS each join two scrolled views to show the whole screen, without the
@@ -110,19 +110,19 @@ On Windows there are also these fields, for NVIDIA App:
 - **Start hotkey**: the hotkey that starts recording (`hotkey`). Empty means `alt+f9`.
 - **Stop hotkey**: the hotkey that stops recording (`stop_hotkey`). Empty means the start hotkey.
 - **Recording folder**: where NVIDIA App saves recordings (`watch_dir`). Empty means it is read
-  from the NVIDIA App settings (see [Recording folder](/recslot/settings/recording-folder/)).
+  from the NVIDIA App settings (see [Recording folder](/pyrecslot/settings/recording-folder/)).
 
 ### Discord notifications
 
 The webhook URL is saved in the Credential Manager on Windows, and in the
 keychain on macOS. On Linux there is no field for it: write it in the
-[file for environment variables](/recslot/settings/notifications/#write-it-in-a-file-for-environment-variables-linux).
+[file for environment variables](/pyrecslot/settings/notifications/#write-it-in-a-file-for-environment-variables-linux).
 
 - **Credential Manager** (Windows), **Keychain** (macOS) or **Environment variable** (Linux): the current webhook URL, masked. If `config.toml` also has a
   `webhook_url`, that line is shown too.
 - **Values left in environment variables** (Windows): whether to move or delete a webhook URL or bot token
   that an earlier version saved in the user environment variables. It is shown only when there is one (see
-  [Move values left in environment variables](/recslot/settings/notifications/#move-values-left-in-environment-variables-windows)).
+  [Move values left in environment variables](/pyrecslot/settings/notifications/#move-values-left-in-environment-variables-windows)).
 - **New webhook URL** (Windows, macOS): fill it in only to change the URL. What you type is hidden.
 - **Delete the saved webhook URL** (Windows, macOS): tick it and press **Save** to delete the saved URL and stop the
   notifications. It is shown only when a URL is saved.
@@ -130,7 +130,7 @@ keychain on macOS. On Linux there is no field for it: write it in the
 - **Mention (optional)**: a mention put at the start of each notification (`mention`), such as
   `<@user ID>`.
 - **Events to notify**: the events that send a notification (`events`). See
-  [Discord notifications](/recslot/settings/notifications/#what-is-posted) for each event.
+  [Discord notifications](/pyrecslot/settings/notifications/#what-is-posted) for each event.
 
 The webhook URL itself is never shown on this screen: only a masked form such as
 `https://discord.com/api/webhooks/****/****`. A `webhook_url` already in `config.toml` is kept
@@ -151,7 +151,7 @@ Up to version 0.12.0, this section is named "/status on Discord".
 
 A saved token or ID is never loaded into this screen, so it cannot be copied from it.
 
-See [Status check (`/status` command)](/recslot/settings/discord-status/) for the setup.
+See [Status check (`/status` command)](/pyrecslot/settings/discord-status/) for the setup.
 
 ### Crop and resize
 
@@ -162,7 +162,7 @@ See [Status check (`/status` command)](/recslot/settings/discord-status/) for th
   row, and "Add preset" adds one.
 
 You can also pick an area while watching the video, in the
-[crop area dialog](/recslot/gui/crop-and-resize/), and save it as a preset.
+[crop area dialog](/pyrecslot/gui/crop-and-resize/), and save it as a preset.
 
 ## Recorder
 
@@ -212,7 +212,7 @@ sound = false
 This is only for recorders used with a hotkey, such as NVIDIA App on Windows. It is not used on macOS and Linux.
 
 When recslot estimates whether a recording is in progress before the start, it counts only NVIDIA
-App recordings by default (see [Important notes](/recslot/reference/notes/)). For another recorder,
+App recordings by default (see [Important notes](/pyrecslot/reference/notes/)). For another recorder,
 change this in the `[detect]` table.
 
 ```toml
@@ -264,4 +264,4 @@ The files recslot makes, grouped by whether you can delete them:
 - **`config.toml`**: the configuration file; the top of this page says where it is
 
 The GUI log lives only in the window and is never saved to a file. To keep it, use "Copy all"
-(see [The GUI log](/recslot/gui/log/)).
+(see [The GUI log](/pyrecslot/gui/log/)).

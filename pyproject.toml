@@ -40,10 +40,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/7rikazhexde/recslot"
-Repository = "https://github.com/7rikazhexde/recslot"
-Issues = "https://github.com/7rikazhexde/recslot/issues"
-Changelog = "https://github.com/7rikazhexde/recslot/releases"
+Homepage = "https://github.com/7rikazhexde/pyrecslot"
+Repository = "https://github.com/7rikazhexde/pyrecslot"
+Issues = "https://github.com/7rikazhexde/pyrecslot/issues"
+Changelog = "https://github.com/7rikazhexde/pyrecslot/releases"
 
 [project.scripts]
 recslot = "recslot.cli:main"

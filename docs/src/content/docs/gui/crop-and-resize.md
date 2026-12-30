@@ -63,7 +63,7 @@ Once there is a rectangle, it can be corrected without drawing it again:
 This video drags the right edge, the bottom right corner and the inside of the rectangle. Then a click on the top edge
 chooses it, and the arrow keys move it. At last, a drag outside the rectangle with Ctrl held moves the right edge.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-adjust-en.jpg" width="1240" height="982" src="/recslot/videos/linux-adjust-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-adjust-en.jpg" width="1240" height="982" src="/pyrecslot/videos/linux-adjust-en.mp4"></video>
 
 ## Detect the area
 
@@ -78,9 +78,9 @@ the title bar and the desktop around it.
 This video runs from pressing "Auto detect" until the rectangle is there. You only press the button; recslot puts
 in the rectangle.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-auto-detect-en.jpg" width="1240" height="982" src="/recslot/videos/linux-auto-detect-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-auto-detect-en.jpg" width="1240" height="982" src="/pyrecslot/videos/linux-auto-detect-en.mp4"></video>
 
-- **Check the result**: the [method](/recslot/cli/detect-crop/#methods) that found it is shown next to the preset name.
+- **Check the result**: the [method](/pyrecslot/cli/detect-crop/#methods) that found it is shown next to the preset name.
   Look at other frames with the slider to see whether the rectangle fits.
 - **It is not quite right**: [adjust the rectangle](#adjust-the-rectangle).
 - **Nothing is found**: a message says so. Draw the rectangle by hand.
@@ -88,7 +88,7 @@ in the rectangle.
   it is cropped.
 
 The command also gives a preview picture and the result of each method (see
-[Find the crop area](/recslot/cli/detect-crop/)).
+[Find the crop area](/pyrecslot/cli/detect-crop/)).
 
 ## Differences between the systems
 
@@ -120,19 +120,19 @@ You can also drag over the image to pick the area. In the video below, a first d
 Its top left and bottom right corners are then dragged to the corners of the picture, which the magnifier on the right
 shows. The area is saved as the preset "player". The dialog closes, and the main window's preset becomes "player".
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/select-area-en.jpg" width="1240" height="984" src="/recslot/videos/select-area-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/select-area-en.jpg" width="1240" height="984" src="/pyrecslot/videos/select-area-en.mp4"></video>
 
 "Process videos" saves the result with `_crop_resize` added to its name. The result of a video is saved next to the
 original. When a folder is chosen, as in the video below, the results are saved in the folder `cropped` inside it.
 The video below runs from pressing "Process videos" until the list says "done". It uses a video of
 five minutes, so that the progress can be seen.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/process-videos-en.jpg" width="1000" height="850" src="/recslot/videos/process-videos-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/process-videos-en.jpg" width="1000" height="850" src="/pyrecslot/videos/process-videos-en.mp4"></video>
 
 Another example is a recording of VLC, which also shows its menu bar and controls. It was cropped to the video area
 (`1280:720:0:21`) and resized to a width of 640. On the GPU the rectangle's top-left corner moves inward to a multiple
 of 4 and its bottom-right corner to an even position (see
-[Processing methods](/recslot/cli/crop-and-resize/#processing-methods)), so the output here is 640×358 rather than
+[Processing methods](/pyrecslot/cli/crop-and-resize/#processing-methods)), so the output here is 640×358 rather than
 640×360. The same frame before and after:
 
 **Before** (1280×794):
@@ -182,12 +182,12 @@ The sample here reaches the bottom of its window, so the frame is 16 px inside o
 In the video below, a drag over the picture draws the frame, and the corners are dragged to a little inside the
 video. The magnifier shows that the black corner is outside the frame. Then the area is saved as the preset "player".
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-select-area-en.jpg" width="1240" height="852" src="/recslot/videos/mac-select-area-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-select-area-en.jpg" width="1240" height="852" src="/pyrecslot/videos/mac-select-area-en.mp4"></video>
 
 The next video runs from pressing "Process videos" until the list says "done". It uses a video of a few
 minutes, so that the progress can be seen.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-process-videos-en.jpg" width="1000" height="850" src="/recslot/videos/mac-process-videos-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-process-videos-en.jpg" width="1000" height="850" src="/pyrecslot/videos/mac-process-videos-en.mp4"></video>
 
 macOS only moves an odd edge of the rectangle inward by 1 px, to an even one. All edges are even here, so
 the output is 640×360.
@@ -217,12 +217,12 @@ These are the top left corner (left) and the bottom left corner (right) of that 
 In the video below, a drag over the picture draws the frame, the corners are dragged to the edges of the video, and
 the area is saved as the preset "player". The dialog closes, and the main window's preset becomes "player".
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-select-area-en.jpg" width="1240" height="982" src="/recslot/videos/linux-select-area-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-select-area-en.jpg" width="1240" height="982" src="/pyrecslot/videos/linux-select-area-en.mp4"></video>
 
 The next video runs from pressing "Process videos" until the list says "done". It uses a video of about
 three minutes on the CPU, so that the progress can be seen.
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-process-videos-en.jpg" width="1000" height="850" src="/recslot/videos/linux-process-videos-en.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-process-videos-en.jpg" width="1000" height="850" src="/pyrecslot/videos/linux-process-videos-en.mp4"></video>
 
 The CPU did the work here, so the output is 640×360. With an NVIDIA GPU, the top left of the area moves inward to a
 multiple of 4 and the bottom right to an even number, as on Windows.

@@ -16,7 +16,7 @@ recslot stop
   - **ffmpeg on Windows, macOS and Linux**: recslot stops the recording and saves it.
 - `stop` waits up to 5 seconds for `run` to exit and reports the result.
 
-If the GUI holds [several reservations](/recslot/gui/several-recordings/), all of them stop.
+If the GUI holds [several reservations](/pyrecslot/gui/several-recordings/), all of them stop.
 
 Ctrl+C in the terminal running `run` does the same.
 
@@ -39,7 +39,7 @@ is running first.
 
 If the stop hotkey cannot be sent because an administrator application is in front, nothing is
 sent, nothing is retried, and the command exits with code 1 (see
-[When the hotkey cannot be sent](/recslot/reference/notes/#when-the-hotkey-cannot-be-sent)).
+[When the hotkey cannot be sent](/pyrecslot/reference/notes/#when-the-hotkey-cannot-be-sent)).
 
 #### On macOS and Linux
 
@@ -59,7 +59,7 @@ remaining time and the PID. Depending on the recorder, it also shows:
 - **NVIDIA App on Windows**: the recording state estimated from growing files (`recording_likely`,
   `not_detected`), if the recording folder is known. When the reservation is recording but no file grows, it
   also says that the recording may have stopped. See
-  [Important notes](/recslot/reference/notes/#estimating-whether-a-recording-is-in-progress) for how that works.
+  [Important notes](/pyrecslot/reference/notes/#estimating-whether-a-recording-is-in-progress) for how that works.
 - **ffmpeg on Windows, macOS and Linux**: whether a window or the whole screen is recorded, and the sound. The title
   of the window is not shown.
 

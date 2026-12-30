@@ -4,7 +4,7 @@ title: Discord への通知
 
 録画を開始したときと、録画が終わったとき（録画時間と移動したファイルを含む）に、Webhook を使って Discord のチャンネルに通知できます。
 
-必要なときに状態を確かめるには、[状態確認（`/status` コマンド）](/recslot/ja/settings/discord-status/) を使います。
+必要なときに状態を確かめるには、[状態確認（`/status` コマンド）](/pyrecslot/ja/settings/discord-status/) を使います。
 
 :::caution[Webhook URL は秘密の情報です]
 URL を知っている人は誰でも、そのチャンネルに投稿できます。
@@ -21,7 +21,7 @@ recslot は、次の場所から URL を読み取ります（先に見つかっ�
    - **macOS の場合**：キーチェーンの `recslot` という項目
 3. 設定ファイルの `[notify.discord]` にある `webhook_url`
 
-Windows と macOS では、GUI の設定画面で「新しい Webhook URL」に貼り付けて保存します（[設定ファイル](/recslot/ja/settings/config-file/#gui-で設定を編集する)を参照）。
+Windows と macOS では、GUI の設定画面で「新しい Webhook URL」に貼り付けて保存します（[設定ファイル](/pyrecslot/ja/settings/config-file/#gui-で設定を編集する)を参照）。
 
 - **Windows の場合**：資格情報マネージャーに保存します。
 - **macOS の場合**：キーチェーンに保存します。
@@ -102,12 +102,12 @@ mention = ""
 | `error` | 予期しないエラー、キーを送れなかったとき |
 
 Windows の NVIDIA App の場合、キーを送れなかったときの通知は、`error` を選んでいなくても届きます。
-開始キーの失敗は `start` を、停止キーの失敗は `complete` を選んでいれば通知します（[キーを送れないとき](/recslot/ja/reference/notes/#キーを送れないとき)を参照）。
+開始キーの失敗は `start` を、停止キーの失敗は `complete` を選んでいれば通知します（[キーを送れないとき](/pyrecslot/ja/reference/notes/#キーを送れないとき)を参照）。
 
 録画が途中で止まったときの通知は、`warn` を選んでいなくても、`complete` を選んでいれば届きます。
-Windows の NVIDIA App の場合、録画ファイルが見つからないときの通知は、`start` を選んでいれば届きます（[録画が途中で止まったとき](/recslot/ja/reference/notes/#録画が途中で止まったとき)を参照）。
+Windows の NVIDIA App の場合、録画ファイルが見つからないときの通知は、`start` を選んでいれば届きます（[録画が途中で止まったとき](/pyrecslot/ja/reference/notes/#録画が途中で止まったとき)を参照）。
 
-[空き容量](/recslot/ja/reference/notes/#空き容量)が足りない可能性があるときの通知は、`warn` を選んでいれば届きます。
+[空き容量](/pyrecslot/ja/reference/notes/#空き容量)が足りない可能性があるときの通知は、`warn` を選んでいれば届きます。
 録画中の警告は、`start` か `complete` だけを選んでいても届きます。
 
 ## 通知を試す

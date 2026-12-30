@@ -12,11 +12,11 @@ names, folder names and preset names. Never include the Discord webhook URL. The
 
 ## Steps
 
-1. Read the [important notes](/recslot/reference/notes/) and [Troubleshooting](/recslot/reference/troubleshooting/) to
+1. Read the [important notes](/pyrecslot/reference/notes/) and [Troubleshooting](/pyrecslot/reference/troubleshooting/) to
    see whether they explain what happened, or how to fix it.
-2. Search the [existing issues](https://github.com/7rikazhexde/recslot/issues?q=is%3Aissue) for the
+2. Search the [existing issues](https://github.com/7rikazhexde/pyrecslot/issues?q=is%3Aissue) for the
    same report.
-3. Open the [bug report form](https://github.com/7rikazhexde/recslot/issues/new?template=bug_report.yml).
+3. Open the [bug report form](https://github.com/7rikazhexde/pyrecslot/issues/new?template=bug_report.yml).
 4. Fill it in as described in the next section, and submit it.
 
 ## What to write in the form

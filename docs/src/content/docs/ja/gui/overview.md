@@ -5,7 +5,7 @@ title: GUI の使い方
 - **Windows の場合**：スタートメニューから開きます。
   uv か pip でインストールした場合は、`recslot-gui` コマンドで開きます。
 - **macOS、Linux の場合**：ターミナルから `recslot-gui` コマンドで開きます。
-  macOS では、[アプリケーションに登録する](/recslot/ja/getting-started/installation/#アプリケーションに登録する)と、「アプリケーション」フォルダからも開けます。
+  macOS では、[アプリケーションに登録する](/pyrecslot/ja/getting-started/installation/#アプリケーションに登録する)と、「アプリケーション」フォルダからも開けます。
 
 **Windows の場合（ffmpeg）**：
 
@@ -20,21 +20,21 @@ title: GUI の使い方
 ![Ubuntu で録画中の recslot のウインドウ。左のフォームに録画ソフト、録画する範囲、音声の欄がある。](../../../../assets/screenshots/linux-gui-ja.png)
 
 - フォームの項目は `recslot run` のオプションと同じです。空欄の項目には `config.toml` の値か既定値を使います。録画ソフトによって、次の項目が変わります。
-  - **Windows の NVIDIA App の場合**：ホットキーの欄があります。[録画の保存先](/recslot/ja/settings/recording-folder/)は NVIDIA App から読み取って表示します。
-  - **Windows の ffmpeg、macOS、Linux の場合**：録画する範囲、音声、保存先の欄があります（[GUI で録画する範囲を選ぶ](/recslot/ja/getting-started/recorders/#gui-で録画する範囲を選ぶ)を参照）。macOS では、録画中に Mac の音を消すかどうかも選べます。
+  - **Windows の NVIDIA App の場合**：ホットキーの欄があります。[録画の保存先](/pyrecslot/ja/settings/recording-folder/)は NVIDIA App から読み取って表示します。
+  - **Windows の ffmpeg、macOS、Linux の場合**：録画する範囲、音声、保存先の欄があります（[GUI で録画する範囲を選ぶ](/pyrecslot/ja/getting-started/recorders/#gui-で録画する範囲を選ぶ)を参照）。macOS では、録画中に Mac の音を消すかどうかも選べます。
 - 録画の保存先をクリックすると、そのフォルダを Windows ではエクスプローラー、macOS では Finder、Linux ではファイルマネージャーで開きます。
 - 「録画の保存先」「移動先」「処理する動画」の欄にパスが入っていると、欄の右端に×が付きます。押すと、欄が空になります。
-- 「録画の保存先」が空のときは、[設定ファイルの保存先か、最初の保存先](/recslot/ja/settings/recording-folder/#保存先を変える)に保存します。欄の下に、その場所を表示します。
-- 右側には、開始まで、続いて停止までの残り時間と、[録画と動画処理の一覧](#録画と動画処理の一覧)を表示します。[ログ](/recslot/ja/gui/log/)は「ログを表示」を押すと開きます。
+- 「録画の保存先」が空のときは、[設定ファイルの保存先か、最初の保存先](/pyrecslot/ja/settings/recording-folder/#保存先を変える)に保存します。欄の下に、その場所を表示します。
+- 右側には、開始まで、続いて停止までの残り時間と、[録画と動画処理の一覧](#録画と動画処理の一覧)を表示します。[ログ](/pyrecslot/ja/gui/log/)は「ログを表示」を押すと開きます。
 - 時刻や録画時間として読めない入力（`24:01` など）は、枠が赤くなり、見出しに「（入力エラー）」と付きます。この状態では、予約は開始できません。欄にマウスを重ねると、理由を表示します。全角の数字や記号（`１：００`）は、半角と同じに読みます。
 - 録画時間が 10 秒未満になる入力では、「予約を開始」の下に「録画時間が短いため、正確に記録できない場合があります」と表示します。予約はそのまま開始できます。
 - 「停止」ボタンは、予約または録画を止めます（`recslot stop` と同じ動作）。GUI で始めた予約も、`recslot status` と `recslot stop` で確認したり止めたりできます。
-- Windows の ffmpeg、macOS、Linux では、複数のウインドウを同時に録画したり、時刻の違う予約を追加したりできます（[複数のウインドウの録画](/recslot/ja/gui/several-recordings/)を参照）。
+- Windows の ffmpeg、macOS、Linux では、複数のウインドウを同時に録画したり、時刻の違う予約を追加したりできます（[複数のウインドウの録画](/pyrecslot/ja/gui/several-recordings/)を参照）。
 - Windows の NVIDIA App の場合、すでに録画中の可能性があるときは、続行するかをダイアログで尋ねます。
-- 録画が途中で止まると、予約を終えて、止まった時刻を赤い字で表示します（[録画が途中で止まったとき](/recslot/ja/reference/notes/#録画が途中で止まったとき)を参照）。
+- 録画が途中で止まると、予約を終えて、止まった時刻を赤い字で表示します（[録画が途中で止まったとき](/pyrecslot/ja/reference/notes/#録画が途中で止まったとき)を参照）。
 - 赤い字で出た理由は、右の×で消せます。
 - 録画中にウインドウを閉じると、録画を止めてから閉じます。
-- 画面は日本語か英語で表示します（[表示言語](/recslot/ja/settings/config-file/#表示言語)を参照）。
+- 画面は日本語か英語で表示します（[表示言語](/pyrecslot/ja/settings/config-file/#表示言語)を参照）。
   `recslot-gui --lang en` のように指定すると英語で開きます。
 
 ## 開始時刻と終了時刻
@@ -110,7 +110,7 @@ title: GUI の使い方
 
 ![右上のボタンの左に「更新あり」のリンクがある。](../../../../assets/screenshots/update-ja.png)
 
-更新の手順は[インストール](/recslot/ja/getting-started/installation/#更新)を参照してください。
+更新の手順は[インストール](/pyrecslot/ja/getting-started/installation/#更新)を参照してください。
 インターネットに接続していないときは、確認せずにそのまま使えます。
 
 ## バージョンとアプリの情報
@@ -122,7 +122,7 @@ recslot のバージョンとライセンスを表示し、ドキュメント、
 
 「バージョン情報」を押すと、recslot、Python、Flet、`PATH` にある `ffmpeg`、OS のバージョンを別のウインドウに表示します。
 「コピー」を押すと、すべてを文字としてコピーします。
-[不具合を報告する](/recslot/ja/reference/bug-report/)ときに貼り付けてください。
+[不具合を報告する](/pyrecslot/ja/reference/bug-report/)ときに貼り付けてください。
 
 **Windows の場合**：
 
@@ -148,7 +148,7 @@ recslot のバージョンとライセンスを表示し、ドキュメント、
 
 動画は、サンプル動画と recslot のウインドウだけを写して並べたものです。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/reserve-flow-ja.jpg" width="1280" height="652" src="/recslot/videos/reserve-flow-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/reserve-flow-ja.jpg" width="1280" height="652" src="/pyrecslot/videos/reserve-flow-ja.mp4"></video>
 
 ### macOS の場合
 
@@ -161,7 +161,7 @@ recslot のバージョンとライセンスを表示し、ドキュメント、
 録画中は、録画しているウインドウの左上に、macOS が画面共有のボタンを出します。
 動画は、サンプル動画と recslot のウインドウだけを写して並べたものです。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-reserve-flow-ja.jpg" width="1280" height="660" src="/recslot/videos/mac-reserve-flow-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-reserve-flow-ja.jpg" width="1280" height="660" src="/pyrecslot/videos/mac-reserve-flow-ja.mp4"></video>
 
 ### Linux の場合
 
@@ -171,4 +171,4 @@ recslot のバージョンとライセンスを表示し、ドキュメント、
 - **処理**：プリセット「player」（`1280:720:0:74`）で crop処理をし、幅 640 に resize処理をします。プリセットの範囲は、タイトルバーを除いた映像の部分です。
 - **流れ**：残り時間が減って録画が始まり、終了時刻に止まります。そのあと、crop処理と resize処理をし、一覧に「完了」と表示します。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-reserve-flow-ja.jpg" width="1280" height="660" src="/recslot/videos/linux-reserve-flow-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-reserve-flow-ja.jpg" width="1280" height="660" src="/pyrecslot/videos/linux-reserve-flow-ja.mp4"></video>

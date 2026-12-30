@@ -18,7 +18,7 @@ margin = "1s"         # 秒数（例：1.5）でも指定できる
 language = "ja"       # 表示言語："ja" か "en"
 ```
 
-このほかの表は、[録画ソフト](#録画ソフト)、[crop処理と resize処理](/recslot/ja/cli/crop-and-resize/#プリセットとリサイズの幅)、[Discord への通知](/recslot/ja/settings/notifications/#通知の内容)を参照してください。
+このほかの表は、[録画ソフト](#録画ソフト)、[crop処理と resize処理](/pyrecslot/ja/cli/crop-and-resize/#プリセットとリサイズの幅)、[Discord への通知](/pyrecslot/ja/settings/notifications/#通知の内容)を参照してください。
 
 ## NVIDIA App の設定（Windows の場合）
 
@@ -85,7 +85,7 @@ GUI の上部にある歯車のボタン（設定）を押すと、設定の画�
 ![Ubuntu の設定の画面。Webhook URL と bot トークンを入力する欄はなく、環境変数で設定することが書かれている。](../../../../assets/screenshots/linux-settings-ja.png)
 
 上の画面は、マージン、通知するイベント、resize処理の幅、プリセット「player」を設定した例です。
-プリセット「player」は、[crop処理と resize処理の例](/recslot/ja/gui/crop-and-resize/)で選んだ映像の範囲です。
+プリセット「player」は、[crop処理と resize処理の例](/pyrecslot/ja/gui/crop-and-resize/)で選んだ映像の範囲です。
 設定の画面はウインドウより縦に長いため、下のほうの欄（crop処理・resize処理など）はスクロールすると表示されます。
 続きがあることが分かるように、画面の右端にはスクロールバーを常に表示します。
 上の Windows と macOS の画像は、スクロールした 2 枚をつなげて全体を写したもので、スクロールバーは省いています。Linux の画像は、ウインドウを縦に広げて写したものです。
@@ -110,17 +110,17 @@ Windows の場合は、NVIDIA App 用に次の欄もあります。
 - **停止キー**：録画を止めるホットキーです（`stop_hotkey`）。
   空欄なら開始キーと同じキーを送ります。
 - **録画の保存先**：NVIDIA App が録画を保存するフォルダです（`watch_dir`）。
-  空欄なら NVIDIA App の設定から読み取ります（[録画の保存先](/recslot/ja/settings/recording-folder/)を参照）。
+  空欄なら NVIDIA App の設定から読み取ります（[録画の保存先](/pyrecslot/ja/settings/recording-folder/)を参照）。
 
 ### Discord 通知
 
 Webhook URL は、Windows の場合は資格情報マネージャー、macOS の場合はキーチェーンに保存します。
-Linux の場合は入力する欄がありません。[環境変数のファイル](/recslot/ja/settings/notifications/#環境変数のファイルに書くlinux-の場合)に書いてください。
+Linux の場合は入力する欄がありません。[環境変数のファイル](/pyrecslot/ja/settings/notifications/#環境変数のファイルに書くlinux-の場合)に書いてください。
 
 - **資格情報マネージャー**（Windows）、**キーチェーン**（macOS）、**環境変数**（Linux）：今の Webhook URL を伏せ字で表示します。
   `config.toml` にも `webhook_url` がある場合は、その行も表示します。
 - **環境変数に残っている値**（Windows）：以前の版がユーザー環境変数に保存した Webhook URL や bot トークンを、移すか消すかを選びます。
-  残っているときだけ表示します（[環境変数に残っている値を移す](/recslot/ja/settings/notifications/#環境変数に残っている値を移すwindows-の場合)を参照）。
+  残っているときだけ表示します（[環境変数に残っている値を移す](/pyrecslot/ja/settings/notifications/#環境変数に残っている値を移すwindows-の場合)を参照）。
 - **新しい Webhook URL**（Windows、macOS）：URL を変えるときだけ入力します。
   入力した文字は伏せて表示します。
 - **保存済みの Webhook URL を削除する**（Windows、macOS）：チェックを入れて「保存」を押すと、保存した URL を削除し、通知を送らない状態に戻ります。
@@ -130,7 +130,7 @@ Linux の場合は入力する欄がありません。[環境変数のファイ�
 - **メンション（任意）**：通知の先頭に付けるメンションです（`mention`）。
   `<@ユーザー ID>` のように書きます。
 - **通知するイベント**：通知を送るイベントです（`events`）。
-  各イベントの内容は [Discord への通知](/recslot/ja/settings/notifications/#通知の内容)を参照してください。
+  各イベントの内容は [Discord への通知](/pyrecslot/ja/settings/notifications/#通知の内容)を参照してください。
 
 Webhook URL そのものは、この画面のどこにも表示しません。
 表示するのは `https://discord.com/api/webhooks/****/****` のような伏せ字だけです。
@@ -153,7 +153,7 @@ Webhook URL そのものは、この画面のどこにも表示しません。
 
 設定済みのトークンと ID は画面に読み込まないため、この画面からはコピーできません。
 
-準備の手順は、[状態確認（`/status` コマンド）](/recslot/ja/settings/discord-status/)を参照してください。
+準備の手順は、[状態確認（`/status` コマンド）](/pyrecslot/ja/settings/discord-status/)を参照してください。
 
 ### crop処理・resize処理
 
@@ -163,7 +163,7 @@ Webhook URL そのものは、この画面のどこにも表示しません。
   範囲は元の動画の座標で、幅、高さ、左上の X、左上の Y を `:` でつなぎます。
   ごみ箱のボタンで削除し、「プリセットを追加」で行を増やします。
 
-範囲は、[crop範囲を選ぶ画面](/recslot/ja/gui/crop-and-resize/)で動画を見ながら選んで、プリセットとして保存することもできます。
+範囲は、[crop範囲を選ぶ画面](/pyrecslot/ja/gui/crop-and-resize/)で動画を見ながら選んで、プリセットとして保存することもできます。
 
 ## 録画ソフト
 
@@ -214,7 +214,7 @@ sound = false
 この設定は、Windows の NVIDIA App など、ホットキーで録画する場合だけに使います。
 macOS と Linux の場合は使いません。
 
-開始の前に録画中かどうかを推定するとき、recslot は既定で NVIDIA App の録画だけを数えます（[注意事項](/recslot/ja/reference/notes/)を参照）。
+開始の前に録画中かどうかを推定するとき、recslot は既定で NVIDIA App の録画だけを数えます（[注意事項](/pyrecslot/ja/reference/notes/)を参照）。
 ほかの録画ソフトを使う場合は、`[detect]` の表で対象を変えます。
 
 ```toml
@@ -263,4 +263,4 @@ recslot が作るファイルを、消してよいかどうかで分けると次
 - **`config.toml`**：設定ファイル。場所はこのページの先頭にあります
 
 GUI のログはウインドウの中だけにあり、ファイルには保存しません。
-残したいときは、「すべてコピー」でコピーしてください（[GUI のログ](/recslot/ja/gui/log/)を参照）。
+残したいときは、「すべてコピー」でコピーしてください（[GUI のログ](/pyrecslot/ja/gui/log/)を参照）。

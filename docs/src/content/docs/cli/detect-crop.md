@@ -8,7 +8,7 @@ rectangle (`crop=W:H:X:Y`).
 :::caution[What detection assumes]
 It assumes one video window on an otherwise still screen. It may not find the area you want, or
 may find a different one. Check the preview image, and register a preset by hand when it does not
-fit (see [Crop and resize in the GUI](/recslot/gui/crop-and-resize/)).
+fit (see [Crop and resize in the GUI](/pyrecslot/gui/crop-and-resize/)).
 :::
 
 ## Examples

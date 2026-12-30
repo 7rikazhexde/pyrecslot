@@ -444,7 +444,7 @@ class DiscordBot:
             {
                 "Content-Type": "application/json",
                 "User-Agent": (
-                    f"DiscordBot (https://github.com/7rikazhexde/recslot, {__version__})"
+                    f"DiscordBot (https://github.com/7rikazhexde/pyrecslot, {__version__})"
                 ),
                 **(headers or {}),
             },

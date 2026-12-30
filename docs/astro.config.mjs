@@ -5,15 +5,15 @@ import starlight from "@astrojs/starlight";
 import starlightImageZoom from "starlight-image-zoom";
 import { codeLineBreaks, japaneseLineBreaks } from "./src/plugins/line-breaks.mjs";
 
-// Published with GitHub Pages at https://7rikazhexde.github.io/recslot/
+// Published with GitHub Pages at https://7rikazhexde.github.io/pyrecslot/
 export default defineConfig({
   site: "https://7rikazhexde.github.io",
-  base: "/recslot",
+  base: "/pyrecslot",
   redirects: {
-    "/getting-started/requirements": "/recslot/getting-started/overview/",
-    "/ja/getting-started/requirements": "/recslot/ja/getting-started/overview/",
-    "/reference/privacy": "/recslot/reference/privacy-policy/",
-    "/ja/reference/privacy": "/recslot/ja/reference/privacy-policy/",
+    "/getting-started/requirements": "/pyrecslot/getting-started/overview/",
+    "/ja/getting-started/requirements": "/pyrecslot/ja/getting-started/overview/",
+    "/reference/privacy": "/pyrecslot/reference/privacy-policy/",
+    "/ja/reference/privacy": "/pyrecslot/ja/reference/privacy-policy/",
   },
   markdown: { processor: satteri({ hastPlugins: [codeLineBreaks, japaneseLineBreaks] }) },
   integrations: [
@@ -37,10 +37,10 @@ export default defineConfig({
         "./src/styles/japanese.css",
       ],
       social: [
-        { icon: "github", label: "GitHub", href: "https://github.com/7rikazhexde/recslot" },
+        { icon: "github", label: "GitHub", href: "https://github.com/7rikazhexde/pyrecslot" },
       ],
       editLink: {
-        baseUrl: "https://github.com/7rikazhexde/recslot/edit/main/docs/",
+        baseUrl: "https://github.com/7rikazhexde/pyrecslot/edit/main/docs/",
       },
       defaultLocale: "root",
       locales: {

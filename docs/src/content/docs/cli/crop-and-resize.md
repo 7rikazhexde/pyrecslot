@@ -7,7 +7,7 @@ the aspect ratio (resize). They work on any video, recorded by recslot or not: a
 every mp4/mov directly inside a folder.
 
 :::note[What you need]
-All systems use `ffmpeg` and `ffprobe` ([how to set up](/recslot/getting-started/installation/#ffmpeg)).
+All systems use `ffmpeg` and `ffprobe` ([how to set up](/pyrecslot/getting-started/installation/#ffmpeg)).
 
 - **On Windows**: an NVIDIA GPU, and ffmpeg 5.1 or later with NVENC and CUDA.
 - **On macOS**: no NVIDIA GPU is needed, as the media engine of the Mac (VideoToolbox) is used.
@@ -49,7 +49,7 @@ recslot crop video.mp4 -c auto
 
 :::caution
 Detection assumes one video window on an otherwise still screen. It may not find the area you
-want, so check the preview image of [`recslot detect-crop`](/recslot/cli/detect-crop/).
+want, so check the preview image of [`recslot detect-crop`](/pyrecslot/cli/detect-crop/).
 :::
 
 ### Resize every video in a folder
@@ -90,7 +90,7 @@ videos in a `today` folder to a width of 640 and writes them to the `resized` fo
 
 | Option | Meaning |
 | --- | --- |
-| `-c`, `--crop` | (`crop` only) `W:H:X:Y` (or `crop=W:H:X:Y`), a preset name from `[crop.presets]`, or `auto` (detected in each video; see [Find the crop area](/recslot/cli/detect-crop/)) |
+| `-c`, `--crop` | (`crop` only) `W:H:X:Y` (or `crop=W:H:X:Y`), a preset name from `[crop.presets]`, or `auto` (detected in each video; see [Find the crop area](/pyrecslot/cli/detect-crop/)) |
 | `-w`, `--resize-width` | resize to this width, keeping the aspect ratio. With `crop`, optional (no resize without it); with `resize`, the default is `width` in `[resize]` |
 | `-o`, `--output` | output file, or output folder for a folder input |
 | `--crf` | quality, lower is better (default 23) |
@@ -107,7 +107,7 @@ Existing files are not overwritten: `_2`, `_3`, ... is appended instead. The ori
 kept.
 
 When a video is done, its output path is shown. From there you can
-[open its folder](/recslot/cli/run/#where-the-log-goes).
+[open its folder](/pyrecslot/cli/run/#where-the-log-goes).
 
 ## Processing methods
 
@@ -142,7 +142,7 @@ The audio is copied. An output wider than 4096 pixels is saved as H.265.
 
 `gpu` uses an NVIDIA GPU in the same way as on Windows. Without one, `gpu` fails at once, and `legacy` does the work.
 The log then says `falling back to the legacy method`. To check whether the GPU can be used, see
-[Use the GPU](/recslot/getting-started/installation/#use-the-gpu).
+[Use the GPU](/pyrecslot/getting-started/installation/#use-the-gpu).
 
 ## Presets and the resize width
 

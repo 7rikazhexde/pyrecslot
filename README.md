@@ -1,20 +1,20 @@
 # 🎬 recslot
 
-<a href="https://7rikazhexde.github.io/recslot/">
+<a href="https://7rikazhexde.github.io/pyrecslot/">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/banner-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/banner-light.png">
-  <img alt="recslot" src="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/banner-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
+  <img alt="recslot" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/banner-light.png">
 </picture>
 </a>
 
 <p align="center">
-<a href="https://github.com/7rikazhexde/recslot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
+<a href="https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
 <a href="https://pypi.org/project/recslot/"><img src="https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white" alt="Python 3.12+"/></a>
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6" alt="Platform: Windows, macOS and Linux"/>
 <a href="https://flet.dev"><img src="https://img.shields.io/badge/GUI-Flet-5c6bc0" alt="GUI: Flet"/></a>
 <img src="https://img.shields.io/badge/i18n-ja%20%7C%20en-informational" alt="i18n: ja | en"/>
-<a href="https://7rikazhexde.github.io/recslot/"><img src="https://img.shields.io/badge/docs-Starlight-8B5CF6?logo=astro&logoColor=white" alt="Docs: Starlight"/></a>
+<a href="https://7rikazhexde.github.io/pyrecslot/"><img src="https://img.shields.io/badge/docs-Starlight-8B5CF6?logo=astro&logoColor=white" alt="Docs: Starlight"/></a>
 <br/>
 <a href="https://github.com/astral-sh/uv"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json" alt="uv"/></a>
 <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"/></a>
@@ -23,26 +23,26 @@
 <a href="https://github.com/j178/prek"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/j178/prek/main/docs/assets/badge-v0.json" alt="prek"/></a>
 </p>
 
-[日本語版 README](https://github.com/7rikazhexde/recslot/blob/main/README.ja.md)
+[日本語版 README](https://github.com/7rikazhexde/pyrecslot/blob/main/README.ja.md)
 
 A Python tool for Windows, macOS and Linux that schedules screen recordings, then crops and resizes them with ffmpeg.
 
-<a href="https://7rikazhexde.github.io/recslot/gui/overview/">
-<img alt="recslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/recslot/main/docs/assets/img/demo-en.webp" width="960">
+<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/">
+<img alt="recslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-en.webp" width="960">
 </a>
 
 - **Features**: scheduled recording, crop, resize, Discord notifications (GUI / CLI), status check (`/status` command on Discord, GUI)
 - **Workflow**: record with NVIDIA App or ffmpeg (Windows), ScreenCaptureKit (macOS), or ffmpeg (Linux) → crop and resize with ffmpeg
-- **Requirements (Windows)**: Windows 10 / 11, an NVIDIA GPU, ffmpeg, NVIDIA App (not needed to record with ffmpeg 8.1 or later; see [Choose the recorder](https://7rikazhexde.github.io/recslot/getting-started/recorders/))
-- **Requirements (macOS)**: Apple silicon, macOS 15 or later, ffmpeg to crop and resize; from version 0.9.0 (see [Overview](https://7rikazhexde.github.io/recslot/getting-started/overview/#on-macos))
-- **Requirements (Linux)**: Ubuntu 24.04 or later, ffmpeg, GStreamer on Wayland; from version 0.11.0 (see [Overview](https://7rikazhexde.github.io/recslot/getting-started/overview/#on-linux))
+- **Requirements (Windows)**: Windows 10 / 11, an NVIDIA GPU, ffmpeg, NVIDIA App (not needed to record with ffmpeg 8.1 or later; see [Choose the recorder](https://7rikazhexde.github.io/pyrecslot/getting-started/recorders/))
+- **Requirements (macOS)**: Apple silicon, macOS 15 or later, ffmpeg to crop and resize; from version 0.9.0 (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-macos))
+- **Requirements (Linux)**: Ubuntu 24.04 or later, ffmpeg, GStreamer on Wayland; from version 0.11.0 (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-linux))
 
 ## 📦 Installation
 
 ### GUI
 
 On Windows, run `recslot-Setup-X.Y.Z.exe` from the
-[latest release](https://github.com/7rikazhexde/recslot/releases/latest) (recommended).
+[latest release](https://github.com/7rikazhexde/pyrecslot/releases/latest) (recommended).
 
 On macOS and Linux, or instead of the installer, use [uv](https://docs.astral.sh/uv/). This installs both the GUI and the CLI.
 
@@ -64,14 +64,14 @@ This installs the same package with pip instead.
 pip install recslot
 ```
 
-To update recslot, see [how to update](https://7rikazhexde.github.io/recslot/getting-started/installation/#update).
+To update recslot, see [how to update](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#update).
 
 ### ffmpeg
 
 To crop and resize, or to record with ffmpeg, `ffmpeg` and `ffprobe` must be on `PATH`
-([how to set up](https://7rikazhexde.github.io/recslot/getting-started/installation/#ffmpeg)).
+([how to set up](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#ffmpeg)).
 
-See [Installation](https://7rikazhexde.github.io/recslot/getting-started/installation/) for updating and uninstalling.
+See [Installation](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/) for updating and uninstalling.
 
 ## 🚀 Quick start
 
@@ -84,14 +84,14 @@ See [Installation](https://7rikazhexde.github.io/recslot/getting-started/install
 1. Open recslot.
    - **On Windows**: from the Start menu (`recslot-gui` if you installed it with uv).
    - **On macOS**: run `recslot-gui` in Terminal. The first time,
-     [allow the recording](https://7rikazhexde.github.io/recslot/getting-started/installation/#permission-to-record-the-screen).
-   - **On Linux**: install [what recslot needs](https://7rikazhexde.github.io/recslot/getting-started/installation/#on-linux)
+     [allow the recording](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#permission-to-record-the-screen).
+   - **On Linux**: install [what recslot needs](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#on-linux)
      first, then run `recslot-gui` in a terminal.
 2. Set the start, and the end time or the duration.
 3. Press **Start reservation**. The recording starts and stops at the times you set.
 
 To try it without recording, tick the box that says `--dry-run` before step 3.
-See [Using the GUI](https://7rikazhexde.github.io/recslot/gui/overview/) for details.
+See [Using the GUI](https://7rikazhexde.github.io/pyrecslot/gui/overview/) for details.
 
 ### With the CLI
 
@@ -127,17 +127,17 @@ This makes a copy of `video.mp4` with a width of 640 pixels, `resized/video_resi
 recslot resize video.mp4 -w 640
 ```
 
-See [Schedule a recording](https://7rikazhexde.github.io/recslot/cli/run/) and [Crop and resize videos](https://7rikazhexde.github.io/recslot/cli/crop-and-resize/) for details.
+See [Schedule a recording](https://7rikazhexde.github.io/pyrecslot/cli/run/) and [Crop and resize videos](https://7rikazhexde.github.io/pyrecslot/cli/crop-and-resize/) for details.
 
 ## 📖 Documentation
 
-**<https://7rikazhexde.github.io/recslot/>** ([日本語](https://7rikazhexde.github.io/recslot/ja/))
+**<https://7rikazhexde.github.io/pyrecslot/>** ([日本語](https://7rikazhexde.github.io/pyrecslot/ja/))
 
-- [Overview](https://7rikazhexde.github.io/recslot/getting-started/overview/) / [Installation](https://7rikazhexde.github.io/recslot/getting-started/installation/)
-- [GUI](https://7rikazhexde.github.io/recslot/gui/overview/) / [CLI](https://7rikazhexde.github.io/recslot/cli/run/)
-- [Important notes](https://7rikazhexde.github.io/recslot/reference/notes/): read them before the first recording
-- [Reporting a bug](https://7rikazhexde.github.io/recslot/reference/bug-report/) / [Development](https://7rikazhexde.github.io/recslot/reference/development/)
-- [Privacy Policy](https://7rikazhexde.github.io/recslot/reference/privacy-policy/): where recslot connects (outside), and what it does within the PC (inside)
+- [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/) / [Installation](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/)
+- [GUI](https://7rikazhexde.github.io/pyrecslot/gui/overview/) / [CLI](https://7rikazhexde.github.io/pyrecslot/cli/run/)
+- [Important notes](https://7rikazhexde.github.io/pyrecslot/reference/notes/): read them before the first recording
+- [Reporting a bug](https://7rikazhexde.github.io/pyrecslot/reference/bug-report/) / [Development](https://7rikazhexde.github.io/pyrecslot/reference/development/)
+- [Privacy Policy](https://7rikazhexde.github.io/pyrecslot/reference/privacy-policy/): where recslot connects (outside), and what it does within the PC (inside)
 
 ## 💬 Disclaimer
 
@@ -147,4 +147,4 @@ belong to their owners.
 
 ## 📄 License
 
-recslot is released under the [MIT License](https://github.com/7rikazhexde/recslot/blob/main/LICENSE).
+recslot is released under the [MIT License](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE).

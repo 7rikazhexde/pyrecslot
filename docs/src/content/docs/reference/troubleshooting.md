@@ -3,7 +3,7 @@ title: Troubleshooting
 ---
 
 Find the cause and the fix by the message or by what happens. For anything else, see the
-[important notes](/recslot/reference/notes/) and [Reporting a bug](/recslot/reference/bug-report/).
+[important notes](/pyrecslot/reference/notes/) and [Reporting a bug](/pyrecslot/reference/bug-report/).
 
 | What happens | Where |
 | --- | --- |
@@ -73,7 +73,7 @@ recslot-gui --lang en
 ```
 
 - See also: [fonts-noto-cjk](https://packages.ubuntu.com/resolute/fonts-noto-cjk),
-  [Display language](/recslot/settings/config-file/#display-language)
+  [Display language](/pyrecslot/settings/config-file/#display-language)
 
 ## The dialog for choosing files does not open
 
@@ -190,7 +190,7 @@ wsl --install Ubuntu-26.04
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| "GStreamer was not found", "A part of GStreamer is missing" | The parts that receive the picture are missing | Install [GStreamer](/recslot/getting-started/installation/#gstreamer) |
+| "GStreamer was not found", "A part of GStreamer is missing" | The parts that receive the picture are missing | Install [GStreamer](/pyrecslot/getting-started/installation/#gstreamer) |
 | "Nothing was chosen in the dialog of the system" | The dialog was closed, or nothing was chosen within 3 minutes | Make the reservation again, choose a screen or a window, and press **Share** |
 | "The desktop does not let programs record the screen" | The desktop cannot show the dialog for choosing the screen | Use the standard desktop of Ubuntu |
 
@@ -226,7 +226,7 @@ ScreenCaptureKit reported an error (...). Nothing was recorded
 - **With a protected video**: recslot cannot record it. You can delete the empty file.
 - **With several windows**: the warning gives the number of the window whose file is empty. The recordings of the other
   windows are not affected.
-- **If it also happens with a video that is not protected**: please [report it](/recslot/reference/bug-report/).
+- **If it also happens with a video that is not protected**: please [report it](/pyrecslot/reference/bug-report/).
 
 ## A recording ends too early
 

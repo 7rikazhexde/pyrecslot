@@ -53,7 +53,7 @@ GUI では、「crop処理・resize処理」の欄で何をするかを指定し
 次の動画では、右の辺、右下の角、枠の内側の順にドラッグします。
 続けて、上の辺をクリックして矢印キーで動かし、最後に Ctrl を押しながら枠の外側をドラッグして、右の辺を動かします。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-adjust-ja.jpg" width="1240" height="982" src="/recslot/videos/linux-adjust-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-adjust-ja.jpg" width="1240" height="982" src="/pyrecslot/videos/linux-adjust-ja.mp4"></video>
 
 ## 範囲を自動で解析する
 
@@ -68,14 +68,14 @@ GUI では、「crop処理・resize処理」の欄で何をするかを指定し
 次の動画は、「自動解析」を押してから、枠が入るまでです。
 操作はボタンを押すだけで、枠は recslot が入れます。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-auto-detect-ja.jpg" width="1240" height="982" src="/recslot/videos/linux-auto-detect-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-auto-detect-ja.jpg" width="1240" height="982" src="/pyrecslot/videos/linux-auto-detect-ja.mp4"></video>
 
-- **結果を確かめる**：プリセット名の右に、採用した[解析の方式](/recslot/ja/cli/detect-crop/#解析の方式)が出ます。スライダーでほかのフレームも表示し、枠の位置を確かめます。
+- **結果を確かめる**：プリセット名の右に、採用した[解析の方式](/pyrecslot/ja/cli/detect-crop/#解析の方式)が出ます。スライダーでほかのフレームも表示し、枠の位置を確かめます。
 - **枠がずれているとき**：[枠を調整](#枠を調整する)します。
 - **範囲が見つからないとき**：「範囲が見つかりませんでした。ドラッグで選んでください」と出ます。枠を手で描きます。
 - **動画ごとに解析する**：メイン画面のプリセットで「自動解析」を選ぶと、crop処理の前に、動画ごとに解析します。
 
-コマンドで解析すると、確認用の画像や、方式ごとの結果も見られます（[クロップ範囲の解析](/recslot/ja/cli/detect-crop/)を参照）。
+コマンドで解析すると、確認用の画像や、方式ごとの結果も見られます（[クロップ範囲の解析](/pyrecslot/ja/cli/detect-crop/)を参照）。
 
 ## OS ごとの違い
 
@@ -109,20 +109,20 @@ GUI では、「crop処理・resize処理」の欄で何をするかを指定し
 最後に、「player」という名前でプリセットに保存します。
 保存するとダイアログが閉じ、メイン画面のプリセットが「player」になります。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/select-area-ja.jpg" width="1240" height="984" src="/recslot/videos/select-area-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/select-area-ja.jpg" width="1240" height="984" src="/pyrecslot/videos/select-area-ja.mp4"></video>
 
 「動画処理を開始」を押すと、元の名前に `_crop_resize` を付けた名前で、処理した動画を保存します。
 保存先は、動画を選んだときは元の動画と同じフォルダ、フォルダを選んだときはその中の `cropped` フォルダです。
 次の動画は、フォルダを選んで「動画処理を開始」を押してから、一覧に完了と表示されるまでです。
 処理の様子が見えるように、ここでは 5 分の動画を使っています。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/process-videos-ja.jpg" width="1000" height="850" src="/recslot/videos/process-videos-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/process-videos-ja.jpg" width="1000" height="850" src="/pyrecslot/videos/process-videos-ja.mp4"></video>
 
 次は、VLC の画面を録画した別の例です。
 VLC の録画には、メニューバーと再生ボタンの列も映ります。
 この録画を、映像の部分の範囲（`1280:720:0:21`）で crop処理をし、幅 640 に resize処理をしました。
 
-Windows の GPU で処理するときは、範囲の左上を 4 の倍数に、右下を偶数に、範囲の内側へ寄せます（[処理の方式](/recslot/ja/cli/crop-and-resize/#処理の方式)を参照）。
+Windows の GPU で処理するときは、範囲の左上を 4 の倍数に、右下を偶数に、範囲の内側へ寄せます（[処理の方式](/pyrecslot/ja/cli/crop-and-resize/#処理の方式)を参照）。
 そのため、この例の出力は 640×360 ではなく 640×358 になります。
 処理の前後で、同じ時刻のフレームを比べると次のとおりです。
 
@@ -172,12 +172,12 @@ crop処理は、枠の中をそのまま切り出します。
 次の動画では、映像の上をドラッグして枠を描き、角をドラッグして映像の少し内側に合わせます。
 黒い角が枠に入っていないことを右の拡大表示で確かめ、「player」という名前でプリセットに保存しています。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-select-area-ja.jpg" width="1240" height="852" src="/recslot/videos/mac-select-area-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-select-area-ja.jpg" width="1240" height="852" src="/pyrecslot/videos/mac-select-area-ja.mp4"></video>
 
 次の動画は、「動画処理を開始」を押してから、一覧に完了と表示されるまでです。
 処理の様子が見えるように、ここでは数分の動画を使っています。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/mac-process-videos-ja.jpg" width="1000" height="850" src="/recslot/videos/mac-process-videos-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-process-videos-ja.jpg" width="1000" height="850" src="/pyrecslot/videos/mac-process-videos-ja.mp4"></video>
 
 macOS では、範囲の端が奇数のときだけ、内側へ 1px 寄せて偶数にします。
 この例の範囲はすべて偶数なので、出力は 640×360 になります。
@@ -207,12 +207,12 @@ Wayland でウインドウを録画すると、タイトルバーも映ります
 次の動画では、映像の上をドラッグして枠を描き、角をドラッグして映像の端に合わせてから、「player」という名前でプリセットに保存しています。
 保存するとダイアログが閉じ、メイン画面のプリセットが「player」になります。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-select-area-ja.jpg" width="1240" height="982" src="/recslot/videos/linux-select-area-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-select-area-ja.jpg" width="1240" height="982" src="/pyrecslot/videos/linux-select-area-ja.mp4"></video>
 
 次の動画は、「動画処理を開始」を押してから、一覧に完了と表示されるまでです。
 処理の様子が見えるように、ここでは約 3 分の動画を CPU で処理しています。
 
-<video controls muted playsinline preload="none" poster="/recslot/videos/linux-process-videos-ja.jpg" width="1000" height="850" src="/recslot/videos/linux-process-videos-ja.mp4"></video>
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-process-videos-ja.jpg" width="1000" height="850" src="/pyrecslot/videos/linux-process-videos-ja.mp4"></video>
 
 この例では CPU で処理したので、出力は 640×360 になります。
 NVIDIA GPU で処理するときは、Windows の場合と同じく、範囲の左上を 4 の倍数に、右下を偶数に、範囲の内側へ寄せます。
