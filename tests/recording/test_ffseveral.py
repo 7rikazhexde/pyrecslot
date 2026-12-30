@@ -9,18 +9,18 @@ from pathlib import Path
 
 import pytest
 
-from recslot.recording import ffrecord
-from recslot.recording.captureerror import CaptureError
-from recslot.recording.ffrecord import CaptureOptions, FfmpegRecorder, program_in_name
-from recslot.recording.ffseveral import FfmpegWindows
-from recslot.recording.loopback import LoopbackError
-from recslot.recording.screens import Window, WindowTarget
-from recslot.recording.severalwindows import PartEvent
+from pyrecslot.recording import ffrecord
+from pyrecslot.recording.captureerror import CaptureError
+from pyrecslot.recording.ffrecord import CaptureOptions, FfmpegRecorder, program_in_name
+from pyrecslot.recording.ffseveral import FfmpegWindows
+from pyrecslot.recording.loopback import LoopbackError
+from pyrecslot.recording.screens import Window, WindowTarget
+from pyrecslot.recording.severalwindows import PartEvent
 from tests.conftest import T0
 
 PLAYER = Window(10, "demo - Player", "player.exe", 100, 1280, 720)
 NOTES = Window(20, "notes", "notes.exe", 200, 900, 600)
-STEM = "recslot 2026-12-11 20.59.00"
+STEM = "pyrecslot 2026-12-11 20.59.00"
 # Tells of one picture, and ends with a "q", as ffmpeg does.
 FFMPEG = """
 import sys

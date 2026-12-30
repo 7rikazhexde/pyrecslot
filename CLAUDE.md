@@ -5,12 +5,12 @@ Instructions for AI coding assistants in this repository. The rules apply to eve
 
 ## Project
 
-recslot schedules screen recordings on Windows, macOS and Linux, then crops and resizes them with ffmpeg. The repository
-and the PyPI package are named `pyrecslot`. The application, the commands and the import package are named `recslot`.
+pyrecslot schedules screen recordings on Windows, macOS and Linux, then crops and resizes them with ffmpeg. The commands
+are `pyrecslot` and `pyrecslot-gui`.
 
 | Path | Content |
 | --- | --- |
-| `src/recslot` | The application, one folder per feature (see [ARCHITECTURE.md](ARCHITECTURE.md)) |
+| `src/pyrecslot` | The application, one folder per feature (see [ARCHITECTURE.md](ARCHITECTURE.md)) |
 | `tests` | The tests, in the same folders as the source files |
 | `docs` | The documentation site (Starlight), in English and Japanese |
 | `.issues` | The issues, one file each |
@@ -32,7 +32,7 @@ Run the documentation site in `docs` with `npm ci` and `npm run dev`.
 ### Language
 
 - Write code, comments, docstrings, commit messages, issues and pull requests in English.
-- Provide user-visible text in English and Japanese (`src/recslot/locales`, `docs`, `README.md` and `README.ja.md`).
+- Provide user-visible text in English and Japanese (`src/pyrecslot/locales`, `docs`, `README.md` and `README.ja.md`).
 
 ### Branches
 

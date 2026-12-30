@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from recslot.gui import window as module
-from recslot.gui.window import WindowRoom
+from pyrecslot.gui import window as module
+from pyrecslot.gui.window import WindowRoom
 
 REAL_WORK_AREA = module.work_area
 

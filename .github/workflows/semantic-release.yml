@@ -5,7 +5,7 @@ name: semantic-release
 # semantic-release-gitmoji reads the gitmoji of the commits since the last tag
 # to choose the next version (:boom: major, :sparkles: minor, fixes such as
 # :bug: and :lock: patch; see .releaserc.cjs). It then:
-#   - sets the version in pyproject.toml and src/recslot/__init__.py, and re-locks uv.lock,
+#   - sets the version in pyproject.toml and src/pyrecslot/__init__.py, and re-locks uv.lock,
 #   - adds the release notes to CHANGELOG.md,
 #   - commits those to main, and
 #   - creates the vX.Y.Z tag and the GitHub release as a draft.

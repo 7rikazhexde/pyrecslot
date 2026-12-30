@@ -4,17 +4,17 @@ from pathlib import Path
 
 import pytest
 
-from recslot.recording.captureerror import CaptureError
-from recslot.recording.ffrecord import CaptureOptions
-from recslot.recording.sckseveral import ScreenCaptureKitWindows
-from recslot.recording.screens import Display, Window, WindowTarget
-from recslot.recording.severalwindows import PartEvent, PartState, SeveralWindowsRecorder
+from pyrecslot.recording.captureerror import CaptureError
+from pyrecslot.recording.ffrecord import CaptureOptions
+from pyrecslot.recording.sckseveral import ScreenCaptureKitWindows
+from pyrecslot.recording.screens import Display, Window, WindowTarget
+from pyrecslot.recording.severalwindows import PartEvent, PartState, SeveralWindowsRecorder
 from tests.conftest import T0
 from tests.recording.test_sckrecord import FakeScreen, FakeStream
 
 SAFARI = Window(1, "one", "Safari", 10, 1280, 720)
 CHROME = Window(2, "two", "Google Chrome", 20, 1280, 720)
-STEM = "recslot 2026-12-11 20.59.00"
+STEM = "pyrecslot 2026-12-11 20.59.00"
 
 
 class Screen(FakeScreen):

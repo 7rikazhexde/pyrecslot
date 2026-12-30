@@ -1,14 +1,14 @@
-r"""Build the Windows installer: recslot-Setup-X.Y.Z.exe.
+r"""Build the Windows installer: pyrecslot-Setup-X.Y.Z.exe.
 
 The app folder holds the official embeddable Python from python.org, the locked packages,
-recslot and the Flet desktop client, each as ordinary files. It is not a packed executable:
+pyrecslot and the Flet desktop client, each as ordinary files. It is not a packed executable:
 nothing is unpacked at start, and the process that sends the hotkeys is python.org's signed
 pythonw.exe.
 
     uv run python packaging/windows/build.py [--app-only]
 
 ``--app-only`` stops before Inno Setup; the app in build/installer/app then starts with
-``python\pythonw.exe recslot-gui.pyw``.
+``python\pythonw.exe pyrecslot-gui.pyw``.
 """
 
 import argparse
@@ -127,8 +127,8 @@ def assemble() -> None:
 
     shutil.copytree(HERE / "licenses", APP / "licenses")
     shutil.copy2(ROOT / "LICENSE", APP / "LICENSE.txt")
-    shutil.copy2(ROOT / "src" / "recslot" / "gui" / "assets" / "recslot.ico", APP)
-    shutil.copy2(HERE / "recslot-gui.pyw", APP)
+    shutil.copy2(ROOT / "src" / "pyrecslot" / "gui" / "assets" / "pyrecslot.ico", APP)
+    shutil.copy2(HERE / "pyrecslot-gui.pyw", APP)
 
 
 def find_iscc() -> str:
@@ -151,18 +151,18 @@ def main() -> None:
 
     version = run("uv", "version", "--short").strip()
     assemble()
-    shown = run(APP / "python" / "python.exe", "-m", "recslot", "--version").strip()
-    if shown != f"recslot {version}":
-        sys.exit(f"the bundled app reports {shown!r}, expected recslot {version}")
+    shown = run(APP / "python" / "python.exe", "-m", "pyrecslot", "--version").strip()
+    if shown != f"pyrecslot {version}":
+        sys.exit(f"the bundled app reports {shown!r}, expected pyrecslot {version}")
     print(f"assembled {APP} ({shown}, Python {PYTHON_VERSION}, Flet {FLET_VERSION})")
     if args.app_only:
         return
 
     run(
         find_iscc(), "/Qp", f"/DAppVersion={version}", f"/DSourceDir={APP}",
-        f"/DOutputDir={DIST}", HERE / "recslot.iss",
+        f"/DOutputDir={DIST}", HERE / "pyrecslot.iss",
     )  # fmt: skip
-    setup = DIST / f"recslot-Setup-{version}.exe"
+    setup = DIST / f"pyrecslot-Setup-{version}.exe"
     digest = hashlib.sha256(setup.read_bytes()).hexdigest()
     setup.with_name(f"{setup.name}.sha256").write_text(
         f"{digest}  {setup.name}\n", encoding="ascii", newline="\n"

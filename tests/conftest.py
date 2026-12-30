@@ -13,14 +13,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot.console.log import EventLogger
-from recslot.console.prompt import Answer
-from recslot.i18n import ENV_LANGUAGE, set_language
-from recslot.reservation.detect import Detection
-from recslot.reservation.hotkey import Hotkey, parse_hotkey
-from recslot.reservation.runner import Runner, RunOptions
-from recslot.reservation.schedule import Schedule
-from recslot.state import StateStore
+from pyrecslot.console.log import EventLogger
+from pyrecslot.console.prompt import Answer
+from pyrecslot.i18n import ENV_LANGUAGE, set_language
+from pyrecslot.reservation.detect import Detection
+from pyrecslot.reservation.hotkey import Hotkey, parse_hotkey
+from pyrecslot.reservation.runner import Runner, RunOptions
+from pyrecslot.reservation.schedule import Schedule
+from pyrecslot.state import StateStore
 
 JST = timezone(timedelta(hours=9))
 T0 = datetime(2026, 12, 11, 20, 59, 0, tzinfo=JST)
@@ -28,21 +28,21 @@ T0 = datetime(2026, 12, 11, 20, 59, 0, tzinfo=JST)
 # still for seconds. A long limit costs nothing: each wait ends as soon as the thing happens.
 PATIENCE = 60.0
 # Not a parent of tmp_path, so output about test files keeps their real paths.
-TEST_HOME = "C:\\Users\\recslot-test-home"
+TEST_HOME = "C:\\Users\\pyrecslot-test-home"
 
 
 @pytest.fixture(autouse=True)
 def _test_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Output hides the home folder; give tests a fixed one instead of the real one."""
     monkeypatch.setenv("USERPROFILE", TEST_HOME)
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))  # what recslot remembers
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))  # what pyrecslot remembers
     monkeypatch.setenv("HOME", TEST_HOME)
-    monkeypatch.setattr("recslot.home.HOME_VARIABLE", "%USERPROFILE%")  # as on Windows
+    monkeypatch.setattr("pyrecslot.home.HOME_VARIABLE", "%USERPROFILE%")  # as on Windows
 
 
 @pytest.fixture(autouse=True)
 def _patience(monkeypatch: pytest.MonkeyPatch) -> None:
-    """recslot gives up on a process after a few seconds; in the tests a slow start is no failure.
+    """pyrecslot gives up on a process after a few seconds; in the tests a slow start is no failure.
 
     A test about giving up sets a short limit itself.
     """
@@ -54,7 +54,7 @@ def _patience(monkeypatch: pytest.MonkeyPatch) -> None:
         "recording.sckhelper.START_LIMIT",
         "recording.sckhelper.ASK_LIMIT",
     ):
-        monkeypatch.setattr(f"recslot.{limit}", PATIENCE)
+        monkeypatch.setattr(f"pyrecslot.{limit}", PATIENCE)
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -66,7 +66,7 @@ def pytest_configure(config: pytest.Config) -> None:
 def _language(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     """Japanese unless marked otherwise, whatever the machine's language is.
 
-    RECSLOT_LANG is set too, so ``main()`` and subprocesses choose the same language.
+    PYRECSLOT_LANG is set too, so ``main()`` and subprocesses choose the same language.
     """
     marker = request.node.get_closest_marker("lang")
     language = marker.args[0] if marker else "ja"
@@ -223,31 +223,31 @@ class Harness:
 @pytest.fixture(autouse=True)
 def not_on_a_mac(monkeypatch: pytest.MonkeyPatch) -> None:
     """The recorders of Windows on every system; tests about a Mac ask for the ``mac`` fixture."""
-    monkeypatch.setattr("recslot.config.on_mac", lambda: False)
+    monkeypatch.setattr("pyrecslot.config.on_mac", lambda: False)
 
 
 @pytest.fixture(autouse=True)
 def _large_disk(monkeypatch: pytest.MonkeyPatch) -> None:
     """Room for every recording, however full the disk of the machine running the tests is."""
-    monkeypatch.setattr("recslot.reservation.space.free_space", lambda folder: 10**15)
+    monkeypatch.setattr("pyrecslot.reservation.space.free_space", lambda folder: 10**15)
 
 
 @pytest.fixture
 def mac(not_on_a_mac: None, monkeypatch: pytest.MonkeyPatch) -> None:
     """The recorder and folders of a Mac, on every system."""
-    monkeypatch.setattr("recslot.config.on_mac", lambda: True)
+    monkeypatch.setattr("pyrecslot.config.on_mac", lambda: True)
 
 
 @pytest.fixture(autouse=True)
 def not_on_linux(monkeypatch: pytest.MonkeyPatch) -> None:
     """The recorders and folders of Windows, also when the tests run on Linux."""
-    monkeypatch.setattr("recslot.config.on_linux", lambda: False)
+    monkeypatch.setattr("pyrecslot.config.on_linux", lambda: False)
 
 
 @pytest.fixture
 def linux(not_on_linux: None, monkeypatch: pytest.MonkeyPatch) -> None:
     """The recorder and folders of Linux with X11, on every system."""
-    monkeypatch.setattr("recslot.config.on_linux", lambda: True)
+    monkeypatch.setattr("pyrecslot.config.on_linux", lambda: True)
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
     monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
 
@@ -256,20 +256,20 @@ def linux(not_on_linux: None, monkeypatch: pytest.MonkeyPatch) -> None:
 def wayland(linux: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """The same with Wayland, and with no screen chosen before."""
     monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
-    monkeypatch.setattr("recslot.recording.portal.default_state_dir", lambda: tmp_path / "portal")
+    monkeypatch.setattr("pyrecslot.recording.portal.default_state_dir", lambda: tmp_path / "portal")
 
 
 @pytest.fixture(autouse=True)
 def no_nvidia_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep tests independent of the NVIDIA App settings of the machine running them."""
-    monkeypatch.setattr("recslot.reservation.capture.read_gallery_dir", lambda: None)
+    monkeypatch.setattr("pyrecslot.reservation.capture.read_gallery_dir", lambda: None)
 
 
 @pytest.fixture(autouse=True)
 def no_discord_webhook(monkeypatch: pytest.MonkeyPatch) -> None:
     """Never post to a real Discord channel from the tests."""
-    monkeypatch.delenv("RECSLOT_DISCORD_WEBHOOK_URL", raising=False)
-    monkeypatch.delenv("RECSLOT_DISCORD_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("PYRECSLOT_DISCORD_WEBHOOK_URL", raising=False)
+    monkeypatch.delenv("PYRECSLOT_DISCORD_BOT_TOKEN", raising=False)
 
     def refuse(url: str, body: bytes, timeout: float):  # type: ignore[no-untyped-def]
         """Stand in for the request to Discord."""
@@ -279,21 +279,23 @@ def no_discord_webhook(monkeypatch: pytest.MonkeyPatch) -> None:
         """Stand in for the connection of the bot."""
         raise AssertionError("tests must not connect to the real Discord")
 
-    monkeypatch.setattr("recslot.discord.discord_bot.connect_gateway", refuse_bot)
-    monkeypatch.setattr("recslot.discord.discord_bot.urllib_request", refuse_bot)
-    monkeypatch.setattr("recslot.discord.notify.urllib_post", refuse)
-    monkeypatch.setattr("recslot.cli.app.urllib_post", refuse)
+    monkeypatch.setattr("pyrecslot.discord.discord_bot.connect_gateway", refuse_bot)
+    monkeypatch.setattr("pyrecslot.discord.discord_bot.urllib_request", refuse_bot)
+    monkeypatch.setattr("pyrecslot.discord.notify.urllib_post", refuse)
+    monkeypatch.setattr("pyrecslot.cli.app.urllib_post", refuse)
 
     def refuse_keychain(*args: object, **kwargs: object) -> None:
         """Stand in for the keychain of the Mac."""
         raise AssertionError("tests must not use the real keychain")
 
-    monkeypatch.setattr("recslot.discord.keychain._security", refuse_keychain)
-    monkeypatch.setattr("recslot.discord.credentials._advapi32", refuse_keychain)
+    monkeypatch.setattr("pyrecslot.discord.keychain._security", refuse_keychain)
+    monkeypatch.setattr("pyrecslot.discord.credentials._advapi32", refuse_keychain)
 
     # Nor read or change what is saved for the user on this PC (HKCU\Environment too).
     saved: dict[str, str] = {}
-    monkeypatch.setattr("recslot.settings.UserEnvironment.read", lambda self, name: saved.get(name))
+    monkeypatch.setattr(
+        "pyrecslot.settings.UserEnvironment.read", lambda self, name: saved.get(name)
+    )
 
     def keep(self: object, name: str, value: str | None) -> None:
         """Stand in for saving a secret for the user."""
@@ -302,8 +304,8 @@ def no_discord_webhook(monkeypatch: pytest.MonkeyPatch) -> None:
         else:
             saved[name] = value
 
-    monkeypatch.setattr("recslot.settings.UserEnvironment.write", keep)
-    monkeypatch.setattr("recslot.settings.UserEnvironment.left_over", lambda self, name: None)
+    monkeypatch.setattr("pyrecslot.settings.UserEnvironment.write", keep)
+    monkeypatch.setattr("pyrecslot.settings.UserEnvironment.left_over", lambda self, name: None)
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 """Tests for choosing the recorder.
 
-They cover the options of ``recslot run``, and the part of the form that offers NVIDIA App or
+They cover the options of ``pyrecslot run``, and the part of the form that offers NVIDIA App or
 ffmpeg, a display or one of the open windows (made up ones here).
 """
 
@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli.app import UsageError, build_parser, build_runner, resolve_recorder
-from recslot.config import Config, RecorderConfig, parse_config
-from recslot.gui.session import FormError, FormValues
-from recslot.i18n import t
-from recslot.recording.ffrecord import FfmpegRecorder
-from recslot.recording.ffseveral import FfmpegWindows
-from recslot.recording.screens import Display, Window, WindowTarget
-from recslot.state import StateStore
+from pyrecslot.cli.app import UsageError, build_parser, build_runner, resolve_recorder
+from pyrecslot.config import Config, RecorderConfig, parse_config
+from pyrecslot.gui.session import FormError, FormValues
+from pyrecslot.i18n import t
+from pyrecslot.recording.ffrecord import FfmpegRecorder
+from pyrecslot.recording.ffseveral import FfmpegWindows
+from pyrecslot.recording.screens import Display, Window, WindowTarget
+from pyrecslot.state import StateStore
 from tests.conftest import FakeClock
 
 PLAYER = Window(10, "demo.mp4", "player.exe", 100, 1280, 720)
@@ -26,7 +26,7 @@ WITH_FFMPEG = Config(recorder=RecorderConfig("ffmpeg", Path("D:\\rec")))
 
 
 def parse(*argv: str) -> Namespace:
-    """Parse ``recslot run`` with more options."""
+    """Parse ``pyrecslot run`` with more options."""
     return build_parser().parse_args(["run", "--now", "--duration", "10s", *argv])
 
 
@@ -122,7 +122,7 @@ class TestFormValues:
 
 pytest.importorskip("flet")
 
-from recslot.gui.recorder_view import RecorderPanel, window_text  # noqa: E402
+from pyrecslot.gui.recorder_view import RecorderPanel, window_text  # noqa: E402
 
 
 class Panel:
@@ -300,7 +300,7 @@ class TestPanel:
 
 
 class NoScreen:
-    """A Mac that does not let recslot look at the screen."""
+    """A Mac that does not let pyrecslot look at the screen."""
 
     asked = 0
 
@@ -336,11 +336,11 @@ class TestPanelOnAMac:
         assert panel.refresh(force=True) and not panel.window_error.visible
 
     def test_no_permission(self, mac: None, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Checks: macOS does not allow recslot to look at the screen, for both kinds of choice.
+        """Checks: macOS does not allow pyrecslot to look at the screen, for both kinds of choice.
         Expected: the form says what to allow and nothing starts; macOS asks the user only once.
         """
         screen = NoScreen()
-        monkeypatch.setattr("recslot.gui.recorder_view.mac_screen", lambda: screen)
+        monkeypatch.setattr("pyrecslot.gui.recorder_view.mac_screen", lambda: screen)
         panel = RecorderPanel(
             RecorderConfig("screencapturekit"),
             selector_width=244,
@@ -451,7 +451,7 @@ class TestSeveralWindowsInTheForm:
         panel.recorder.value = "nvidia"
         panel._select_recorder(None)  # type: ignore[arg-type]
         assert not panel.add_row.visible and len(panel._choices) == 1
-        monkeypatch.setattr("recslot.config.on_linux", lambda: True)
+        monkeypatch.setattr("pyrecslot.config.on_linux", lambda: True)
         panel.recorder.value = "ffmpeg"
         panel._select_recorder(None)  # type: ignore[arg-type]
         assert panel.window.visible and panel.add_row.visible

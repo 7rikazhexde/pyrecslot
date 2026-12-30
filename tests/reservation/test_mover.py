@@ -6,7 +6,7 @@ Time is a fake clock, so waits take no time.
 from datetime import timedelta
 from pathlib import Path
 
-from recslot.reservation.mover import (
+from pyrecslot.reservation.mover import (
     claimed_destination,
     find_new_recordings,
     list_videos,

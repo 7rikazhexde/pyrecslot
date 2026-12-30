@@ -16,17 +16,17 @@ wheels/
 /test/sst/
 /test-report.md
 
-# Logs (recslot run --log-file and the like) may hold local paths and file names
+# Logs (pyrecslot run --log-file and the like) may hold local paths and file names
 *.log
 
-# Settings and state of recslot: they hold the Discord user ID, a webhook or folder names
+# Settings and state of pyrecslot: they hold the Discord user ID, a webhook or folder names
 config.toml
 config.toml.bak
 state.json
 .env
 .env.*
 
-# Local sample recordings for trying `recslot crop` (private, often large)
+# Local sample recordings for trying `pyrecslot crop` (private, often large)
 /sample/
 
 docs/node_modules/

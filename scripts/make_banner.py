@@ -1,7 +1,7 @@
 """Draw the README banner (dark and light) and save it under docs/assets/img/.
 
 The icon on the left is the app icon, drawn at full size by make_icon.py (the
-same drawing as src/recslot/gui/assets/recslot.png). As on the documentation
+same drawing as src/pyrecslot/gui/assets/pyrecslot.png). As on the documentation
 site it stands on its own: no tile behind it, only a soft shadow of its shape.
 The text uses fonts that come with Windows.
 

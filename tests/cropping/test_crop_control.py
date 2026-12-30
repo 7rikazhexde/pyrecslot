@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cropping import crop
-from recslot.cropping.crop import (
+from pyrecslot.cropping import crop
+from pyrecslot.cropping.crop import (
     CropJob,
     Cropper,
     CropQueue,
@@ -28,7 +28,7 @@ from recslot.cropping.crop import (
     background_runner,
     format_duration,
 )
-from recslot.gui.session import line_level
+from pyrecslot.gui.session import line_level
 
 RECT = CropRect(912, 506, 44, 316)
 FHD = VideoInfo("av1", 1920, 1080, 3840.0)

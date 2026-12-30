@@ -1,4 +1,4 @@
-"""Tests for the taskbar tag of the GUI window, so that it is pinned and relaunched as recslot."""
+"""Tests for the taskbar tag of the GUI window, so that it is pinned and relaunched as pyrecslot."""
 
 import os
 import sys
@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from recslot.gui import taskbar
-from recslot.gui.taskbar import (
+from pyrecslot.gui import taskbar
+from pyrecslot.gui.taskbar import (
     PID_APP_ID,
     PID_RELAUNCH_COMMAND,
     PID_RELAUNCH_ICON,
@@ -22,12 +22,14 @@ def test_all_properties_with_app_id_last() -> None:
     Expected: the relaunch command, name and icon, then the app ID last.
     Notes: Windows reads the relaunch properties only if they are set before the app ID.
     """
-    identity = TaskbarIdentity("recslot.gui", '"C:/bin/recslot-gui.exe"', "C:/x/recslot.ico,0")
+    identity = TaskbarIdentity(
+        "pyrecslot.gui", '"C:/bin/pyrecslot-gui.exe"', "C:/x/pyrecslot.ico,0"
+    )
     assert identity.properties() == [
-        (PID_RELAUNCH_COMMAND, '"C:/bin/recslot-gui.exe"'),
-        (PID_RELAUNCH_NAME, "recslot"),
-        (PID_RELAUNCH_ICON, "C:/x/recslot.ico,0"),
-        (PID_APP_ID, "recslot.gui"),
+        (PID_RELAUNCH_COMMAND, '"C:/bin/pyrecslot-gui.exe"'),
+        (PID_RELAUNCH_NAME, "pyrecslot"),
+        (PID_RELAUNCH_ICON, "C:/x/pyrecslot.ico,0"),
+        (PID_APP_ID, "pyrecslot.gui"),
     ]
 
 
@@ -36,33 +38,33 @@ def test_relaunch_properties_are_all_or_nothing(command: str | None, icon: str |
     """Checks: properties when either the relaunch command or the icon is missing.
     Expected: only the app ID.
     """
-    assert TaskbarIdentity("recslot.gui", command, icon).properties() == [
-        (PID_APP_ID, "recslot.gui")
+    assert TaskbarIdentity("pyrecslot.gui", command, icon).properties() == [
+        (PID_APP_ID, "pyrecslot.gui")
     ]
 
 
 def test_relaunch_command_prefers_installed_launcher() -> None:
-    """Checks: relaunch_command when recslot-gui.exe is on PATH.
+    """Checks: relaunch_command when pyrecslot-gui.exe is on PATH.
     Expected: that launcher, in quotes.
     """
-    assert relaunch_command(lambda name: f"C:/bin/{name}.exe") == '"C:/bin/recslot-gui.exe"'
+    assert relaunch_command(lambda name: f"C:/bin/{name}.exe") == '"C:/bin/pyrecslot-gui.exe"'
 
 
 def test_relaunch_command_falls_back_to_running_exe(tmp_path: Path) -> None:
-    """Checks: relaunch_command with no launcher on PATH, from a running recslot-gui.exe.
+    """Checks: relaunch_command with no launcher on PATH, from a running pyrecslot-gui.exe.
     Expected: the running exe's full path, in quotes.
     """
-    exe = tmp_path / "recslot-gui.exe"
+    exe = tmp_path / "pyrecslot-gui.exe"
     exe.write_bytes(b"")
     assert relaunch_command(lambda name: None, str(exe)) == f'"{exe.resolve()}"'
 
 
 def test_relaunch_command_of_the_installed_app(tmp_path: Path) -> None:
-    """Checks: relaunch_command when the GUI was started from recslot-gui.pyw, as the installer
+    """Checks: relaunch_command when the GUI was started from pyrecslot-gui.pyw, as the installer
         does.
     Expected: the Python executable followed by the script, both in quotes.
     """
-    script = tmp_path / "recslot-gui.pyw"
+    script = tmp_path / "pyrecslot-gui.pyw"
     script.write_bytes(b"")
     command = relaunch_command(lambda name: f"C:/bin/{name}.exe", str(script))
     assert command == f'"{sys.executable}" "{script.resolve()}"'
@@ -72,7 +74,7 @@ def test_relaunch_command_unknown() -> None:
     """Checks: relaunch_command with no launcher and a command line that is not a file.
     Expected: None.
     """
-    assert relaunch_command(lambda name: None, "python -m recslot") is None
+    assert relaunch_command(lambda name: None, "python -m pyrecslot") is None
 
 
 def test_default_identity_without_icon(tmp_path: Path) -> None:
@@ -105,6 +107,6 @@ def test_tag_window_gives_up_when_there_is_no_window() -> None:
     Notes: Windows only.
     """
     messages: list[str] = []
-    identity = TaskbarIdentity("recslot.test", None, None)
+    identity = TaskbarIdentity("pyrecslot.test", None, None)
     assert not taskbar.tag_window(identity, root_pid=0, wait=0.3, log=messages.append)
     assert messages == ["taskbar identity not set: the window was not found"]

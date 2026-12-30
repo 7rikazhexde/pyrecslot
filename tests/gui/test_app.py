@@ -18,8 +18,8 @@ pytest.importorskip("flet")
 
 import flet as ft
 
-from recslot.config import Config, RecorderConfig, parse_config
-from recslot.cropping.crop import (
+from pyrecslot.config import Config, RecorderConfig, parse_config
+from pyrecslot.cropping.crop import (
     CropJob,
     Cropper,
     CropQueue,
@@ -28,10 +28,10 @@ from recslot.cropping.crop import (
     JobStatus,
     Printer,
 )
-from recslot.discord.discord_bot import ENV_BOT_TOKEN, BotSettings, BotState
-from recslot.discord.notify import ENV_WEBHOOK_URL
-from recslot.gui.app import SELECTOR_WIDTH, RecslotApp
-from recslot.gui.queue_view import (
+from pyrecslot.discord.discord_bot import ENV_BOT_TOKEN, BotSettings, BotState
+from pyrecslot.discord.notify import ENV_WEBHOOK_URL
+from pyrecslot.gui.app import SELECTOR_WIDTH, PyrecslotApp
+from pyrecslot.gui.queue_view import (
     BAR_HEIGHT,
     MAX_HEIGHT,
     ROW_HEIGHT,
@@ -40,8 +40,8 @@ from recslot.gui.queue_view import (
     box_height,
     state_text,
 )
-from recslot.gui.reservations import Entry, Finished
-from recslot.gui.session import (
+from pyrecslot.gui.reservations import Entry, Finished
+from pyrecslot.gui.session import (
     ConfirmRequest,
     FormError,
     FormValues,
@@ -49,10 +49,10 @@ from recslot.gui.session import (
     Video,
     typed_path,
 )
-from recslot.home import hide_home
-from recslot.i18n import t
-from recslot.reservation.runner import Outcome
-from recslot.state import Status
+from pyrecslot.home import hide_home
+from pyrecslot.i18n import t
+from pyrecslot.reservation.runner import Outcome
+from pyrecslot.state import Status
 from tests.conftest import TEST_HOME
 
 CONFIG = parse_config(
@@ -243,12 +243,12 @@ def ffmpeg() -> Iterator[Ffmpeg]:
 
 
 class App:
-    """RecslotApp with the fakes it runs on."""
+    """PyrecslotApp with the fakes it runs on."""
 
     def __init__(self, ffmpeg: Ffmpeg, config_path: Path) -> None:
         """Build the window on a page that is not shown."""
         self.page = FakePage()
-        self.app = RecslotApp(self.page, CONFIG, None, config_path)  # type: ignore[arg-type]
+        self.app = PyrecslotApp(self.page, CONFIG, None, config_path)  # type: ignore[arg-type]
         self.session = FakeSession(ffmpeg.queue)
         self.app.session = self.session  # type: ignore[assignment]
 
@@ -418,7 +418,7 @@ class TestStartAndStopChoice:
                 """The time it is set to."""
                 return now[0]  # type: ignore[return-value]
 
-        monkeypatch.setattr("recslot.gui.app.datetime", Clock)
+        monkeypatch.setattr("pyrecslot.gui.app.datetime", Clock)
         gui = app.app
         gui.start_mode.selected = ["time"]
         gui.start_time.value = "9:00"
@@ -563,7 +563,7 @@ class TestClearPath:
         """The name of the user must not be seen in the window.
 
         Checks: the field after something in the home folder was chosen with each button.
-        Expected: it shows the variable, and recslot still works with the real path.
+        Expected: it shows the variable, and pyrecslot still works with the real path.
         """
         chosen = f"{TEST_HOME}\\Videos\\a.mp4"
 
@@ -1029,16 +1029,16 @@ class TestRecordingFile:
         app.press(gui.queue_view.clear_button)
         assert list(gui.queue_view._rows) == [1]
 
-    def test_a_recording_of_recslot_itself_is_listed(self, app: App, tmp_path: Path) -> None:
-        """Checks: a file that recslot itself records into, then the saved recording.
+    def test_a_recording_of_pyrecslot_itself_is_listed(self, app: App, tmp_path: Path) -> None:
+        """Checks: a file that pyrecslot itself records into, then the saved recording.
         Expected: listed under the name it is saved with and the size so far; one line, with a file
             button, once it is saved.
         Notes: ffmpeg writes the picture to a file with another ending first.
         """
         gui = app.app
         growing, video = (
-            tmp_path / "recslot 21.00.00.recslot-video",
-            tmp_path / "recslot 21.00.00.mp4",
+            tmp_path / "pyrecslot 21.00.00.pyrecslot-video",
+            tmp_path / "pyrecslot 21.00.00.mp4",
         )
         growing.write_bytes(b"x" * 2048)
         app.session.running = True
@@ -1143,7 +1143,7 @@ class TestRecordingFile:
         video.unlink()  # moved away by --output while the run is still ending
         gui._drain()
         assert row.state.value == t("gui.queue.recording", size="2.0 KB")
-        assert row.state.tooltip is None  # recslot itself is moving it
+        assert row.state.tooltip is None  # pyrecslot itself is moving it
 
         app.session.running = False
         gui._drain()
@@ -1351,7 +1351,7 @@ class TestLog:
         Expected: Explorer opens with the file selected.
         """
         commands: list[str] = []
-        monkeypatch.setattr("recslot.gui.session.subprocess.Popen", commands.append)
+        monkeypatch.setattr("pyrecslot.gui.session.subprocess.Popen", commands.append)
         video = tmp_path / "a_crop.mp4"
         video.write_bytes(b"x")
         app.app._log(f"VIDEO done: {video} (1.0 KB, 1.0 s)")
@@ -1414,7 +1414,7 @@ class TestClosedLog:
         Expected: the message goes away after a while; it does not replace a warning.
         """
         now = 100.0
-        monkeypatch.setattr("recslot.gui.app.time.monotonic", lambda: now)
+        monkeypatch.setattr("pyrecslot.gui.app.time.monotonic", lambda: now)
         gui = app.app
         gui._announce("saved")
         gui._drain()
@@ -1710,7 +1710,7 @@ class TestWindow:
         """Checks: the settings on Linux with a webhook URL and a bot token set for the user.
         Expected: the fields for them and the boxes to delete them are hidden; the user ID is
             shown.
-        Notes: recslot cannot save the variables there, so a field would only end in an error.
+        Notes: pyrecslot cannot save the variables there, so a field would only end in an error.
         """
         app.app.environment = FakeEnvironment()  # type: ignore[assignment]
         app.app.environment.write(ENV_WEBHOOK_URL, "https://discord.com/api/webhooks/1/x")
@@ -2155,7 +2155,7 @@ class TestRecordingFolderLink:
         gui = app.app
         opened: list[str] = []
         monkeypatch.setattr(gui, "_open_folder", opened.append)
-        monkeypatch.setattr("recslot.reservation.capture.read_gallery_dir", lambda: tmp_path)
+        monkeypatch.setattr("pyrecslot.reservation.capture.read_gallery_dir", lambda: tmp_path)
         gui._refresh_watch_dir()
         assert gui.watch_dir_text.tooltip == t("gui.watch_dir.change_hint")
         (link,) = gui.watch_dir_text.spans or []
@@ -2170,7 +2170,7 @@ class TestRecordingFolderLink:
         Expected: plain text that says it is unknown.
         """
         gui = app.app
-        monkeypatch.setattr("recslot.reservation.capture.read_gallery_dir", lambda: None)
+        monkeypatch.setattr("pyrecslot.reservation.capture.read_gallery_dir", lambda: None)
         gui._refresh_watch_dir()
         assert gui.watch_dir_text.spans == []
         assert gui.watch_dir_text.value == t("gui.watch_dir.unknown")

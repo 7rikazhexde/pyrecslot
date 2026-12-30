@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from recslot import __version__
-from recslot.gui import versions
+from pyrecslot import __version__
+from pyrecslot.gui import versions
 
 
 @pytest.mark.parametrize(
@@ -45,7 +45,7 @@ def test_ffmpeg_that_does_not_start(tmp_path: Path) -> None:
 
 def test_copied_text(monkeypatch: pytest.MonkeyPatch) -> None:
     """Checks: the text copied from the dialog, with the Windows version replaced by fixed values.
-    Expected: lines for recslot, Python, Flet, ffmpeg ("not found") and Windows, joined with CRLF.
+    Expected: lines for pyrecslot, Python, Flet, ffmpeg ("not found") and Windows, joined with CRLF.
     Notes: skipped when Flet is not installed.
     """
     pytest.importorskip("flet")
@@ -55,7 +55,7 @@ def test_copied_text(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(versions.platform, "version", lambda: "10.0.1")
     lines = versions.as_text(versions.tool_versions(None), "not found").split("\r\n")
     python = ".".join(map(str, sys.version_info[:3]))
-    assert lines[:2] == [f"recslot: {__version__}", f"Python: {python}"]
+    assert lines[:2] == [f"pyrecslot: {__version__}", f"Python: {python}"]
     assert lines[2].startswith("Flet: ")
     assert lines[3:] == ["ffmpeg: not found", "Windows: 11 (10.0.1)"]
 

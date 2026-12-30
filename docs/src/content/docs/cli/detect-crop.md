@@ -1,8 +1,8 @@
 ---
-title: Find the crop area (recslot detect-crop)
+title: Find the crop area (pyrecslot detect-crop)
 ---
 
-`recslot detect-crop` finds the part of a recording's screen that changes, and shows it as a crop
+`pyrecslot detect-crop` finds the part of a recording's screen that changes, and shows it as a crop
 rectangle (`crop=W:H:X:Y`).
 
 :::caution[What detection assumes]
@@ -19,7 +19,7 @@ This finds the rectangle in `video.mp4` and shows it. It also writes a preview w
 drawn in red to `video_detect.png` next to the video.
 
 ```sh
-recslot detect-crop video.mp4
+pyrecslot detect-crop video.mp4
 ```
 
 The output has the result of each method and the reason, and the rectangle that was chosen. This is for a 15-second
@@ -45,10 +45,10 @@ the red frame is around the video:
 as `game`.
 
 ```sh
-recslot detect-crop video.mp4 --save-preset game
+pyrecslot detect-crop video.mp4 --save-preset game
 ```
 
-The preset then works in `recslot crop video.mp4 -c game` and `recslot run --crop game`.
+The preset then works in `pyrecslot crop video.mp4 -c game` and `pyrecslot run --crop game`.
 
 ### Look at one part with one method
 
@@ -56,7 +56,7 @@ When the video moves only in part of the recording, give that part with `--start
 (seconds). This looks at 60 s to 120 s with the `interval` method only.
 
 ```sh
-recslot detect-crop video.mp4 --method interval --start 60 --end 120
+pyrecslot detect-crop video.mp4 --method interval --start 60 --end 120
 ```
 
 ## Methods
@@ -79,7 +79,7 @@ video moved). The output lists each method with the reason, and the result as `c
 rejected.
 
 ```sh
-recslot detect-crop video.mp4 --save-masks
+pyrecslot detect-crop video.mp4 --save-masks
 ```
 
 These are from the recording above.

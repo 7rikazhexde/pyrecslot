@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from recslot.config import Config
-from recslot.discord.notify import Notification
-from recslot.gui.reservations import Finished, Reservations
-from recslot.gui.session import (
+from pyrecslot.config import Config
+from pyrecslot.discord.notify import Notification
+from pyrecslot.gui.reservations import Finished, Reservations
+from pyrecslot.gui.session import (
     FormError,
     FormValues,
     GuiPrompter,
@@ -25,13 +25,13 @@ from recslot.gui.session import (
     line_source,
     split_link,
 )
-from recslot.i18n import t
-from recslot.recording.captureerror import CaptureError
-from recslot.recording.sckrecord import Picture
-from recslot.recording.sckshared import SharedMac
-from recslot.recording.screens import Display, Window, WindowTarget
-from recslot.reservation.runner import Outcome
-from recslot.state import RunState, StateStore, Status
+from pyrecslot.i18n import t
+from pyrecslot.recording.captureerror import CaptureError
+from pyrecslot.recording.sckrecord import Picture
+from pyrecslot.recording.sckshared import SharedMac
+from pyrecslot.recording.screens import Display, Window, WindowTarget
+from pyrecslot.reservation.runner import Outcome
+from pyrecslot.state import RunState, StateStore, Status
 from tests.conftest import JST, PATIENCE, T0
 from tests.recording.test_sckrecord import MAIN, FakeScreen
 
@@ -248,12 +248,12 @@ class TestOne:
         window.end()
         assert window.finished == [Finished(Outcome.STOPPED)]
         (video,) = window.folder.iterdir()
-        assert re.fullmatch(r"recslot 2026-12-11 \d\d\.\d\d\.\d\d\.mp4", video.name)
+        assert re.fullmatch(r"pyrecslot 2026-12-11 \d\d\.\d\d\.\d\d\.mp4", video.name)
         assert not any("#" in line for line in window.lines)
         assert window.store.read() is None and not window.store.stop_requested()
 
     def test_a_stop_from_the_command_line(self, window: Desk) -> None:
-        """Checks: the stop request that ``recslot stop`` makes.
+        """Checks: the stop request that ``pyrecslot stop`` makes.
         Expected: the recording ends as usual.
         """
         window.add(SAFARI)
@@ -262,7 +262,7 @@ class TestOne:
         window.all.wait(PATIENCE)
         assert window.finished == [Finished(Outcome.STOPPED)]
 
-    def test_another_recslot_is_running(self, window: Desk) -> None:
+    def test_another_pyrecslot_is_running(self, window: Desk) -> None:
         """Checks: a reservation of another process.
         Expected: refused, with its number.
         """
@@ -276,15 +276,15 @@ class TestOne:
     def test_nothing_else_beside_nvidia(
         self, window: Desk, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Checks: a second reservation where recslot is not on a Mac.
+        """Checks: a second reservation where pyrecslot is not on a Mac.
         Expected: refused as before.
         """
         window.add(SAFARI)
-        monkeypatch.setattr("recslot.config.on_mac", lambda: False)
+        monkeypatch.setattr("pyrecslot.config.on_mac", lambda: False)
         assert not window.all.can_add
         with pytest.raises(FormError, match=t("form.error.running")):
             window.add(CHROME)
-        monkeypatch.setattr("recslot.config.on_mac", lambda: True)
+        monkeypatch.setattr("pyrecslot.config.on_mac", lambda: True)
         window.end()
 
 
@@ -424,7 +424,7 @@ class TestTogether:
         assert len(window.finished) == 3 and not window.recording()
 
     def test_a_stop_from_the_command_line_is_for_all(self, window: Desk) -> None:
-        """Checks: the stop request that ``recslot stop`` makes, with two recordings.
+        """Checks: the stop request that ``pyrecslot stop`` makes, with two recordings.
         Expected: both end, and nothing is left in the folder of the state.
         """
         window.add(SAFARI)
@@ -548,9 +548,9 @@ class TestTogether:
             def close(self, timeout: float) -> None:
                 """Do nothing."""
 
-        monkeypatch.setattr("recslot.cli.app.DiscordNotifier", Notifier)
+        monkeypatch.setattr("pyrecslot.cli.app.DiscordNotifier", Notifier)
         monkeypatch.setenv(
-            "RECSLOT_DISCORD_WEBHOOK_URL", "https://discord.com/api/webhooks/1/made-up-for-a-test"
+            "PYRECSLOT_DISCORD_WEBHOOK_URL", "https://discord.com/api/webhooks/1/made-up-for-a-test"
         )
         window.add(SAFARI)
         window.until(lambda: len(sent) == 1)

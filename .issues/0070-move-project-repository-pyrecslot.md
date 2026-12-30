@@ -15,14 +15,14 @@ Continue the project in the repository `pyrecslot`.
 - Update the commit links in CHANGELOG.md
 - Name the PyPI package `pyrecslot`
 - Name the project `pyrecslot` in the README, on the banner and on the start page of the documentation
+- Rename the application, the commands, the import package, the settings folder, the environment variables and the stored secrets to `pyrecslot`
 
 ## Decision
 
-- The application, the commands and the import package are renamed after the move, together with the screenshots and videos.
+- Settings and stored secrets of `recslot` are not migrated. The Windows installer has a new `AppId` and does not replace `recslot`.
+- The screenshots and videos are replaced separately and show the previous name until then.
 
 ## Open
 
-- [ ] Rename the application, the commands, the import package and the settings folder
-- [ ] Rename the project on the remaining documentation pages
 - [ ] Replace the screenshots and videos
 - [ ] Move the releases, the documentation site and the PyPI publisher

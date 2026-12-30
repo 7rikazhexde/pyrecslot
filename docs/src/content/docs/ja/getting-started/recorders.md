@@ -10,8 +10,8 @@ title: 録画ソフトの選び方
 | --- | --- | --- | --- | --- |
 | 録画する範囲 | NVIDIA App の設定による | 画面全体、または [4 つまでのウインドウ](/pyrecslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/pyrecslot/ja/gui/several-recordings/) | 画面全体、または [4 つまでのウインドウ](/pyrecslot/ja/gui/several-recordings/) |
 | 音 | NVIDIA App の設定による | 画面全体なら PC 全体の音、ウインドウならそのアプリの音 | 画面全体なら Mac 全体の音、ウインドウならそのアプリの音 | 画面全体なら PC 全体の音、ウインドウならそのアプリの音 |
-| 開始と停止 | 録画のホットキーを送る | recslot が直接行う | recslot が直接行う | recslot が直接行う |
-| 最初の保存先 | NVIDIA App のギャラリーの場所 | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/ビデオ/recslot`（英語の環境では `$HOME/Videos/recslot`） |
+| 開始と停止 | 録画のホットキーを送る | pyrecslot が直接行う | pyrecslot が直接行う | pyrecslot が直接行う |
+| 最初の保存先 | NVIDIA App のギャラリーの場所 | `%USERPROFILE%\Videos\pyrecslot` | `$HOME/Movies/pyrecslot` | `$HOME/ビデオ/pyrecslot`（英語の環境では `$HOME/Videos/pyrecslot`） |
 | 必要なもの | NVIDIA App、NVIDIA GPU | `gfxcapture` を含む ffmpeg 8.1 以降、NVIDIA GPU | [画面の録画の許可](/pyrecslot/ja/getting-started/installation/#画面の録画の許可) | [ffmpeg](/pyrecslot/ja/getting-started/installation/#ffmpeg)、Wayland では [GStreamer](/pyrecslot/ja/getting-started/installation/#gstreamer) も |
 
 録画後の crop処理と resize処理は、どれで録画しても使えます。
@@ -51,7 +51,7 @@ NVIDIA App については、[録画の保存先](/pyrecslot/ja/settings/recordi
 ### Linux の Wayland の場合
 
 Wayland では、アプリからほかのウインドウの一覧を読み取れません。
-そのため recslot のフォームに一覧はなく、予約したあとに、Ubuntu のダイアログで選びます。
+そのため pyrecslot のフォームに一覧はなく、予約したあとに、Ubuntu のダイアログで選びます。
 
 ![Ubuntu で「録画する範囲」に「ウインドウ」を選んだフォーム。「ウインドウの音」に firefox を選んでいる。](../../../../assets/screenshots/linux-window-ja.png)
 
@@ -61,7 +61,7 @@ Wayland では、アプリからほかのウインドウの一覧を読み取れ
 4. ダイアログで、録画する画面かウインドウを選びます。
 5. 「共有」を押します。ダイアログが閉じ、開始時刻まで待ちます。
 
-![Ubuntu の「画面を共有」のダイアログ。一覧で「recslot sample」のウインドウを選んでいる。](../../../../assets/screenshots/linux-choose-window-ja.png)
+![Ubuntu の「画面を共有」のダイアログ。一覧で「pyrecslot sample」のウインドウを選んでいる。](../../../../assets/screenshots/linux-choose-window-ja.png)
 
 | | 全画面の場合 | ウインドウの場合 |
 | --- | --- | --- |
@@ -77,25 +77,25 @@ Wayland では、アプリからほかのウインドウの一覧を読み取れ
 録画できるウインドウとディスプレイの一覧を表示します。
 
 ```sh
-recslot windows
+pyrecslot windows
 ```
 
 題名に「VLC」を含むウインドウを、そのアプリの音と一緒に 30 分録画します。
 
 ```sh
-recslot run --now --duration 30m --window "VLC"
+pyrecslot run --now --duration 30m --window "VLC"
 ```
 
 題名を書かなければ、一覧から選べます。
 
 ```sh
-recslot run --now --duration 30m --window
+pyrecslot run --now --duration 30m --window
 ```
 
 2 番のディスプレイを、音なしで 30 分録画します。
 
 ```sh
-recslot run --now --duration 30m --display 2 --no-sound
+pyrecslot run --now --duration 30m --display 2 --no-sound
 ```
 
 メインのディスプレイ全体を、21:00 から 22:30 まで録画します。
@@ -103,13 +103,13 @@ recslot run --now --duration 30m --display 2 --no-sound
 - **Windows の場合**：`--recorder ffmpeg` を付けます。付けなければ NVIDIA App で録画します。
 
   ```powershell
-  recslot run --start 21:00 --end 22:30 --recorder ffmpeg
+  pyrecslot run --start 21:00 --end 22:30 --recorder ffmpeg
   ```
 
 - **macOS、Linux の場合**：範囲を指定しなければ、メインのディスプレイ全体になります。
 
   ```sh
-  recslot run --start 21:00 --end 22:30
+  pyrecslot run --start 21:00 --end 22:30
   ```
 
 ### Linux の Wayland の場合（CLI）
@@ -121,22 +121,22 @@ recslot run --now --duration 30m --display 2 --no-sound
 `--sound-app` を付けなければ、PC 全体の音を録ります。
 
 ```sh
-recslot run --now --duration 30m --window --sound-app firefox
+pyrecslot run --now --duration 30m --window --sound-app firefox
 ```
 
-`--sound-app` に書く名前は、アプリで再生しているときに `recslot windows` で確認できます。
+`--sound-app` に書く名前は、アプリで再生しているときに `pyrecslot windows` で確認できます。
 
 画面全体を 30 分録画します。
 2 回目からは、記憶した画面を録画します。
 
 ```sh
-recslot run --now --duration 30m
+pyrecslot run --now --duration 30m
 ```
 
 記憶した画面を使わずに、選び直して録画します。
 
 ```sh
-recslot run --now --duration 30m --choose-screen
+pyrecslot run --now --duration 30m --choose-screen
 ```
 
 ### 設定ファイルに書く
@@ -149,10 +149,10 @@ recslot run --now --duration 30m --choose-screen
 - **macOS の場合**：GUI で「録画中は Mac の音を消す」にチェックを入れるか、`--mute` を付けます。
   スピーカーの音は消えますが、録画には音が入ります。
   録画が終わると音は元に戻ります。
-  recslot が強制終了した場合も戻ります。
+  pyrecslot が強制終了した場合も戻ります。
 
   ```sh
-  recslot run --now --duration 30m --mute
+  pyrecslot run --now --duration 30m --mute
   ```
 
 ## アプリの音量と録画の音（Windows の ffmpeg、Linux）
@@ -165,7 +165,7 @@ recslot run --now --duration 30m --choose-screen
 
 ## 録画できないとき
 
-recslot は、開始の約 10 秒前（「今すぐ」ならすぐ）に画面を調べます。
+pyrecslot は、開始の約 10 秒前（「今すぐ」ならすぐ）に画面を調べます。
 次の場合は録画せず、ファイルも残しません。
 理由は GUI とログに表示し、設定していれば Discord にも通知します。
 
@@ -224,8 +224,8 @@ Linux の場合は、次の点が違います。
 
 ## 録画中のファイル
 
-- **Windows、Linux の ffmpeg の場合**：録画中は、保存先に `.recslot-video`（映像）と `.recslot-sound`（音）のファイルを作ります。
+- **Windows、Linux の ffmpeg の場合**：録画中は、保存先に `.pyrecslot-video`（映像）と `.pyrecslot-sound`（音）のファイルを作ります。
   停止すると 1 つの MP4 にまとめ、この 2 つを消します。
-  録画中に recslot が強制終了した場合は、この 2 つが保存先に残ります。
+  録画中に pyrecslot が強制終了した場合は、この 2 つが保存先に残ります。
 - **macOS の場合**：最初から 1 つの MP4 に書き込みます。
-  録画中に recslot が強制終了した場合、その MP4 は再生できない可能性があります。
+  録画中に pyrecslot が強制終了した場合、その MP4 は再生できない可能性があります。

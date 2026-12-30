@@ -1,4 +1,4 @@
-"""Tests for a recording that stops before recslot stops it.
+"""Tests for a recording that stops before pyrecslot stops it.
 
 That is by hand, or because NVIDIA App stopped. A fake recorder writes the file and says which
 program holds it.
@@ -10,12 +10,12 @@ from pathlib import Path
 
 import pytest
 
-from recslot.discord.notify import Notification
-from recslot.reservation.detect import ANY_RECORDER
-from recslot.reservation.runner import Outcome
-from recslot.reservation.schedule import Schedule
-from recslot.reservation.watch import RecordingWatch, Watched
-from recslot.state import Status
+from pyrecslot.discord.notify import Notification
+from pyrecslot.reservation.detect import ANY_RECORDER
+from pyrecslot.reservation.runner import Outcome
+from pyrecslot.reservation.schedule import Schedule
+from pyrecslot.reservation.watch import RecordingWatch, Watched
+from pyrecslot.state import Status
 from tests.conftest import Harness
 
 NAME = "Desktop 2026.12.20 - 06.48.35.03.mp4"
@@ -191,7 +191,7 @@ class TestRun:
 
             def stop() -> None:
                 """End the recording, with its last part written now."""
-                # The last part is written after recslot last looked, as in a real recording.
+                # The last part is written after pyrecslot last looked, as in a real recording.
                 recorder.grow()
                 recorder.stop()
                 stamp = harness.clock.now().timestamp()
@@ -273,11 +273,11 @@ class TestRun:
     def test_a_file_that_keeps_growing_gets_the_stop_key(
         self, harness: Harness, recorder: Recorder
     ) -> None:
-        """Checks: a file that keeps growing, written by a program recslot does not know.
+        """Checks: a file that keeps growing, written by a program pyrecslot does not know.
         Expected: completed with the stop key sent.
         """
 
-        # Written by a program that recslot does not know as the recorder.
+        # Written by a program that pyrecslot does not know as the recorder.
         def holders(path: Path) -> list[str]:
             """Let the file grow while it is looked at."""
             recorder.grow()
@@ -386,7 +386,7 @@ class TestRun:
             seen.append(state.status)
 
         monkeypatch.setattr(
-            "recslot.reservation.runner.Runner._after_stop", lambda self: after_stop()
+            "pyrecslot.reservation.runner.Runner._after_stop", lambda self: after_stop()
         )
         self.run(harness, recorder, stops=timedelta(minutes=20))
         assert seen == [Status.STOPPING]

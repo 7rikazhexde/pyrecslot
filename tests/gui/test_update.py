@@ -1,10 +1,10 @@
-"""Tests for the check for a newer recslot release on GitHub, shown in the GUI."""
+"""Tests for the check for a newer pyrecslot release on GitHub, shown in the GUI."""
 
 import http.client
 
 import pytest
 
-from recslot.gui.update import RELEASES_URL, newer_version, release_url
+from pyrecslot.gui.update import RELEASES_URL, newer_version, release_url
 
 
 @pytest.mark.parametrize(

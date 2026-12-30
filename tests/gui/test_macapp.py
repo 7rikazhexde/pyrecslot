@@ -1,4 +1,4 @@
-"""Tests for the copy of the Flet app with recslot's name and icon.
+"""Tests for the copy of the Flet app with pyrecslot's name and icon.
 
 It is made from a small made up app.
 """
@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.gui import macapp
+from pyrecslot.gui import macapp
 
-ICNS = Path(macapp.__file__).parent / "assets" / "recslot.icns"
+ICNS = Path(macapp.__file__).parent / "assets" / "pyrecslot.icns"
 
 
 @pytest.fixture
@@ -40,14 +40,14 @@ class TestCopy:
 
     def test_name_and_icon(self, flet: Path, tmp_path: Path) -> None:
         """Checks: a copy, asked for twice.
-        Expected: it has recslot's name and icon and a valid signature; the original keeps its
+        Expected: it has pyrecslot's name and icon and a valid signature; the original keeps its
             own, and the second time nothing is made again.
         """
         cache = tmp_path / "cache"
         folder = macapp.named_app(flet, ICNS, cache)
         contents = folder / macapp.APP / "Contents"
         info = plistlib.loads((contents / "Info.plist").read_bytes())
-        assert info["CFBundleName"] == "recslot" and info["CFBundleExecutable"] == "Flet"
+        assert info["CFBundleName"] == "pyrecslot" and info["CFBundleExecutable"] == "Flet"
         assert "CFBundleIconName" not in info
         icon = contents / "Resources" / info["CFBundleIconFile"]
         assert icon.read_bytes() == ICNS.read_bytes()

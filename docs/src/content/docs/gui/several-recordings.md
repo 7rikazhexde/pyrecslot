@@ -2,7 +2,7 @@
 title: Record several windows
 ---
 
-On Windows with ffmpeg, on macOS and on Linux, recslot can record several windows at the same time (0.13.0 or later).
+On Windows with ffmpeg, on macOS and on Linux, pyrecslot can record several windows at the same time (0.13.0 or later).
 They can share their times, or each can have its own.
 
 | Times | How |
@@ -29,8 +29,8 @@ The names of the files have a number and the name of the app. This example is fr
 name is that of the program, such as `1 chrome.mp4`.
 
 ```text
-recslot 2026-12-28 21.00.00 1 Safari.mp4
-recslot 2026-12-28 21.00.00 2 Google Chrome.mp4
+pyrecslot 2026-12-28 21.00.00 1 Safari.mp4
+pyrecslot 2026-12-28 21.00.00 2 Google Chrome.mp4
 ```
 
 ### On Linux with Wayland
@@ -52,7 +52,7 @@ windows themselves are chosen in a dialog of Ubuntu, which opens after the reser
 
 ### Example: from the reservation to the videos
 
-In these videos, recslot really records two windows that play sample videos, with one reservation.
+In these videos, pyrecslot really records two windows that play sample videos, with one reservation.
 
 - **Reservation**: choose the two windows, a start time, and a duration of 10 seconds. Press **Start reservation**.
 - **What happens**: the countdown runs out and both recordings start, then stop at their time. The list has one video for
@@ -80,15 +80,15 @@ This example is on Wayland. After **Start reservation**, the windows are chosen 
 
 **On Windows**:
 
-![The recslot window on Windows with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/win-several-en.png)
+![The pyrecslot window on Windows with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/win-several-en.png)
 
 **On macOS**:
 
-![The recslot window on macOS with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/mac-several-en.png)
+![The pyrecslot window on macOS with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/mac-several-en.png)
 
 **On Linux**:
 
-![The recslot window on Ubuntu with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/linux-several-en.png)
+![The pyrecslot window on Ubuntu with two reservations. The reserved windows are gray on the left, and the top right shows the time left for both.](../../../assets/screenshots/linux-several-en.png)
 
 - **Reserved windows**: they turn gray and say, for example, "Recording (reservation 1)". They cannot be changed or
   removed until that reservation ends, and the next reservation does not include them.
@@ -101,11 +101,11 @@ This example is on Wayland. After **Start reservation**, the windows are chosen 
 - **One of them**: press the button at the right end of its line at the top right. If it is recording, what was
   recorded is saved. If it is waiting, it is cancelled without a recording. The others go on.
 - **All of them**: press **Stop all**, and **Stop all** again in the dialog.
-  [`recslot stop`](/pyrecslot/cli/stop-and-status/) also stops all of them.
+  [`pyrecslot stop`](/pyrecslot/cli/stop-and-status/) also stops all of them.
 
-:::caution[Keep recslot open while a reservation waits]
-When you close the window of recslot, reservations that are recording end, and what was recorded is saved. Those that
-are waiting are cancelled, and are not there when you open recslot again.
+:::caution[Keep pyrecslot open while a reservation waits]
+When you close the window of pyrecslot, reservations that are recording end, and what was recorded is saved. Those that
+are waiting are cancelled, and are not there when you open pyrecslot again.
 :::
 
 ### Reservations that do not go together
@@ -149,16 +149,16 @@ Repeat `--window` to record several windows at the same times. This records a wi
 one with "News".
 
 ```sh
-recslot run --start 21:00 --end 22:00 --window "Lecture" --window "News"
+pyrecslot run --start 21:00 --end 22:00 --window "Lecture" --window "News"
 ```
 
 On Linux with Wayland, repeat `--window` without a title, and name the apps with `--sound-app` in the same order. Here
 you choose a window of Firefox first, then one of VLC.
 
 ```sh
-recslot run --start 21:00 --end 22:00 --window --window --sound-app firefox --sound-app vlc
+pyrecslot run --start 21:00 --end 22:00 --window --window --sound-app firefox --sound-app vlc
 ```
 
-`recslot windows` lists the names for `--sound-app` while the apps play.
+`pyrecslot windows` lists the names for `--sound-app` while the apps play.
 
 The CLI holds one reservation. Use the GUI to record at different times.

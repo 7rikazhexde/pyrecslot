@@ -15,24 +15,24 @@ from typing import Any
 
 import pytest
 
-from recslot.cli.app import build_parser, choose_window, cmd_windows, main, resolve_recorder
-from recslot.config import Config, RecorderConfig, recorders, videos_folder
-from recslot.cropping.crop import CropJob, Cropper, CropRect, VideoInfo
-from recslot.gui import session
-from recslot.gui.linuxpicker import LinuxPicker
-from recslot.gui.session import open_folder_command, reveal_command, start_file_manager
-from recslot.i18n import set_language, t
-from recslot.recording import portal, waylandrecord, x11, x11record
-from recslot.recording.captureerror import CaptureError
-from recslot.recording.childjob import tied
-from recslot.recording.ffrecord import CaptureOptions
-from recslot.recording.ffseveral import FfmpegWindows
-from recslot.recording.portal import SCREEN, WINDOW, Cast, TokenStore, on_wayland, open_cast
-from recslot.recording.programsound import ProgramCapture
-from recslot.recording.pulse import PulseCapture
-from recslot.recording.screens import Display, Window, WindowTarget
-from recslot.recording.waylandrecord import Area, WaylandRecorder, filled, window_area
-from recslot.recording.x11record import X11Recorder
+from pyrecslot.cli.app import build_parser, choose_window, cmd_windows, main, resolve_recorder
+from pyrecslot.config import Config, RecorderConfig, recorders, videos_folder
+from pyrecslot.cropping.crop import CropJob, Cropper, CropRect, VideoInfo
+from pyrecslot.gui import session
+from pyrecslot.gui.linuxpicker import LinuxPicker
+from pyrecslot.gui.session import open_folder_command, reveal_command, start_file_manager
+from pyrecslot.i18n import set_language, t
+from pyrecslot.recording import portal, waylandrecord, x11, x11record
+from pyrecslot.recording.captureerror import CaptureError
+from pyrecslot.recording.childjob import tied
+from pyrecslot.recording.ffrecord import CaptureOptions
+from pyrecslot.recording.ffseveral import FfmpegWindows
+from pyrecslot.recording.portal import SCREEN, WINDOW, Cast, TokenStore, on_wayland, open_cast
+from pyrecslot.recording.programsound import ProgramCapture
+from pyrecslot.recording.pulse import PulseCapture
+from pyrecslot.recording.screens import Display, Window, WindowTarget
+from pyrecslot.recording.waylandrecord import Area, WaylandRecorder, filled, window_area
+from pyrecslot.recording.x11record import X11Recorder
 from tests.conftest import T0
 
 PLAYER = Window(10, "demo.mp4 - Player", "player", 100, 1281, 721)
@@ -76,13 +76,13 @@ class TestSystem:
         assert not on_wayland()
         monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
         assert on_wayland()
-        monkeypatch.setattr("recslot.config.on_linux", lambda: False)
+        monkeypatch.setattr("pyrecslot.config.on_linux", lambda: False)
         assert not on_wayland()
 
     @on_linux_only
-    def test_a_program_ends_with_recslot(self) -> None:
+    def test_a_program_ends_with_pyrecslot(self) -> None:
         """Checks: how a program that records is started.
-        Expected: the command itself is kept; before it stands the tool that ties it to recslot.
+        Expected: the command itself is kept; before it stands the tool that ties it to pyrecslot.
         """
         command = tied(["ffmpeg", "-version"])
         assert command[-2:] == ["ffmpeg", "-version"]
@@ -644,7 +644,7 @@ class TestWayland:
 
 
 def arguments(*words: str) -> argparse.Namespace:
-    """Parse ``recslot run`` with more options."""
+    """Parse ``pyrecslot run`` with more options."""
     return build_parser().parse_args(["run", "--now", "--duration", "1m", *words])
 
 
@@ -653,7 +653,7 @@ class TestCommands:
 
     @pytest.mark.parametrize("language", ["en", "ja"])
     def test_help(self, linux: None, capsys: pytest.CaptureFixture[str], language: str) -> None:
-        """Checks: the help of recslot, run and stop on Linux, in both languages.
+        """Checks: the help of pyrecslot, run and stop on Linux, in both languages.
         Expected: nothing about NVIDIA App, hotkeys, Windows or a Mac.
         """
         for command in ("", "run", "stop"):
@@ -703,10 +703,10 @@ class TestCommands:
     def test_windows_on_wayland(
         self, wayland: None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        """Checks: ``recslot windows`` on Wayland while a program plays.
+        """Checks: ``pyrecslot windows`` on Wayland while a program plays.
         Expected: the program is listed, as --sound-app takes it.
         """
-        monkeypatch.setattr("recslot.cli.app.playing_programs", lambda: ["firefox"])
+        monkeypatch.setattr("pyrecslot.cli.app.playing_programs", lambda: ["firefox"])
         assert cmd_windows() == 0
         assert "  firefox\n" in capsys.readouterr().out
 
@@ -725,8 +725,8 @@ class TestCommands:
         """Checks: the list of windows and displays on X11.
         Expected: both, as X11 tells them.
         """
-        monkeypatch.setattr("recslot.recording.x11.list_windows", lambda: [PLAYER])
-        monkeypatch.setattr("recslot.recording.x11.list_displays", lambda: [MAIN, SIDE])
+        monkeypatch.setattr("pyrecslot.recording.x11.list_windows", lambda: [PLAYER])
+        monkeypatch.setattr("pyrecslot.recording.x11.list_displays", lambda: [MAIN, SIDE])
         assert cmd_windows() == 0
         out = capsys.readouterr().out
         assert "demo.mp4 - Player" in out and "1920x1080" in out and "1280x1024" in out
@@ -745,7 +745,7 @@ class TestPanel:
 
     def panel(self, tokens: TokenStore, **lists: Any) -> Any:
         """The panel with given lists."""
-        view = pytest.importorskip("recslot.gui.recorder_view")
+        view = pytest.importorskip("pyrecslot.gui.recorder_view")
         return view.RecorderPanel(
             RecorderConfig("ffmpeg"),
             selector_width=244,
@@ -763,7 +763,7 @@ class TestPanel:
             also right after the first recording, and pressing it forgets that. For the window
             only the sound can be chosen, at first that of the whole PC.
         """
-        from recslot.gui.session import FormValues
+        from pyrecslot.gui.session import FormValues
 
         tokens = TokenStore(tmp_path)
         tokens.write("kept")
@@ -790,7 +790,7 @@ class TestPanel:
             more stays chosen; a note tells of the mixed sound; without sound the lists are gray;
             after the reservation, a window must be added.
         """
-        from recslot.gui.session import FormError, FormValues
+        from pyrecslot.gui.session import FormError, FormValues
 
         playing = ["firefox", "vlc"]
         panel = self.panel(TokenStore(tmp_path), playing=lambda: list(playing))

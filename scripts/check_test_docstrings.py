@@ -1,7 +1,7 @@
 """Make every test say what it checks and what it expects.
 
 Run by prek on every commit and in CI. Each test file starts with a docstring that says what
-part of recslot it tests. Each test function has a docstring with these fields:
+part of pyrecslot it tests. Each test function has a docstring with these fields:
 
     Checks: what is tested, and under which conditions.
     Expected: the result the test asserts.

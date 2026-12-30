@@ -1,4 +1,4 @@
-﻿recslot is released under the MIT License.
+﻿pyrecslot is released under the MIT License.
 
 MIT License
 

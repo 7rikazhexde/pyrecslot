@@ -10,14 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot.reservation.detect import (
+from pyrecslot.reservation.detect import (
     NVIDIA_RECORDER,
     Detection,
     Recorder,
     detect_recording,
-    is_recslot_output,
+    is_pyrecslot_output,
 )
-from recslot.reservation.holders import file_holders
+from pyrecslot.reservation.holders import file_holders
 
 INTERVAL = 0.3
 
@@ -139,8 +139,8 @@ def test_file_instead_of_folder_is_unknown(tmp_path: Path) -> None:
         "resized/rec_resize.mp4",
     ],
 )
-def test_growing_recslot_output_is_not_a_recording(tmp_path: Path, name: str) -> None:
-    """Checks: a growing crop or resize output of recslot, by file name or by output subfolder.
+def test_growing_pyrecslot_output_is_not_a_recording(tmp_path: Path, name: str) -> None:
+    """Checks: a growing crop or resize output of pyrecslot, by file name or by output subfolder.
     Expected: not detected.
     Notes: issue 6: an ffmpeg left by a closed GUI made the next reservation think a recording was
         running.
@@ -185,13 +185,13 @@ def test_growing_recording_next_to_an_output_is_detected(tmp_path: Path) -> None
         ("Resized/rec.mp4", True),
     ],
 )
-def test_is_recslot_output(tmp_path: Path, name: str, expected: bool) -> None:
+def test_is_pyrecslot_output(tmp_path: Path, name: str, expected: bool) -> None:
     """Checks: file names and folders: a recording, crop outputs with and without a number, names
         that only contain "crop", and the cropped and Resized folders.
-    Expected: only recslot's own outputs are recognized; the folder names compare without letter
+    Expected: only pyrecslot's own outputs are recognized; the folder names compare without letter
         case.
     """
-    assert is_recslot_output(tmp_path / name, tmp_path) is expected
+    assert is_pyrecslot_output(tmp_path / name, tmp_path) is expected
 
 
 # The recorder filter: which growing videos count as the recorder's.

@@ -12,9 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from recslot.gui import macpicker
-from recslot.gui.macpicker import DialogError, MacPicker, PickedFile, dialog_app
-from recslot.i18n import LANGUAGES
+from pyrecslot.gui import macpicker
+from pyrecslot.gui.macpicker import DialogError, MacPicker, PickedFile, dialog_app
+from pyrecslot.i18n import LANGUAGES
 
 
 def picker(answer: str | None) -> tuple[MacPicker, list[tuple[str, ...]]]:
@@ -82,7 +82,7 @@ class TestApp:
 
     def test_it_is_made_once(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """Checks: the app made twice.
-        Expected: it knows the languages of recslot and its signature is good; the second time
+        Expected: it knows the languages of pyrecslot and its signature is good; the second time
             no tool runs, and nothing else is left in the folder.
         """
         program = dialog_app(tmp_path / "caches")

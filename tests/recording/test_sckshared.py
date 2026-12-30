@@ -1,6 +1,6 @@
 """Tests for the screen and the speakers that several recordings of a Mac share."""
 
-from recslot.recording.sckshared import SharedMac
+from pyrecslot.recording.sckshared import SharedMac
 from tests.recording.test_sckrecord import FakeScreen
 
 

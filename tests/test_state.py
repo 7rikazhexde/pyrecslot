@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from recslot.state import (
+from pyrecslot.state import (
     REPLACE_RETRY_SECONDS,
     AlreadyRunningError,
     RunState,
@@ -44,7 +44,7 @@ def make_state(pid: int = 1000, status: Status = Status.WAITING) -> RunState:
 @pytest.fixture
 def store(tmp_path: Path) -> StateStore:
     """A state file in a folder of its own."""
-    return StateStore(tmp_path / "recslot")
+    return StateStore(tmp_path / "pyrecslot")
 
 
 class TestStateFile:
@@ -169,7 +169,7 @@ class TestBusyFiles:
     def test_stop_requests_while_another_thread_reads(self, store: StateStore) -> None:
         """Checks: 300 stop requests taken while another thread keeps opening the file.
         Expected: no error, and each request counts.
-        Notes: a real race on Windows, as between `recslot stop` and the run (issue 31).
+        Notes: a real race on Windows, as between `pyrecslot stop` and the run (issue 31).
         """
         done = threading.Event()
 
@@ -323,7 +323,7 @@ class TestReplaceFile:
         Notes: Windows fails here without the retry: the race behind the flaky end-to-end tests
             (issue 31).
         """
-        # The race behind the flaky end-to-end tests: a reader (``recslot status``, the GUI)
+        # The race behind the flaky end-to-end tests: a reader (``pyrecslot status``, the GUI)
         # holds state.json open at the moment the run replaces it.
         store.write(make_state())
         done = threading.Event()

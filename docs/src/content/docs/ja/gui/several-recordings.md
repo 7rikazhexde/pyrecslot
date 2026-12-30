@@ -31,8 +31,8 @@ Linux の Wayland では、ウインドウの選び方が違います（[Linux �
 次の例は macOS の場合です。Windows と Linux では、`1 chrome.mp4` のようにアプリのプログラム名が付きます。
 
 ```text
-recslot 2026-12-28 21.00.00 1 Safari.mp4
-recslot 2026-12-28 21.00.00 2 Google Chrome.mp4
+pyrecslot 2026-12-28 21.00.00 1 Safari.mp4
+pyrecslot 2026-12-28 21.00.00 2 Google Chrome.mp4
 ```
 
 ### Linux の Wayland の場合
@@ -80,15 +80,15 @@ Wayland の例です。「予約を開始」を押したあとに、Ubuntu の�
 
 **Windows の場合**：
 
-![Windows で予約が 2 件ある recslot のウインドウ。左には予約済みのウインドウが灰色で並び、右上には 2 件の残り時間がある。](../../../../assets/screenshots/win-several-ja.png)
+![Windows で予約が 2 件ある pyrecslot のウインドウ。左には予約済みのウインドウが灰色で並び、右上には 2 件の残り時間がある。](../../../../assets/screenshots/win-several-ja.png)
 
 **macOS の場合**：
 
-![macOS で予約が 2 件ある recslot のウインドウ。左には予約済みのウインドウが灰色で並び、右上には 2 件の残り時間がある。](../../../../assets/screenshots/mac-several-ja.png)
+![macOS で予約が 2 件ある pyrecslot のウインドウ。左には予約済みのウインドウが灰色で並び、右上には 2 件の残り時間がある。](../../../../assets/screenshots/mac-several-ja.png)
 
 **Linux の場合**：
 
-![Ubuntu で予約が 2 件ある recslot のウインドウ。左には予約済みのウインドウが灰色で並び、右上には 2 件の残り時間がある。](../../../../assets/screenshots/linux-several-ja.png)
+![Ubuntu で予約が 2 件ある pyrecslot のウインドウ。左には予約済みのウインドウが灰色で並び、右上には 2 件の残り時間がある。](../../../../assets/screenshots/linux-several-ja.png)
 
 - **予約済みのウインドウ**：灰色になり、「予約 1 で録画中」のように表示します。その予約が終わるまで、変えることも外すこともできません。次の予約には含まれません。
 - **右上の一覧**：予約が 2 件以上あると、それぞれの残り時間と、開始、停止の時刻が並びます。入りきらない予約は、スクロールすると見えます。
@@ -97,10 +97,10 @@ Wayland の例です。「予約を開始」を押したあとに、Ubuntu の�
 ### 予約を止める
 
 - **1 件のみ止める場合**：右上の一覧で、その予約の右のボタンを押します。録画中なら、そこまでの録画を保存します。待機中なら、録画せずに取り消します。ほかの予約は続きます。
-- **すべて止める場合**：「すべて停止」を押します。確認のダイアログで「すべて停止」を選ぶと、すべての予約を止めます。[`recslot stop`](/pyrecslot/ja/cli/stop-and-status/) も、すべての予約を止めます。
+- **すべて止める場合**：「すべて停止」を押します。確認のダイアログで「すべて停止」を選ぶと、すべての予約を止めます。[`pyrecslot stop`](/pyrecslot/ja/cli/stop-and-status/) も、すべての予約を止めます。
 
-:::caution[待機中は recslot を閉じないでください]
-recslot のウインドウを閉じると、録画中の予約はそこまでの録画を保存して終わります。
+:::caution[待機中は pyrecslot を閉じないでください]
+pyrecslot のウインドウを閉じると、録画中の予約はそこまでの録画を保存して終わります。
 待機中の予約は取り消され、次に開いたときには残っていません。
 :::
 
@@ -139,16 +139,16 @@ Google Chrome や Microsoft Edge を録画するときは、ウインドウが�
 次の例では、題名に「講義」を含むウインドウと、「ニュース」を含むウインドウを録画します。
 
 ```sh
-recslot run --start 21:00 --end 22:00 --window "講義" --window "ニュース"
+pyrecslot run --start 21:00 --end 22:00 --window "講義" --window "ニュース"
 ```
 
 Linux の Wayland では、`--window` を題名なしで繰り返し、同じ順に `--sound-app` でアプリの名前を書きます。
 次の例では、1 つ目に Firefox、2 つ目に VLC のウインドウを選びます。
 
 ```sh
-recslot run --start 21:00 --end 22:00 --window --window --sound-app firefox --sound-app vlc
+pyrecslot run --start 21:00 --end 22:00 --window --window --sound-app firefox --sound-app vlc
 ```
 
-`--sound-app` に書く名前は、アプリで再生しているときに `recslot windows` で確認できます。
+`--sound-app` に書く名前は、アプリで再生しているときに `pyrecslot windows` で確認できます。
 
 CLI の予約は 1 件です。別々の時刻に録画するときは、GUI を使います。

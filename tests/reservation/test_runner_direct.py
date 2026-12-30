@@ -1,4 +1,4 @@
-"""Tests for a reservation that recslot records itself (ffmpeg).
+"""Tests for a reservation that pyrecslot records itself (ffmpeg).
 
 They use the Harness from conftest and a fake recorder. The reservation starts at 21:00:00, a
 minute after the clock's start, for 30 minutes.
@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from recslot.config import ConfigError, parse_config
-from recslot.discord.notify import Notification
-from recslot.recording.captureerror import CaptureError
-from recslot.reservation.runner import Outcome, Runner
-from recslot.reservation.schedule import Schedule
+from pyrecslot.config import ConfigError, parse_config
+from pyrecslot.discord.notify import Notification
+from pyrecslot.recording.captureerror import CaptureError
+from pyrecslot.reservation.runner import Outcome, Runner
+from pyrecslot.reservation.schedule import Schedule
 from tests.conftest import T0, Harness
 
 START = T0 + timedelta(minutes=1)
@@ -82,7 +82,7 @@ class FakeRecorder:
     def stop(self) -> Path:
         """Note the call and write the file."""
         self._call("stop")
-        path = self.folder / "recslot 2026-12-11 21.00.00.mp4"
+        path = self.folder / "pyrecslot 2026-12-11 21.00.00.mp4"
         path.write_bytes(b"video")
         return path
 
@@ -166,7 +166,7 @@ def test_moves_the_recording(direct: Direct, tmp_path: Path) -> None:
     """
     assert direct.runner(output_dir=tmp_path / "out").run() is Outcome.COMPLETED
     assert [path.name for path in (tmp_path / "out").iterdir()] == [
-        "recslot 2026-12-11 21.00.00.mp4"
+        "pyrecslot 2026-12-11 21.00.00.mp4"
     ]
     assert list(direct.folder.iterdir()) == []
 
@@ -248,7 +248,7 @@ def test_a_file_that_stays_empty_is_reported_once(direct: Direct, empty_for: int
 
 
 def test_a_picture_nobody_looked_at(direct: Direct) -> None:
-    """Checks: macOS does not answer when recslot wants to look at the picture.
+    """Checks: macOS does not answer when pyrecslot wants to look at the picture.
     Expected: recorded all the same, with a warning instead of the word that it is fine.
     """
     direct.recorder.unchecked = "no answer"
@@ -315,7 +315,7 @@ def described(direct: Direct) -> str:
 )
 def test_the_state_says_what_is_recorded(direct: Direct, source: str, expected: str) -> None:
     """Checks: the state file while waiting and while recording.
-    Expected: the recorder and what it records, for ``recslot status`` and ``/status``.
+    Expected: the recorder and what it records, for ``pyrecslot status`` and ``/status``.
     """
     direct.recorder.source = source
     seen: list[str] = []

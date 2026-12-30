@@ -2,7 +2,7 @@
 title: Reporting a bug
 ---
 
-If recslot does not work as expected, report it as an issue on GitHub. You need a GitHub account.
+If pyrecslot does not work as expected, report it as an issue on GitHub. You need a GitHub account.
 
 :::caution[Issues are public]
 Before you send the report, remove or replace anything you do not want to show, such as video file
@@ -25,7 +25,7 @@ names, folder names and preset names. Never include the Discord webhook URL. The
 | --- | --- |
 | Versions (required) | The text copied from [Versions](#copy-the-versions) |
 | How did you install it? (required) | The method you used, from the list |
-| What happened? (required) | What recslot did, and what you expected |
+| What happened? (required) | What pyrecslot did, and what you expected |
 | Steps to reproduce (required) | What you do until it happens, in order |
 | Log (optional) | The lines of the [log](#copy-the-log) around the problem |
 
@@ -61,11 +61,11 @@ Steps to reproduce:
 
 Only versions are copied, no folder names or settings.
 
-If your version has no **Versions** button, or you only use the CLI, show the version of recslot
+If your version has no **Versions** button, or you only use the CLI, show the version of pyrecslot
 with this command and write the result:
 
 ```sh
-recslot --version
+pyrecslot --version
 ```
 
 Also write the name and version of your system. On Linux, also write whether the desktop is `wayland` or `x11`:
@@ -80,7 +80,7 @@ In the GUI, press "Show log", select "Detailed (with GUI actions)" in the drop-d
 then press "Copy all". The log then also has the buttons you pressed, which makes it easier to follow what led
 to the problem. The log is gone once the window is closed, so copy it before that.
 
-With the CLI, copy what the terminal shows. If you ran recslot with `--log-file`, that file
+With the CLI, copy what the terminal shows. If you ran pyrecslot with `--log-file`, that file
 has the same log.
 
 The log shows your home folder as `%USERPROFILE%` on Windows and `$HOME` on macOS and Linux, and masks the webhook URL. Other folder names and

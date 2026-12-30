@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot.config import Config
-from recslot.gui.reservations import Finished, Reservations
-from recslot.gui.session import FormError, FormValues, GuiPrompter
-from recslot.i18n import t
-from recslot.recording.ffseveral import FfmpegWindows
-from recslot.recording.screens import Window, WindowTarget
-from recslot.reservation.runner import Outcome
-from recslot.state import StateStore, Status
+from pyrecslot.config import Config
+from pyrecslot.gui.reservations import Finished, Reservations
+from pyrecslot.gui.session import FormError, FormValues, GuiPrompter
+from pyrecslot.i18n import t
+from pyrecslot.recording.ffseveral import FfmpegWindows
+from pyrecslot.recording.screens import Window, WindowTarget
+from pyrecslot.reservation.runner import Outcome
+from pyrecslot.state import StateStore, Status
 from tests.conftest import PATIENCE
 from tests.gui.test_reservations import FastClock
 from tests.recording.test_ffseveral import NOTES, PLAYER, desk
@@ -75,9 +75,9 @@ class Made:
 @pytest.fixture
 def made(tmp_path: Path, desk: Pc, monkeypatch: pytest.MonkeyPatch) -> Made:
     """Reservations on a PC with three windows."""
-    monkeypatch.setattr("recslot.cli.app.FfmpegRecorder", desk.make)
+    monkeypatch.setattr("pyrecslot.cli.app.FfmpegRecorder", desk.make)
     monkeypatch.setattr(
-        "recslot.cli.app.FfmpegWindows",
+        "pyrecslot.cli.app.FfmpegWindows",
         lambda options, folder, make: FfmpegWindows(options, folder, make=desk.make),
     )
     return Made(tmp_path, desk)

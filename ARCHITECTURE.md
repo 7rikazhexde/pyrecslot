@@ -2,14 +2,14 @@
 
 [日本語版](ARCHITECTURE.ja.md)
 
-The folders in `src/recslot`, and which one uses which. Arrows point to the used folder.
+The folders in `src/pyrecslot`, and which one uses which. Arrows point to the used folder.
 
 Click a folder in the picture to go to its files.
 
 <!-- begin: picture -->
 
 <p align="center" id="user-content-folders">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-1-en-dark.svg"><img align="absbottom" width="29.069%" alt="The folders of recslot. gui and cli stand above and use the five others; reservation is in the middle of them." src="docs/assets/img/folders/rest-1-en-light.svg"></picture><a href="#user-content-source-gui"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/gui-en-dark.svg"><img align="absbottom" width="18.604%" alt="gui: the window of recslot" src="docs/assets/img/folders/gui-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-2-en-dark.svg"><img align="absbottom" width="4.651%" alt="" src="docs/assets/img/folders/rest-2-en-light.svg"></picture><a href="#user-content-source-cli"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/cli-en-dark.svg"><img align="absbottom" width="18.604%" alt="cli: the recslot command" src="docs/assets/img/folders/cli-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-3-en-dark.svg"><img align="absbottom" width="29.069%" alt="" src="docs/assets/img/folders/rest-3-en-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-1-en-dark.svg"><img align="absbottom" width="29.069%" alt="The folders of pyrecslot. gui and cli stand above and use the five others; reservation is in the middle of them." src="docs/assets/img/folders/rest-1-en-light.svg"></picture><a href="#user-content-source-gui"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/gui-en-dark.svg"><img align="absbottom" width="18.604%" alt="gui: the window of pyrecslot" src="docs/assets/img/folders/gui-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-2-en-dark.svg"><img align="absbottom" width="4.651%" alt="" src="docs/assets/img/folders/rest-2-en-light.svg"></picture><a href="#user-content-source-cli"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/cli-en-dark.svg"><img align="absbottom" width="18.604%" alt="cli: the pyrecslot command" src="docs/assets/img/folders/cli-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-3-en-dark.svg"><img align="absbottom" width="29.069%" alt="" src="docs/assets/img/folders/rest-3-en-light.svg"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-4-en-dark.svg"><img align="top" width="100%" alt="" src="docs/assets/img/folders/rest-4-en-light.svg"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-5-en-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-5-en-light.svg"></picture><a href="#user-content-source-console"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/console-en-dark.svg"><img align="top" width="22.093%" alt="console: terminal output and questions" src="docs/assets/img/folders/console-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-6-en-dark.svg"><img align="top" width="12.906%" alt="" src="docs/assets/img/folders/rest-6-en-light.svg"></picture><a href="#user-content-source-reservation"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/reservation-en-dark.svg"><img align="top" width="24.418%" alt="reservation: a reservation: waiting, starting, stopping, moving the file" src="docs/assets/img/folders/reservation-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-7-en-dark.svg"><img align="top" width="12.906%" alt="" src="docs/assets/img/folders/rest-7-en-light.svg"></picture><a href="#user-content-source-discord"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/discord-en-dark.svg"><img align="top" width="22.093%" alt="discord: notifications and the status bot" src="docs/assets/img/folders/discord-en-light.svg"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-8-en-dark.svg"><img align="top" width="2.79%" alt="" src="docs/assets/img/folders/rest-8-en-light.svg"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/rest-9-en-dark.svg"><img align="top" width="100%" alt="" src="docs/assets/img/folders/rest-9-en-light.svg"></picture>
@@ -19,7 +19,7 @@ Click a folder in the picture to go to its files.
 
 <!-- end: picture -->
 
-The files directly in `src/recslot` and in `locales` are not in the picture, as almost every folder uses them.
+The files directly in `src/pyrecslot` and in `locales` are not in the picture, as almost every folder uses them.
 
 ## Source file structure
 
@@ -28,156 +28,156 @@ Click a file name to open the file.
 <!-- begin: source -->
 
 <details id="user-content-source-gui" open>
-<summary><b>gui</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> the window of recslot</summary>
+<summary><b>gui</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> the window of pyrecslot</summary>
 
-<pre>src/recslot/gui/
-├── <a id="user-content-source-gui-__init__.py" href="src/recslot/gui/__init__.py">__init__.py</a>         # Starts the window
-├── <a id="user-content-source-gui-app.py" href="src/recslot/gui/app.py">app.py</a>              # Builds the whole window: the form, the buttons, the log
-├── <a id="user-content-source-gui-session.py" href="src/recslot/gui/session.py">session.py</a>          # Checks the form and runs the reservation. Draws nothing itself
-├── <a id="user-content-source-gui-reservations.py" href="src/recslot/gui/reservations.py">reservations.py</a>     # Runs one or several reservations side by side and checks how their times overlap
-├── <a id="user-content-source-gui-recorder_view.py" href="src/recslot/gui/recorder_view.py">recorder_view.py</a>    # The part of the form that chooses the recorder and what to record
-├── <a id="user-content-source-gui-clock_view.py" href="src/recslot/gui/clock_view.py">clock_view.py</a>       # The card with the times and the countdown; several reservations are listed
-├── <a id="user-content-source-gui-timecheck.py" href="src/recslot/gui/timecheck.py">timecheck.py</a>        # Shows while you type whether a time or a duration is valid
-├── <a id="user-content-source-gui-queue_view.py" href="src/recslot/gui/queue_view.py">queue_view.py</a>       # The list of videos that are recorded, processed or finished
-├── <a id="user-content-source-gui-cropselect_view.py" href="src/recslot/gui/cropselect_view.py">cropselect_view.py</a>  # The dialog to draw the area to keep on a frame of the video
-├── <a id="user-content-source-gui-window.py" href="src/recslot/gui/window.py">window.py</a>           # Enlarges the window so that a dialog fits, then restores it
-├── <a id="user-content-source-gui-update.py" href="src/recslot/gui/update.py">update.py</a>           # Looks for a newer version on GitHub
-├── <a id="user-content-source-gui-versions.py" href="src/recslot/gui/versions.py">versions.py</a>         # Lists the versions to paste into a bug report
-├── <a id="user-content-source-gui-taskbar.py" href="src/recslot/gui/taskbar.py">taskbar.py</a>          # Shows the name and icon of recslot in the taskbar (Windows only)
-├── <a id="user-content-source-gui-macapp.py" href="src/recslot/gui/macapp.py">macapp.py</a>           # Shows the name and icon of recslot in the Dock and the menu bar (macOS only)
-├── <a id="user-content-source-gui-macinstall.py" href="src/recslot/gui/macinstall.py">macinstall.py</a>       # Puts an app that opens the window into the Applications folder (macOS only)
-├── <a id="user-content-source-gui-macpicker.py" href="src/recslot/gui/macpicker.py">macpicker.py</a>        # The dialogs to choose a folder or a video (macOS only)
-├── <a id="user-content-source-gui-linuxpicker.py" href="src/recslot/gui/linuxpicker.py">linuxpicker.py</a>      # The dialogs to choose a folder or a video (Linux only)
+<pre>src/pyrecslot/gui/
+├── <a id="user-content-source-gui-__init__.py" href="src/pyrecslot/gui/__init__.py">__init__.py</a>         # Starts the window
+├── <a id="user-content-source-gui-app.py" href="src/pyrecslot/gui/app.py">app.py</a>              # Builds the whole window: the form, the buttons, the log
+├── <a id="user-content-source-gui-session.py" href="src/pyrecslot/gui/session.py">session.py</a>          # Checks the form and runs the reservation. Draws nothing itself
+├── <a id="user-content-source-gui-reservations.py" href="src/pyrecslot/gui/reservations.py">reservations.py</a>     # Runs one or several reservations side by side and checks how their times overlap
+├── <a id="user-content-source-gui-recorder_view.py" href="src/pyrecslot/gui/recorder_view.py">recorder_view.py</a>    # The part of the form that chooses the recorder and what to record
+├── <a id="user-content-source-gui-clock_view.py" href="src/pyrecslot/gui/clock_view.py">clock_view.py</a>       # The card with the times and the countdown; several reservations are listed
+├── <a id="user-content-source-gui-timecheck.py" href="src/pyrecslot/gui/timecheck.py">timecheck.py</a>        # Shows while you type whether a time or a duration is valid
+├── <a id="user-content-source-gui-queue_view.py" href="src/pyrecslot/gui/queue_view.py">queue_view.py</a>       # The list of videos that are recorded, processed or finished
+├── <a id="user-content-source-gui-cropselect_view.py" href="src/pyrecslot/gui/cropselect_view.py">cropselect_view.py</a>  # The dialog to draw the area to keep on a frame of the video
+├── <a id="user-content-source-gui-window.py" href="src/pyrecslot/gui/window.py">window.py</a>           # Enlarges the window so that a dialog fits, then restores it
+├── <a id="user-content-source-gui-update.py" href="src/pyrecslot/gui/update.py">update.py</a>           # Looks for a newer version on GitHub
+├── <a id="user-content-source-gui-versions.py" href="src/pyrecslot/gui/versions.py">versions.py</a>         # Lists the versions to paste into a bug report
+├── <a id="user-content-source-gui-taskbar.py" href="src/pyrecslot/gui/taskbar.py">taskbar.py</a>          # Shows the name and icon of pyrecslot in the taskbar (Windows only)
+├── <a id="user-content-source-gui-macapp.py" href="src/pyrecslot/gui/macapp.py">macapp.py</a>           # Shows the name and icon of pyrecslot in the Dock and the menu bar (macOS only)
+├── <a id="user-content-source-gui-macinstall.py" href="src/pyrecslot/gui/macinstall.py">macinstall.py</a>       # Puts an app that opens the window into the Applications folder (macOS only)
+├── <a id="user-content-source-gui-macpicker.py" href="src/pyrecslot/gui/macpicker.py">macpicker.py</a>        # The dialogs to choose a folder or a video (macOS only)
+├── <a id="user-content-source-gui-linuxpicker.py" href="src/pyrecslot/gui/linuxpicker.py">linuxpicker.py</a>      # The dialogs to choose a folder or a video (Linux only)
 └── assets/
-    ├── <a id="user-content-source-gui-assets-recslot.ico" href="src/recslot/gui/assets/recslot.ico">recslot.ico</a>     # The icon (Windows only)
-    ├── <a id="user-content-source-gui-assets-recslot.icns" href="src/recslot/gui/assets/recslot.icns">recslot.icns</a>    # The icon (macOS only)
-    └── <a id="user-content-source-gui-assets-recslot.png" href="src/recslot/gui/assets/recslot.png">recslot.png</a>     # The icon as a PNG. recslot itself does not use it</pre>
+    ├── <a id="user-content-source-gui-assets-pyrecslot.ico" href="src/pyrecslot/gui/assets/pyrecslot.ico">pyrecslot.ico</a>   # The icon (Windows only)
+    ├── <a id="user-content-source-gui-assets-pyrecslot.icns" href="src/pyrecslot/gui/assets/pyrecslot.icns">pyrecslot.icns</a>  # The icon (macOS only)
+    └── <a id="user-content-source-gui-assets-pyrecslot.png" href="src/pyrecslot/gui/assets/pyrecslot.png">pyrecslot.png</a>   # The icon as a PNG. pyrecslot itself does not use it</pre>
 
 </details>
 
 <details id="user-content-source-cli" open>
-<summary><b>cli</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> the recslot command</summary>
+<summary><b>cli</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> the pyrecslot command</summary>
 
-<pre>src/recslot/cli/
-├── <a id="user-content-source-cli-__init__.py" href="src/recslot/cli/__init__.py">__init__.py</a>  # Starts the recslot command
-├── <a id="user-content-source-cli-app.py" href="src/recslot/cli/app.py">app.py</a>       # All commands and their options: run, stop, crop and others
-├── <a id="user-content-source-cli-helptext.py" href="src/recslot/cli/helptext.py">helptext.py</a>  # Prints the help so that Japanese lines break correctly
-└── <a id="user-content-source-cli-picker.py" href="src/recslot/cli/picker.py">picker.py</a>    # Chooses the window to record from a list in the terminal</pre>
+<pre>src/pyrecslot/cli/
+├── <a id="user-content-source-cli-__init__.py" href="src/pyrecslot/cli/__init__.py">__init__.py</a>  # Starts the pyrecslot command
+├── <a id="user-content-source-cli-app.py" href="src/pyrecslot/cli/app.py">app.py</a>       # All commands and their options: run, stop, crop and others
+├── <a id="user-content-source-cli-helptext.py" href="src/pyrecslot/cli/helptext.py">helptext.py</a>  # Prints the help so that Japanese lines break correctly
+└── <a id="user-content-source-cli-picker.py" href="src/pyrecslot/cli/picker.py">picker.py</a>    # Chooses the window to record from a list in the terminal</pre>
 
 </details>
 
 <details id="user-content-source-reservation" open>
 <summary><b>reservation</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> a reservation: waiting, starting, stopping, moving the file</summary>
 
-<pre>src/recslot/reservation/
-├── <a id="user-content-source-reservation-__init__.py" href="src/recslot/reservation/__init__.py">__init__.py</a>    # Makes the folder a Python package
-├── <a id="user-content-source-reservation-runner.py" href="src/recslot/reservation/runner.py">runner.py</a>      # The reservation itself: waits, starts and stops the recording, then processes it
-├── <a id="user-content-source-reservation-schedule.py" href="src/recslot/reservation/schedule.py">schedule.py</a>    # Reads "21:00" or "1h30m" and works out the start and the end
-├── <a id="user-content-source-reservation-detect.py" href="src/recslot/reservation/detect.py">detect.py</a>      # Tells from growing video files whether a recording is running
-├── <a id="user-content-source-reservation-watch.py" href="src/recslot/reservation/watch.py">watch.py</a>       # Notices when a recording stops too early
-├── <a id="user-content-source-reservation-mover.py" href="src/recslot/reservation/mover.py">mover.py</a>       # Finds the finished recording and moves it to its folder
-├── <a id="user-content-source-reservation-space.py" href="src/recslot/reservation/space.py">space.py</a>       # Works out whether the disk has room for the recording
-├── <a id="user-content-source-reservation-several.py" href="src/recslot/reservation/several.py">several.py</a>     # Shares the state, the stop request and the needed disk space between reservations
-├── <a id="user-content-source-reservation-power.py" href="src/recslot/reservation/power.py">power.py</a>       # Keeps the computer awake during a reservation
-├── <a id="user-content-source-reservation-hotkey.py" href="src/recslot/reservation/hotkey.py">hotkey.py</a>      # Turns text such as "alt+f9" into the keys to send
-├── <a id="user-content-source-reservation-sender.py" href="src/recslot/reservation/sender.py">sender.py</a>      # Sends the keys that start and stop NVIDIA App (Windows only)
-├── <a id="user-content-source-reservation-foreground.py" href="src/recslot/reservation/foreground.py">foreground.py</a>  # Checks before sending whether the front window refuses key input (Windows only)
-├── <a id="user-content-source-reservation-capture.py" href="src/recslot/reservation/capture.py">capture.py</a>     # Reads from the settings of NVIDIA App where it saves recordings (Windows only)
-└── <a id="user-content-source-reservation-holders.py" href="src/recslot/reservation/holders.py">holders.py</a>     # Finds which program has a video file open (Windows only)</pre>
+<pre>src/pyrecslot/reservation/
+├── <a id="user-content-source-reservation-__init__.py" href="src/pyrecslot/reservation/__init__.py">__init__.py</a>    # Makes the folder a Python package
+├── <a id="user-content-source-reservation-runner.py" href="src/pyrecslot/reservation/runner.py">runner.py</a>      # The reservation itself: waits, starts and stops the recording, then processes it
+├── <a id="user-content-source-reservation-schedule.py" href="src/pyrecslot/reservation/schedule.py">schedule.py</a>    # Reads "21:00" or "1h30m" and works out the start and the end
+├── <a id="user-content-source-reservation-detect.py" href="src/pyrecslot/reservation/detect.py">detect.py</a>      # Tells from growing video files whether a recording is running
+├── <a id="user-content-source-reservation-watch.py" href="src/pyrecslot/reservation/watch.py">watch.py</a>       # Notices when a recording stops too early
+├── <a id="user-content-source-reservation-mover.py" href="src/pyrecslot/reservation/mover.py">mover.py</a>       # Finds the finished recording and moves it to its folder
+├── <a id="user-content-source-reservation-space.py" href="src/pyrecslot/reservation/space.py">space.py</a>       # Works out whether the disk has room for the recording
+├── <a id="user-content-source-reservation-several.py" href="src/pyrecslot/reservation/several.py">several.py</a>     # Shares the state, the stop request and the needed disk space between reservations
+├── <a id="user-content-source-reservation-power.py" href="src/pyrecslot/reservation/power.py">power.py</a>       # Keeps the computer awake during a reservation
+├── <a id="user-content-source-reservation-hotkey.py" href="src/pyrecslot/reservation/hotkey.py">hotkey.py</a>      # Turns text such as "alt+f9" into the keys to send
+├── <a id="user-content-source-reservation-sender.py" href="src/pyrecslot/reservation/sender.py">sender.py</a>      # Sends the keys that start and stop NVIDIA App (Windows only)
+├── <a id="user-content-source-reservation-foreground.py" href="src/pyrecslot/reservation/foreground.py">foreground.py</a>  # Checks before sending whether the front window refuses key input (Windows only)
+├── <a id="user-content-source-reservation-capture.py" href="src/pyrecslot/reservation/capture.py">capture.py</a>     # Reads from the settings of NVIDIA App where it saves recordings (Windows only)
+└── <a id="user-content-source-reservation-holders.py" href="src/pyrecslot/reservation/holders.py">holders.py</a>     # Finds which program has a video file open (Windows only)</pre>
 
 </details>
 
 <details id="user-content-source-recording" open>
 <summary><b>recording</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> recording picture and sound</summary>
 
-<pre>src/recslot/recording/
-├── <a id="user-content-source-recording-__init__.py" href="src/recslot/recording/__init__.py">__init__.py</a>        # Makes the folder a Python package
-├── <a id="user-content-source-recording-windowchoice.py" href="src/recslot/recording/windowchoice.py">windowchoice.py</a>    # Finds the window to record by a part of its title or its number
-├── <a id="user-content-source-recording-captureerror.py" href="src/recslot/recording/captureerror.py">captureerror.py</a>    # The error that says why nothing can be recorded
-├── <a id="user-content-source-recording-blackpart.py" href="src/recslot/recording/blackpart.py">blackpart.py</a>       # Finds a large black area, a sign that a protected video was recorded black
-├── <a id="user-content-source-recording-ffrecord.py" href="src/recslot/recording/ffrecord.py">ffrecord.py</a>        # Records with ffmpeg into an MP4. macOS uses its options too
-├── <a id="user-content-source-recording-childjob.py" href="src/recslot/recording/childjob.py">childjob.py</a>        # Ends ffmpeg together with recslot when recslot is killed (Windows and Linux only)
-├── <a id="user-content-source-recording-screens.py" href="src/recslot/recording/screens.py">screens.py</a>         # Lists the windows and displays of Windows. The data types are the same on all systems
-├── <a id="user-content-source-recording-loopback.py" href="src/recslot/recording/loopback.py">loopback.py</a>        # Takes the sound that the PC plays (Windows only)
-├── <a id="user-content-source-recording-sckrecord.py" href="src/recslot/recording/sckrecord.py">sckrecord.py</a>       # Runs a recording with ScreenCaptureKit, the recorder of the system (macOS only)
-├── <a id="user-content-source-recording-severalwindows.py" href="src/recslot/recording/severalwindows.py">severalwindows.py</a>  # Records several windows at the same time; one that ends does not end the others. The same for every recorder
-├── <a id="user-content-source-recording-sckseveral.py" href="src/recslot/recording/sckseveral.py">sckseveral.py</a>      # Records several windows with ScreenCaptureKit (macOS only)
-├── <a id="user-content-source-recording-ffseveral.py" href="src/recslot/recording/ffseveral.py">ffseveral.py</a>       # Records several windows with an ffmpeg for each (Windows and Linux only)
-├── <a id="user-content-source-recording-sckshared.py" href="src/recslot/recording/sckshared.py">sckshared.py</a>       # Shares the recording process and the mute between reservations (macOS only)
-├── <a id="user-content-source-recording-sck.py" href="src/recslot/recording/sck.py">sck.py</a>             # Makes the calls to ScreenCaptureKit (macOS only)
-├── <a id="user-content-source-recording-sckhelper.py" href="src/recslot/recording/sckhelper.py">sckhelper.py</a>       # Runs ScreenCaptureKit in a process of its own, so that it keeps answering (macOS only)
-├── <a id="user-content-source-recording-macmute.py" href="src/recslot/recording/macmute.py">macmute.py</a>         # Mutes the speakers during a recording and restores them afterwards (macOS only)
-├── <a id="user-content-source-recording-waylandrecord.py" href="src/recslot/recording/waylandrecord.py">waylandrecord.py</a>   # Records a Wayland desktop (Linux only)
-├── <a id="user-content-source-recording-portal.py" href="src/recslot/recording/portal.py">portal.py</a>          # Asks the desktop to let recslot record on Wayland, and to stay awake (Linux only)
-├── <a id="user-content-source-recording-x11record.py" href="src/recslot/recording/x11record.py">x11record.py</a>       # Records an X11 desktop (Linux only)
-├── <a id="user-content-source-recording-x11.py" href="src/recslot/recording/x11.py">x11.py</a>             # Lists the windows and displays of an X11 desktop (Linux only)
-├── <a id="user-content-source-recording-pulse.py" href="src/recslot/recording/pulse.py">pulse.py</a>           # Takes the sound that the PC plays (Linux only)
-└── <a id="user-content-source-recording-programsound.py" href="src/recslot/recording/programsound.py">programsound.py</a>    # Takes the sound of the program of the recorded window from PipeWire (Linux only)</pre>
+<pre>src/pyrecslot/recording/
+├── <a id="user-content-source-recording-__init__.py" href="src/pyrecslot/recording/__init__.py">__init__.py</a>        # Makes the folder a Python package
+├── <a id="user-content-source-recording-windowchoice.py" href="src/pyrecslot/recording/windowchoice.py">windowchoice.py</a>    # Finds the window to record by a part of its title or its number
+├── <a id="user-content-source-recording-captureerror.py" href="src/pyrecslot/recording/captureerror.py">captureerror.py</a>    # The error that says why nothing can be recorded
+├── <a id="user-content-source-recording-blackpart.py" href="src/pyrecslot/recording/blackpart.py">blackpart.py</a>       # Finds a large black area, a sign that a protected video was recorded black
+├── <a id="user-content-source-recording-ffrecord.py" href="src/pyrecslot/recording/ffrecord.py">ffrecord.py</a>        # Records with ffmpeg into an MP4. macOS uses its options too
+├── <a id="user-content-source-recording-childjob.py" href="src/pyrecslot/recording/childjob.py">childjob.py</a>        # Ends ffmpeg together with pyrecslot when pyrecslot is killed (Windows and Linux only)
+├── <a id="user-content-source-recording-screens.py" href="src/pyrecslot/recording/screens.py">screens.py</a>         # Lists the windows and displays of Windows. The data types are the same on all systems
+├── <a id="user-content-source-recording-loopback.py" href="src/pyrecslot/recording/loopback.py">loopback.py</a>        # Takes the sound that the PC plays (Windows only)
+├── <a id="user-content-source-recording-sckrecord.py" href="src/pyrecslot/recording/sckrecord.py">sckrecord.py</a>       # Runs a recording with ScreenCaptureKit, the recorder of the system (macOS only)
+├── <a id="user-content-source-recording-severalwindows.py" href="src/pyrecslot/recording/severalwindows.py">severalwindows.py</a>  # Records several windows at the same time; one that ends does not end the others. The same for every recorder
+├── <a id="user-content-source-recording-sckseveral.py" href="src/pyrecslot/recording/sckseveral.py">sckseveral.py</a>      # Records several windows with ScreenCaptureKit (macOS only)
+├── <a id="user-content-source-recording-ffseveral.py" href="src/pyrecslot/recording/ffseveral.py">ffseveral.py</a>       # Records several windows with an ffmpeg for each (Windows and Linux only)
+├── <a id="user-content-source-recording-sckshared.py" href="src/pyrecslot/recording/sckshared.py">sckshared.py</a>       # Shares the recording process and the mute between reservations (macOS only)
+├── <a id="user-content-source-recording-sck.py" href="src/pyrecslot/recording/sck.py">sck.py</a>             # Makes the calls to ScreenCaptureKit (macOS only)
+├── <a id="user-content-source-recording-sckhelper.py" href="src/pyrecslot/recording/sckhelper.py">sckhelper.py</a>       # Runs ScreenCaptureKit in a process of its own, so that it keeps answering (macOS only)
+├── <a id="user-content-source-recording-macmute.py" href="src/pyrecslot/recording/macmute.py">macmute.py</a>         # Mutes the speakers during a recording and restores them afterwards (macOS only)
+├── <a id="user-content-source-recording-waylandrecord.py" href="src/pyrecslot/recording/waylandrecord.py">waylandrecord.py</a>   # Records a Wayland desktop (Linux only)
+├── <a id="user-content-source-recording-portal.py" href="src/pyrecslot/recording/portal.py">portal.py</a>          # Asks the desktop to let pyrecslot record on Wayland, and to stay awake (Linux only)
+├── <a id="user-content-source-recording-x11record.py" href="src/pyrecslot/recording/x11record.py">x11record.py</a>       # Records an X11 desktop (Linux only)
+├── <a id="user-content-source-recording-x11.py" href="src/pyrecslot/recording/x11.py">x11.py</a>             # Lists the windows and displays of an X11 desktop (Linux only)
+├── <a id="user-content-source-recording-pulse.py" href="src/pyrecslot/recording/pulse.py">pulse.py</a>           # Takes the sound that the PC plays (Linux only)
+└── <a id="user-content-source-recording-programsound.py" href="src/pyrecslot/recording/programsound.py">programsound.py</a>    # Takes the sound of the program of the recorded window from PipeWire (Linux only)</pre>
 
 </details>
 
 <details id="user-content-source-cropping" open>
 <summary><b>cropping</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> cropping and resizing videos</summary>
 
-<pre>src/recslot/cropping/
-├── <a id="user-content-source-cropping-__init__.py" href="src/recslot/cropping/__init__.py">__init__.py</a>    # Makes the folder a Python package
-├── <a id="user-content-source-cropping-crop.py" href="src/recslot/cropping/crop.py">crop.py</a>        # Crops and resizes with ffmpeg, one queued video after another
-├── <a id="user-content-source-cropping-cropdetect.py" href="src/recslot/cropping/cropdetect.py">cropdetect.py</a>  # Finds the area to keep by looking for the part that moves
-└── <a id="user-content-source-cropping-cropselect.py" href="src/recslot/cropping/cropselect.py">cropselect.py</a>  # Takes the frames and does the geometry for choosing the area by hand</pre>
+<pre>src/pyrecslot/cropping/
+├── <a id="user-content-source-cropping-__init__.py" href="src/pyrecslot/cropping/__init__.py">__init__.py</a>    # Makes the folder a Python package
+├── <a id="user-content-source-cropping-crop.py" href="src/pyrecslot/cropping/crop.py">crop.py</a>        # Crops and resizes with ffmpeg, one queued video after another
+├── <a id="user-content-source-cropping-cropdetect.py" href="src/pyrecslot/cropping/cropdetect.py">cropdetect.py</a>  # Finds the area to keep by looking for the part that moves
+└── <a id="user-content-source-cropping-cropselect.py" href="src/pyrecslot/cropping/cropselect.py">cropselect.py</a>  # Takes the frames and does the geometry for choosing the area by hand</pre>
 
 </details>
 
 <details id="user-content-source-discord" open>
 <summary><b>discord</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> notifications and the status bot</summary>
 
-<pre>src/recslot/discord/
-├── <a id="user-content-source-discord-__init__.py" href="src/recslot/discord/__init__.py">__init__.py</a>     # Makes the folder a Python package
-├── <a id="user-content-source-discord-notify.py" href="src/recslot/discord/notify.py">notify.py</a>       # Tells Discord about the start, the end, warnings and errors
-├── <a id="user-content-source-discord-discord_bot.py" href="src/recslot/discord/discord_bot.py">discord_bot.py</a>  # The bot that answers /status in Discord
-├── <a id="user-content-source-discord-report.py" href="src/recslot/discord/report.py">report.py</a>       # Writes the state of recslot that the bot sends
-├── <a id="user-content-source-discord-credentials.py" href="src/recslot/discord/credentials.py">credentials.py</a>  # Keeps the Discord secrets in the Credential Manager (Windows only)
-└── <a id="user-content-source-discord-keychain.py" href="src/recslot/discord/keychain.py">keychain.py</a>     # Keeps the Discord secrets in the keychain (macOS only)</pre>
+<pre>src/pyrecslot/discord/
+├── <a id="user-content-source-discord-__init__.py" href="src/pyrecslot/discord/__init__.py">__init__.py</a>     # Makes the folder a Python package
+├── <a id="user-content-source-discord-notify.py" href="src/pyrecslot/discord/notify.py">notify.py</a>       # Tells Discord about the start, the end, warnings and errors
+├── <a id="user-content-source-discord-discord_bot.py" href="src/pyrecslot/discord/discord_bot.py">discord_bot.py</a>  # The bot that answers /status in Discord
+├── <a id="user-content-source-discord-report.py" href="src/pyrecslot/discord/report.py">report.py</a>       # Writes the state of pyrecslot that the bot sends
+├── <a id="user-content-source-discord-credentials.py" href="src/pyrecslot/discord/credentials.py">credentials.py</a>  # Keeps the Discord secrets in the Credential Manager (Windows only)
+└── <a id="user-content-source-discord-keychain.py" href="src/pyrecslot/discord/keychain.py">keychain.py</a>     # Keeps the Discord secrets in the keychain (macOS only)</pre>
 
 </details>
 
 <details id="user-content-source-console" open>
 <summary><b>console</b>:<a href="#user-content-folders" title="Back to the picture"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/folders/back-dark.svg"><img align="absmiddle" height="20" alt="Back to the picture" src="docs/assets/img/folders/back-light.svg"></picture></a> terminal output and questions</summary>
 
-<pre>src/recslot/console/
-├── <a id="user-content-source-console-__init__.py" href="src/recslot/console/__init__.py">__init__.py</a>  # Makes the folder a Python package
-├── <a id="user-content-source-console-log.py" href="src/recslot/console/log.py">log.py</a>       # Writes what happens to the terminal and the log file
-├── <a id="user-content-source-console-prompt.py" href="src/recslot/console/prompt.py">prompt.py</a>    # Asks yes or no, and waits for an answer for a limited time
-├── <a id="user-content-source-console-links.py" href="src/recslot/console/links.py">links.py</a>     # Turns the paths of saved videos into links
-├── <a id="user-content-source-console-launcher.py" href="src/recslot/console/launcher.py">launcher.py</a>  # Makes the files that show a video in its folder on a click (Windows and macOS only)
-└── <a id="user-content-source-console-terminal.py" href="src/recslot/console/terminal.py">terminal.py</a>  # Finds out whether the terminal can place text anywhere</pre>
+<pre>src/pyrecslot/console/
+├── <a id="user-content-source-console-__init__.py" href="src/pyrecslot/console/__init__.py">__init__.py</a>  # Makes the folder a Python package
+├── <a id="user-content-source-console-log.py" href="src/pyrecslot/console/log.py">log.py</a>       # Writes what happens to the terminal and the log file
+├── <a id="user-content-source-console-prompt.py" href="src/pyrecslot/console/prompt.py">prompt.py</a>    # Asks yes or no, and waits for an answer for a limited time
+├── <a id="user-content-source-console-links.py" href="src/pyrecslot/console/links.py">links.py</a>     # Turns the paths of saved videos into links
+├── <a id="user-content-source-console-launcher.py" href="src/pyrecslot/console/launcher.py">launcher.py</a>  # Makes the files that show a video in its folder on a click (Windows and macOS only)
+└── <a id="user-content-source-console-terminal.py" href="src/pyrecslot/console/terminal.py">terminal.py</a>  # Finds out whether the terminal can place text anywhere</pre>
 
 </details>
 
 <details open>
-<summary><b>src/recslot itself</b>: settings, language and what else all parts use</summary>
+<summary><b>src/pyrecslot itself</b>: settings, language and what else all parts use</summary>
 
-<pre>src/recslot/
-├── <a id="user-content-source-__init__.py" href="src/recslot/__init__.py">__init__.py</a>   # The version of recslot
-├── <a id="user-content-source-__main__.py" href="src/recslot/__main__.py">__main__.py</a>   # Starts recslot for python -m recslot
-├── <a id="user-content-source-config.py" href="src/recslot/config.py">config.py</a>     # Reads config.toml and checks its values
-├── <a id="user-content-source-settings.py" href="src/recslot/settings.py">settings.py</a>   # Saves the settings changed in the window to config.toml
-├── <a id="user-content-source-state.py" href="src/recslot/state.py">state.py</a>      # Stores the state of the running reservation for stop and status
-├── <a id="user-content-source-i18n.py" href="src/recslot/i18n.py">i18n.py</a>       # Switches between Japanese and English messages
-├── <a id="user-content-source-home.py" href="src/recslot/home.py">home.py</a>       # Hides the home folder, which holds the user name, in printed paths
-├── <a id="user-content-source-clock.py" href="src/recslot/clock.py">clock.py</a>      # The time and the waiting. Tests replace it with a fake clock
-├── <a id="user-content-source-processes.py" href="src/recslot/processes.py">processes.py</a>  # Finds which program started which, such as the terminal that started recslot
-├── <a id="user-content-source-tls.py" href="src/recslot/tls.py">tls.py</a>        # The settings for HTTPS, which avoid a crash together with some antivirus software
-└── <a id="user-content-source-reveal.py" href="src/recslot/reveal.py">reveal.py</a>     # Started by a link, opens Explorer with the video selected (Windows only)</pre>
+<pre>src/pyrecslot/
+├── <a id="user-content-source-__init__.py" href="src/pyrecslot/__init__.py">__init__.py</a>   # The version of pyrecslot
+├── <a id="user-content-source-__main__.py" href="src/pyrecslot/__main__.py">__main__.py</a>   # Starts pyrecslot for python -m pyrecslot
+├── <a id="user-content-source-config.py" href="src/pyrecslot/config.py">config.py</a>     # Reads config.toml and checks its values
+├── <a id="user-content-source-settings.py" href="src/pyrecslot/settings.py">settings.py</a>   # Saves the settings changed in the window to config.toml
+├── <a id="user-content-source-state.py" href="src/pyrecslot/state.py">state.py</a>      # Stores the state of the running reservation for stop and status
+├── <a id="user-content-source-i18n.py" href="src/pyrecslot/i18n.py">i18n.py</a>       # Switches between Japanese and English messages
+├── <a id="user-content-source-home.py" href="src/pyrecslot/home.py">home.py</a>       # Hides the home folder, which holds the user name, in printed paths
+├── <a id="user-content-source-clock.py" href="src/pyrecslot/clock.py">clock.py</a>      # The time and the waiting. Tests replace it with a fake clock
+├── <a id="user-content-source-processes.py" href="src/pyrecslot/processes.py">processes.py</a>  # Finds which program started which, such as the terminal that started pyrecslot
+├── <a id="user-content-source-tls.py" href="src/pyrecslot/tls.py">tls.py</a>        # The settings for HTTPS, which avoid a crash together with some antivirus software
+└── <a id="user-content-source-reveal.py" href="src/pyrecslot/reveal.py">reveal.py</a>     # Started by a link, opens Explorer with the video selected (Windows only)</pre>
 
 </details>
 
 <details open>
 <summary><b>locales</b>: the messages in both languages</summary>
 
-<pre>src/recslot/locales/
-├── <a id="user-content-source-locales-__init__.py" href="src/recslot/locales/__init__.py">__init__.py</a>  # Makes the folder a Python package
-├── <a id="user-content-source-locales-ja.toml" href="src/recslot/locales/ja.toml">ja.toml</a>      # The Japanese messages
-└── <a id="user-content-source-locales-en.toml" href="src/recslot/locales/en.toml">en.toml</a>      # The English messages</pre>
+<pre>src/pyrecslot/locales/
+├── <a id="user-content-source-locales-__init__.py" href="src/pyrecslot/locales/__init__.py">__init__.py</a>  # Makes the folder a Python package
+├── <a id="user-content-source-locales-ja.toml" href="src/pyrecslot/locales/ja.toml">ja.toml</a>      # The Japanese messages
+└── <a id="user-content-source-locales-en.toml" href="src/pyrecslot/locales/en.toml">en.toml</a>      # The English messages</pre>
 
 </details>
 
@@ -196,7 +196,7 @@ Click a file name on the right to go to its line in the source file structure.
 <!-- begin: tests -->
 
 <details>
-<summary><b>gui</b>: the window of recslot</summary>
+<summary><b>gui</b>: the window of pyrecslot</summary>
 
 <pre>tests/gui/
 ├── <a href="tests/gui/__init__.py">__init__.py</a>                  # Makes the folder a Python package
@@ -217,11 +217,11 @@ Click a file name on the right to go to its line in the source file structure.
 </details>
 
 <details>
-<summary><b>cli</b>: the recslot command</summary>
+<summary><b>cli</b>: the pyrecslot command</summary>
 
 <pre>tests/cli/
 ├── <a href="tests/cli/__init__.py">__init__.py</a>       # Makes the folder a Python package
-├── <a href="tests/cli/test_show.py">test_show.py</a>      # recslot show, which opens the folder of the last finished video
+├── <a href="tests/cli/test_show.py">test_show.py</a>      # pyrecslot show, which opens the folder of the last finished video
 ├── <a href="tests/cli/test_app.py">test_app.py</a>       # Tests <a href="#user-content-source-cli-app.py">app.py</a>
 ├── <a href="tests/cli/test_helptext.py">test_helptext.py</a>  # Tests <a href="#user-content-source-cli-helptext.py">helptext.py</a>
 └── <a href="tests/cli/test_picker.py">test_picker.py</a>    # Tests <a href="#user-content-source-cli-picker.py">picker.py</a></pre>
@@ -233,7 +233,7 @@ Click a file name on the right to go to its line in the source file structure.
 
 <pre>tests/reservation/
 ├── <a href="tests/reservation/__init__.py">__init__.py</a>             # Makes the folder a Python package
-├── <a href="tests/reservation/test_runner_direct.py">test_runner_direct.py</a>   # A reservation that recslot records itself, without NVIDIA App
+├── <a href="tests/reservation/test_runner_direct.py">test_runner_direct.py</a>   # A reservation that pyrecslot records itself, without NVIDIA App
 ├── <a href="tests/reservation/test_runner_several.py">test_runner_several.py</a>  # A reservation that runs next to others
 ├── <a href="tests/reservation/test_capture.py">test_capture.py</a>         # Tests <a href="#user-content-source-reservation-capture.py">capture.py</a>
 ├── <a href="tests/reservation/test_detect.py">test_detect.py</a>          # Tests <a href="#user-content-source-reservation-detect.py">detect.py</a>
@@ -312,7 +312,7 @@ Click a file name on the right to go to its line in the source file structure.
 <pre>tests/
 ├── <a href="tests/__init__.py">__init__.py</a>          # Makes the folder a Python package
 ├── <a href="tests/conftest.py">conftest.py</a>          # The setup of all tests: a fake clock and more, and no way to reach Discord
-├── <a href="tests/test_connections.py">test_connections.py</a>  # recslot connects only to what the Privacy Policy names
+├── <a href="tests/test_connections.py">test_connections.py</a>  # pyrecslot connects only to what the Privacy Policy names
 ├── <a href="tests/test_config.py">test_config.py</a>       # Tests <a href="#user-content-source-config.py">config.py</a>
 ├── <a href="tests/test_home.py">test_home.py</a>         # Tests <a href="#user-content-source-home.py">home.py</a>
 ├── <a href="tests/test_i18n.py">test_i18n.py</a>         # Tests <a href="#user-content-source-i18n.py">i18n.py</a>

@@ -2,18 +2,18 @@
 title: 途中停止と状態表示
 ---
 
-## `recslot stop`：途中停止
+## `pyrecslot stop`：途中停止
 
-実行中の `recslot run` を止めるには、別のターミナルで次のコマンドを実行します。
+実行中の `pyrecslot run` を止めるには、別のターミナルで次のコマンドを実行します。
 
 ```sh
-recslot stop
+pyrecslot stop
 ```
 
 - `run` が待機中なら、録画せずに予約を取り消します。
 - `run` が録画中なら、`run` 側が録画を止めて終了します。
   - **Windows の NVIDIA App の場合**：停止キーを送ります。録画がすでに止まっていれば、キーは送りません。
-  - **Windows の ffmpeg、macOS、Linux の場合**：recslot が録画を止めて保存します。
+  - **Windows の ffmpeg、macOS、Linux の場合**：pyrecslot が録画を止めて保存します。
 - `stop` は、`run` の終了を最大 5 秒待って結果を表示します。
 
 GUI に[複数の予約](/pyrecslot/ja/gui/several-recordings/)がある場合は、すべての予約を止めます。
@@ -25,10 +25,10 @@ GUI に[複数の予約](/pyrecslot/ja/gui/several-recordings/)がある場合�
 #### Windows の場合
 
 `--force` を付けると、実行中の `run` がないときに、NVIDIA App の停止キー（設定ファイルの値、なければ `alt+f9`）を直接 1 回送ります。
-recslot の外で始めた録画を止めたいときや、録画ソフトの状態が食い違ったときに使います。
+pyrecslot の外で始めた録画を止めたいときや、録画ソフトの状態が食い違ったときに使います。
 
 ```powershell
-recslot stop --force
+pyrecslot stop --force
 ```
 
 :::caution[録画していないときに `--force` を使わないでください]
@@ -41,15 +41,15 @@ recslot stop --force
 
 #### macOS、Linux の場合
 
-recslot の外で始めた録画は止められません。
+pyrecslot の外で始めた録画は止められません。
 その録画を始めたアプリで止めてください。
 
-## `recslot status`：状態表示
+## `pyrecslot status`：状態表示
 
 実行中の `run` の有無と状態を表示します。
 
 ```sh
-recslot status
+pyrecslot status
 ```
 
 表示するのは、状態（`waiting`、`recording`、`stopping`）、録画ソフト、開始と停止の予定時刻、残り時間、PID です。
@@ -69,9 +69,9 @@ NVIDIA App の録画状態を別のフォルダで調べるときは、`--watch-
 次の例では、`Videos` フォルダに録画中のファイルがあるかを調べます。
 
 ```powershell
-recslot status --watch-dir "$env:USERPROFILE\Videos"
+pyrecslot status --watch-dir "$env:USERPROFILE\Videos"
 ```
 
 :::note
-同時に実行できる `recslot run` は 1 つだけです。
+同時に実行できる `pyrecslot run` は 1 つだけです。
 :::

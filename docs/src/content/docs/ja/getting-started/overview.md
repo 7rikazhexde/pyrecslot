@@ -2,7 +2,7 @@
 title: 概要
 ---
 
-recslot は、画面の録画を予約し、録画した動画を ffmpeg でクロップ、リサイズする Python ツールです。
+pyrecslot は、画面の録画を予約し、録画した動画を ffmpeg でクロップ、リサイズする Python ツールです。
 Windows、macOS（0.9.0 以降）、Linux（Ubuntu、0.11.0 以降）で使えます。
 
 ## 機能
@@ -26,7 +26,7 @@ OS によって違うのは、主に次の点です。
 
 | 必要なもの | 用途 |
 | --- | --- |
-| Windows 10 または 11 | recslot の実行 |
+| Windows 10 または 11 | pyrecslot の実行 |
 | NVIDIA GPU | 録画、crop処理、resize処理 |
 | [NVIDIA App](https://www.nvidia.com/ja-jp/software/nvidia-app/) | NVIDIA App での録画 |
 | `ffmpeg` と `ffprobe`（[設定方法](/pyrecslot/ja/getting-started/installation/#ffmpeg)） | crop処理、resize処理（5.1 以降）、ffmpeg での録画（`gfxcapture` を含む 8.1 以降） |
@@ -36,24 +36,24 @@ OS によって違うのは、主に次の点です。
 
 | 必要なもの | 用途 |
 | --- | --- |
-| Apple シリコンの Mac と macOS 15 以降 | recslot の実行、録画 |
+| Apple シリコンの Mac と macOS 15 以降 | pyrecslot の実行、録画 |
 | `ffmpeg` と `ffprobe`（[設定方法](/pyrecslot/ja/getting-started/installation/#ffmpeg)） | crop処理、resize処理 |
-| Python 3.12 以上 | recslot の実行 |
+| Python 3.12 以上 | pyrecslot の実行 |
 
 ### Linux の場合
 
 | 必要なもの | 用途 |
 | --- | --- |
-| Ubuntu 24.04 LTS 以降（64 ビットの Intel または AMD の PC）と、標準のデスクトップ（GNOME） | recslot の実行、録画 |
+| Ubuntu 24.04 LTS 以降（64 ビットの Intel または AMD の PC）と、標準のデスクトップ（GNOME） | pyrecslot の実行、録画 |
 | `ffmpeg` と `ffprobe`（[設定方法](/pyrecslot/ja/getting-started/installation/#ffmpeg)） | 録画、crop処理、resize処理（5.1 以降） |
 | GStreamer（[設定方法](/pyrecslot/ja/getting-started/installation/#gstreamer)） | Wayland での録画 |
-| Python 3.12 以上（Ubuntu 24.04 以降には入っている） | recslot の実行 |
+| Python 3.12 以上（Ubuntu 24.04 以降には入っている） | pyrecslot の実行 |
 | NVIDIA GPU とそのドライバー（任意） | GPU での録画、crop処理、resize処理 |
 
 録画のコマ数は、NVIDIA GPU を使う場合は 1 秒に最大 60 コマ、CPU の場合は最大 30 コマです。
 
 Ubuntu がウインドウを画面に表示する仕組みには、Wayland と X11 の 2 種類があります。
-recslot は両方に対応しています。録画する画面の選び方が違います（[録画ソフトの選び方](/pyrecslot/ja/getting-started/recorders/#gui-で録画する範囲を選ぶ)を参照）。
+pyrecslot は両方に対応しています。録画する画面の選び方が違います（[録画ソフトの選び方](/pyrecslot/ja/getting-started/recorders/#gui-で録画する範囲を選ぶ)を参照）。
 
 | Ubuntu | デスクトップ |
 | --- | --- |
@@ -68,9 +68,9 @@ recslot は両方に対応しています。録画する画面の選び方が違
 | | Windows の場合 | macOS、Linux の場合 |
 | --- | --- | --- |
 | GUI の配布 | [インストーラー](https://github.com/7rikazhexde/pyrecslot/releases/latest)（exe）、[PyPI](https://pypi.org/project/pyrecslot/) のパッケージ | [PyPI](https://pypi.org/project/pyrecslot/) のパッケージ |
-| GUI の起動 | スタートメニュー、または `recslot-gui` コマンド | `recslot-gui` コマンド |
+| GUI の起動 | スタートメニュー、または `pyrecslot-gui` コマンド | `pyrecslot-gui` コマンド |
 | CLI の配布 | [PyPI](https://pypi.org/project/pyrecslot/) のパッケージ | [PyPI](https://pypi.org/project/pyrecslot/) のパッケージ |
-| CLI の起動 | `recslot` コマンド | `recslot` コマンド |
+| CLI の起動 | `pyrecslot` コマンド | `pyrecslot` コマンド |
 
 GUI と CLI の設定は共通です。
 
@@ -83,32 +83,32 @@ GUI と CLI の設定は共通です。
 
 **Windows の場合**：
 
-![録画中の recslot のウインドウ。左にフォーム、右に残り時間と、録画と動画処理の一覧がある。](../../../../assets/screenshots/gui-ja.png)
+![録画中の pyrecslot のウインドウ。左にフォーム、右に残り時間と、録画と動画処理の一覧がある。](../../../../assets/screenshots/gui-ja.png)
 
 **macOS の場合**：
 
-![macOS で録画中の recslot のウインドウ。左のフォームに録画ソフト、録画する範囲、音声の欄がある。](../../../../assets/screenshots/mac-gui-ja.png)
+![macOS で録画中の pyrecslot のウインドウ。左のフォームに録画ソフト、録画する範囲、音声の欄がある。](../../../../assets/screenshots/mac-gui-ja.png)
 
 **Linux の場合**：
 
-![Ubuntu で録画中の recslot のウインドウ。左のフォームに録画ソフト、録画する範囲、音声の欄がある。](../../../../assets/screenshots/linux-gui-ja.png)
+![Ubuntu で録画中の pyrecslot のウインドウ。左のフォームに録画ソフト、録画する範囲、音声の欄がある。](../../../../assets/screenshots/linux-gui-ja.png)
 
 ### CLI
 
-`recslot run` で予約します。
+`pyrecslot run` で予約します。
 次の例は、`--dry-run` を付けて、録画せずに流れを確かめています。
 詳細は [CLI の予約録画](/pyrecslot/ja/cli/run/)を参照してください。
 
-![ターミナルで recslot run を実行した画面。開始と停止のログが表示されている。](../../../../assets/screenshots/cli-run.png)
+![ターミナルで pyrecslot run を実行した画面。開始と停止のログが表示されている。](../../../../assets/screenshots/cli-run.png)
 
 ## 処理の流れ
 
 | | Windows の NVIDIA App の場合 | Windows の ffmpeg、macOS、Linux の場合 |
 | --- | --- | --- |
 | 1. 確認 | [すでに録画中でないか](/pyrecslot/ja/reference/notes/#録画中かどうかの推定)を調べる | [画面を録画できるか](/pyrecslot/ja/getting-started/recorders/#録画できないとき)を調べる |
-| 2. 開始 | 開始時刻に、録画のホットキーを送る | 開始時刻に、recslot が録画を始める |
-| 3. 停止 | 停止時刻に、もう一度ホットキーを送る | 停止時刻に、recslot が録画を止める |
-| 4. 動画の特定 | NVIDIA App のギャラリーのフォルダから、新しいファイルを見つける | recslot が保存したファイルを使う |
+| 2. 開始 | 開始時刻に、録画のホットキーを送る | 開始時刻に、pyrecslot が録画を始める |
+| 3. 停止 | 停止時刻に、もう一度ホットキーを送る | 停止時刻に、pyrecslot が録画を止める |
+| 4. 動画の特定 | NVIDIA App のギャラリーのフォルダから、新しいファイルを見つける | pyrecslot が保存したファイルを使う |
 | 5. crop処理、resize処理 | ffmpeg で処理し、別のファイルに保存する。元の録画は残る | 同じ |
 
 NVIDIA App のホットキーはトグル動作で、開始と停止に同じキーを使います。

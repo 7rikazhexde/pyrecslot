@@ -1,11 +1,11 @@
-"""Tests for the TLS settings recslot uses for Discord and the release check."""
+"""Tests for the TLS settings pyrecslot uses for Discord and the release check."""
 
 import os
 import ssl
 import subprocess
 import sys
 
-from recslot.tls import tls_context
+from pyrecslot.tls import tls_context
 
 
 def test_certificates_and_host_names_are_checked() -> None:
@@ -25,7 +25,7 @@ def test_a_key_log_device_does_not_end_the_process() -> None:
         Python itself.
     """
     result = subprocess.run(
-        [sys.executable, "-c", "from recslot.tls import tls_context; tls_context()"],
+        [sys.executable, "-c", "from pyrecslot.tls import tls_context; tls_context()"],
         env={**os.environ, "SSLKEYLOGFILE": r"\\.\missing-device\key"},
         capture_output=True,
         text=True,

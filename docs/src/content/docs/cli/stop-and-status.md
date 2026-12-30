@@ -2,18 +2,18 @@
 title: Stop and show the state
 ---
 
-## `recslot stop`: stop a run
+## `pyrecslot stop`: stop a run
 
-To stop a running `recslot run`, run this in another terminal:
+To stop a running `pyrecslot run`, run this in another terminal:
 
 ```sh
-recslot stop
+pyrecslot stop
 ```
 
 - If `run` is waiting, the reservation is cancelled and nothing is recorded.
 - If `run` is recording, `run` stops the recording and exits.
   - **NVIDIA App on Windows**: it sends the stop hotkey. If the recording has already stopped, no key is sent.
-  - **ffmpeg on Windows, macOS and Linux**: recslot stops the recording and saves it.
+  - **ffmpeg on Windows, macOS and Linux**: pyrecslot stops the recording and saves it.
 - `stop` waits up to 5 seconds for `run` to exit and reports the result.
 
 If the GUI holds [several reservations](/pyrecslot/gui/several-recordings/), all of them stop.
@@ -25,11 +25,11 @@ Ctrl+C in the terminal running `run` does the same.
 #### On Windows
 
 `--force` sends the stop hotkey of NVIDIA App (from the configuration file, otherwise `alt+f9`) once, when no
-`run` is running. Use it for a recording started outside recslot, or when the recorder's state
+`run` is running. Use it for a recording started outside pyrecslot, or when the recorder's state
 got out of step.
 
 ```powershell
-recslot stop --force
+pyrecslot stop --force
 ```
 
 :::caution[Do not use `--force` when nothing is recording]
@@ -43,14 +43,14 @@ sent, nothing is retried, and the command exits with code 1 (see
 
 #### On macOS and Linux
 
-recslot cannot stop a recording started outside it. Stop it in the app that started it.
+pyrecslot cannot stop a recording started outside it. Stop it in the app that started it.
 
-## `recslot status`: show the state
+## `pyrecslot status`: show the state
 
 Show whether a `run` is active and what it is doing:
 
 ```sh
-recslot status
+pyrecslot status
 ```
 
 It shows the state (`waiting`, `recording`, `stopping`), the recorder, the planned start and stop times, the
@@ -71,9 +71,9 @@ To look for an NVIDIA App recording in another folder, give it with `--watch-dir
 recording is in progress in the `Videos` folder:
 
 ```powershell
-recslot status --watch-dir "$env:USERPROFILE\Videos"
+pyrecslot status --watch-dir "$env:USERPROFILE\Videos"
 ```
 
 :::note
-Only one `recslot run` can run at a time.
+Only one `pyrecslot run` can run at a time.
 :::

@@ -1,8 +1,8 @@
 ---
-title: 予約録画（recslot run）
+title: 予約録画（pyrecslot run）
 ---
 
-`recslot run` は、指定した時刻に録画を始め、指定した時刻か時間のあとに止めます。
+`pyrecslot run` は、指定した時刻に録画を始め、指定した時刻か時間のあとに止めます。
 使う録画ソフトは OS によって違います。
 
 - **Windows の場合**：NVIDIA App に録画のホットキー（既定は `Alt+F9`）を送って始め、もう一度送って止めます。
@@ -13,9 +13,9 @@ title: 予約録画（recslot run）
 録画する範囲と音の指定は、[録画ソフトの選び方](/pyrecslot/ja/getting-started/recorders/#cli-で録画する範囲を選ぶ)を参照してください。
 
 :::caution[NVIDIA App のホットキーはトグル動作です]
-recslot は NVIDIA App の状態を読み取れません。
+pyrecslot は NVIDIA App の状態を読み取れません。
 開始キーを送った時点ですでに録画中だと、その録画は始まるのではなく止まります。
-そのため recslot は、開始の直前に録画中かどうかを推定し、録画中の可能性があれば続けるかを尋ねます。
+そのため pyrecslot は、開始の直前に録画中かどうかを推定し、録画中の可能性があれば続けるかを尋ねます。
 推定の仕組みは[注意事項](/pyrecslot/ja/reference/notes/)を参照してください。
 :::
 
@@ -28,7 +28,7 @@ recslot は NVIDIA App の状態を読み取れません。
 21:00 に録画を始め、22:30 に止めます。
 
 ```sh
-recslot run --start 21:00 --end 22:30
+pyrecslot run --start 21:00 --end 22:30
 ```
 
 ### 開始時刻と録画時間を指定する
@@ -37,7 +37,7 @@ recslot run --start 21:00 --end 22:30
 録画時間は `90m`、`1h30m`、`45s`、`2h` のように書きます。
 
 ```sh
-recslot run --start 21:00 --duration 90m
+pyrecslot run --start 21:00 --duration 90m
 ```
 
 ### すぐに録画を始める
@@ -46,7 +46,7 @@ recslot run --start 21:00 --duration 90m
 次の例では、いまから 1 時間 30 分録画します。
 
 ```sh
-recslot run --now --duration 1h30m
+pyrecslot run --now --duration 1h30m
 ```
 
 ### 日付をまたいで録画する
@@ -55,7 +55,7 @@ recslot run --now --duration 1h30m
 次の例では、23:30 から翌日の 1:00 まで録画します。
 
 ```sh
-recslot run --start 23:30 --end 01:00
+pyrecslot run --start 23:30 --end 01:00
 ```
 
 ### NVIDIA App のホットキーに合わせる（Windows の場合）
@@ -64,7 +64,7 @@ NVIDIA App のホットキーを変えている場合は、`--hotkey` で同じ�
 次の例では、21:00 から 30 分の録画を、`Ctrl+Shift+F9` で開始して停止します。
 
 ```powershell
-recslot run --start 21:00 --duration 30m --hotkey ctrl+shift+f9
+pyrecslot run --start 21:00 --duration 30m --hotkey ctrl+shift+f9
 ```
 
 停止に別のキーを使う場合は、`--stop-hotkey` も指定します。
@@ -77,7 +77,7 @@ NVIDIA App の場合も、キーは送りません。
 次の例では、21:00 から 30 分の予約を試します。
 
 ```sh
-recslot run --start 21:00 --duration 30m --dry-run
+pyrecslot run --start 21:00 --duration 30m --dry-run
 ```
 
 ### 録画の前後に余裕を持たせる
@@ -88,7 +88,7 @@ NVIDIA App はホットキーを受けてから反応するまでに少し時間
 次の例では、21:00 の 1 秒前に録画を始め、22:30 の 1 秒後に止めます。
 
 ```sh
-recslot run --start 21:00 --end 22:30 --margin 1s
+pyrecslot run --start 21:00 --end 22:30 --margin 1s
 ```
 
 `--now` の場合は開始を早められないので、停止側だけを延ばします。
@@ -102,13 +102,13 @@ recslot run --start 21:00 --end 22:30 --margin 1s
 - **Windows の場合**：
 
   ```powershell
-  recslot run --start 21:00 --duration 30m --output D:\recordings --crop ip --resize-width 640
+  pyrecslot run --start 21:00 --duration 30m --output D:\recordings --crop ip --resize-width 640
   ```
 
 - **macOS、Linux の場合**：
 
   ```sh
-  recslot run --start 21:00 --duration 30m --output "$HOME/recordings" --crop ip --resize-width 640
+  pyrecslot run --start 21:00 --duration 30m --output "$HOME/recordings" --crop ip --resize-width 640
   ```
 
 プリセットの登録の仕方と出力のファイル名は、[動画の crop処理と resize処理](/pyrecslot/ja/cli/crop-and-resize/)を参照してください。
@@ -116,18 +116,18 @@ recslot run --start 21:00 --end 22:30 --margin 1s
 ### ログをファイルにも残す
 
 `--log-file` を付けると、コンソールに出すログを、指定したファイルにも追記します。
-次の例では、21:00 から 30 分録画し、ログをホームフォルダの `recslot.log` にも残します。
+次の例では、21:00 から 30 分録画し、ログをホームフォルダの `pyrecslot.log` にも残します。
 
 - **Windows の場合**：
 
   ```powershell
-  recslot run --start 21:00 --duration 30m --log-file "$env:USERPROFILE\recslot.log"
+  pyrecslot run --start 21:00 --duration 30m --log-file "$env:USERPROFILE\pyrecslot.log"
   ```
 
 - **macOS、Linux の場合**：
 
   ```sh
-  recslot run --start 21:00 --duration 30m --log-file "$HOME/recslot.log"
+  pyrecslot run --start 21:00 --duration 30m --log-file "$HOME/pyrecslot.log"
   ```
 
 ## オプション
@@ -143,7 +143,7 @@ recslot run --start 21:00 --end 22:30 --margin 1s
 | `--window [TITLE]` | 録画するウインドウの題名（一部でもよい）。題名を省略すると一覧から選ぶ。NVIDIA App 以外では、繰り返すと [4 つまで同時に録画する](/pyrecslot/ja/gui/several-recordings/#cli-で録画する)。`--display` と同時には指定できない |
 | `--display NUMBER` | 録画するディスプレイの番号（省略時はメイン） |
 | `--sound`、`--no-sound` | 音を録るかどうか（省略時は設定ファイルの値、なければ録る）。NVIDIA App では使わない |
-| `--watch-dir PATH` | 録画の保存先フォルダ。NVIDIA App では、NVIDIA App の保存先を recslot に教える（[録画の保存先](/pyrecslot/ja/settings/recording-folder/)を参照） |
+| `--watch-dir PATH` | 録画の保存先フォルダ。NVIDIA App では、NVIDIA App の保存先を pyrecslot に教える（[録画の保存先](/pyrecslot/ja/settings/recording-folder/)を参照） |
 | `--output DIR` | 録画が終わったら、今回の録画ファイルを保存先から `DIR` に移動する |
 | `--dry-run` | 録画せず、開始と停止のタイミングをログに出すだけにする |
 | `--lead` | 開始の何秒前からカウントダウンを表示するか（既定は 10） |
@@ -188,15 +188,15 @@ Wayland では、`--window` に題名を付けることと `--display` はでき
   `--end` の場合は停止時刻が固定です。
 
 :::caution[PC とターミナルは起動したままにしてください]
-録画中に `recslot run` のターミナルを閉じないでください。
+録画中に `pyrecslot run` のターミナルを閉じないでください。
 NVIDIA App の場合は、停止キーが送られず、録画が続きます。
 Windows の ffmpeg、macOS、Linux の場合は、録画が正しく保存されないことがあります。
-予約の途中で止めたいときは、[`recslot stop`](/pyrecslot/ja/cli/stop-and-status/) を使います。
+予約の途中で止めたいときは、[`pyrecslot stop`](/pyrecslot/ja/cli/stop-and-status/) を使います。
 :::
 
 ## ログの出力先
 
-`recslot run` は、ログをコンソールに出します。
+`pyrecslot run` は、ログをコンソールに出します。
 次の例は、NVIDIA App の場合です。
 
 ```text
@@ -218,7 +218,7 @@ Windows Terminal など、リンクに対応したターミナルでは、録画
 
 動画を選んだ状態で開けるのは、新しいものから 50 本までです。
 SSH で接続しているときは、リンクになりません。
-リンクを使えないときは、[`recslot show`](/pyrecslot/ja/cli/show/) で最後の動画を表示できます。
+リンクを使えないときは、[`pyrecslot show`](/pyrecslot/ja/cli/show/) で最後の動画を表示できます。
 
 リンクにマウスを合わせると、ユーザー名を含む実際のパスがターミナルに表示されることがあります。
 ログの文字と `--log-file` のファイルでは、ホームフォルダを変数で表示します。
@@ -228,16 +228,16 @@ SSH で接続しているときは、リンクになりません。
 `--log-file` のファイルには、実行するたびに追記します。
 
 :::note[ログファイルはいつ消してもかまいません]
-recslot は `--log-file` のファイルを読み返さず、消したり大きさを抑えたりもしません。
-`recslot run` が動いていないときなら、不要になったログファイルを手で消してかまいません。
-ほかに recslot が作るファイルと、消してよいかどうかは、[recslot が作るファイル](/pyrecslot/ja/settings/config-file/#recslot-が作るファイル)を参照してください。
+pyrecslot は `--log-file` のファイルを読み返さず、消したり大きさを抑えたりもしません。
+`pyrecslot run` が動いていないときなら、不要になったログファイルを手で消してかまいません。
+ほかに pyrecslot が作るファイルと、消してよいかどうかは、[pyrecslot が作るファイル](/pyrecslot/ja/settings/config-file/#pyrecslot-が作るファイル)を参照してください。
 :::
 
 ## 終了コード
 
-- **0**：録画を終えた（録画中に `recslot stop` で止めた場合を含む）
-- **1**：エラー。NVIDIA App にキーを送れずに止めた場合（[キーを送れないとき](/pyrecslot/ja/reference/notes/#キーを送れないとき)を参照）と、recslot 自身が録画できなかった場合（[録画できないとき](/pyrecslot/ja/getting-started/recorders/#録画できないとき)を参照）を含む
+- **0**：録画を終えた（録画中に `pyrecslot stop` で止めた場合を含む）
+- **1**：エラー。NVIDIA App にキーを送れずに止めた場合（[キーを送れないとき](/pyrecslot/ja/reference/notes/#キーを送れないとき)を参照）と、pyrecslot 自身が録画できなかった場合（[録画できないとき](/pyrecslot/ja/getting-started/recorders/#録画できないとき)を参照）を含む
 - **2**：引数の誤り
 - **3**：録画開始前に取り消した。録画を始める前に停止時刻を過ぎた場合を含む
-- **4**：recslot が止める前に、録画が止まっていた（[録画が途中で止まったとき](/pyrecslot/ja/reference/notes/#録画が途中で止まったとき)を参照）
+- **4**：pyrecslot が止める前に、録画が止まっていた（[録画が途中で止まったとき](/pyrecslot/ja/reference/notes/#録画が途中で止まったとき)を参照）
 - **130**：Ctrl+C で中断した

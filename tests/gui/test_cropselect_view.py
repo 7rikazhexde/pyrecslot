@@ -7,11 +7,11 @@ from typing import Any, cast
 import flet as ft
 import pytest
 
-from recslot.config import Config
-from recslot.cropping.crop import CropRect
-from recslot.cropping.cropselect import WHOLE, Grip, Scale, VideoFacts
-from recslot.gui.app import MIN_WIDTH
-from recslot.gui.cropselect_view import (
+from pyrecslot.config import Config
+from pyrecslot.cropping.crop import CropRect
+from pyrecslot.cropping.cropselect import WHOLE, Grip, Scale, VideoFacts
+from pyrecslot.gui.app import MIN_WIDTH
+from pyrecslot.gui.cropselect_view import (
     DISPLAY_HEIGHT,
     DISPLAY_WIDTH,
     MIN_CONTENT_WIDTH,
@@ -25,7 +25,7 @@ from recslot.gui.cropselect_view import (
     is_adjust_key,
     pointer_for,
 )
-from recslot.i18n import t
+from pyrecslot.i18n import t
 
 
 @pytest.mark.parametrize(

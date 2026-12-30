@@ -4,8 +4,8 @@ import threading
 
 import pytest
 
-from recslot.recording.screens import Window
-from recslot.recording.severalwindows import Part, _at_once, mixed_programs
+from pyrecslot.recording.screens import Window
+from pyrecslot.recording.severalwindows import Part, _at_once, mixed_programs
 from tests.conftest import PATIENCE
 
 

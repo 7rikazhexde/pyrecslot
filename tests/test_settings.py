@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.config import ConfigError, load_config
-from recslot.discord.notify import ENV_WEBHOOK_URL, DiscordConfig
-from recslot.settings import (
+from pyrecslot.config import ConfigError, load_config
+from pyrecslot.discord.notify import ENV_WEBHOOK_URL, DiscordConfig
+from pyrecslot.settings import (
     SettingsForm,
     UserEnvironment,
     apply_form,
@@ -144,7 +144,7 @@ class TestSave:
         """Checks: saving a form with a Windows path and a quoted username, then reading it back.
         Expected: load_config gives the same values, and the form read again equals the one saved.
         """
-        path = tmp_path / "recslot" / "config.toml"
+        path = tmp_path / "pyrecslot" / "config.toml"
         form = SettingsForm(
             hotkey="alt+f9",
             watch_dir=r"C:\Users\me\Videos",

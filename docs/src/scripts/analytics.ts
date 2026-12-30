@@ -63,7 +63,7 @@ function loadAnalytics(): void {
 }
 
 void CookieConsent.run({
-  cookie: { name: "recslot_consent", path: COOKIE_PATH },
+  cookie: { name: "pyrecslot_consent", path: COOKIE_PATH },
   guiOptions: {
     consentModal: { layout: "box", position: "bottom right", equalWeightButtons: true },
   },

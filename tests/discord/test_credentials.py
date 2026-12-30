@@ -11,10 +11,10 @@ from typing import Any
 
 import pytest
 
-from recslot.config import ConfigError
-from recslot.discord import credentials
-from recslot.discord.notify import ENV_WEBHOOK_URL
-from recslot.settings import UserEnvironment
+from pyrecslot.config import ConfigError
+from pyrecslot.discord import credentials
+from pyrecslot.discord.notify import ENV_WEBHOOK_URL
+from pyrecslot.settings import UserEnvironment
 from tests.test_settings import REAL_FORGET, REAL_LEFT_OVER, REAL_READ, REAL_WRITE
 
 SECRET = "https://discord.com/api/webhooks/1234/abcd"
@@ -75,8 +75,8 @@ class FakeAdvapi32:
 def windows(monkeypatch: pytest.MonkeyPatch) -> FakeAdvapi32:
     """The Credential Manager, replaced by one in memory."""
     fake = FakeAdvapi32()
-    monkeypatch.setattr("recslot.discord.credentials._advapi32", lambda: fake)
-    monkeypatch.setattr("recslot.discord.credentials._last_error", lambda: fake.last)
+    monkeypatch.setattr("pyrecslot.discord.credentials._advapi32", lambda: fake)
+    monkeypatch.setattr("pyrecslot.discord.credentials._last_error", lambda: fake.last)
     return fake
 
 
@@ -89,7 +89,7 @@ def test_save_read_and_remove(windows: FakeAdvapi32) -> None:
     credentials.write("A", "old")
     credentials.write("A", SECRET)
     assert credentials.read("A") == SECRET
-    assert windows.items == {"recslot:A": (SECRET.encode(), 2)}
+    assert windows.items == {"pyrecslot:A": (SECRET.encode(), 2)}
     credentials.write("A", None)
     credentials.write("A", None)
     assert credentials.read("A") is None
@@ -141,8 +141,8 @@ def test_with_the_real_windows(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     import winreg
 
-    monkeypatch.setattr("recslot.discord.credentials._advapi32", REAL_ADVAPI32)
-    name, store = f"RECSLOT_TEST_{uuid.uuid4().hex}", UserEnvironment()
+    monkeypatch.setattr("pyrecslot.discord.credentials._advapi32", REAL_ADVAPI32)
+    name, store = f"PYRECSLOT_TEST_{uuid.uuid4().hex}", UserEnvironment()
     monkeypatch.setattr(UserEnvironment, "left_over", REAL_LEFT_OVER)
     try:
         with winreg.OpenKey(

@@ -13,12 +13,12 @@ URL を知っている人は誰でも、そのチャンネルに投稿できま�
 
 ## Webhook URL の設定
 
-recslot は、次の場所から URL を読み取ります（先に見つかった方を使います）。
+pyrecslot は、次の場所から URL を読み取ります（先に見つかった方を使います）。
 
-1. 環境変数 `RECSLOT_DISCORD_WEBHOOK_URL`
+1. 環境変数 `PYRECSLOT_DISCORD_WEBHOOK_URL`
 2. GUI で保存した値（Windows、macOS）
-   - **Windows の場合**：資格情報マネージャーの `recslot:RECSLOT_DISCORD_WEBHOOK_URL` という項目
-   - **macOS の場合**：キーチェーンの `recslot` という項目
+   - **Windows の場合**：資格情報マネージャーの `pyrecslot:PYRECSLOT_DISCORD_WEBHOOK_URL` という項目
+   - **macOS の場合**：キーチェーンの `pyrecslot` という項目
 3. 設定ファイルの `[notify.discord]` にある `webhook_url`
 
 Windows と macOS では、GUI の設定画面で「新しい Webhook URL」に貼り付けて保存します（[設定ファイル](/pyrecslot/ja/settings/config-file/#gui-で設定を編集する)を参照）。
@@ -33,7 +33,7 @@ Windows と macOS では、GUI の設定画面で「新しい Webhook URL」に�
 
 ### 環境変数に残っている値を移す（Windows の場合）
 
-recslot 0.10.0 までは、Webhook URL と bot トークンをユーザー環境変数に保存していました。
+pyrecslot 0.10.0 までは、Webhook URL と bot トークンをユーザー環境変数に保存していました。
 残っている値は今も使えますが、起動したほかのプログラムにも渡ります。次の手順で移してください。
 
 1. GUI の設定画面を開き、「環境変数に残っている値」で「資格情報マネージャーに移す」を選びます。
@@ -45,27 +45,27 @@ recslot 0.10.0 までは、Webhook URL と bot トークンをユーザー環境
 ### 環境変数のファイルに書く（Linux の場合）
 
 Ubuntu のデスクトップは、ログインしたときに `$HOME/.config/environment.d/` にある `.conf` ファイルから環境変数を読み込みます（[environment.d の説明](https://manpages.ubuntu.com/manpages/resolute/en/man5/environment.d.5.html)）。
-ここに書くと、ターミナルから開いた recslot でも使えます。
+ここに書くと、ターミナルから開いた pyrecslot でも使えます。
 
 1. 自分だけが読めるファイルを作ります。
 
    ```sh
    mkdir -p ~/.config/environment.d
-   touch ~/.config/environment.d/recslot.conf
-   chmod 600 ~/.config/environment.d/recslot.conf
+   touch ~/.config/environment.d/pyrecslot.conf
+   chmod 600 ~/.config/environment.d/pyrecslot.conf
    ```
 
 2. ファイルをテキストエディターで開きます。
 
    ```sh
-   nano ~/.config/environment.d/recslot.conf
+   nano ~/.config/environment.d/pyrecslot.conf
    ```
 
 3. 次の 1 行を書いて保存します。
    `<id>` と `<token>` は、Discord で作った Webhook の URL に合わせて置き換えてください。
 
    ```ini
-   RECSLOT_DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/<id>/<token>
+   PYRECSLOT_DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/<id>/<token>
    ```
 
 4. ログアウトして、ログインし直します。
@@ -74,7 +74,7 @@ URL をコマンドに直接書くと、ターミナルの履歴に残ります�
 
 ### URL の表示
 
-recslot が URL を表示する場所（ログ、`recslot status`、GUI、エラーメッセージ）では、`https://discord.com/api/webhooks/****/****` のように伏せて表示します。
+pyrecslot が URL を表示する場所（ログ、`pyrecslot status`、GUI、エラーメッセージ）では、`https://discord.com/api/webhooks/****/****` のように伏せて表示します。
 `https://discord.com/api/webhooks/...` 以外の URL は受け付けません。
 
 ## 通知の内容
@@ -83,7 +83,7 @@ recslot が URL を表示する場所（ログ、`recslot status`、GUI、エラ
 
 ```toml
 [notify.discord]
-username = "recslot notify bot"
+username = "pyrecslot notify bot"
 events = ["start", "complete"]
 mention = ""
 ```
@@ -115,13 +115,13 @@ Windows の NVIDIA App の場合、録画ファイルが見つからないとき
 設定できたかは、テストメッセージを送って確かめます。
 
 ```sh
-recslot notify test
+pyrecslot notify test
 ```
 
-通知先は、`recslot status` の `Notifications:` の行に伏せ字で表示されます。
+通知先は、`pyrecslot status` の `Notifications:` の行に伏せ字で表示されます。
 
 ```sh
-recslot status
+pyrecslot status
 ```
 
 GUI では「Discord に通知」のチェックボックスを使います。

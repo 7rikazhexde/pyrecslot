@@ -10,14 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot.recording.captureerror import CaptureError
-from recslot.recording.sckhelper import Helper, HelperScreen, serve
+from pyrecslot.recording.captureerror import CaptureError
+from pyrecslot.recording.sckhelper import Helper, HelperScreen, serve
 from tests.recording.test_sckrecord import BROWSER, HIDDEN, FakeScreen
 
 # A helper in a real process, whose screen is made up. "hang" never answers.
 PROGRAM = """
 import sys, time
-from recslot.recording.sckhelper import serve
+from pyrecslot.recording.sckhelper import serve
 from tests.recording.test_sckrecord import FakeScreen
 if sys.argv[1] == "hang":
     time.sleep(60)
@@ -58,7 +58,7 @@ class TestServe:
         assert answers == [(True, None), (True, False), (True, (True, None))]
         assert screen.stream is not None and screen.stream.stops == 1
 
-    def test_recslot_is_killed(self, tmp_path: Path) -> None:
+    def test_pyrecslot_is_killed(self, tmp_path: Path) -> None:
         """Checks: the pipe closes while recording.
         Expected: the recording is stopped, so that its file is complete.
         """
@@ -68,7 +68,7 @@ class TestServe:
 
     def test_an_error_comes_back(self, tmp_path: Path) -> None:
         """Checks: macOS refuses to start.
-        Expected: the same error, with its key, on recslot's side.
+        Expected: the same error, with its key, on pyrecslot's side.
         """
         screen = FakeScreen()
         screen.refuse = "no_permission"

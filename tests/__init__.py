@@ -1,4 +1,4 @@
-"""Tests for recslot, in the same folders as src/recslot.
+"""Tests for pyrecslot, in the same folders as src/pyrecslot.
 
 ``project`` tests the repository.
 """

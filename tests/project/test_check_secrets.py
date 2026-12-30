@@ -62,7 +62,7 @@ def test_found(text: str) -> None:
         "C:\\Users\\<name>\\Videos",
         "%USERPROFILE%\\Videos",
         "https://discord.com/api/webhooks/****/****",
-        "RECSLOT_DISCORD_BOT_TOKEN",
+        "PYRECSLOT_DISCORD_BOT_TOKEN",
         "sha256:" + "0123456789abcdef" * 4,
     ],
 )
@@ -116,7 +116,7 @@ def test_found_once_and_named(text: str, kind: str) -> None:
         "41898282+github-actions[bot]@users.noreply.github.com",
         "semantic-release-bot <semantic-release-bot@martynus.net>",
         "Signed-off-by: dependabot[bot] <support@github.com>",
-        "git@github.com:someone/recslot.git",
+        "git@github.com:someone/pyrecslot.git",
         "someone@example.com",
         "npx semantic-release@25.0.3",
         "/Users/<name>/Movies",
@@ -318,7 +318,7 @@ def test_the_value_is_never_printed(
 def test_private_files(name: str, private: bool) -> None:
     """Checks: file names: config.toml, its backup, a log, .env, WORKLOG.md, pyproject.toml and a
         docs page about the log.
-    Expected: only recslot's and this PC's own files are private.
+    Expected: only pyrecslot's and this PC's own files are private.
     """
     assert bool(check_secrets.PRIVATE_FILES.search(name)) is private
 

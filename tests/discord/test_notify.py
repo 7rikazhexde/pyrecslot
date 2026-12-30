@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli.app import build_parser, cmd_notify, cmd_run, cmd_status, describe_notifications
-from recslot.config import Config, ConfigError, parse_config
-from recslot.discord.notify import (
+from pyrecslot.cli.app import build_parser, cmd_notify, cmd_run, cmd_status, describe_notifications
+from pyrecslot.config import Config, ConfigError, parse_config
+from pyrecslot.discord.notify import (
     ENV_WEBHOOK_URL,
     DiscordConfig,
     DiscordNotifier,
@@ -27,10 +27,10 @@ from recslot.discord.notify import (
     resolve_settings,
     validate_webhook_url,
 )
-from recslot.reservation.detect import Detection
-from recslot.reservation.runner import Outcome, format_length
-from recslot.reservation.schedule import Schedule
-from recslot.state import StateStore
+from pyrecslot.reservation.detect import Detection
+from pyrecslot.reservation.runner import Outcome, format_length
+from pyrecslot.reservation.schedule import Schedule
+from pyrecslot.state import StateStore
 from tests.conftest import T0, FakeClock, Harness
 
 # A made-up webhook: the id and token are not real.
@@ -158,7 +158,7 @@ class TestResolveSettings:
         """
         settings = resolve_settings(DiscordConfig(webhook_url=URL, mention="<@1>"), {})
         assert settings is not None and settings.mention == "<@1>"
-        assert settings.username == "recslot notify bot"
+        assert settings.username == "pyrecslot notify bot"
 
     def test_invalid_environment_value(self) -> None:
         """Checks: an environment variable that is not a webhook URL.
@@ -237,7 +237,7 @@ class TestPayload:
         """
         note = Notification("start", "録画を開始しました", (("開始", "21:00:00"),), timestamp=T0)
         payload = build_payload(DiscordSettings(URL), note)
-        assert payload["username"] == "recslot notify bot"
+        assert payload["username"] == "pyrecslot notify bot"
         embed = payload["embeds"][0]  # type: ignore[index]
         assert embed["title"] == "録画を開始しました"
         assert embed["color"] == 0x43A047
@@ -480,14 +480,14 @@ class TestRunnerNotifications:
         assert notifier.closed
 
     def test_stop_request_reports_stopped(self, harness: Harness) -> None:
-        """Checks: a run stopped by recslot stop.
-        Expected: the last notice says the recording was stopped, by recslot stop.
+        """Checks: a run stopped by pyrecslot stop.
+        Expected: the last notice says the recording was stopped, by pyrecslot stop.
         """
         notifier = RecordingNotifier()
         harness.clock.at(T0 + timedelta(minutes=5), harness.store.request_stop)
         assert harness.runner(schedule(), notifier=notifier).run() is Outcome.STOPPED
         assert notifier.sent[-1].title == "録画を停止しました"
-        assert dict(notifier.sent[-1].fields)["結果"] == "途中で停止（recslot stop）"
+        assert dict(notifier.sent[-1].fields)["結果"] == "途中で停止（pyrecslot stop）"
 
     def test_cancel_before_start_sends_nothing(self, harness: Harness) -> None:
         """Checks: a reservation cancelled before its start.
@@ -618,7 +618,7 @@ class TestCli:
         Expected: exit code 1, and the error names the environment variable.
         """
         assert cmd_notify(parse("notify", "test"), Config(), environ={}) == 1
-        assert "RECSLOT_DISCORD_WEBHOOK_URL" in capsys.readouterr().err
+        assert "PYRECSLOT_DISCORD_WEBHOOK_URL" in capsys.readouterr().err
 
     @pytest.mark.lang("en")
     def test_status_shows_masked_target(

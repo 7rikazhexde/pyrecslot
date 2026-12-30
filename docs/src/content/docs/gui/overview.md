@@ -2,25 +2,25 @@
 title: Using the GUI
 ---
 
-- **On Windows**: open recslot from the Start menu, or with the `recslot-gui` command if you installed it with
+- **On Windows**: open pyrecslot from the Start menu, or with the `pyrecslot-gui` command if you installed it with
   uv or pip.
-- **On macOS and Linux**: open it with the `recslot-gui` command in a terminal. On macOS, you can also
-  [add recslot to Applications](/pyrecslot/getting-started/installation/#add-recslot-to-applications) and open it from
+- **On macOS and Linux**: open it with the `pyrecslot-gui` command in a terminal. On macOS, you can also
+  [add pyrecslot to Applications](/pyrecslot/getting-started/installation/#add-pyrecslot-to-applications) and open it from
   there.
 
 **On Windows (ffmpeg)**:
 
-![The recslot window during a recording: the form on the left, the countdown and the list of videos on the right.](../../../assets/screenshots/gui-en.png)
+![The pyrecslot window during a recording: the form on the left, the countdown and the list of videos on the right.](../../../assets/screenshots/gui-en.png)
 
 **On macOS**:
 
-![The recslot window on macOS during a recording. The form has fields for the recorder, what to record and the sound.](../../../assets/screenshots/mac-gui-en.png)
+![The pyrecslot window on macOS during a recording. The form has fields for the recorder, what to record and the sound.](../../../assets/screenshots/mac-gui-en.png)
 
 **On Linux**:
 
-![The recslot window on Ubuntu during a recording. The form has fields for the recorder, what to record and the sound.](../../../assets/screenshots/linux-gui-en.png)
+![The pyrecslot window on Ubuntu during a recording. The form has fields for the recorder, what to record and the sound.](../../../assets/screenshots/linux-gui-en.png)
 
-- The form has the same options as `recslot run`; empty fields fall back to `config.toml` and the
+- The form has the same options as `pyrecslot run`; empty fields fall back to `config.toml` and the
   defaults. Some fields depend on the recorder.
   - **NVIDIA App on Windows**: there are fields for the hotkeys. The
     [recording folder](/pyrecslot/settings/recording-folder/) is read from NVIDIA App.
@@ -41,8 +41,8 @@ title: Using the GUI
   Full-width digits and signs (`１：００`) are read like plain ones.
 - When the recording would be shorter than 10 seconds, a warning below "Start reservation" says that it may
   not be captured accurately. The reservation can still be started.
-- **Stop** stops the reservation or the recording (the same as `recslot stop`). A run started
-  from the GUI can also be checked and stopped with `recslot status` and `recslot stop`.
+- **Stop** stops the reservation or the recording (the same as `pyrecslot stop`). A run started
+  from the GUI can also be checked and stopped with `pyrecslot status` and `pyrecslot stop`.
 - With ffmpeg on Windows, on macOS and on Linux, you can record several windows at the same time, and add
   reservations with other times (see [Record several windows](/pyrecslot/gui/several-recordings/)).
 - With NVIDIA App on Windows, if a recording seems to be in progress already, a dialog asks whether to continue.
@@ -51,7 +51,7 @@ title: Using the GUI
 - The × beside a reason shown in red removes it.
 - Closing the window during a recording stops the recording before the window closes.
 - The window is in Japanese or English (see [Display language](/pyrecslot/settings/config-file/#display-language));
-  `recslot --lang en gui`, or `recslot-gui --lang en`, opens it in English.
+  `pyrecslot --lang en gui`, or `pyrecslot-gui --lang en`, opens it in English.
 
 ## Start and end times
 
@@ -122,30 +122,30 @@ The window first opens in light or dark mode, following the setting of the syste
 the top right switches between light and dark mode. The choice is not saved, so the next time the
 window opens it follows the system again.
 
-![The recslot window in light mode.](../../../assets/screenshots/gui-light-en.png)
+![The pyrecslot window in light mode.](../../../assets/screenshots/gui-light-en.png)
 
-![The recslot window in dark mode.](../../../assets/screenshots/gui-dark-en.png)
+![The pyrecslot window in dark mode.](../../../assets/screenshots/gui-dark-en.png)
 
 ## Updates
 
-When the window opens, recslot asks GitHub whether there is a newer version. Only then,
+When the window opens, pyrecslot asks GitHub whether there is a newer version. Only then,
 **Update available** appears at the top right. It opens the release page of that version in the
 browser.
 
 ![The Update available link, left of the buttons at the top right.](../../../assets/screenshots/update-en.png)
 
 See [Installation](/pyrecslot/getting-started/installation/#update) for how to update. Without
-an internet connection nothing is shown, and recslot works as usual.
+an internet connection nothing is shown, and pyrecslot works as usual.
 
 ## Version and app information
 
-The information button at the top right, left of the settings button, opens **About recslot**. It
-shows the version of recslot and its license, and links to the documentation, the releases and the
+The information button at the top right, left of the settings button, opens **About pyrecslot**. It
+shows the version of pyrecslot and its license, and links to the documentation, the releases and the
 GitHub repository.
 
-![The About recslot screen with the version and the links.](../../../assets/screenshots/about-en.png)
+![The About pyrecslot screen with the version and the links.](../../../assets/screenshots/about-en.png)
 
-**Versions** opens a window with the versions of recslot, Python, Flet, the `ffmpeg` on `PATH` and
+**Versions** opens a window with the versions of pyrecslot, Python, Flet, the `ffmpeg` on `PATH` and
 the system. **Copy** copies all of them as text, to paste into a
 [bug report](/pyrecslot/reference/bug-report/).
 
@@ -174,7 +174,7 @@ In this video, ffmpeg really records a window that plays a sample video.
 - **What happens**: the countdown runs out and the recording starts, then stops at its time. The recording is cropped
   and resized, and the list says "done".
 
-The video shows only the windows of the sample video and of recslot, placed side by side.
+The video shows only the windows of the sample video and of pyrecslot, placed side by side.
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/reserve-flow-en.jpg" width="1280" height="652" src="/pyrecslot/videos/reserve-flow-en.mp4"></video>
 
@@ -190,13 +190,13 @@ In this video, ScreenCaptureKit really records a window that plays a sample vide
   is cropped and resized, and the list says "done".
 
 While a window is recorded, macOS shows a button for screen sharing at its top left. The video shows only
-the windows of the sample video and of recslot, placed side by side.
+the windows of the sample video and of pyrecslot, placed side by side.
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-reserve-flow-en.jpg" width="1280" height="660" src="/pyrecslot/videos/mac-reserve-flow-en.mp4"></video>
 
 ### On Linux
 
-In this video, recslot really records a window that plays a sample video, on Ubuntu 24.04 (Wayland).
+In this video, pyrecslot really records a window that plays a sample video, on Ubuntu 24.04 (Wayland).
 
 - **Reservation**: choose **Window** as what to record, a start time, and a duration of 10 seconds. Press **Start
   reservation**, choose the window of the sample video in the dialog of Ubuntu, and press **Share**.

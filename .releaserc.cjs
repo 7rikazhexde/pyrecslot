@@ -67,10 +67,10 @@ module.exports = {
     [
       "@semantic-release/exec",
       {
-        // The version lives in pyproject.toml and in recslot/__init__.py.
+        // The version lives in pyproject.toml and in pyrecslot/__init__.py.
         prepareCmd:
           "uv version --no-sync ${nextRelease.version} && " +
-          "sed -i -E 's/^__version__ = \".*\"/__version__ = \"${nextRelease.version}\"/' src/recslot/__init__.py && " +
+          "sed -i -E 's/^__version__ = \".*\"/__version__ = \"${nextRelease.version}\"/' src/pyrecslot/__init__.py && " +
           "uv lock",
       },
     ],
@@ -83,7 +83,7 @@ module.exports = {
     [
       "@semantic-release/git",
       {
-        assets: ["pyproject.toml", "uv.lock", "src/recslot/__init__.py", "CHANGELOG.md"],
+        assets: ["pyproject.toml", "uv.lock", "src/pyrecslot/__init__.py", "CHANGELOG.md"],
         message:
           "🔖 Release v${nextRelease.version} [skip ci]\n\n${nextRelease.notes}",
       },

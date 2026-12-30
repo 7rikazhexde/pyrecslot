@@ -1,8 +1,8 @@
 ---
-title: Schedule a recording (recslot run)
+title: Schedule a recording (pyrecslot run)
 ---
 
-`recslot run` starts recording at the time you give, and stops at the end time or after the duration. The
+`pyrecslot run` starts recording at the time you give, and stops at the end time or after the duration. The
 recorder depends on the system.
 
 - **On Windows**: it sends the recording hotkey (`Alt+F9` by default) to NVIDIA App to start, and sends it
@@ -15,8 +15,8 @@ See [Choose the recorder](/pyrecslot/getting-started/recorders/#choose-what-to-r
 record and the sound.
 
 :::caution[NVIDIA App's hotkey is a toggle]
-recslot cannot read NVIDIA App's state. If a recording is already running when the start
-hotkey is sent, that recording stops instead of starting. So right before the start, recslot
+pyrecslot cannot read NVIDIA App's state. If a recording is already running when the start
+hotkey is sent, that recording stops instead of starting. So right before the start, pyrecslot
 estimates whether a recording is in progress and, if one seems to be, asks whether to continue.
 See [Important notes](/pyrecslot/reference/notes/) for how the estimate works.
 :::
@@ -30,7 +30,7 @@ Unless noted, the examples work the same on Windows, macOS and Linux.
 Start recording at 21:00 and stop at 22:30.
 
 ```sh
-recslot run --start 21:00 --end 22:30
+pyrecslot run --start 21:00 --end 22:30
 ```
 
 ### Give a start time and a duration
@@ -38,7 +38,7 @@ recslot run --start 21:00 --end 22:30
 Record for 90 minutes from 21:00. Write the duration as `90m`, `1h30m`, `45s` or `2h`.
 
 ```sh
-recslot run --start 21:00 --duration 90m
+pyrecslot run --start 21:00 --duration 90m
 ```
 
 ### Start now
@@ -46,7 +46,7 @@ recslot run --start 21:00 --duration 90m
 `--now` starts recording without waiting. This records for 1 hour 30 minutes from now.
 
 ```sh
-recslot run --now --duration 1h30m
+pyrecslot run --now --duration 1h30m
 ```
 
 ### Record past midnight
@@ -55,7 +55,7 @@ An end time before the start time is taken as the next day. This records from 23
 next day.
 
 ```sh
-recslot run --start 23:30 --end 01:00
+pyrecslot run --start 23:30 --end 01:00
 ```
 
 ### Match NVIDIA App's hotkey (Windows)
@@ -64,7 +64,7 @@ If you changed NVIDIA App's hotkey, give the same key with `--hotkey`. This reco
 from 21:00, and starts and stops with `Ctrl+Shift+F9`.
 
 ```powershell
-recslot run --start 21:00 --duration 30m --hotkey ctrl+shift+f9
+pyrecslot run --start 21:00 --duration 30m --hotkey ctrl+shift+f9
 ```
 
 Add `--stop-hotkey` if the recorder stops with a different key. To use the same key every time,
@@ -76,7 +76,7 @@ put it in `hotkey` in the configuration file (see [Configuration file](/pyrecslo
 sent. This tries a 30-minute reservation from 21:00.
 
 ```sh
-recslot run --start 21:00 --duration 30m --dry-run
+pyrecslot run --start 21:00 --duration 30m --dry-run
 ```
 
 ### Leave a margin around the recording
@@ -87,7 +87,7 @@ shorter than asked. A margin of about `1s` records the whole period. This starts
 and stops 1 second after 22:30.
 
 ```sh
-recslot run --start 21:00 --end 22:30 --margin 1s
+pyrecslot run --start 21:00 --end 22:30 --margin 1s
 ```
 
 With `--now` the start cannot move earlier, so only the stop is delayed.
@@ -101,13 +101,13 @@ a `recordings` folder, crops it to the preset `ip`, then resizes it to a width o
 - **On Windows**:
 
   ```powershell
-  recslot run --start 21:00 --duration 30m --output D:\recordings --crop ip --resize-width 640
+  pyrecslot run --start 21:00 --duration 30m --output D:\recordings --crop ip --resize-width 640
   ```
 
 - **On macOS and Linux**:
 
   ```sh
-  recslot run --start 21:00 --duration 30m --output "$HOME/recordings" --crop ip --resize-width 640
+  pyrecslot run --start 21:00 --duration 30m --output "$HOME/recordings" --crop ip --resize-width 640
   ```
 
 See [Crop and resize videos](/pyrecslot/cli/crop-and-resize/) for how to register presets and how
@@ -116,18 +116,18 @@ the outputs are named.
 ### Keep the log in a file
 
 `--log-file` appends the console log to a file as well. This records for 30 minutes from 21:00 and keeps the log
-in `recslot.log` in your home folder.
+in `pyrecslot.log` in your home folder.
 
 - **On Windows**:
 
   ```powershell
-  recslot run --start 21:00 --duration 30m --log-file "$env:USERPROFILE\recslot.log"
+  pyrecslot run --start 21:00 --duration 30m --log-file "$env:USERPROFILE\pyrecslot.log"
   ```
 
 - **On macOS and Linux**:
 
   ```sh
-  recslot run --start 21:00 --duration 30m --log-file "$HOME/recslot.log"
+  pyrecslot run --start 21:00 --duration 30m --log-file "$HOME/pyrecslot.log"
   ```
 
 ## Options
@@ -143,7 +143,7 @@ in `recslot.log` in your home folder.
 | `--window [TITLE]` | Title of the window to record; a part is enough. Without a title, choose it from a list. Except with NVIDIA App, repeat it to [record up to 4 windows](/pyrecslot/gui/several-recordings/#record-in-the-cli). Mutually exclusive with `--display` |
 | `--display NUMBER` | Number of the display to record (default: the main one) |
 | `--sound`, `--no-sound` | Whether the sound is recorded (default: the configuration file, else yes). Not used with NVIDIA App |
-| `--watch-dir PATH` | Folder to save recordings in. With NVIDIA App, it tells recslot where NVIDIA App saves (see [Recording folder](/pyrecslot/settings/recording-folder/)) |
+| `--watch-dir PATH` | Folder to save recordings in. With NVIDIA App, it tells pyrecslot where NVIDIA App saves (see [Recording folder](/pyrecslot/settings/recording-folder/)) |
 | `--output DIR` | After the run, move this run's recordings from the recording folder to `DIR` |
 | `--dry-run` | Record nothing; only log when the recording would start and stop |
 | `--lead` | Seconds of countdown shown before the start (default 10) |
@@ -187,14 +187,14 @@ On Wayland, `--window` takes no title and `--display` cannot be used (see [Choos
   does not shorten the recording. With `--end`, the stop time is fixed.
 
 :::caution[Keep the PC and the terminal running]
-Do not close the terminal running `recslot run` during a recording. With NVIDIA App the stop hotkey is not
+Do not close the terminal running `pyrecslot run` during a recording. With NVIDIA App the stop hotkey is not
 sent, so the recording goes on. With ffmpeg on Windows, and on macOS and Linux, the recording may not be saved
-properly. To end a run early, use [`recslot stop`](/pyrecslot/cli/stop-and-status/).
+properly. To end a run early, use [`pyrecslot stop`](/pyrecslot/cli/stop-and-status/).
 :::
 
 ## Where the log goes
 
-`recslot run` writes its log to the console. This is one with NVIDIA App:
+`pyrecslot run` writes its log to the console. This is one with NVIDIA App:
 
 ```text
 [2026-12-11 21:00:00] START hotkey sent (alt+f9)
@@ -216,7 +216,7 @@ finished videos are underlined links. A link never plays the video. What it does
 - **Other terminals**: only the folder is opened.
 
 The links that select a video work for the newest 50. There are no links when connected over SSH. Where links
-do not work, [`recslot show`](/pyrecslot/cli/show/) shows the last video.
+do not work, [`pyrecslot show`](/pyrecslot/cli/show/) shows the last video.
 
 Pointing at a link can show the full path, with your user name. The log text and the `--log-file`
 file show the home folder as a variable.
@@ -225,16 +225,16 @@ The log is kept in a file only with `--log-file`; without it, the log is gone wh
 closes. Each run appends to the `--log-file` file.
 
 :::note[You can delete the log file at any time]
-recslot never reads the `--log-file` file back, and never deletes or trims it. Delete it by hand
-whenever no `recslot run` is running. For the other files recslot makes, and whether they can be
-deleted, see [Files recslot makes](/pyrecslot/settings/config-file/#files-recslot-makes).
+pyrecslot never reads the `--log-file` file back, and never deletes or trims it. Delete it by hand
+whenever no `pyrecslot run` is running. For the other files pyrecslot makes, and whether they can be
+deleted, see [Files pyrecslot makes](/pyrecslot/settings/config-file/#files-pyrecslot-makes).
 :::
 
 ## Exit codes
 
-- **0**: the recording finished (including when stopped with `recslot stop` while recording)
-- **1**: error, including when a hotkey could not be sent to NVIDIA App (see [When the hotkey cannot be sent](/pyrecslot/reference/notes/#when-the-hotkey-cannot-be-sent)) or when recslot itself could not record (see [When it cannot record](/pyrecslot/getting-started/recorders/#when-it-cannot-record))
+- **0**: the recording finished (including when stopped with `pyrecslot stop` while recording)
+- **1**: error, including when a hotkey could not be sent to NVIDIA App (see [When the hotkey cannot be sent](/pyrecslot/reference/notes/#when-the-hotkey-cannot-be-sent)) or when pyrecslot itself could not record (see [When it cannot record](/pyrecslot/getting-started/recorders/#when-it-cannot-record))
 - **2**: invalid arguments
 - **3**: cancelled before the recording started, including when the end time passed first
-- **4**: the recording had stopped before recslot stopped it (see [When a recording stops early](/pyrecslot/reference/notes/#when-a-recording-stops-early))
+- **4**: the recording had stopped before pyrecslot stopped it (see [When a recording stops early](/pyrecslot/reference/notes/#when-a-recording-stops-early))
 - **130**: interrupted with Ctrl+C

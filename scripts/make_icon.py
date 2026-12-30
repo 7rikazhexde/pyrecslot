@@ -1,4 +1,4 @@
-"""Draw the recslot icon (a clock face with a record dot) and save it as .ico, .png and .icns.
+"""Draw the pyrecslot icon (a clock face with a record dot) and save it as .ico, .png and .icns.
 
 Run: uv run --with pillow python scripts/make_icon.py
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw  # pyright: ignore[reportMissingImports]
 
-ASSETS = Path(__file__).resolve().parents[1] / "src" / "recslot" / "gui" / "assets"
+ASSETS = Path(__file__).resolve().parents[1] / "src" / "pyrecslot" / "gui" / "assets"
 SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 SUPERSAMPLE = 4
 MAC_SIZE = 1024
@@ -56,16 +56,16 @@ def main() -> None:
     images = [draw(size) for size in SIZES]
     largest = images[-1]
     largest.save(
-        ASSETS / "recslot.ico",
+        ASSETS / "pyrecslot.ico",
         sizes=[(size, size) for size in SIZES],
         append_images=images[:-1],
     )
-    largest.save(ASSETS / "recslot.png")
+    largest.save(ASSETS / "pyrecslot.png")
     mac = Image.new("RGBA", (MAC_SIZE, MAC_SIZE), (0, 0, 0, 0))
     margin = (MAC_SIZE - MAC_BODY) // 2
     mac.paste(draw(MAC_BODY), (margin, margin))
-    mac.save(ASSETS / "recslot.icns")
-    print(f"wrote recslot.ico, recslot.png and recslot.icns to {ASSETS}")
+    mac.save(ASSETS / "pyrecslot.icns")
+    print(f"wrote pyrecslot.ico, pyrecslot.png and pyrecslot.icns to {ASSETS}")
 
 
 if __name__ == "__main__":

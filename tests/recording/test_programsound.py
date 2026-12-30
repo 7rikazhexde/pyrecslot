@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from recslot.recording import programsound
-from recslot.recording.loopback import LoopbackError
-from recslot.recording.programsound import (
+from pyrecslot.recording import programsound
+from pyrecslot.recording.loopback import LoopbackError
+from pyrecslot.recording.programsound import (
     Graph,
     ProgramCapture,
     Stream,

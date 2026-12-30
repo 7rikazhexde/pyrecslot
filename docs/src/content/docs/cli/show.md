@@ -1,15 +1,15 @@
 ---
-title: Show the last video (recslot show)
+title: Show the last video (pyrecslot show)
 ---
 
-`recslot show` opens the folder of the last finished video with the video selected. The video itself is not
+`pyrecslot show` opens the folder of the last finished video with the video selected. The video itself is not
 opened.
 
 ```sh
-recslot show
+pyrecslot show
 ```
 
-The last finished video is the newest one made by `recslot run`, `recslot crop` or `recslot resize`. If a
+The last finished video is the newest one made by `pyrecslot run`, `pyrecslot crop` or `pyrecslot resize`. If a
 recording is moved or processed afterwards, it is the moved or processed file.
 
 - **On Windows**: Explorer opens with the video selected.

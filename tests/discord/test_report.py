@@ -9,17 +9,17 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cropping.crop import CropJob, CropRect, JobState, JobStatus
-from recslot.discord.report import (
+from pyrecslot.cropping.crop import CropJob, CropRect, JobState, JobStatus
+from pyrecslot.discord.report import (
     Active,
     Report,
     build_report,
     build_several_report,
     recording_file_state,
 )
-from recslot.i18n import t
-from recslot.reservation.detect import NVIDIA_RECORDER, Detection
-from recslot.state import RunState, Status
+from pyrecslot.i18n import t
+from pyrecslot.reservation.detect import NVIDIA_RECORDER, Detection
+from pyrecslot.state import RunState, Status
 from tests.conftest import T0
 
 NOW = T0 + timedelta(minutes=30)

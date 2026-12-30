@@ -2,7 +2,7 @@
 title: Contribution rules
 ---
 
-These rules apply to every change to recslot. The commit hooks and CI check the format.
+These rules apply to every change to pyrecslot. The commit hooks and CI check the format.
 To set up the environment, see [Development](/pyrecslot/reference/development/).
 
 ## Workflow
@@ -81,7 +81,7 @@ An issue is a Markdown file in [`.issues`](https://github.com/7rikazhexde/pyrecs
 
 - **Title**: an imperative sentence, such as "Detect the crop area automatically"
 - **Type**: `feature`, `bug`, `performance`, `security`, `refactor`, `test`, `docs` or `ci`
-- **Area**: the part of recslot that the issue concerns, such as `recording` or `gui`
+- **Area**: the part of pyrecslot that the issue concerns, such as `recording` or `gui`
 - **Status**: `open`, `in-progress`, `done` or `deferred`
 - **Text**: technical facts in English: a summary, then the changes, the decisions with their reasons, the limitations and the open tasks
 
@@ -111,6 +111,6 @@ If a secret has been published, revoke it first. Removing it from the repository
 ## Documentation
 
 - Change the English and the Japanese page together.
-- Describe what recslot supports and its limitations, with the reason for each limitation.
+- Describe what pyrecslot supports and its limitations, with the reason for each limitation.
 - Do not describe development progress or test results. These belong in the issue.
 - Use pictures and videos with the same content on Windows, macOS and Linux.

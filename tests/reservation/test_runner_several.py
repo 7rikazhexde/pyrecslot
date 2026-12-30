@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from recslot.i18n import t
-from recslot.reservation import space
-from recslot.reservation.runner import Outcome, Runner
-from recslot.reservation.schedule import Schedule
-from recslot.reservation.several import SharedSpace
-from recslot.state import RunState, StateStore, Status
+from pyrecslot.i18n import t
+from pyrecslot.reservation import space
+from pyrecslot.reservation.runner import Outcome, Runner
+from pyrecslot.reservation.schedule import Schedule
+from pyrecslot.reservation.several import SharedSpace
+from pyrecslot.state import RunState, StateStore, Status
 from tests.conftest import Harness
 from tests.recording.test_sckseveral import CHROME, SAFARI, make
 from tests.reservation.test_runner_direct import START, STOP, Notices
@@ -127,7 +127,7 @@ def test_one_stays_empty(several: Several) -> None:
     assert notice.wanted(frozenset({"start"})) and notice.wanted(frozenset({"complete"}))
     assert "Safari" not in repr(several.notices.sent)
     assert [path.name for path in several.recorder.saved] == [
-        "recslot 2026-12-11 21.00.00 2 Google Chrome.mp4"
+        "pyrecslot 2026-12-11 21.00.00 2 Google Chrome.mp4"
     ]
 
 
@@ -183,7 +183,7 @@ def test_the_disk_for_all_reservations(
     Expected: a warning only if it is too small for all together.
     """
     need = space.space_needed(timedelta(minutes=30), joined=False, rate=2 * space.TYPICAL_RATE)
-    monkeypatch.setattr("recslot.reservation.space.free_space", lambda folder: need + 10)
+    monkeypatch.setattr("pyrecslot.reservation.space.free_space", lambda folder: need + 10)
     shared = SharedSpace()
     shared.note("another", several.folder, others * 1024**3, recording=False)
     runner = several.runner()

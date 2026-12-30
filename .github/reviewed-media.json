@@ -60,7 +60,7 @@
   "docs/public/videos/win-several-flow-en.mp4": "a704762ac317dd43c3b61c4f6e56e45877f6577a9da1ddbfd88fac0667e801f6",
   "docs/public/videos/win-several-flow-ja.jpg": "4f2a70e21ff57ead21e8475f2d24b7c6629f21806b49dbee0bbc8cbf082211e0",
   "docs/public/videos/win-several-flow-ja.mp4": "4083104c9b01c89aefac34d7d62b9e9ccaaf1dab9a6faf5bcd59fecc6969dbb5",
-  "docs/src/assets/recslot.png": "9a720a91c7dd1cc676274e5531d9b6b6b47f19f40cfbc9607ee2c9aa02ecc1eb",
+  "docs/src/assets/pyrecslot.png": "9a720a91c7dd1cc676274e5531d9b6b6b47f19f40cfbc9607ee2c9aa02ecc1eb",
   "docs/src/assets/screenshots/about-en.png": "a8fd9431cf7c54b2ee907069a3e896787a08c12b1ea07304b1b6f87cd36317b5",
   "docs/src/assets/screenshots/about-ja.png": "ac9936ae8c1871df2ca6cb17a92ab9ff685123abd685be7a52640c35b3e67f07",
   "docs/src/assets/screenshots/cli-run.png": "4c667e9bbe8013bce97d6c4191dfdea781d215860c67868160a9e779ae6fb245",
@@ -134,6 +134,6 @@
   "docs/src/assets/screenshots/win-several-ja.png": "a2d4c9daa61d10c41a9ac443ba347f4aad761142baab5b59f504212a68aad47d",
   "docs/src/assets/screenshots/win-window-en.png": "64d4c1ef79563d2c0fcd18fedd9b890613a29418d69a69835006ce7de9bcd9d5",
   "docs/src/assets/screenshots/win-window-ja.png": "368778c7977825633903bf7b2bfa1df1ad92cf78155075d599f3e911cd98c200",
-  "src/recslot/gui/assets/recslot.ico": "7c89ee8c68b49097dbf194608979d2e5e641d33cab7cbbceadec0e29cf1903fa",
-  "src/recslot/gui/assets/recslot.png": "9a720a91c7dd1cc676274e5531d9b6b6b47f19f40cfbc9607ee2c9aa02ecc1eb"
+  "src/pyrecslot/gui/assets/pyrecslot.ico": "7c89ee8c68b49097dbf194608979d2e5e641d33cab7cbbceadec0e29cf1903fa",
+  "src/pyrecslot/gui/assets/pyrecslot.png": "9a720a91c7dd1cc676274e5531d9b6b6b47f19f40cfbc9607ee2c9aa02ecc1eb"
 }

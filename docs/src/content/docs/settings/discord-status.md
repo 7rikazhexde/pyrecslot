@@ -2,10 +2,10 @@
 title: "Status check (/status\u00a0command)"
 ---
 
-Send the `/status` command on Discord to check the state of recording and video processing in recslot,
+Send the `/status` command on Discord to check the state of recording and video processing in pyrecslot,
 for example from a phone during a long recording.
 
-- **When**: while the GUI is open. It also covers a reservation made with `recslot run`
+- **When**: while the GUI is open. It also covers a reservation made with `pyrecslot run`
 - **What it does**: shows the state. It cannot start or stop a recording or any processing
 - **Who gets an answer**: only the user you set. Nobody else sees the answer
 - **Cost**: none
@@ -26,7 +26,7 @@ It names no file and no folder. The recording file is watched for a few seconds,
 
 ## Set it up
 
-Make a Discord bot of your own and give recslot its token.
+Make a Discord bot of your own and give pyrecslot its token.
 
 ### Make the bot
 
@@ -37,7 +37,7 @@ Make a Discord bot of your own and give recslot its token.
 4. Under **Bot**, press **Reset Token** and copy the token.
 
 Leave **Interactions Endpoint URL** under **General Information** empty. With an address there, Discord sends
-`/status` to it and not to recslot.
+`/status` to it and not to pyrecslot.
 
 :::caution[The bot token is a secret]
 Anyone who has it controls the bot. Do not paste it into a chat or keep it in a project folder. If it may have
@@ -49,21 +49,21 @@ leaked, reset it in the Developer Portal; the old one then stops working.
 1. In Discord's user settings, turn on **Developer Mode** under **Advanced**.
 2. Right-click your name and choose **Copy User ID**.
 
-### Enter both in recslot
+### Enter both in pyrecslot
 
 1. Press the gear button in the GUI and scroll down to "Status check (/status command)".
    Up to version 0.12.0, it is named "/status on Discord".
 2. Paste them into "Bot token" and "Discord user ID", then press "Save".
-   On Linux, first write the line `RECSLOT_DISCORD_BOT_TOKEN=<token>` in the
+   On Linux, first write the line `PYRECSLOT_DISCORD_BOT_TOKEN=<token>` in the
    [file for environment variables](/pyrecslot/settings/notifications/#write-it-in-a-file-for-environment-variables-linux)
    and log in again. Here, save only the "Discord user ID".
 3. Open the settings again and check that the state is "connected".
 
 Where the token is saved depends on the system.
 
-- **On Windows**: the Credential Manager, under the name `recslot:RECSLOT_DISCORD_BOT_TOKEN`
-- **On macOS**: the keychain, under the name `recslot`
-- **On Linux**: the environment variable `RECSLOT_DISCORD_BOT_TOKEN`. The GUI does not save it
+- **On Windows**: the Credential Manager, under the name `pyrecslot:PYRECSLOT_DISCORD_BOT_TOKEN`
+- **On macOS**: the keychain, under the name `pyrecslot`
+- **On Linux**: the environment variable `PYRECSLOT_DISCORD_BOT_TOKEN`. The GUI does not save it
 
 The token and the user ID always show as `XXXX` and are never logged. The user ID is saved under `[discord_bot]` in `config.toml`:
 
@@ -89,12 +89,12 @@ computer, for example for a Windows PC and a Mac.
 
 | What you see | What to check |
 | --- | --- |
-| "The application did not respond" | Is recslot open? Is the PC asleep? |
+| "The application did not respond" | Is pyrecslot open? Is the PC asleep? |
 | The state stays "connecting" | Is the PC online? Without a network it tries every 30 seconds at most. Press Save in the settings to try at once |
 | The `/status` command is not suggested | Is the state in the settings "connected"? Reopening Discord can help |
 | "cannot connect" | Is the token right? After a reset, enter the new one |
 | "the bot token is not set" or "the Discord user ID is not set" | Set both. To stop using the bot, delete both with the checkbox |
 | "This bot answers only the user in its settings." | Is the user ID in the settings yours? |
 
-recslot connects again by itself after a lost connection. A problem with the bot never stops a reservation or a
+pyrecslot connects again by itself after a lost connection. A problem with the bot never stops a reservation or a
 recording.

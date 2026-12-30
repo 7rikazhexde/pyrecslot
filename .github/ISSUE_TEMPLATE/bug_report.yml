@@ -1,5 +1,5 @@
 name: Bug report / 不具合の報告
-description: recslot does not work as expected / recslot が期待どおりに動かないとき
+description: pyrecslot does not work as expected / pyrecslot が期待どおりに動かないとき
 labels: [bug]
 body:
   - type: markdown
@@ -28,9 +28,9 @@ body:
       label: Versions / バージョン
       description: >-
         In the window: information button at the top right > "Versions" > "Copy", then paste here.
-        Without that button, or with the CLI: `recslot --version`. /
+        Without that button, or with the CLI: `pyrecslot --version`. /
         ウィンドウの右上の情報ボタン >「バージョン情報」>「コピー」で、ここに貼り付けてください。
-        ボタンがない版や CLI では、`recslot --version` の結果を書いてください。
+        ボタンがない版や CLI では、`pyrecslot --version` の結果を書いてください。
       render: text
     validations:
       required: true

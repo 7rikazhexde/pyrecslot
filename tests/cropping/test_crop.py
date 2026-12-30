@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli import app as cli
-from recslot.config import ConfigError, parse_config
-from recslot.cropping.crop import (
+from pyrecslot.cli import app as cli
+from pyrecslot.config import ConfigError, parse_config
+from pyrecslot.cropping.crop import (
     CropError,
     CropJob,
     Cropper,
@@ -32,7 +32,7 @@ from recslot.cropping.crop import (
     resolve_crop,
     videotoolbox_quality,
 )
-from recslot.settings import dump_toml, read_raw, save_crop_preset
+from pyrecslot.settings import dump_toml, read_raw, save_crop_preset
 
 FHD = VideoInfo("av1", 1920, 1080)
 
@@ -384,7 +384,7 @@ def test_cropper_needs_ffmpeg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     Expected: CropError "ffmpeg not found".
     Notes: checked in English.
     """
-    monkeypatch.setattr("recslot.cropping.crop.shutil.which", lambda name: None)
+    monkeypatch.setattr("pyrecslot.cropping.crop.shutil.which", lambda name: None)
     with pytest.raises(CropError, match="ffmpeg not found"):
         Cropper().run(make_job(output=tmp_path / "o.mp4"))
 

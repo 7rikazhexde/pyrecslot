@@ -12,10 +12,10 @@ import time
 
 import pytest
 
-from recslot.cli.picker import WIDTH, Marks, draw, parse, run
-from recslot.i18n import t
-from recslot.recording.screens import Window
-from recslot.recording.windowchoice import cut, width_of
+from pyrecslot.cli.picker import WIDTH, Marks, draw, parse, run
+from pyrecslot.i18n import t
+from pyrecslot.recording.screens import Window
+from pyrecslot.recording.windowchoice import cut, width_of
 
 WINDOWS = [Window(n, f"title {n}", f"App {n}", n, 100 + n, 50) for n in range(20)]
 
@@ -195,8 +195,8 @@ def test_in_a_terminal() -> None:
     import termios
 
     code = (
-        "from recslot.cli.picker import available, pick;"
-        "from recslot.recording.screens import Window;"
+        "from pyrecslot.cli.picker import available, pick;"
+        "from pyrecslot.recording.screens import Window;"
         "assert available();"
         "print('chose', pick([Window(1, 'a', 'A', 1), Window(2, 'b', 'B', 1)])[0].program)"
     )

@@ -1,4 +1,4 @@
-"""Tests for the license pages of the installer, and the modules that recslot starts by name."""
+"""Tests for the license pages of the installer, and the modules that pyrecslot starts by name."""
 
 import re
 from importlib.util import find_spec
@@ -22,14 +22,14 @@ def test_the_license_page_ends_with_the_license_itself(language: str) -> None:
 
 
 def test_modules_started_by_name_exist() -> None:
-    """Checks: every "-m", "recslot..." in the sources, which starts a process of its own.
+    """Checks: every "-m", "pyrecslot..." in the sources, which starts a process of its own.
     Expected: the ScreenCaptureKit helper and the one that mutes a Mac, and both modules exist.
     Notes: the other tests start stand-ins, so they do not notice a module that was moved.
     """
     names = {
         name
-        for path in (ROOT / "src" / "recslot").rglob("*.py")
-        for name in re.findall(r'"-m", "(recslot[a-z.]*)"', path.read_text(encoding="utf-8"))
+        for path in (ROOT / "src" / "pyrecslot").rglob("*.py")
+        for name in re.findall(r'"-m", "(pyrecslot[a-z.]*)"', path.read_text(encoding="utf-8"))
     }
-    assert names == {"recslot.recording.macmute", "recslot.recording.sckhelper"}
+    assert names == {"pyrecslot.recording.macmute", "pyrecslot.recording.sckhelper"}
     assert all(find_spec(name) for name in names)

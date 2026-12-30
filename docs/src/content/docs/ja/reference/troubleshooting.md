@@ -22,11 +22,11 @@ title: トラブルシューティング
 ## コマンドが見つからない
 
 ```text
-recslot-gui: command not found
+pyrecslot-gui: command not found
 ```
 
 pipx と uv は、コマンドを `$HOME/.local/bin` に置きます。
-このフォルダが `PATH` にないと、`uv` や `recslot-gui` が見つかりません。
+このフォルダが `PATH` にないと、`uv` や `pyrecslot-gui` が見つかりません。
 
 次のコマンドで `PATH` に追加し、ターミナルを閉じて開き直します。
 
@@ -38,7 +38,7 @@ pipx ensurepath
 
 ## GUI が開かない
 
-`recslot-gui` を実行したターミナルに、次のどちらかが出ます。
+`pyrecslot-gui` を実行したターミナルに、次のどちらかが出ます。
 
 ```text
 error while loading shared libraries: libsecret-1.so.0: cannot open shared object file
@@ -69,7 +69,7 @@ sudo apt install fonts-noto-cjk
 英語で使う場合は、次のように開きます。
 
 ```sh
-recslot-gui --lang en
+pyrecslot-gui --lang en
 ```
 
 - 参考：[fonts-noto-cjk](https://packages.ubuntu.com/resolute/fonts-noto-cjk)、[表示言語](/pyrecslot/ja/settings/config-file/#表示言語)
@@ -172,7 +172,7 @@ crop処理と resize処理には、ffmpeg 5.1 以降が必要です。
 ffmpeg -version
 ```
 
-| Ubuntu | パッケージの ffmpeg | recslot |
+| Ubuntu | パッケージの ffmpeg | pyrecslot |
 | --- | --- | --- |
 | 26.04 LTS | [8.0](https://packages.ubuntu.com/resolute/ffmpeg) | 使える |
 | 24.04 LTS | [6.1](https://packages.ubuntu.com/noble/ffmpeg) | 使える |
@@ -200,10 +200,10 @@ WSL2 には録画するデスクトップがないため、必要なものをイ
 ## 録画のファイルが空になる
 
 コピーを防ぐ保護が付いた動画は、録画できません。
-録画を止めているのは、recslot ではなく、動画を配信する側が付けた保護です。
+録画を止めているのは、pyrecslot ではなく、動画を配信する側が付けた保護です。
 保護された動画は、黒く映るか、録画のファイルが空のままになります。
 
-**これは正常な動作です。** recslot の不具合でも、設定の誤りでもありません。
+**これは正常な動作です。** pyrecslot の不具合でも、設定の誤りでもありません。
 Apple は、録画できないものがあることを次のように説明しています。
 
 - 「Apple TVアプリなどの一部のアプリでは、ウインドウを収録できない場合があります。」（[Mac で画面を収録する方法](https://support.apple.com/ja-jp/102618)）
@@ -224,7 +224,7 @@ WARN nothing is being recorded: the file is still empty.
 何も録画されていません。
 ```
 
-- **保護された動画の場合**：recslot では録画できません。残った空のファイルは、削除してかまいません。
+- **保護された動画の場合**：pyrecslot では録画できません。残った空のファイルは、削除してかまいません。
 - **複数のウインドウを録画している場合**：空になったウインドウの番号を知らせます。ほかのウインドウの録画には影響しません。
 - **保護されていない動画でも空になる場合**：[不具合の報告](/pyrecslot/ja/reference/bug-report/)からお知らせください。
 

@@ -6,8 +6,8 @@ title: Installation
 
 ### On Windows
 
-Use the installer (recommended): run `recslot-Setup-X.Y.Z.exe` from the
-[latest release](https://github.com/7rikazhexde/pyrecslot/releases/latest), and open recslot from the Start
+Use the installer (recommended): run `pyrecslot-Setup-X.Y.Z.exe` from the
+[latest release](https://github.com/7rikazhexde/pyrecslot/releases/latest), and open pyrecslot from the Start
 menu.
 
 :::note
@@ -16,15 +16,15 @@ file of the release, then choose **More info** > **Run anyway**.
 :::
 
 From version 0.9.0, the [GitHub CLI](https://cli.github.com/) can also check that the installer was
-built by recslot's workflow on GitHub.
+built by pyrecslot's workflow on GitHub.
 
 ```powershell
-gh attestation verify recslot-Setup-X.Y.Z.exe --repo 7rikazhexde/pyrecslot
+gh attestation verify pyrecslot-Setup-X.Y.Z.exe --repo 7rikazhexde/pyrecslot
 ```
 
 You can also install it with uv, with the same command as on macOS below.
 
-To update recslot, see [Update](#update).
+To update pyrecslot, see [Update](#update).
 
 ### On macOS
 
@@ -34,42 +34,42 @@ No installer is provided. Use [uv](https://docs.astral.sh/uv/) instead. This ins
 uv tool install "pyrecslot[gui]"
 ```
 
-To update recslot, see [Update](#with-uv-or-pip).
+To update pyrecslot, see [Update](#with-uv-or-pip).
 
 This opens the GUI.
 
 ```sh
-recslot-gui
+pyrecslot-gui
 ```
 
 Before the first recording, see [Permission to record the screen](#permission-to-record-the-screen).
 
-#### Add recslot to Applications
+#### Add pyrecslot to Applications
 
-With recslot in the Applications folder, you can open it without the terminal.
+With pyrecslot in the Applications folder, you can open it without the terminal.
 
 1. Run this command in the terminal.
 
    ```sh
-   recslot app install
+   pyrecslot app install
    ```
 
-2. Open recslot from the Applications folder or with Spotlight.
+2. Open pyrecslot from the Applications folder or with Spotlight.
 
 :::note
 The permission to record the screen is separate from that of the terminal. Even if the terminal has it, allow
-recslot as described in [Permission to record the screen](#permission-to-record-the-screen).
+pyrecslot as described in [Permission to record the screen](#permission-to-record-the-screen).
 :::
 
-To remove recslot from Applications, close it and run this command.
+To remove pyrecslot from Applications, close it and run this command.
 
 ```sh
-recslot app uninstall
+pyrecslot app uninstall
 ```
 
 :::note
-`recslot app uninstall` only removes the app from Applications and its permission to record the screen. recslot itself
-and its settings stay, and `recslot-gui` still opens it. To remove recslot as well, run this command first and then
+`pyrecslot app uninstall` only removes the app from Applications and its permission to record the screen. pyrecslot itself
+and its settings stay, and `pyrecslot-gui` still opens it. To remove pyrecslot as well, run this command first and then
 follow [Uninstall](#uninstall).
 :::
 
@@ -93,18 +93,18 @@ install only `ffmpeg` in step 1, and go on with step 3.
    pipx ensurepath
    ```
 
-3. Install recslot. This installs both the GUI and the CLI.
+3. Install pyrecslot. This installs both the GUI and the CLI.
 
    ```sh
    uv tool install "pyrecslot[gui]"
    ```
 
-   To update recslot, see [Update](#with-uv-or-pip).
+   To update pyrecslot, see [Update](#with-uv-or-pip).
 
 4. Open the GUI. Only the first time, it downloads the program that draws the window (Flet) from GitHub.
 
    ```sh
-   recslot-gui
+   pyrecslot-gui
    ```
 
 On Ubuntu 24.04, also check that you have [GStreamer](#gstreamer). To use an NVIDIA GPU, see
@@ -115,7 +115,7 @@ On Ubuntu 24.04, also check that you have [GStreamer](#gstreamer). To use an NVI
 In Ubuntu inside Windows (WSL2), you can crop and resize videos. You cannot record there.
 WSL2 has no Ubuntu desktop: it shows each Ubuntu app as a window of Windows (see the
 [description of WSLg](https://github.com/microsoft/wslg#wslg-architecture-overview)). Windows manages the screen, so
-recslot inside Ubuntu cannot record it. To record the screen of Windows, use recslot for Windows.
+pyrecslot inside Ubuntu cannot record it. To record the screen of Windows, use pyrecslot for Windows.
 
 1. Install Ubuntu 26.04 in PowerShell on Windows (see the
    [guide from Ubuntu](https://ubuntu.com/wsl/docs/latest/howto/install-ubuntu-wsl2/)). At first it asks for a
@@ -125,7 +125,7 @@ recslot inside Ubuntu cannot record it. To record the screen of Windows, use rec
    wsl --install Ubuntu-26.04
    ```
 
-2. Install what recslot needs, in the terminal of Ubuntu. Ubuntu on WSL2 lacks some parts of the desktop
+2. Install what pyrecslot needs, in the terminal of Ubuntu. Ubuntu on WSL2 lacks some parts of the desktop
    version, so it needs more than `ffmpeg` and `pipx`.
 
    ```sh
@@ -134,7 +134,7 @@ recslot inside Ubuntu cannot record it. To record the screen of Windows, use rec
      xdg-desktop-portal-gtk
    ```
 
-3. Follow steps 2 to 4 of [On Linux](#on-linux). To update recslot, see
+3. Follow steps 2 to 4 of [On Linux](#on-linux). To update pyrecslot, see
    [Update](#with-uv-or-pip).
 
 | Package | What for |
@@ -165,7 +165,7 @@ This installs the same package with pip instead.
 pip install pyrecslot
 ```
 
-To update recslot, see [Update](#with-uv-or-pip).
+To update pyrecslot, see [Update](#with-uv-or-pip).
 
 ## Permission to record the screen
 
@@ -176,12 +176,12 @@ No permission is needed.
 ### On macOS
 
 The first time, macOS asks whether the screen may be recorded. The permission belongs to the app that
-starts recslot.
+starts pyrecslot.
 
-| How you open recslot | App to allow |
+| How you open pyrecslot | App to allow |
 | --- | --- |
-| From the Applications folder or with Spotlight | recslot |
-| With a command such as `recslot-gui` | The app you run the command in, such as Terminal |
+| From the Applications folder or with Spotlight | pyrecslot |
+| With a command such as `pyrecslot-gui` | The app you run the command in, such as Terminal |
 
 1. Open **System Settings** > **Privacy & Security** > **Screen & System Audio Recording**.
 2. Allow the app from the table.
@@ -202,14 +202,14 @@ echo $XDG_SESSION_TYPE
 1. Choose the screen or the window.
 2. Press **Share** at the top right.
 
-![The Share Screen dialog of Ubuntu. The window "recslot sample" is chosen in the list.](../../../assets/screenshots/linux-choose-window-en.png)
+![The Share Screen dialog of Ubuntu. The window "pyrecslot sample" is chosen in the list.](../../../assets/screenshots/linux-choose-window-en.png)
 
-For a whole screen, leave **Remember this selection** on, and recslot records the same screen next time without the
+For a whole screen, leave **Remember this selection** on, and pyrecslot records the same screen next time without the
 dialog. A window is chosen for each reservation.
 
 :::caution[The remembered screen]
-To record without the dialog, recslot keeps a key from Ubuntu in the file
-`$HOME/.local/state/recslot/screen-token`. Only your user can read it, and recslot never shows it in a log. To
+To record without the dialog, pyrecslot keeps a key from Ubuntu in the file
+`$HOME/.local/state/pyrecslot/screen-token`. Only your user can read it, and pyrecslot never shows it in a log. To
 delete it, press **Choose another screen** in the GUI.
 :::
 
@@ -225,7 +225,7 @@ Both the GUI and the CLI use `ffmpeg` and `ffprobe` for the following.
 ### On Windows
 
 Get a build from the [ffmpeg download page](https://ffmpeg.org/download.html), and add its `bin` folder to
-`PATH`. recslot is tested with the release full build 9.1 from
+`PATH`. pyrecslot is tested with the release full build 9.1 from
 [gyan.dev](https://www.gyan.dev/ffmpeg/builds/).
 
 This checks that `ffmpeg` can encode on the GPU. It shows `h264_nvenc` if it can.
@@ -242,7 +242,7 @@ ffmpeg -hide_banner -filters | Select-String gfxcapture
 
 ### On macOS
 
-Install it with [Homebrew](https://brew.sh/). recslot is tested with ffmpeg 9.1.
+Install it with [Homebrew](https://brew.sh/). pyrecslot is tested with ffmpeg 9.1.
 
 ```sh
 brew install ffmpeg
@@ -259,7 +259,7 @@ sudo apt install ffmpeg
 
 ## GStreamer
 
-recslot uses it to record on Linux with Wayland. It is not needed with X11, on WSL2, on Windows or on macOS.
+pyrecslot uses it to record on Linux with Wayland. It is not needed with X11, on WSL2, on Windows or on macOS.
 
 If this shows `OK`, you have what recording needs. The desktop of Ubuntu 26.04 has it from the start.
 
@@ -283,11 +283,11 @@ An NVIDIA GPU is needed. The command under [ffmpeg](#on-windows-2) checks that `
 
 ### On macOS
 
-There is nothing to set up. recslot uses the media engine of the Mac (VideoToolbox).
+There is nothing to set up. pyrecslot uses the media engine of the Mac (VideoToolbox).
 
 ### On Linux
 
-recslot uses an NVIDIA GPU if there is one, else the CPU. There is nothing to set in recslot, but the driver from
+pyrecslot uses an NVIDIA GPU if there is one, else the CPU. There is nothing to set in pyrecslot, but the driver from
 NVIDIA is needed.
 
 - **On an Ubuntu desktop**: install the driver from NVIDIA as described in the
@@ -313,28 +313,28 @@ For crop and resize, the log says `[gpu] done` when the GPU did the work, and `[
 
 ### With the installer (Windows)
 
-Close recslot and run the installer of the new version.
+Close pyrecslot and run the installer of the new version.
 
 ### With uv or pip
 
 This is the same on Windows, macOS, Linux and WSL2. If a recording is reserved, wait until it has finished.
 
-1. Close recslot.
-2. Run the command for the way you installed recslot.
+1. Close pyrecslot.
+2. Run the command for the way you installed pyrecslot.
 
-This updates a recslot installed with uv to the latest version, both the GUI and the CLI.
+This updates a pyrecslot installed with uv to the latest version, both the GUI and the CLI.
 
 ```sh
 uv tool upgrade pyrecslot
 ```
 
 :::note
-`uv tool install` does not update recslot. If it says `is already installed`, run `uv tool upgrade` as above.
+`uv tool install` does not update pyrecslot. If it says `is already installed`, run `uv tool upgrade` as above.
 :::
 
-If you added recslot to Applications on macOS, there is no need to add it again.
+If you added pyrecslot to Applications on macOS, there is no need to add it again.
 
-This updates a recslot installed with pip to the latest version.
+This updates a pyrecslot installed with pip to the latest version.
 
 ```sh
 pip install -U pyrecslot
@@ -348,23 +348,23 @@ Use **Installed apps** in the Windows settings.
 
 ### With uv or pip
 
-If you added recslot to Applications on macOS, close recslot and remove it from there first.
+If you added pyrecslot to Applications on macOS, close pyrecslot and remove it from there first.
 
 ```sh
-recslot app uninstall
+pyrecslot app uninstall
 ```
 
-This removes a recslot installed with uv.
+This removes a pyrecslot installed with uv.
 
 ```sh
 uv tool uninstall pyrecslot
 ```
 
-This removes a recslot installed with pip.
+This removes a pyrecslot installed with pip.
 
 ```sh
 pip uninstall pyrecslot
 ```
 
 The configuration file and other files stay (see
-[Files recslot makes](/pyrecslot/settings/config-file/#files-recslot-makes)).
+[Files pyrecslot makes](/pyrecslot/settings/config-file/#files-pyrecslot-makes)).

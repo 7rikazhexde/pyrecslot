@@ -2,8 +2,8 @@
 title: Crop and resize videos
 ---
 
-`recslot crop` keeps part of a video (crop), and `recslot resize` makes it narrower while keeping
-the aspect ratio (resize). They work on any video, recorded by recslot or not: a single file, or
+`pyrecslot crop` keeps part of a video (crop), and `pyrecslot resize` makes it narrower while keeping
+the aspect ratio (resize). They work on any video, recorded by pyrecslot or not: a single file, or
 every mp4/mov directly inside a folder.
 
 :::note[What you need]
@@ -23,7 +23,7 @@ Give the area to keep with `-c` as `width:height:left:top`. This keeps the 912×
 from the left and 314 from the top of `video.mp4`, and writes `video_crop.mp4`.
 
 ```sh
-recslot crop video.mp4 -c 912:509:44:314
+pyrecslot crop video.mp4 -c 912:509:44:314
 ```
 
 ### Crop and resize in one pass
@@ -33,7 +33,7 @@ after the crop. This keeps the preset `ip`'s area, resizes it to a width of 640,
 `video_crop_resize.mp4`.
 
 ```sh
-recslot crop video.mp4 -c ip -w 640
+pyrecslot crop video.mp4 -c ip -w 640
 ```
 
 See [Presets and the resize width](#presets-and-the-resize-width) for how to register a preset.
@@ -44,12 +44,12 @@ See [Presets and the resize width](#presets-and-the-resize-width) for how to reg
 writes `video_crop.mp4`.
 
 ```sh
-recslot crop video.mp4 -c auto
+pyrecslot crop video.mp4 -c auto
 ```
 
 :::caution
 Detection assumes one video window on an otherwise still screen. It may not find the area you
-want, so check the preview image of [`recslot detect-crop`](/pyrecslot/cli/detect-crop/).
+want, so check the preview image of [`pyrecslot detect-crop`](/pyrecslot/cli/detect-crop/).
 :::
 
 ### Resize every video in a folder
@@ -60,13 +60,13 @@ videos in a `today` folder to a width of 640 and writes them to the `resized` fo
 - **On Windows**:
 
   ```powershell
-  recslot resize "C:\Videos\today" -w 640
+  pyrecslot resize "C:\Videos\today" -w 640
   ```
 
 - **On macOS and Linux**:
 
   ```sh
-  recslot resize "$HOME/recordings/today" -w 640
+  pyrecslot resize "$HOME/recordings/today" -w 640
   ```
 
 ### Choose the output
@@ -77,13 +77,13 @@ videos in a `today` folder to a width of 640 and writes them to the `resized` fo
 - **On Windows**:
 
   ```powershell
-  recslot crop video.mp4 -c ip -o D:\clips\video-ip.mp4
+  pyrecslot crop video.mp4 -c ip -o D:\clips\video-ip.mp4
   ```
 
 - **On macOS and Linux**:
 
   ```sh
-  recslot crop video.mp4 -c ip -o "$HOME/clips/video-ip.mp4"
+  pyrecslot crop video.mp4 -c ip -o "$HOME/clips/video-ip.mp4"
   ```
 
 ## Options
@@ -125,7 +125,7 @@ frame rate, and turning a long one into a constant rate could repeat frames up t
 
 With `gpu`, decoding, cropping, resizing and encoding all run on the GPU: the NVDEC
 decoder (`h264_cuvid`, `hevc_cuvid`, `av1_cuvid`, ...) crops and resizes, NVENC encodes, and the
-audio is copied. NVDEC rounds the crop's left and top edges down to a multiple of 4, so recslot
+audio is copied. NVDEC rounds the crop's left and top edges down to a multiple of 4, so pyrecslot
 moves them inward to a multiple of 4 itself (at most 3 px) and the right and bottom edges to an
 even position (at most 1 px); the result never leaves the rectangle you chose.
 If ffprobe cannot read the input, the codec has no GPU decoder, or the GPU run fails, `legacy`
@@ -163,12 +163,12 @@ Both can also be set in the GUI's settings screen (the "Crop and resize" section
 
 ## Process recordings after a run
 
-`recslot run` with `--crop`, `--resize-width`, or both, processes each new recording once the run
+`pyrecslot run` with `--crop`, `--resize-width`, or both, processes each new recording once the run
 has finished. This records for 30 minutes from 21:00, then crops the recording to the preset `ip`
 and resizes it to a width of 640.
 
 ```sh
-recslot run --start 21:00 --duration 30m --crop ip --resize-width 640
+pyrecslot run --start 21:00 --duration 30m --crop ip --resize-width 640
 ```
 
 - The output is written next to the recording as `name_crop.mp4` (crop), `name_crop_resize.mp4`

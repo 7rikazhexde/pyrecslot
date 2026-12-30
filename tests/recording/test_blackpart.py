@@ -6,7 +6,7 @@ dot as ffmpeg and macOS give them.
 
 import pytest
 
-from recslot.recording.blackpart import COLUMNS, ROWS, Cells, black_cells, black_share, in_both
+from pyrecslot.recording.blackpart import COLUMNS, ROWS, Cells, black_cells, black_share, in_both
 
 Box = tuple[int, int, int, int]  # left, top, width, height in cells
 

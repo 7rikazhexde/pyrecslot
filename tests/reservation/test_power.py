@@ -8,8 +8,8 @@ import sys
 
 import pytest
 
-from recslot.reservation import power
-from recslot.reservation.power import prevent_sleep
+from pyrecslot.reservation import power
+from pyrecslot.reservation.power import prevent_sleep
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="asks macOS")

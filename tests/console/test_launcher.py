@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot import reveal
-from recslot.console import launcher
-from recslot.console.launcher import launcher_for
+from pyrecslot import reveal
+from pyrecslot.console import launcher
+from pyrecslot.console.launcher import launcher_for
 from tests.conftest import PATIENCE
 
 

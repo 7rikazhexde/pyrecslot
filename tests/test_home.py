@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from recslot.config import parse_config
-from recslot.console.log import EventLogger
-from recslot.discord.notify import DiscordSettings, Notification, build_payload
-from recslot.home import WINDOWS_VARIABLE, expand, hide_home, home_dir
+from pyrecslot.config import parse_config
+from pyrecslot.console.log import EventLogger
+from pyrecslot.discord.notify import DiscordSettings, Notification, build_payload
+from pyrecslot.home import WINDOWS_VARIABLE, expand, hide_home, home_dir
 from tests.conftest import TEST_HOME, FakeClock
 
 HOME = "C:\\Users\\someone"
@@ -82,7 +82,7 @@ def test_logger_hides_home_in_console_and_file(tmp_path: Path) -> None:
     Expected: both show %USERPROFILE% and neither holds the home folder.
     """
     out = io.StringIO()
-    log_file = tmp_path / "recslot.log"
+    log_file = tmp_path / "pyrecslot.log"
     EventLogger(FakeClock(), out, log_file).event("WATCH", f"recording folder {TEST_HOME}\\Videos")
     for text in (out.getvalue(), log_file.read_text(encoding="utf-8")):
         assert "WATCH recording folder %USERPROFILE%\\Videos" in text
@@ -104,7 +104,7 @@ def test_notification_hides_home() -> None:
 
 @pytest.mark.skipif(os.name == "nt", reason="Windows expands %USERPROFILE% itself")
 @pytest.mark.parametrize(
-    "typed", ["$HOME/Movies/recslot", "%USERPROFILE%/Movies/recslot", "~/Movies/recslot"]
+    "typed", ["$HOME/Movies/pyrecslot", "%USERPROFILE%/Movies/pyrecslot", "~/Movies/pyrecslot"]
 )
 def test_a_shown_folder_is_found_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, typed: str
@@ -116,17 +116,17 @@ def test_a_shown_folder_is_found_again(
     """
     monkeypatch.delenv("USERPROFILE")
     monkeypatch.setenv("HOME", str(tmp_path / "me"))
-    folder = tmp_path / "me" / "Movies" / "recslot"
+    folder = tmp_path / "me" / "Movies" / "pyrecslot"
     assert expand(typed) == str(folder)
     assert parse_config({"recorder": {"folder": typed}}).recorder.save_folder == folder
 
 
 def test_shown_as_home_on_a_mac() -> None:
-    """Checks: recslot imported anew on this system, and a path in the home folder.
+    """Checks: pyrecslot imported anew on this system, and a path in the home folder.
     Expected: %USERPROFILE% on Windows, $HOME elsewhere.
     Notes: in a subprocess, as the tests set the variable of Windows.
     """
-    code = "from recslot.home import hide_home; print(hide_home('/Users/a/Movies', '/Users/a'))"
+    code = "from pyrecslot.home import hide_home; print(hide_home('/Users/a/Movies', '/Users/a'))"
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=30
     )

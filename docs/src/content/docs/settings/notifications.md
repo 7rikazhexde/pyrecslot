@@ -2,7 +2,7 @@
 title: Discord notifications
 ---
 
-recslot can post to a Discord channel through an incoming webhook when a recording starts and
+pyrecslot can post to a Discord channel through an incoming webhook when a recording starts and
 when it is finished (with the recorded length and the moved file).
 
 To check the state whenever you need it, use the [status check (`/status` command)](/pyrecslot/settings/discord-status/).
@@ -13,12 +13,12 @@ Anyone who has it can post to the channel. Never put it in the project folder or
 
 ## Set the webhook URL
 
-recslot reads the URL from one of these places (the first one found wins):
+pyrecslot reads the URL from one of these places (the first one found wins):
 
-1. The environment variable `RECSLOT_DISCORD_WEBHOOK_URL`
+1. The environment variable `PYRECSLOT_DISCORD_WEBHOOK_URL`
 2. What the GUI saved (Windows, macOS)
-   - **On Windows**: the Credential Manager, under the name `recslot:RECSLOT_DISCORD_WEBHOOK_URL`
-   - **On macOS**: the keychain, under the name `recslot`
+   - **On Windows**: the Credential Manager, under the name `pyrecslot:PYRECSLOT_DISCORD_WEBHOOK_URL`
+   - **On macOS**: the keychain, under the name `pyrecslot`
 3. `webhook_url` under `[notify.discord]` in the configuration file
 
 On Windows and macOS, paste it into "New webhook URL" in the GUI settings and save (see
@@ -28,13 +28,13 @@ On Windows and macOS, paste it into "New webhook URL" in the GUI settings and sa
 - **On macOS**: it is saved in the keychain.
 - **On Linux**: write it in a [file for environment variables](#write-it-in-a-file-for-environment-variables-linux).
 
-Windows encrypts what is in the Credential Manager, and recslot saves it for this computer only. Unlike
+Windows encrypts what is in the Credential Manager, and pyrecslot saves it for this computer only. Unlike
 an environment variable, it is not handed to every program you start. A program that runs under your
 account can still read it by its name.
 
 ### Move values left in environment variables (Windows)
 
-Up to recslot 0.10.0, the webhook URL and the bot token were saved in user environment variables. A
+Up to pyrecslot 0.10.0, the webhook URL and the bot token were saved in user environment variables. A
 value left there still works, but every program you start gets it. To move it:
 
 1. Open the GUI settings and choose "Move to the Credential Manager" under "Values left in environment
@@ -49,27 +49,27 @@ also removes the old one from the environment variables.
 
 When you log in, the desktop of Ubuntu reads environment variables from the `.conf` files in
 `$HOME/.config/environment.d/` (see
-[environment.d](https://manpages.ubuntu.com/manpages/resolute/en/man5/environment.d.5.html)). recslot can use them,
+[environment.d](https://manpages.ubuntu.com/manpages/resolute/en/man5/environment.d.5.html)). pyrecslot can use them,
 also when you open it from a terminal.
 
 1. Make a file that only you can read.
 
    ```sh
    mkdir -p ~/.config/environment.d
-   touch ~/.config/environment.d/recslot.conf
-   chmod 600 ~/.config/environment.d/recslot.conf
+   touch ~/.config/environment.d/pyrecslot.conf
+   chmod 600 ~/.config/environment.d/pyrecslot.conf
    ```
 
 2. Open the file in a text editor.
 
    ```sh
-   nano ~/.config/environment.d/recslot.conf
+   nano ~/.config/environment.d/pyrecslot.conf
    ```
 
 3. Write this line and save the file. Use `<id>` and `<token>` from the webhook you made in Discord.
 
    ```ini
-   RECSLOT_DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/<id>/<token>
+   PYRECSLOT_DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/<id>/<token>
    ```
 
 4. Log out, and log in again.
@@ -78,7 +78,7 @@ A URL written in a command stays in the history of the terminal. Write it in the
 
 ### How the URL is shown
 
-Wherever recslot shows the URL (log, `recslot status`, GUI, error messages), it is masked like
+Wherever pyrecslot shows the URL (log, `pyrecslot status`, GUI, error messages), it is masked like
 `https://discord.com/api/webhooks/****/****`. Only `https://discord.com/api/webhooks/...` URLs
 are accepted.
 
@@ -89,7 +89,7 @@ file.
 
 ```toml
 [notify.discord]
-username = "recslot notify bot"
+username = "pyrecslot notify bot"
 events = ["start", "complete"]
 mention = ""
 ```
@@ -121,13 +121,13 @@ While recording, it is posted also when only `start` or `complete` is chosen.
 Send a test message to check the settings:
 
 ```sh
-recslot notify test
+pyrecslot notify test
 ```
 
-`recslot status` shows the masked target on its `Notifications:` line:
+`pyrecslot status` shows the masked target on its `Notifications:` line:
 
 ```sh
-recslot status
+pyrecslot status
 ```
 
 In the GUI, use the "Notify Discord" checkbox; right-click it and choose "Send a test" to send a

@@ -41,13 +41,13 @@ def git(root: Path, *args: str) -> None:
 def repository(tmp_path: Path) -> Path:
     """A repository with all folders of the picture, whose documents are up to date."""
     files = {
-        "src/recslot/cropping/crop.py": '"""Crop."""\n',
+        "src/pyrecslot/cropping/crop.py": '"""Crop."""\n',
         "tests/conftest.py": "",
         "tests/cropping/test_crop.py": "",
         "scripts/architecture.toml": ROLES,
         "ARCHITECTURE.md": f"# By hand\n\n{MARKERS}",
         "ARCHITECTURE.ja.md": f"# By hand\n\n{MARKERS}",
-        **{f"src/recslot/{name}/__init__.py": "" for name in update_architecture.BOXES},
+        **{f"src/pyrecslot/{name}/__init__.py": "" for name in update_architecture.BOXES},
     }
     for name, text in files.items():
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
@@ -83,7 +83,7 @@ def test_document_that_matches(repository: Path) -> None:
     """
     assert update_architecture.main([], repository) == 0
     assert document(repository).startswith("# By hand\n")
-    file = 'id="user-content-source-cropping-crop.py" href="src/recslot/cropping/crop.py"'
+    file = 'id="user-content-source-cropping-crop.py" href="src/pyrecslot/cropping/crop.py"'
     start = f"── <a {file}>crop.py</a>      # "
     assert f"{start}Crops (Windows and Linux only)</pre>" in document(repository)
     japanese = (repository / "ARCHITECTURE.ja.md").read_text(encoding="utf-8")
@@ -110,7 +110,7 @@ def test_links_of_the_documents() -> None:
         files = {link for link in links if not link.startswith("#")}
         assert {link[1:] for link in links if link.startswith("#")} <= set(ids)
         root = update_architecture.ROOT
-        sources = update_architecture.tracked(root, "src/recslot")
+        sources = update_architecture.tracked(root, "src/pyrecslot")
         assert len(ids) == len(set(ids)) == len(sources) + len(update_architecture.BOXES) + 1
         images = re.findall(r'(?:src|srcset)="([^"]+)"', text)
         boxes = len(update_architecture.BOXES)
@@ -135,7 +135,7 @@ def test_new_file_and_import(repository: Path) -> None:
     """Checks: a new file that imports from another folder, first with --check.
     Expected: --check reports it and writes nothing; a normal run adds the file and the arrow.
     """
-    new = repository / "src/recslot/recording/new.py"
+    new = repository / "src/pyrecslot/recording/new.py"
     new.write_text("from ..cropping import crop\n", encoding="utf-8")
     describe(repository, '"recording/new.py" = { en = "New", ja = "新しい" }')
     git(repository, "add", ".")
@@ -148,7 +148,7 @@ def test_new_file_and_import(repository: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "path", ["src/recslot/recording/new.py", "tests/recording/test_other.py", "tests/helper.py"]
+    "path", ["src/pyrecslot/recording/new.py", "tests/recording/test_other.py", "tests/helper.py"]
 )
 def test_file_without_description(
     repository: Path, path: str, capsys: pytest.CaptureFixture[str]
@@ -161,7 +161,7 @@ def test_file_without_description(
     (repository / path).touch()
     git(repository, "add", ".")
     assert update_architecture.main([], repository) == 1
-    assert path.removeprefix("src/recslot/").removeprefix("tests/") in capsys.readouterr().out
+    assert path.removeprefix("src/pyrecslot/").removeprefix("tests/") in capsys.readouterr().out
     assert document(repository) == old
 
 
@@ -169,7 +169,7 @@ def test_empty_description(repository: Path, capsys: pytest.CaptureFixture[str])
     """Checks: a file whose Japanese description is empty.
     Expected: exit code 1 and a message that names it.
     """
-    (repository / "src/recslot/recording/new.py").touch()
+    (repository / "src/pyrecslot/recording/new.py").touch()
     describe(repository, '"recording/new.py" = { en = "New", ja = "" }')
     git(repository, "add", ".")
     assert update_architecture.main([], repository) == 1
@@ -236,8 +236,8 @@ def test_new_folder(repository: Path, capsys: pytest.CaptureFixture[str]) -> Non
     """Checks: a folder that has no place in the picture yet.
     Expected: exit code 1 and a message that names it and the tables to fill in.
     """
-    (repository / "src/recslot/editing").mkdir()
-    (repository / "src/recslot/editing/__init__.py").touch()
+    (repository / "src/pyrecslot/editing").mkdir()
+    (repository / "src/pyrecslot/editing/__init__.py").touch()
     git(repository, "add", ".")
     assert update_architecture.main([], repository) == 1
     message = capsys.readouterr().out
@@ -248,7 +248,7 @@ def test_deleted_file(repository: Path, capsys: pytest.CaptureFixture[str]) -> N
     """Checks: a file removed from the repository, with its test.
     Expected: its description must go too; then it leaves the document.
     """
-    (repository / "src/recslot/cropping/crop.py").unlink()
+    (repository / "src/pyrecslot/cropping/crop.py").unlink()
     (repository / "tests/cropping/test_crop.py").unlink()
     git(repository, "add", ".")
     assert update_architecture.main([], repository) == 1
@@ -264,7 +264,7 @@ def test_file_git_does_not_know(repository: Path) -> None:
     """Checks: a file that was not added to Git.
     Expected: the document stays, as CI would not see the file.
     """
-    (repository / "src/recslot/draft.py").write_text('"""Draft."""\n', encoding="utf-8")
+    (repository / "src/pyrecslot/draft.py").write_text('"""Draft."""\n', encoding="utf-8")
     assert update_architecture.main([], repository) == 0
 
 
@@ -284,8 +284,8 @@ def test_missing_marker(repository: Path, capsys: pytest.CaptureFixture[str]) ->
     [
         ("from ..cropping import crop", {"cropping"}),
         ("from .. import cropping", {"cropping"}),
-        ("from recslot.cropping.crop import run", {"cropping"}),
-        ("import recslot.cropping.crop", {"cropping"}),
+        ("from pyrecslot.cropping.crop import run", {"cropping"}),
+        ("import pyrecslot.cropping.crop", {"cropping"}),
         ("def f():\n    from ..cropping.crop import run", {"cropping"}),
         ("from . import other", set()),
         ("from ..clock import now", set()),
@@ -294,7 +294,7 @@ def test_missing_marker(repository: Path, capsys: pytest.CaptureFixture[str]) ->
 )
 def test_imports(line: str, found: set[str]) -> None:
     """Checks: the ways to import, from a file in the folder ``recording``.
-    Expected: only other folders of recslot count, also for an import inside a function.
+    Expected: only other folders of pyrecslot count, also for an import inside a function.
     """
     sources = {"recording/a.py": line, "cropping/crop.py": "", "clock.py": ""}
     assert update_architecture.folder_uses(sources)["recording"] == found

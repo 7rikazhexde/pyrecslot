@@ -7,7 +7,7 @@ title: インストール
 ### Windows の場合
 
 インストーラーを使います（推奨）。\
-[最新のリリース](https://github.com/7rikazhexde/pyrecslot/releases/latest)の `recslot-Setup-X.Y.Z.exe` を実行し、スタートメニューから開きます。
+[最新のリリース](https://github.com/7rikazhexde/pyrecslot/releases/latest)の `pyrecslot-Setup-X.Y.Z.exe` を実行し、スタートメニューから開きます。
 
 :::note
 インストーラーには署名がありません。
@@ -15,10 +15,10 @@ Windows の警告が出たら、ファイルの SHA-256 をリリースの `.sha
 :::
 
 0.9.0 以降では、[GitHub CLI](https://cli.github.com/) でも確かめられます。
-次のコマンドは、インストーラーが GitHub 上の recslot のワークフローで作られたことを確かめます。
+次のコマンドは、インストーラーが GitHub 上の pyrecslot のワークフローで作られたことを確かめます。
 
 ```powershell
-gh attestation verify recslot-Setup-X.Y.Z.exe --repo 7rikazhexde/pyrecslot
+gh attestation verify pyrecslot-Setup-X.Y.Z.exe --repo 7rikazhexde/pyrecslot
 ```
 
 uv でもインストールできます。
@@ -41,37 +41,37 @@ uv tool install "pyrecslot[gui]"
 GUI を開きます。
 
 ```sh
-recslot-gui
+pyrecslot-gui
 ```
 
 最初に録画する前に、[画面の録画の許可](#画面の録画の許可)を確認してください。
 
 #### アプリケーションに登録する
 
-recslot を「アプリケーション」フォルダに登録すると、ターミナルを使わずに開けます。
+pyrecslot を「アプリケーション」フォルダに登録すると、ターミナルを使わずに開けます。
 
 1. ターミナルで、次のコマンドを実行します。
 
    ```sh
-   recslot app install
+   pyrecslot app install
    ```
 
-2. 「アプリケーション」フォルダか Spotlight から、recslot を開きます。
+2. 「アプリケーション」フォルダか Spotlight から、pyrecslot を開きます。
 
 :::note[注記]
 画面の録画の許可は、ターミナルとは別に必要です。
-ターミナルを許可していても、[画面の録画の許可](#画面の録画の許可)の手順で recslot を許可してください。
+ターミナルを許可していても、[画面の録画の許可](#画面の録画の許可)の手順で pyrecslot を許可してください。
 :::
 
-登録を解除するには、recslot を閉じてから、次のコマンドを実行します。
+登録を解除するには、pyrecslot を閉じてから、次のコマンドを実行します。
 
 ```sh
-recslot app uninstall
+pyrecslot app uninstall
 ```
 
 :::note[注記]
-`recslot app uninstall` は、「アプリケーション」への登録と、登録したアプリの画面の録画の許可のみを消します。インストールした recslot と設定は残り、`recslot-gui` で開けます。
-recslot も削除する場合は、登録を解除してから、[アンインストール](#アンインストール)の手順を実行してください。
+`pyrecslot app uninstall` は、「アプリケーション」への登録と、登録したアプリの画面の録画の許可のみを消します。インストールした pyrecslot と設定は残り、`pyrecslot-gui` で開けます。
+pyrecslot も削除する場合は、登録を解除してから、[アンインストール](#アンインストール)の手順を実行してください。
 :::
 
 ### Linux の場合
@@ -96,7 +96,7 @@ uv は、Ubuntu のパッケージにある [pipx](https://pipx.pypa.io/latest/h
    pipx ensurepath
    ```
 
-3. recslot をインストールします。
+3. pyrecslot をインストールします。
    GUI と CLI の両方が入ります。
 
    ```sh
@@ -109,7 +109,7 @@ uv は、Ubuntu のパッケージにある [pipx](https://pipx.pypa.io/latest/h
    初めて開いたときだけ、画面の表示に使うプログラム（Flet）を GitHub からダウンロードします。
 
    ```sh
-   recslot-gui
+   pyrecslot-gui
    ```
 
 Ubuntu 24.04 の場合は、[GStreamer](#gstreamer) もあるかを確かめてください。
@@ -120,8 +120,8 @@ NVIDIA GPU を使用する場合は、[GPU を使う](#gpu-を使う)も参照�
 Windows の中の Ubuntu（WSL2）では、crop処理と resize処理を使えます。
 録画はできません。
 WSL2 には Ubuntu のデスクトップ画面がなく、Ubuntu のアプリは 1 つずつ Windows のウインドウとして表示されます（[WSLg の説明](https://github.com/microsoft/wslg#wslg-architecture-overview)）。
-画面を管理しているのは Windows なので、Ubuntu の中の recslot からは録画できません。
-Windows の画面を録画するには、Windows 版の recslot を使ってください。
+画面を管理しているのは Windows なので、Ubuntu の中の pyrecslot からは録画できません。
+Windows の画面を録画するには、Windows 版の pyrecslot を使ってください。
 
 1. Windows の PowerShell で Ubuntu 26.04 をインストールします（[Ubuntu の説明](https://ubuntu.com/wsl/docs/latest/howto/install-ubuntu-wsl2/)）。
    最初に、Ubuntu で使うユーザー名とパスワードを決めます。
@@ -181,12 +181,12 @@ pip install pyrecslot
 ### macOS の場合
 
 最初に、画面の録画を許可するかを macOS が尋ねます。
-許可は、recslot を起動したアプリに対するものです。
+許可は、pyrecslot を起動したアプリに対するものです。
 
 | 開き方 | 許可するアプリ |
 | --- | --- |
-| 「アプリケーション」フォルダや Spotlight | recslot |
-| `recslot-gui` などのコマンド | ターミナルなど、コマンドを実行したアプリ |
+| 「アプリケーション」フォルダや Spotlight | pyrecslot |
+| `pyrecslot-gui` などのコマンド | ターミナルなど、コマンドを実行したアプリ |
 
 1. 「システム設定」>「プライバシーとセキュリティ」にある画面収録の項目を開きます。
 2. 表のアプリを許可します。
@@ -208,13 +208,13 @@ echo $XDG_SESSION_TYPE
 1. 録画する画面かウインドウを選びます。
 2. 右上の「共有」を押します。
 
-![Ubuntu の「画面を共有」のダイアログ。一覧で「recslot sample」のウインドウを選んでいる。](../../../../assets/screenshots/linux-choose-window-ja.png)
+![Ubuntu の「画面を共有」のダイアログ。一覧で「pyrecslot sample」のウインドウを選んでいる。](../../../../assets/screenshots/linux-choose-window-ja.png)
 
 全画面の場合は、「この選択を記憶する」をオンのままにすると、次からはダイアログを開かずに同じ画面を録画します。
 ウインドウの場合は、予約のたびに選びます。
 
 :::caution[記憶した画面について]
-ダイアログを開かずに録画するため、recslot は Ubuntu から受け取った鍵を `$HOME/.local/state/recslot/screen-token` に保存します。
+ダイアログを開かずに録画するため、pyrecslot は Ubuntu から受け取った鍵を `$HOME/.local/state/pyrecslot/screen-token` に保存します。
 このファイルを読めるのは自分のユーザーだけで、鍵をログに出すことはありません。
 消すには、GUI の「画面を選び直す」を押します。
 :::
@@ -324,17 +324,17 @@ crop処理と resize処理では、GPU で処理するとログに `[gpu] done`�
 
 ### インストーラーを使用する場合（Windows）
 
-recslot を閉じて、新しい版のインストーラーを実行します。
+pyrecslot を閉じて、新しい版のインストーラーを実行します。
 
 ### uv か pip を使用する場合
 
 Windows、macOS、Linux、WSL2 で同じです。
 録画を予約している場合は、録画が終わってから更新してください。
 
-1. recslot を閉じます。
+1. pyrecslot を閉じます。
 2. インストールした方法に合うコマンドを実行します。
 
-uv でインストールした recslot を、最新の版に更新します。
+uv でインストールした pyrecslot を、最新の版に更新します。
 GUI も CLI も、このコマンドで更新されます。
 
 ```sh
@@ -348,7 +348,7 @@ uv tool upgrade pyrecslot
 
 macOS で「アプリケーション」に登録した場合も、登録し直す必要はありません。
 
-pip でインストールした recslot を、最新の版に更新します。
+pip でインストールした pyrecslot を、最新の版に更新します。
 
 ```sh
 pip install -U pyrecslot
@@ -362,22 +362,22 @@ Windows の設定の「インストールされているアプリ」から行い
 
 ### uv か pip を使用する場合
 
-macOS で「アプリケーション」に登録した場合は、recslot を閉じ、先に登録を解除します。
+macOS で「アプリケーション」に登録した場合は、pyrecslot を閉じ、先に登録を解除します。
 
 ```sh
-recslot app uninstall
+pyrecslot app uninstall
 ```
 
-uv でインストールした recslot を削除します。
+uv でインストールした pyrecslot を削除します。
 
 ```sh
 uv tool uninstall pyrecslot
 ```
 
-pip でインストールした recslot を削除します。
+pip でインストールした pyrecslot を削除します。
 
 ```sh
 pip uninstall pyrecslot
 ```
 
-設定ファイルなどは残ります（[recslot が作るファイル](/pyrecslot/ja/settings/config-file/#recslot-が作るファイル)を参照）。
+設定ファイルなどは残ります（[pyrecslot が作るファイル](/pyrecslot/ja/settings/config-file/#pyrecslot-が作るファイル)を参照）。

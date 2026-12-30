@@ -1,7 +1,7 @@
 """Tests for the commands and their options.
 
 They cover parsing, the run, stop and status commands with fakes, the y/N prompt, and end-to-end
-runs of recslot in subprocesses (marked e2e). Output is checked in English.
+runs of pyrecslot in subprocesses (marked e2e). Output is checked in English.
 """
 
 import io
@@ -14,14 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli.app import UsageError, build_parser, cmd_run, cmd_status, cmd_stop, main
-from recslot.config import Config
-from recslot.console.prompt import Answer, ConsolePrompter, interpret
-from recslot.i18n import set_language
-from recslot.reservation.detect import Detection
-from recslot.reservation.hotkey import Hotkey
-from recslot.reservation.sender import HotkeyBlockedError
-from recslot.state import RunState, StateStore, Status
+from pyrecslot.cli.app import UsageError, build_parser, cmd_run, cmd_status, cmd_stop, main
+from pyrecslot.config import Config
+from pyrecslot.console.prompt import Answer, ConsolePrompter, interpret
+from pyrecslot.i18n import set_language
+from pyrecslot.reservation.detect import Detection
+from pyrecslot.reservation.hotkey import Hotkey
+from pyrecslot.reservation.sender import HotkeyBlockedError
+from pyrecslot.state import RunState, StateStore, Status
 from tests.conftest import PATIENCE, T0, TEST_HOME, FakeClock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -74,7 +74,7 @@ class TestParser:
 
 
 class TestRunCommand:
-    """``recslot run``."""
+    """``pyrecslot run``."""
 
     def test_dry_run_now(self, tmp_path: Path) -> None:
         """Checks: run --now --duration 10s --dry-run with a fake clock.
@@ -166,7 +166,7 @@ class TestRunCommand:
         """Checks: run with --log-file in a folder that does not exist yet.
         Expected: the file is created and holds the scheduled, start and stop events.
         """
-        log_file = tmp_path / "logs" / "recslot.log"
+        log_file = tmp_path / "logs" / "pyrecslot.log"
         args = parse("run", "--now", "--duration", "1s", "--dry-run", "--log-file", str(log_file))
         cmd_run(args, Config(), clock=FakeClock(), store=StateStore(tmp_path), stdout=io.StringIO())
         text = log_file.read_text(encoding="utf-8")
@@ -184,7 +184,7 @@ class TestRunCommand:
 
         assert code == 1
         err = capsys.readouterr().err
-        assert "another recslot run is active" in err
+        assert "another pyrecslot run is active" in err
         assert "Status:     waiting" in err
 
     def test_main_reports_errors(self, capsys: pytest.CaptureFixture[str]) -> None:
@@ -217,7 +217,7 @@ class RecordingKeySender:
 
 
 class TestStopCommand:
-    """``recslot stop``."""
+    """``pyrecslot stop``."""
 
     def test_no_active_run(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         """Checks: stop with no run.
@@ -228,7 +228,7 @@ class TestStopCommand:
             parse("stop"), Config(), store=StateStore(tmp_path), sender_factory=lambda: sender
         )
         assert code == 1
-        assert "No recslot run is active" in capsys.readouterr().out
+        assert "No pyrecslot run is active" in capsys.readouterr().out
         assert sender.sent == []
 
     def test_force_sends_stop_hotkey(self, tmp_path: Path) -> None:
@@ -247,7 +247,7 @@ class TestStopCommand:
 
     @pytest.mark.parametrize(
         ("key_reached", "hint"),
-        [(False, "run recslot stop --force again"), (True, "Check whether the recorder stopped")],
+        [(False, "run pyrecslot stop --force again"), (True, "Check whether the recorder stopped")],
     )
     def test_force_blocked_explains_and_fails(
         self,
@@ -333,14 +333,14 @@ class TestStopCommand:
 
 
 class TestStatusCommand:
-    """``recslot status``."""
+    """``pyrecslot status``."""
 
     def test_no_active_run(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         """Checks: status with no run.
-        Expected: "No recslot run is active."
+        Expected: "No pyrecslot run is active."
         """
         cmd_status(parse("status"), Config(), store=StateStore(tmp_path))
-        assert "No recslot run is active." in capsys.readouterr().out
+        assert "No pyrecslot run is active." in capsys.readouterr().out
 
     def test_stale_state(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         """Checks: status with a state file whose process is gone.
@@ -350,7 +350,7 @@ class TestStatusCommand:
         store.write(make_state())
         cmd_status(parse("status"), Config(), store=store, is_alive=lambda pid: False)
         out = capsys.readouterr().out
-        assert "No recslot run is active." in out
+        assert "No pyrecslot run is active." in out
         assert "stale state file from PID 4242" in out
 
     def test_waiting(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -456,24 +456,24 @@ def _env(tmp_path: Path) -> dict[str, str]:
     env["PYTHONUNBUFFERED"] = "1"
     # Subprocesses must not pick up a real webhook URL or config file.
     # Empty, not missing: a Mac looks in the keychain for a missing one.
-    env["RECSLOT_DISCORD_WEBHOOK_URL"] = ""
+    env["PYRECSLOT_DISCORD_WEBHOOK_URL"] = ""
     env["APPDATA"] = str(tmp_path / "appdata")
     # An explicit folder keeps the subprocesses away from the real NVIDIA App folder.
     # It does not exist, so detection returns "unknown" at once instead of sampling.
-    env["RECSLOT_TEST_WATCH"] = str(tmp_path / "no-videos")
+    env["PYRECSLOT_TEST_WATCH"] = str(tmp_path / "no-videos")
     return env
 
 
-# recslot, but `stop` waits as long as the tests do for the run to end, not only 5 seconds.
+# pyrecslot, but `stop` waits as long as the tests do for the run to end, not only 5 seconds.
 PATIENT = f"""
 import sys
-from recslot.cli import app as cli
+from pyrecslot.cli import app as cli
 cli.cmd_stop.__kwdefaults__["timeout"] = {PATIENCE}
 sys.exit(cli.main())
 """
 
 
-def _recslot(*args: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+def _pyrecslot(*args: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     """Run a command to its end."""
     return subprocess.run(
         [sys.executable, "-c", PATIENT, *args],
@@ -484,8 +484,8 @@ def _recslot(*args: str, env: dict[str, str]) -> subprocess.CompletedProcess[str
 def _start_run(env: dict[str, str], *args: str) -> subprocess.Popen[str]:
     """Start a reservation that sends no hotkeys."""
     return subprocess.Popen(
-        [sys.executable, "-m", "recslot", "run", "--dry-run",
-         "--watch-dir", env["RECSLOT_TEST_WATCH"], *args],
+        [sys.executable, "-m", "pyrecslot", "run", "--dry-run",
+         "--watch-dir", env["PYRECSLOT_TEST_WATCH"], *args],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
         text=True, env=env, cwd=PROJECT_ROOT,
     )  # fmt: skip
@@ -493,7 +493,7 @@ def _start_run(env: dict[str, str], *args: str) -> subprocess.Popen[str]:
 
 def _wait_for_status(tmp_path: Path, status: str, timeout: float = 60) -> None:
     """Wait until the state file shows ``status``."""
-    state_path = tmp_path / "local" / "recslot" / "state.json"
+    state_path = tmp_path / "local" / "pyrecslot" / "state.json"
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
@@ -528,9 +528,9 @@ class TestEndToEnd:
         process = _start_run(env, "--start", time.strftime("%H:%M:%S", start), "--duration", "1m")
         try:
             _wait_for_status(tmp_path, "waiting")
-            status = _recslot("status", "--watch-dir", env["RECSLOT_TEST_WATCH"], env=env)
+            status = _pyrecslot("status", "--watch-dir", env["PYRECSLOT_TEST_WATCH"], env=env)
             assert "Status:     waiting" in status.stdout
-            stop = _recslot("stop", env=env)
+            stop = _pyrecslot("stop", env=env)
             output, _ = process.communicate(timeout=60)
         finally:
             process.kill()
@@ -542,8 +542,8 @@ class TestEndToEnd:
         assert f"CANCEL reservation cancelled; {nothing}" in output
         assert "START" not in output
         assert (
-            "No recslot run is active."
-            in _recslot("status", "--watch-dir", env["RECSLOT_TEST_WATCH"], env=env).stdout
+            "No pyrecslot run is active."
+            in _pyrecslot("status", "--watch-dir", env["PYRECSLOT_TEST_WATCH"], env=env).stdout
         )
 
     def test_stop_while_recording_sends_stop(self, tmp_path: Path) -> None:
@@ -556,9 +556,9 @@ class TestEndToEnd:
         process = _start_run(env, "--now", "--duration", "1m")
         try:
             _wait_for_status(tmp_path, "recording")
-            status = _recslot("status", "--watch-dir", env["RECSLOT_TEST_WATCH"], env=env)
+            status = _pyrecslot("status", "--watch-dir", env["PYRECSLOT_TEST_WATCH"], env=env)
             assert "Status:     recording" in status.stdout
-            stop = _recslot("stop", env=env)
+            stop = _pyrecslot("stop", env=env)
             output, _ = process.communicate(timeout=60)
         finally:
             process.kill()
@@ -582,16 +582,16 @@ class TestEndToEnd:
         process = _start_run(env, "--now", "--duration", "1m")
         try:
             _wait_for_status(tmp_path, "recording")
-            second = _recslot(
+            second = _pyrecslot(
                 "run", "--now", "--duration", "1m", "--dry-run",
-                "--watch-dir", env["RECSLOT_TEST_WATCH"], env=env,
+                "--watch-dir", env["PYRECSLOT_TEST_WATCH"], env=env,
             )  # fmt: skip
-            _recslot("stop", env=env)
+            _pyrecslot("stop", env=env)
             process.communicate(timeout=60)
         finally:
             process.kill()
         assert second.returncode == 1
-        assert "another recslot run is active" in second.stderr
+        assert "another pyrecslot run is active" in second.stderr
 
 
 class TestHelpOnAMac:
@@ -601,7 +601,7 @@ class TestHelpOnAMac:
     def test_only_what_a_mac_has(
         self, mac: None, capsys: pytest.CaptureFixture[str], language: str
     ) -> None:
-        """Checks: the help of recslot, run and stop on a Mac, in both languages.
+        """Checks: the help of pyrecslot, run and stop on a Mac, in both languages.
         Expected: nothing about NVIDIA App, hotkeys, ffmpeg as a recorder or folders of Windows;
             the real place of the settings, without the user name.
         """
@@ -637,4 +637,4 @@ class TestHelpOnAMac:
             args = build_parser().parse_args(["stop", *force])
             assert cmd_stop(args, Config(), store=StateStore(tmp_path)) == 1
             printed = capsys.readouterr()
-            assert printed.out.strip() == "No recslot run is active." and not printed.err
+            assert printed.out.strip() == "No pyrecslot run is active." and not printed.err

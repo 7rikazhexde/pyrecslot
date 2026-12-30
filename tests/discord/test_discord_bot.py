@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 
-from recslot.config import ConfigError, parse_config
-from recslot.discord import discord_bot
-from recslot.discord.discord_bot import (
+from pyrecslot.config import ConfigError, parse_config
+from pyrecslot.discord import discord_bot
+from pyrecslot.discord.discord_bot import (
     ENV_BOT_TOKEN,
     MAX_WAIT,
     OFFLINE_MAX_WAIT,
@@ -25,7 +25,7 @@ from recslot.discord.discord_bot import (
     DiscordBot,
     resolve_bot_settings,
 )
-from recslot.discord.report import Report
+from pyrecslot.discord.report import Report
 
 TOKEN = "AAAA.bbbb.cccc-dddd_secret"
 OWNER = "123456789012345678"
@@ -150,7 +150,7 @@ class Bot:
         """Run the bot to its end, with all its answers."""
         self.bot.run()
         for thread in threading.enumerate():
-            if thread.name == "recslot-bot-answer":
+            if thread.name == "pyrecslot-bot-answer":
                 thread.join(60)
         return self
 
@@ -283,7 +283,7 @@ class TestConnection:
         def joined(seconds: float) -> None:
             """Wait for the answers before the next connection."""
             for thread in threading.enumerate():
-                if thread.name == "recslot-bot-answer":
+                if thread.name == "pyrecslot-bot-answer":
                     thread.join(60)
             wait(seconds)
 
@@ -394,7 +394,7 @@ class TestConnection:
 
 
 class TestRealSocket:
-    """The same over a real WebSocket on this PC, with the library that recslot uses."""
+    """The same over a real WebSocket on this PC, with the library that pyrecslot uses."""
 
     def test_login_answer_and_refusal(self) -> None:
         """Checks: a WebSocket server on this PC that answers one /status, drops the connection,

@@ -36,8 +36,8 @@ uv run prek install
 
 | | コマンド |
 | --- | --- |
-| GUI を開く | `uv run --extra gui recslot gui` |
-| CLI を実行 | `uv run recslot --help` |
+| GUI を開く | `uv run --extra gui pyrecslot gui` |
+| CLI を実行 | `uv run pyrecslot --help` |
 | テスト | `uv run pytest` |
 | 変更に関係するテストだけ実行 | `uv run pytest --testmon` |
 | コードの検査 | `uv run ruff check` |
@@ -87,14 +87,14 @@ docstring は英語で記載します。
 図がコードと一致しない場合、CI は失敗します。
 
 ファイルを追加する場合は、その役割を `scripts/architecture.toml` に記載してください。役割の記載がない場合、コミットは中止されます。
-`src/recslot` にフォルダを追加する場合は、スクリプトの先頭に、図での位置と説明も追加してください。
+`src/pyrecslot` にフォルダを追加する場合は、スクリプトの先頭に、図での位置と説明も追加してください。
 
 ## CI での macOS のテスト
 
 :::note[Intel の Mac の一時的な使用]
 GitHub Actions では、2026 年 11 月から Apple シリコンの Mac が不足しています。
 割り当てを待つ間にテストが中止されるため、macOS のテストは Intel の Mac で実行します。
-recslot は Intel の Mac に対応していません。
+pyrecslot は Intel の Mac に対応していません。
 :::
 
 - CI の macOS のテストは、Intel の Mac（`macos-26-intel`）で実行します。録画の処理は模擬のため、実際の録画は検査の対象外です。

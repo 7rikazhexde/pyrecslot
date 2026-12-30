@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REVIEWED = ROOT / ".github" / "reviewed-media.json"
 MEDIA = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".webm", ".mkv", ".mov", ".ico", ".bmp"}
 
-# Files of a recslot user or of this PC; none belongs in the repository.
+# Files of a pyrecslot user or of this PC; none belongs in the repository.
 PRIVATE_FILES = re.compile(
     r"(^|/)(config\.toml(\.bak)?|state\.json|stop\.request|\.env(\..+)?|\.pypirc"
     r"|worklog\.md|test-report\.md|[^/]+\.(log|pem|key|pfx))$",
@@ -77,7 +77,7 @@ HOME_FOLDER = re.compile(
 
 # Made up for the documentation and the tests.
 EXAMPLE_USERS = {b"a", b"me", b"name", b"user", b"someone", b"someone2", b"public"}
-EXAMPLE_USERS |= {b"recslot-test-home", "ユーザー名".encode()}
+EXAMPLE_USERS |= {b"pyrecslot-test-home", "ユーザー名".encode()}
 # Accounts that every computer of a kind has.
 EXAMPLE_USERS |= {b"shared", b"runner"}
 

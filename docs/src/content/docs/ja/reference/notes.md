@@ -25,7 +25,7 @@ Windows の ffmpeg、macOS、Linux での制限は、[録画ソフトの選び�
 - **Linux の場合**：Wayland では、画面をロックすると、そこまでの録画を保存して終わります。録画が終わるまで、PC を起動したままにし、ロックしないでください。
 
 :::caution[ターミナルは起動したままにしてください]
-録画中に `recslot run` を実行しているターミナルのウインドウを閉じると、録画を正しく止められません。
+録画中に `pyrecslot run` を実行しているターミナルのウインドウを閉じると、録画を正しく止められません。
 :::
 
 ## 空き容量
@@ -50,12 +50,12 @@ Windows の ffmpeg、macOS、Linux での制限は、[録画ソフトの選び�
 Windows の NVIDIA App で録画する場合の説明です。
 
 :::caution[ホットキーはトグル動作です]
-recslot は NVIDIA App の実際の状態を読み取れません。
+pyrecslot は NVIDIA App の実際の状態を読み取れません。
 開始キーを送った時点ですでに録画中だった場合、その録画は開始されるのではなく停止します。
 :::
 
 - NVIDIA App で、ホットキーと録画機能を有効にしておく必要があります。
-  recslot はキーを押すだけです。
+  pyrecslot はキーを押すだけです。
 - キーは `SendInput` でスキャンコードを指定して送ります。
   オーバーレイ系のアプリには、仮想キーコードだけのイベントを無視するものがあるためです。
 
@@ -67,14 +67,14 @@ recslot は NVIDIA App の実際の状態を読み取れません。
 
 Windows の NVIDIA App で録画する場合の説明です。
 
-管理者権限で動いているアプリ（タスクマネージャーや、管理者として実行したターミナルなど）が前面にあると、Windows は recslot からのキー入力を届けません。
-recslot 自身も管理者権限で動いている場合は別です。
+管理者権限で動いているアプリ（タスクマネージャーや、管理者として実行したターミナルなど）が前面にあると、Windows は pyrecslot からのキー入力を届けません。
+pyrecslot 自身も管理者権限で動いている場合は別です。
 
 :::caution[録画の開始と停止の時刻には、管理者権限のアプリを前面に出さないでください]
 キーを送れないと、録画は始まらず、始まっていた録画は止まりません。
 :::
 
-recslot は、キーを送る直前に、前面のウインドウが recslot より高い権限で動いていないかを調べます。
+pyrecslot は、キーを送る直前に、前面のウインドウが pyrecslot より高い権限で動いていないかを調べます。
 高い権限で動いていれば、キーを 1 つも送りません。
 権限を調べられなかった場合はキーを送ってみて、Windows が受け付けなかったときに同じように扱います。
 途中まで送ったキー（`Alt` など）は、押されたままにならないように離します。
@@ -83,31 +83,31 @@ recslot は、キーを送る直前に、前面のウインドウが recslot よ
 いつ送れるようになるかは分からず、遅れて届いたキーは録画の状態を予想と逆にしかねないからです。
 止めたあとの動きは、次のとおりです。
 
-| 送れなかったキー | recslot の動き | 自分ですること |
+| 送れなかったキー | pyrecslot の動き | 自分ですること |
 | --- | --- | --- |
 | 開始キー | 予約を取り消す。録画はしていない | 管理者権限のアプリを前面から外して、予約し直す |
 | 停止キー | 録画は続いたまま終わる。録画ファイルの移動と crop処理、resize処理はしない | 録画ソフトで録画を止める |
 
-どちらの場合も、`recslot run` は終了コード 1 で終わり、ログに `ERROR` の行を出します。
+どちらの場合も、`pyrecslot run` は終了コード 1 で終わり、ログに `ERROR` の行を出します。
 
 ```text
-[2026-12-17 22:30:00] ERROR stop hotkey not sent: Taskmgr.exe is in front and runs with higher privileges (as administrator), so Windows does not deliver key input; the recording is still running: stop it in the recorder (alt+f9), or run `recslot stop --force` once no administrator window is in front. Recordings are not moved or processed.
+[2026-12-17 22:30:00] ERROR stop hotkey not sent: Taskmgr.exe is in front and runs with higher privileges (as administrator), so Windows does not deliver key input; the recording is still running: stop it in the recorder (alt+f9), or run `pyrecslot stop --force` once no administrator window is in front. Recordings are not moved or processed.
 ```
 
 Discord への通知を設定していれば、`error` を選んでいなくても通知します。
 開始キーの失敗は `start` を、停止キーの失敗は `complete` を選んでいれば届きます（[Discord への通知](/pyrecslot/ja/settings/notifications/)を参照）。
 GUI では、エラーとして画面とログに表示します。
 
-停止キーを recslot から送り直すときは、管理者権限のアプリを前面から外してから、次のコマンドを 1 回だけ実行してください。
+停止キーを pyrecslot から送り直すときは、管理者権限のアプリを前面から外してから、次のコマンドを 1 回だけ実行してください。
 
 ```powershell
-recslot stop --force
+pyrecslot stop --force
 ```
 
 :::caution[キーの一部が送られた場合]
 主となるキー（`Alt+F9` の `F9`）を送ったあとに Windows が受け付けなくなった場合は、録画ソフトにキーが届いている可能性があります。
 このときは、ログと通知が「キーの一部は送られた」と伝えます。
-`recslot stop --force` を実行する前に、録画ソフトが録画中かどうかを確かめてください。
+`pyrecslot stop --force` を実行する前に、録画ソフトが録画中かどうかを確かめてください。
 録画していないときに停止キーを送ると、録画が始まります。
 :::
 
@@ -117,17 +117,17 @@ recslot stop --force
 続きを録画するときは、予約し直してください。
 止まるまでの分は、予約の設定どおりに移動、処理します。
 止まったことはログと GUI に表示し、Discord にも通知します。
-`recslot run` は終了コード 4 で終わります。
+`pyrecslot run` は終了コード 4 で終わります。
 
 ### Windows の ffmpeg、macOS、Linux の場合
 
 録画中のウインドウを閉じたときなどに、録画が止まります。
 Linux の Wayland では、画面をロックしたときと、画面の共有を止めたときも止まります。
-recslot が直接録画しているので、止まるとすぐに分かります。
+pyrecslot が直接録画しているので、止まるとすぐに分かります。
 
 ### Windows の NVIDIA App の場合
 
-録画中、recslot は録画ファイルを約 30 秒ごとに調べます。
+録画中、pyrecslot は録画ファイルを約 30 秒ごとに調べます。
 録画ソフトがファイルを閉じていて、サイズも増えていないことを 2 回続けて確かめると、録画が止まったと判断します。
 停止キーを送る直前にも、同じように調べます。
 
@@ -151,15 +151,15 @@ NVIDIA App で録画を手で止めた場合も、同じ動きになります。
 ## 録画中かどうかの推定
 
 Windows の NVIDIA App で録画する場合の説明です。
-Windows の ffmpeg、macOS、Linux では、recslot が直接録画するため、推定しません。
+Windows の ffmpeg、macOS、Linux では、pyrecslot が直接録画するため、推定しません。
 
-recslot は、開始時刻の直前に、すでに録画中かどうかを推定します。
+pyrecslot は、開始時刻の直前に、すでに録画中かどうかを推定します。
 録画中の可能性があれば、続行するかを尋ねます。
 `--yes` を付けると尋ねません。
 コンソールから実行していない場合は、予約を取り消します。
 
 推定には、録画の保存先が分かっている必要があります（[録画の保存先](/pyrecslot/ja/settings/recording-folder/)を参照）。
-recslot は、そのフォルダ（サブフォルダを含む）にある動画ファイル（`.mp4`、`.mkv`、`.mov`、`.flv`）のうち、更新日時が新しいものについて、約 3 秒の間にサイズが増えたかを調べます。
+pyrecslot は、そのフォルダ（サブフォルダを含む）にある動画ファイル（`.mp4`、`.mkv`、`.mov`、`.flv`）のうち、更新日時が新しいものについて、約 3 秒の間にサイズが増えたかを調べます。
 サイズが増えたファイルは、次の 2 つの条件を両方満たすときだけ、録画中のファイルとして数えます。
 
 - **名前の形**：名前が NVIDIA App の録画の形（`Desktop 2026.12.17 - 22.11.46.01.mp4` のように日時を含む形）になっている。
@@ -176,7 +176,7 @@ recslot は、そのフォルダ（サブフォルダを含む）にある動画
 ファイルを開いているプログラムを調べられなかった場合は、録画中として数えます。
 調べられなかったせいで録画を見落とし、開始キーで録画を止めてしまうことを避けるためです。
 
-recslot 自身の crop処理と resize処理の出力（名前が `_crop`、`_resize`、`_crop_resize` で終わるファイルと、`cropped`、`resized` フォルダ）も対象外です。
+pyrecslot 自身の crop処理と resize処理の出力（名前が `_crop`、`_resize`、`_crop_resize` で終わるファイルと、`cropped`、`resized` フォルダ）も対象外です。
 前の録画を処理している最中でも、録画中とは判定しません。
 
 :::note[推定が外れる場合]
@@ -193,15 +193,15 @@ NVIDIA App 以外の録画ソフトを使う場合は、名前の形とプログ
 
 ## 免責事項
 
-recslot は非公式のツールです。
+pyrecslot は非公式のツールです。
 NVIDIA とは関係がなく、NVIDIA による承認やサポートも受けていません。
 NVIDIA と NVIDIA App は NVIDIA Corporation の商標です。
 そのほかの製品名と商標は、それぞれの所有者に帰属します。
 
 ## ライセンス
 
-recslot は、[MIT ライセンス](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE)に基づいて公開されています。
-無保証で提供され、作者は recslot の使用によって生じた損害に責任を負いません。
+pyrecslot は、[MIT ライセンス](https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE)に基づいて公開されています。
+無保証で提供され、作者は pyrecslot の使用によって生じた損害に責任を負いません。
 
 Windows のインストーラーには、Python や Flet など、ほかのソフトウェアも含まれています。
 それぞれのライセンスは、インストール先の `licenses` フォルダの `THIRD-PARTY-NOTICES.txt` を参照してください。

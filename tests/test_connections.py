@@ -1,15 +1,15 @@
-"""Tests for where recslot can connect to: the promise of the documentation's Privacy Policy."""
+"""Tests for where pyrecslot can connect to: the promise of the documentation's Privacy Policy."""
 
 import ast
 import re
 from pathlib import Path
 
-import recslot
-from recslot.discord import discord_bot
-from recslot.discord.notify import ALLOWED_HOSTS
-from recslot.gui import update
+import pyrecslot
+from pyrecslot.discord import discord_bot
+from pyrecslot.discord.notify import ALLOWED_HOSTS
+from pyrecslot.gui import update
 
-SOURCE = Path(recslot.__file__).parent
+SOURCE = Path(pyrecslot.__file__).parent
 
 # Modules that can reach another computer. ``urllib.parse`` only takes addresses apart.
 NETWORK = {
@@ -41,7 +41,7 @@ def connects(modules: set[str]) -> bool:
 
 
 def test_only_known_files_connect() -> None:
-    """Checks: the imports of every file of recslot.
+    """Checks: the imports of every file of pyrecslot.
     Expected: only the update check, the notifications and the bot can use the network.
     Notes: a new connection must be added to the Privacy Policy first, then here.
     """

@@ -10,14 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from recslot.console.prompt import Answer
-from recslot.discord.notify import Notification
-from recslot.reservation.detect import Detection
-from recslot.reservation.hotkey import Hotkey
-from recslot.reservation.runner import ALREADY_RECORDING_WARNING, Outcome
-from recslot.reservation.schedule import Schedule
-from recslot.reservation.sender import HotkeyBlockedError
-from recslot.state import AlreadyRunningError, RunState, Status
+from pyrecslot.console.prompt import Answer
+from pyrecslot.discord.notify import Notification
+from pyrecslot.reservation.detect import Detection
+from pyrecslot.reservation.hotkey import Hotkey
+from pyrecslot.reservation.runner import ALREADY_RECORDING_WARNING, Outcome
+from pyrecslot.reservation.schedule import Schedule
+from pyrecslot.reservation.sender import HotkeyBlockedError
+from pyrecslot.state import AlreadyRunningError, RunState, Status
 from tests.conftest import T0, Harness
 
 START = T0 + timedelta(minutes=1)  # 21:00:00
@@ -67,7 +67,7 @@ class TestNormalFlow:
             listed_at.append(harness.clock.now())
             return set()
 
-        monkeypatch.setattr("recslot.reservation.runner.list_videos", slow_listing)
+        monkeypatch.setattr("pyrecslot.reservation.runner.list_videos", slow_listing)
         harness.runner(
             schedule(), watch_dir=tmp_path, output_dir=tmp_path / "out", dry_run=True
         ).run()
@@ -773,7 +773,7 @@ class TestBlockedHotkey:
         assert harness.sender.sent == [(START, "alt+f9")]  # tried once, not retried
         assert "stop hotkey not sent" in harness.log
         assert "the recording is still running" in harness.log
-        assert "recslot stop --force" in harness.log
+        assert "pyrecslot stop --force" in harness.log
         assert "MOVE" not in harness.log
         assert not output.exists()
         assert harness.store.read() is None

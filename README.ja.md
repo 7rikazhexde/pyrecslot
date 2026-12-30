@@ -39,11 +39,9 @@
 
 ## 📦 インストール
 
-パッケージの名前は `pyrecslot`、コマンドの名前は `recslot` と `recslot-gui` です。
-
 ### GUI
 
-Windows では、[最新のリリース](https://github.com/7rikazhexde/pyrecslot/releases/latest)の `recslot-Setup-X.Y.Z.exe` を実行します（推奨）。
+Windows では、[最新のリリース](https://github.com/7rikazhexde/pyrecslot/releases/latest)の `pyrecslot-Setup-X.Y.Z.exe` を実行します（推奨）。
 
 macOS、Linux の場合や、インストーラーを使用しない場合は、[uv](https://docs.astral.sh/uv/) でインストールします。
 次のコマンドは、GUI と CLI の両方をインストールします。
@@ -84,9 +82,9 @@ pip install pyrecslot
 ### GUI で録画する
 
 1. GUI を開きます。
-   - **Windows の場合**：スタートメニューから開きます（uv でインストールした場合は `recslot-gui`）。
-   - **macOS の場合**：ターミナルで `recslot-gui` を実行します。最初に、[画面の録画を許可](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#画面の録画の許可)してください。
-   - **Linux の場合**：先に[必要なもの](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#linux-の場合)をインストールし、ターミナルで `recslot-gui` を実行します。
+   - **Windows の場合**：スタートメニューから開きます（uv でインストールした場合は `pyrecslot-gui`）。
+   - **macOS の場合**：ターミナルで `pyrecslot-gui` を実行します。最初に、[画面の録画を許可](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#画面の録画の許可)してください。
+   - **Linux の場合**：先に[必要なもの](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#linux-の場合)をインストールし、ターミナルで `pyrecslot-gui` を実行します。
 2. 開始時刻と、終了時刻または録画時間を設定します。
 3. 「予約を開始」を押します。指定した時刻に録画が始まり、終わります。
 
@@ -99,34 +97,34 @@ pip install pyrecslot
 いまから 10 秒間の予約を実行し、開始と停止の時刻をログに出します。
 
 ```sh
-recslot run --now --duration 10s --dry-run
+pyrecslot run --now --duration 10s --dry-run
 ```
 
 21:00 から 22:30 まで録画します。
 録画が終わるまで、ターミナルは開いたままにしてください。
 
 ```sh
-recslot run --start 21:00 --end 22:30
+pyrecslot run --start 21:00 --end 22:30
 ```
 
 予約や録画を途中で止めるには、別のターミナルで次のコマンドを実行します。
 
 ```sh
-recslot stop
+pyrecslot stop
 ```
 
 題名に「VLC」を含むウインドウを 30 分録画します（Windows では ffmpeg を使います）。複数が一致したときや、`--window` だけを
 指定したときは、一覧から選びます。
 
 ```sh
-recslot run --now --duration 30m --window "VLC"
+pyrecslot run --now --duration 30m --window "VLC"
 ```
 
 録画した `video.mp4` を幅 640 に縮めて、`resized/video_resize.mp4` に書き出します。
 元の動画は残ります。
 
 ```sh
-recslot resize video.mp4 -w 640
+pyrecslot resize video.mp4 -w 640
 ```
 
 詳細は[予約録画](https://7rikazhexde.github.io/pyrecslot/ja/cli/run/)と[動画の crop処理と resize処理](https://7rikazhexde.github.io/pyrecslot/ja/cli/crop-and-resize/)を参照してください。

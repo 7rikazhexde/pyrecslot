@@ -12,22 +12,22 @@ from typing import Any
 
 import pytest
 
-from recslot.cli.app import build_parser, build_runner, resolve_recorder
-from recslot.config import Config, ConfigError, parse_config
-from recslot.cropping.crop import CropRect
-from recslot.gui.session import FormValues
-from recslot.recording.captureerror import CaptureError
-from recslot.recording.ffrecord import CaptureOptions
-from recslot.recording.sckrecord import ASK_AGAIN, Picture, ScreenCaptureKitRecorder, ask_again
-from recslot.recording.screens import Display, Window, WindowTarget
-from recslot.state import StateStore
+from pyrecslot.cli.app import build_parser, build_runner, resolve_recorder
+from pyrecslot.config import Config, ConfigError, parse_config
+from pyrecslot.cropping.crop import CropRect
+from pyrecslot.gui.session import FormValues
+from pyrecslot.recording.captureerror import CaptureError
+from pyrecslot.recording.ffrecord import CaptureOptions
+from pyrecslot.recording.sckrecord import ASK_AGAIN, Picture, ScreenCaptureKitRecorder, ask_again
+from pyrecslot.recording.screens import Display, Window, WindowTarget
+from pyrecslot.state import StateStore
 from tests.conftest import T0, FakeClock
 
 BROWSER = Window(10, "demo - Browser", "Browser", 100, 1280, 720)
 HIDDEN = Window(20, "notes", "Notes", 200, 900, 600, True)
 SIDE = Display(1, 1280, 1024, False, 8)
 MAIN = Display(2, 1470, 956, True, 7)
-NAME = "recslot 2026-12-11 20.59.00.mp4"
+NAME = "pyrecslot 2026-12-11 20.59.00.mp4"
 
 
 def picture(width: int = 100, height: int = 80, dots: dict[tuple[int, int], int] | None = None):  # type: ignore[no-untyped-def]
@@ -100,7 +100,7 @@ class FakeScreen:
         return self.macos
 
     def allowed(self) -> bool:
-        """Whether recslot has the permission."""
+        """Whether pyrecslot has the permission."""
         return self.permission
 
     def ask(self) -> None:
@@ -116,7 +116,7 @@ class FakeScreen:
         return self.open_windows
 
     def launchers(self) -> frozenset[int]:
-        """The programs that started recslot."""
+        """The programs that started pyrecslot."""
         return self.started_by
 
     def hidden(self, handle: int) -> bool:
@@ -177,7 +177,7 @@ class TestBefore:
         """Checks: prepare on macOS 15 with the permission, for a folder that does not exist.
         Expected: the folder is made and macOS is not asked again.
         """
-        recorder, screen = make(tmp_path / "Movies" / "recslot")
+        recorder, screen = make(tmp_path / "Movies" / "pyrecslot")
         recorder.prepare()
         assert recorder.folder.is_dir() and not screen.asked
 
@@ -294,7 +294,7 @@ class TestAskAgain:
 class TestWhichWindow:
     """Which window the choice means."""
 
-    TERMINAL = Window(30, "recslot run --window demo", "Terminal", 300, 860, 500)
+    TERMINAL = Window(30, "pyrecslot run --window demo", "Terminal", 300, 860, 500)
 
     def look(self, folder: Path, target: WindowTarget, *windows: Window) -> Window | Display:
         """What is looked at for ``target`` when these windows are open."""
@@ -460,7 +460,7 @@ class TestRecording:
 
 
 def parse(*argv: str) -> Namespace:
-    """Parse ``recslot run`` with more options."""
+    """Parse ``pyrecslot run`` with more options."""
     return build_parser().parse_args(["run", "--now", "--duration", "10s", *argv])
 
 
@@ -475,7 +475,7 @@ class TestChoice:
         for argv in ([], ["--window", "demo"], ["--display", "1"]):
             assert resolve_recorder(parse(*argv), Config()) == "screencapturekit"
         assert FormValues(duration="10s").recorder == "screencapturekit"
-        assert Config().recorder.save_folder == Path.home() / "Movies" / "recslot"
+        assert Config().recorder.save_folder == Path.home() / "Movies" / "pyrecslot"
 
     @pytest.mark.parametrize("name", ["nvidia", "ffmpeg"])
     def test_the_recorders_of_windows_are_refused(self, name: str) -> None:
@@ -577,7 +577,7 @@ class TestFramework:
         Expected: both are listed at once, with one main display. The titles need a permission,
             so there may be no window.
         """
-        from recslot.recording import sck
+        from pyrecslot.recording import sck
 
         def lost() -> None:
             """Fail if ScreenCaptureKit is asked."""
@@ -595,7 +595,7 @@ class TestFramework:
         import Foundation  # pyright: ignore[reportMissingImports]
         import ScreenCaptureKit as SCK  # pyright: ignore[reportMissingImports]
 
-        from recslot.recording.sck import StreamWatcher
+        from pyrecslot.recording.sck import StreamWatcher
 
         for code, failed in (
             (SCK.SCStreamErrorNoCaptureSource, False),
@@ -615,7 +615,7 @@ class TestFramework:
         Expected: the recording has ended, without a problem; ``stop`` still stops the stream and
         says that the file is complete.
         """
-        from recslot.recording.sck import MacStream, StreamWatcher
+        from pyrecslot.recording.sck import MacStream, StreamWatcher
 
         class Stream:
             """A stream that counts its stops."""

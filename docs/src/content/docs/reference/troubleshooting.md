@@ -22,10 +22,10 @@ Find the cause and the fix by the message or by what happens. For anything else,
 ## A command is not found
 
 ```text
-recslot-gui: command not found
+pyrecslot-gui: command not found
 ```
 
-pipx and uv put their commands in `$HOME/.local/bin`. `uv` and `recslot-gui` are not found if that folder is not on
+pipx and uv put their commands in `$HOME/.local/bin`. `uv` and `pyrecslot-gui` are not found if that folder is not on
 `PATH`.
 
 This adds it to `PATH`. Then close the terminal and open it again.
@@ -39,7 +39,7 @@ pipx ensurepath
 
 ## The GUI does not open
 
-The terminal where you ran `recslot-gui` shows one of these:
+The terminal where you ran `pyrecslot-gui` shows one of these:
 
 ```text
 error while loading shared libraries: libsecret-1.so.0: cannot open shared object file
@@ -69,7 +69,7 @@ sudo apt install fonts-noto-cjk
 This opens the GUI in English instead:
 
 ```sh
-recslot-gui --lang en
+pyrecslot-gui --lang en
 ```
 
 - See also: [fonts-noto-cjk](https://packages.ubuntu.com/resolute/fonts-noto-cjk),
@@ -173,7 +173,7 @@ Crop and resize need ffmpeg 5.1 or later. This shows the version:
 ffmpeg -version
 ```
 
-| Ubuntu | ffmpeg package | recslot |
+| Ubuntu | ffmpeg package | pyrecslot |
 | --- | --- | --- |
 | 26.04 LTS | [8.0](https://packages.ubuntu.com/resolute/ffmpeg) | Works |
 | 24.04 LTS | [6.1](https://packages.ubuntu.com/noble/ffmpeg) | Works |
@@ -198,11 +198,11 @@ WSL2 has no desktop to record, so recording does not work there, whatever you in
 
 ## The file of a recording is empty
 
-A video that is protected against copying cannot be recorded. It is not recslot that prevents this, but the protection
+A video that is protected against copying cannot be recorded. It is not pyrecslot that prevents this, but the protection
 that the provider of the video has put on it. A protected video shows up as black, or the file of the recording stays
 empty.
 
-**This is how it is meant to work.** Nothing is wrong with recslot or with your settings. Apple says this about what
+**This is how it is meant to work.** Nothing is wrong with pyrecslot or with your settings. Apple says this about what
 cannot be recorded:
 
 - "Some apps, such as the Apple TV app, might not let you record their windows."
@@ -223,7 +223,7 @@ The recording goes on in case data still comes. If the file stays empty until th
 ScreenCaptureKit reported an error (...). Nothing was recorded
 ```
 
-- **With a protected video**: recslot cannot record it. You can delete the empty file.
+- **With a protected video**: pyrecslot cannot record it. You can delete the empty file.
 - **With several windows**: the warning gives the number of the window whose file is empty. The recordings of the other
   windows are not affected.
 - **If it also happens with a video that is not protected**: please [report it](/pyrecslot/reference/bug-report/).

@@ -1,0 +1,214 @@
+"""Parsing of times of day and durations, and resolution of the recording schedule."""
+
+import re
+from dataclasses import dataclass
+from datetime import datetime, time, timedelta
+
+from pyrecslot.i18n import t
+
+MAX_DURATION = timedelta(hours=24)
+MAX_MARGIN = timedelta(minutes=10)
+# A start time this far in the past is still accepted and treated as "start now",
+# so that a command typed right at the scheduled minute is not rejected.
+PAST_START_GRACE = timedelta(seconds=60)
+
+_TIME_RE = re.compile(r"^([0-9]{1,2}):([0-9]{2})(?::([0-9]{2}))?$")
+_DURATION_RE = re.compile(r"^(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9]+)s)?$", re.IGNORECASE)
+
+
+class ScheduleError(ValueError):
+    """The times given for a reservation cannot be used."""
+
+    pass
+
+
+# What a Japanese input method types for "!" to "~" and for a space.
+_FULL_WIDTH = {code + 0xFEE0: code for code in range(0x21, 0x7F)} | {0x3000: 0x20}
+
+
+def plain(text: str) -> str:
+    """The text with full-width characters as plain ones, and no spaces around it."""
+    return text.translate(_FULL_WIDTH).strip(" \t\r\n")
+
+
+def parse_time_of_day(text: str) -> time:
+    """Parse ``HH:MM`` or ``HH:MM:SS``.
+
+    Raises:
+        ScheduleError: It is not a time.
+    """
+    match = _TIME_RE.match(plain(text))
+    if not match:
+        raise ScheduleError(t("error.schedule.time", text=repr(text)))
+    hour, minute = int(match.group(1)), int(match.group(2))
+    second = int(match.group(3)) if match.group(3) is not None else 0
+    if hour > 23 or minute > 59 or second > 59:
+        raise ScheduleError(t("error.schedule.time_range", text=repr(text)))
+    return time(hour, minute, second)
+
+
+def parse_duration(text: str) -> timedelta:
+    """Parse durations such as ``90m``, ``1h30m``, ``45s`` or ``2h``.
+
+    Raises:
+        ScheduleError: It is not a duration.
+    """
+    stripped = plain(text)
+    match = _DURATION_RE.match(stripped)
+    if not stripped or not match or not any(match.groups()):
+        raise ScheduleError(t("error.schedule.duration", text=repr(text)))
+    hours, minutes, seconds = (int(g) if g else 0 for g in match.groups())
+    try:
+        return timedelta(hours=hours, minutes=minutes, seconds=seconds)
+    except OverflowError:
+        raise ScheduleError(t("error.schedule.duration_long")) from None
+
+
+_SECONDS_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)?$")
+
+
+def parse_margin(text: str) -> timedelta:
+    """Parse a margin: a plain number of seconds (``2``, ``1.5``) or a duration (``2s``).
+
+    Raises:
+        ScheduleError: It is neither, or it is out of range.
+    """
+    stripped = plain(text)
+    if _SECONDS_RE.match(stripped):
+        try:
+            return timedelta(seconds=float(stripped))
+        except OverflowError:
+            raise ScheduleError(t("error.schedule.margin_long")) from None
+    try:
+        return parse_duration(stripped)
+    except ScheduleError:
+        raise ScheduleError(t("error.schedule.margin", text=repr(text))) from None
+
+
+def validate_duration(duration: timedelta) -> None:
+    """Check the length of a recording.
+
+    Raises:
+        ScheduleError: It is not above zero, or too long.
+    """
+    if duration <= timedelta(0):
+        raise ScheduleError(t("error.schedule.duration_zero"))
+    if duration > MAX_DURATION:
+        raise ScheduleError(t("error.schedule.duration_long"))
+
+
+def validate_margin(margin: timedelta) -> None:
+    """Check a margin.
+
+    Raises:
+        ScheduleError: It is negative or too long.
+    """
+    if margin < timedelta(0):
+        raise ScheduleError(t("error.schedule.margin_negative"))
+    if margin > MAX_MARGIN:
+        raise ScheduleError(t("error.schedule.margin_long"))
+
+
+@dataclass(frozen=True)
+class Schedule:
+    """The recording window requested by the user, plus a safety margin.
+
+    Recorders take a moment to react to the hotkey, so the start key is sent ``margin`` earlier
+    and the stop key ``margin`` later than that window.
+
+    Attributes:
+        start_at: The start the user asked for.
+        end_at: The end the user asked for, if it was given as a time.
+        duration: The length the user asked for, if it was given so. Exactly one of the two is
+            set.
+        margin: The safety margin on both sides.
+    """
+
+    start_at: datetime
+    # Exactly one of end_at / duration is set. A duration is measured from the
+    # moment recording actually starts, so a delayed start does not shorten it.
+    end_at: datetime | None = None
+    duration: timedelta | None = None
+    margin: timedelta = timedelta(0)
+
+    @property
+    def start_key_at(self) -> datetime:
+        """When the start key is sent."""
+        return self.start_at - self.margin
+
+    def stop_at_for(self, actual_start: datetime) -> datetime:
+        """When to send the stop key.
+
+        Args:
+            actual_start: When the start key was sent.
+        """
+        if self.end_at is not None:
+            return self.end_at + self.margin
+        assert self.duration is not None
+        # Sent early (on time with a margin): the window still begins at start_at.
+        # Sent late (confirmation, --now): the window begins when recording began.
+        return max(self.start_at, actual_start) + self.duration + self.margin
+
+    @property
+    def planned_stop_at(self) -> datetime:
+        """When the stop key is sent if the start is on time."""
+        return self.stop_at_for(self.start_key_at)
+
+
+def resolve_schedule(
+    now: datetime,
+    *,
+    start: time | None = None,
+    start_now: bool = False,
+    end: time | None = None,
+    duration: timedelta | None = None,
+    margin: timedelta = timedelta(0),
+) -> Schedule:
+    """Turn command-line time specifications into absolute datetimes.
+
+    Args:
+        now: The current time. It must be timezone-aware; the result uses the same timezone.
+        start: The time of day to start.
+        start_now: Whether to start at once instead.
+        end: The time of day to stop.
+        duration: The length instead of ``end``.
+        margin: The safety margin.
+
+    Raises:
+        ScheduleError: The times do not make a recording.
+    """
+    validate_margin(margin)
+    if start_now == (start is not None):
+        raise ScheduleError(t("error.schedule.start_or_now"))
+    if (end is None) == (duration is None):
+        raise ScheduleError(t("error.schedule.end_or_duration"))
+
+    if start_now:
+        start_at = now
+    else:
+        assert start is not None
+        candidate = datetime.combine(now.date(), start, tzinfo=now.tzinfo)
+        if candidate < now - PAST_START_GRACE:
+            raise ScheduleError(
+                t("error.schedule.past", start=start.isoformat(), now=now.strftime("%H:%M:%S"))
+            )
+        start_at = max(candidate, now)
+
+    if duration is not None:
+        validate_duration(duration)
+        return Schedule(start_at=start_at, duration=duration, margin=margin)
+
+    assert end is not None
+    end_at = datetime.combine(start_at.date(), end, tzinfo=start_at.tzinfo)
+    if end_at <= start_at:
+        end_at += timedelta(days=1)
+    validate_duration(end_at - start_at)
+    return Schedule(start_at=start_at, end_at=end_at, margin=margin)
+
+
+def format_timedelta(delta: timedelta) -> str:
+    """Format as ``H:MM:SS`` (negative values are clamped to zero)."""
+    total = max(0, int(delta.total_seconds() + 0.999))
+    hours, rest = divmod(total, 3600)
+    minutes, seconds = divmod(rest, 60)
+    return f"{hours}:{minutes:02d}:{seconds:02d}"

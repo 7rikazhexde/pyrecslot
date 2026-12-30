@@ -75,7 +75,7 @@ the title bar and the desktop around it.
 
 ![The screen after "Auto detect". Only the video on the desktop is in a red frame, and below it says "Put in the detected area (interval)".](../../../assets/screenshots/linux-crop-auto-en.png)
 
-This video runs from pressing "Auto detect" until the rectangle is there. You only press the button; recslot puts
+This video runs from pressing "Auto detect" until the rectangle is there. You only press the button; pyrecslot puts
 in the rectangle.
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-auto-detect-en.jpg" width="1240" height="982" src="/pyrecslot/videos/linux-auto-detect-en.mp4"></video>
@@ -151,7 +151,7 @@ it, then resized to a width of 640. On a Retina display, a recording is twice as
 
 #### Why the corners are black
 
-The four corners of a recorded window are black. This is how macOS works, not a fault of recslot:
+The four corners of a recorded window are black. This is how macOS works, not a fault of pyrecslot:
 
 - A recording is a rectangle.
 - Windows on macOS have rounded corners.

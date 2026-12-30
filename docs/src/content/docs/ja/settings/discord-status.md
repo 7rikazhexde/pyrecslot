@@ -2,10 +2,10 @@
 title: "状態確認（/status\u00a0コマンド）"
 ---
 
-Discord で `/status` コマンドを送ると、recslot の録画と動画処理の状態を確認できます。
+Discord で `/status` コマンドを送ると、pyrecslot の録画と動画処理の状態を確認できます。
 長時間の録画の様子を、スマートフォンなどから必要なときに確かめられます。
 
-- **使えるとき**：GUI を開いている間。`recslot run` で始めた予約の状態も返します
+- **使えるとき**：GUI を開いている間。`pyrecslot run` で始めた予約の状態も返します
 - **できること**：状態の確認のみ。録画の開始や停止、動画処理の操作はできません
 - **答える相手**：設定したユーザーのみ。返事は、ほかの人には見えません
 - **費用**：かかりません
@@ -27,7 +27,7 @@ Discord で `/status` コマンドを送ると、recslot の録画と動画処�
 
 ## 準備
 
-Discord に自分専用の bot を作り、そのトークンを recslot に設定します。
+Discord に自分専用の bot を作り、そのトークンを pyrecslot に設定します。
 
 ### bot を作る
 
@@ -38,7 +38,7 @@ Discord に自分専用の bot を作り、そのトークンを recslot に設�
 4. 「Bot」の画面で「トークンをリセット」を押し、表示されたトークンをコピーします。
 
 「一般情報」の「Interactions Endpoint URL」は空欄のままにします。
-入力すると、Discord は `/status` コマンドをその URL に送るため、recslot に届かなくなります。
+入力すると、Discord は `/status` コマンドをその URL に送るため、pyrecslot に届かなくなります。
 
 :::caution[bot トークンは秘密の情報です]
 トークンを知っている人は、誰でもその bot を操作できます。
@@ -51,19 +51,19 @@ Discord に自分専用の bot を作り、そのトークンを recslot に設�
 1. Discord の「ユーザー設定」の「詳細設定」で、「開発者モード」を有効にします。
 2. 自分の名前を右クリックして、「ユーザー ID をコピー」を選びます。
 
-### recslot に設定する
+### pyrecslot に設定する
 
 1. GUI の歯車のボタンを押し、「状態確認（/status コマンド）」の欄まで下に動かします。
    0.12.0 までは、欄の名前が「Discord の /status」です。
 2. 「bot トークン」と「Discord ユーザー ID」に貼り付けて、「保存」を押します。
-   Linux の場合は、先に[環境変数のファイル](/pyrecslot/ja/settings/notifications/#環境変数のファイルに書くlinux-の場合)に `RECSLOT_DISCORD_BOT_TOKEN=<トークン>` の行を書いてログインし直し、ここでは「Discord ユーザー ID」だけを保存します。
+   Linux の場合は、先に[環境変数のファイル](/pyrecslot/ja/settings/notifications/#環境変数のファイルに書くlinux-の場合)に `PYRECSLOT_DISCORD_BOT_TOKEN=<トークン>` の行を書いてログインし直し、ここでは「Discord ユーザー ID」だけを保存します。
 3. 設定の画面を開き直し、「状態」が「接続済み」になっていることを確かめます。
 
 トークンの保存先は OS によって違います。
 
-- **Windows の場合**：資格情報マネージャーの `recslot:RECSLOT_DISCORD_BOT_TOKEN` という項目
-- **macOS の場合**：キーチェーンの `recslot` という項目
-- **Linux の場合**：環境変数 `RECSLOT_DISCORD_BOT_TOKEN`。GUI からは保存しません
+- **Windows の場合**：資格情報マネージャーの `pyrecslot:PYRECSLOT_DISCORD_BOT_TOKEN` という項目
+- **macOS の場合**：キーチェーンの `pyrecslot` という項目
+- **Linux の場合**：環境変数 `PYRECSLOT_DISCORD_BOT_TOKEN`。GUI からは保存しません
 
 トークンとユーザー ID は、入力中も保存後も `XXXX` のように表示し、ログにも出しません。
 ユーザー ID は、`config.toml` の `[discord_bot]` に保存します。
@@ -90,7 +90,7 @@ Windows と Mac の両方で使う場合などは、bot を 1 台ずつ用意し
 
 | 表示や状況 | 確かめること |
 | --- | --- |
-| 「アプリケーションが応答しませんでした」と出る | recslot を開いているか。PC がスリープしていないか |
+| 「アプリケーションが応答しませんでした」と出る | pyrecslot を開いているか。PC がスリープしていないか |
 | 「状態」が「接続中」のまま | ネットワークにつながっているか。つながらない間は最長 30 秒おきに接続し直す。設定を開いて「保存」を押すと、すぐに接続し直す |
 | `/status` コマンドが候補に出ない | 設定の「状態」が「接続済み」か。Discord を開き直すと出ることがある |
 | 「接続できません」 | トークンが正しいか。リセットした場合は、新しいトークンを設定する |

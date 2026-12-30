@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 134 24 84" width="24" height="84" preserveAspectRatio="none" role="img" font-family="system-ui, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif">
-<title>How recslot's folders are related</title>
+<title>How pyrecslot's folders are related</title>
 <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eef0f5"/></marker></defs>
 <rect x="8" y="110" width="844" height="306" rx="12" fill="none" stroke="#7d879b" stroke-width="1.5" stroke-dasharray="6 5"/>
 <rect x="250" y="8" width="160" height="52" rx="8" fill="#7a2656"/>

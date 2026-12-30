@@ -2,8 +2,8 @@
 title: 動画の crop処理と resize処理
 ---
 
-`recslot crop` は動画の一部を切り出し（crop処理）、`recslot resize` は縦横比を保って幅を縮めます（resize処理）。
-recslot で録画した動画に限らず、どの動画にも使えます。
+`pyrecslot crop` は動画の一部を切り出し（crop処理）、`pyrecslot resize` は縦横比を保って幅を縮めます（resize処理）。
+pyrecslot で録画した動画に限らず、どの動画にも使えます。
 対象は動画 1 本、またはフォルダ直下の mp4/mov すべてです。
 
 :::note[必要なもの]
@@ -23,7 +23,7 @@ recslot で録画した動画に限らず、どの動画にも使えます。
 次の例では、`video.mp4` の左から 44、上から 314 の位置にある 912×509 の範囲を残し、`video_crop.mp4` に書き出します。
 
 ```sh
-recslot crop video.mp4 -c 912:509:44:314
+pyrecslot crop video.mp4 -c 912:509:44:314
 ```
 
 ### crop処理と resize処理を 1 回で実行する
@@ -33,7 +33,7 @@ recslot crop video.mp4 -c 912:509:44:314
 次の例では、プリセット `ip` の範囲を残してから幅 640 に縮め、`video_crop_resize.mp4` に書き出します。
 
 ```sh
-recslot crop video.mp4 -c ip -w 640
+pyrecslot crop video.mp4 -c ip -w 640
 ```
 
 プリセットの登録の仕方は、このページの[プリセットとリサイズの幅](#プリセットとリサイズの幅)を参照してください。
@@ -44,12 +44,12 @@ recslot crop video.mp4 -c ip -w 640
 次の例では、`video.mp4` の範囲を解析し、`video_crop.mp4` に書き出します。
 
 ```sh
-recslot crop video.mp4 -c auto
+pyrecslot crop video.mp4 -c auto
 ```
 
 :::caution
 解析は、画面に動画のウインドウが 1 つだけあり、ほかは止まっている録画を前提にしています。
-希望どおりの範囲にならないことがあるので、[`recslot detect-crop`](/pyrecslot/ja/cli/detect-crop/) の確認用の画像で結果を確かめてください。
+希望どおりの範囲にならないことがあるので、[`pyrecslot detect-crop`](/pyrecslot/ja/cli/detect-crop/) の確認用の画像で結果を確かめてください。
 :::
 
 ### フォルダの動画の resize処理をまとめて実行する
@@ -60,13 +60,13 @@ recslot crop video.mp4 -c auto
 - **Windows の場合**：
 
   ```powershell
-  recslot resize "C:\Videos\today" -w 640
+  pyrecslot resize "C:\Videos\today" -w 640
   ```
 
 - **macOS、Linux の場合**：
 
   ```sh
-  recslot resize "$HOME/recordings/today" -w 640
+  pyrecslot resize "$HOME/recordings/today" -w 640
   ```
 
 ### 出力先を指定する
@@ -78,13 +78,13 @@ recslot crop video.mp4 -c auto
 - **Windows の場合**：
 
   ```powershell
-  recslot crop video.mp4 -c ip -o D:\clips\video-ip.mp4
+  pyrecslot crop video.mp4 -c ip -o D:\clips\video-ip.mp4
   ```
 
 - **macOS、Linux の場合**：
 
   ```sh
-  recslot crop video.mp4 -c ip -o "$HOME/clips/video-ip.mp4"
+  pyrecslot crop video.mp4 -c ip -o "$HOME/clips/video-ip.mp4"
   ```
 
 ## オプション
@@ -128,7 +128,7 @@ recslot crop video.mp4 -c auto
 ### Windows の場合
 
 クロップとリサイズは NVDEC のデコーダ（`h264_cuvid`、`hevc_cuvid`、`av1_cuvid` など）で行い、NVENC でエンコードし、音声はそのままコピーします。
-NVDEC はクロップ範囲の左端と上端を 4 の倍数に切り下げるため、recslot が先に左端と上端を 4 の倍数へ（最大 3px）、右端と下端を偶数へ（最大 1px）内側に寄せます。
+NVDEC はクロップ範囲の左端と上端を 4 の倍数に切り下げるため、pyrecslot が先に左端と上端を 4 の倍数へ（最大 3px）、右端と下端を偶数へ（最大 1px）内側に寄せます。
 選んだ範囲からはみ出すことはありません。
 ffprobe で入力を読めない場合、GPU でデコードできないコーデックの場合、GPU での処理が失敗した場合は、`legacy`（GPU でデコード、CPU でクロップとリサイズ、NVENC でエンコード、音声は AAC 128k）でやり直します。
 
@@ -165,11 +165,11 @@ width = 640
 
 ## 予約録画のあとに処理する
 
-`recslot run` に `--crop`、`--resize-width`、またはその両方を付けると、予約が終わったあとに新しい録画を処理します。
+`pyrecslot run` に `--crop`、`--resize-width`、またはその両方を付けると、予約が終わったあとに新しい録画を処理します。
 次の例では、21:00 から 30 分録画し、終わったらプリセット `ip` の範囲で crop処理をして、幅 640 に resize処理をします。
 
 ```sh
-recslot run --start 21:00 --duration 30m --crop ip --resize-width 640
+pyrecslot run --start 21:00 --duration 30m --crop ip --resize-width 640
 ```
 
 - 出力は録画と同じフォルダに書き出します（`--output` を指定したときは移動先）。クロップだけなら `名前_crop.mp4`、クロップとリサイズの両方なら `名前_crop_resize.mp4`、リサイズだけなら `resized/名前_resize.mp4` です。元の録画は残します。

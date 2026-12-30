@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.console import links
-from recslot.console.links import folder_uri, numbered_uri, with_link
-from recslot.console.log import EventLogger
+from pyrecslot.console import links
+from pyrecslot.console.links import folder_uri, numbered_uri, with_link
+from pyrecslot.console.log import EventLogger
 from tests.conftest import FakeClock
 
 
@@ -180,7 +180,7 @@ def test_log(terminal: Terminal, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     Expected: the text of the link hides the home folder; the file has no control sequence.
     """
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    log_file, video = tmp_path / "recslot.log", tmp_path / "a.mp4"
+    log_file, video = tmp_path / "pyrecslot.log", tmp_path / "a.mp4"
     EventLogger(FakeClock(), terminal, log_file).event("SAVED", f"{video} (1 MB)", video)
     shown = f"%USERPROFILE%{os.sep}a.mp4"
     assert (
@@ -200,7 +200,7 @@ def test_in_a_terminal(tmp_path: Path, term: str, linked: bool) -> None:
     import pty
 
     code = (
-        "import sys; from pathlib import Path; from recslot.console.links import with_link;"
+        "import sys; from pathlib import Path; from pyrecslot.console.links import with_link;"
         "print(with_link(sys.argv[1], Path(sys.argv[1]), sys.stdout), 'end')"
     )
     ours, theirs = pty.openpty()

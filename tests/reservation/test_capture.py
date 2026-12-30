@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli.app import resolve_watch_dir
-from recslot.config import Config
-from recslot.reservation.capture import decode_path
-from recslot.reservation.capture import read_gallery_dir as real_read_gallery_dir
+from pyrecslot.cli.app import resolve_watch_dir
+from pyrecslot.config import Config
+from pyrecslot.reservation.capture import decode_path
+from pyrecslot.reservation.capture import read_gallery_dir as real_read_gallery_dir
 
 
 class TestDecodePath:

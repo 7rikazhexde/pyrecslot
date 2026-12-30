@@ -8,7 +8,7 @@
 # ///
 """Trial for issue 30: record the screen of a Mac with ScreenCaptureKit.
 
-Not part of recslot. It shows what works on a real Mac before the recorder is written:
+Not part of pyrecslot. It shows what works on a real Mac before the recorder is written:
 the permission, a display, one window, the sound, and a long recording.
 
     uv run scripts/macos/sck_trial.py permission
@@ -253,7 +253,7 @@ def record(args: argparse.Namespace) -> int:
     config = configuration(chosen, args)
     folder = args.folder.expanduser()
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"recslot-trial {datetime.now():%Y-%m-%d %H.%M.%S}.{args.format}"
+    path = folder / f"pyrecslot-trial {datetime.now():%Y-%m-%d %H.%M.%S}.{args.format}"
     # Kept in this function until the end: macOS does not hold the delegate itself.
     watcher = Watcher.alloc().init()
     make = SCK.SCStream.alloc().initWithFilter_configuration_delegate_
@@ -307,7 +307,7 @@ def main() -> int:
     recording.add_argument("--no-sound", dest="sound", action="store_false")
     recording.add_argument("--cursor", action="store_true", help="show the mouse pointer")
     recording.add_argument("--format", choices=("mp4", "mov"), default="mp4")
-    recording.add_argument("--folder", type=Path, default=Path("~/Movies/recslot-trial"))
+    recording.add_argument("--folder", type=Path, default=Path("~/Movies/pyrecslot-trial"))
     recording.set_defaults(run=record)
     args = parser.parse_args()
     try:

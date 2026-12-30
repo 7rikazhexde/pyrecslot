@@ -1,8 +1,8 @@
 ---
-title: クロップ範囲の解析（recslot detect-crop）
+title: クロップ範囲の解析（pyrecslot detect-crop）
 ---
 
-`recslot detect-crop` は、録画の画面の中で映像が変化している部分を探し、crop処理の範囲（`crop=W:H:X:Y`）を表示します。
+`pyrecslot detect-crop` は、録画の画面の中で映像が変化している部分を探し、crop処理の範囲（`crop=W:H:X:Y`）を表示します。
 
 :::caution[解析の前提]
 画面に動画のウインドウが 1 つだけあり、ほかは止まっている録画を前提にしています。
@@ -18,7 +18,7 @@ title: クロップ範囲の解析（recslot detect-crop）
 あわせて、範囲を赤枠で描いた確認用の画像を、動画と同じフォルダの `video_detect.png` に書き出します。
 
 ```sh
-recslot detect-crop video.mp4
+pyrecslot detect-crop video.mp4
 ```
 
 出力には、方式ごとの結果と理由、採用した範囲が出ます。
@@ -44,10 +44,10 @@ recslot detect-crop video.mp4
 次の例では、`game` という名前で保存します。
 
 ```sh
-recslot detect-crop video.mp4 --save-preset game
+pyrecslot detect-crop video.mp4 --save-preset game
 ```
 
-保存したプリセットは、`recslot crop video.mp4 -c game` や `recslot run --crop game` で使えます。
+保存したプリセットは、`pyrecslot crop video.mp4 -c game` や `pyrecslot run --crop game` で使えます。
 
 ### 区間と方式を指定して調べる
 
@@ -55,7 +55,7 @@ recslot detect-crop video.mp4 --save-preset game
 次の例では、60 秒目から 120 秒目までを、`interval` の方式だけで調べます。
 
 ```sh
-recslot detect-crop video.mp4 --method interval --start 60 --end 120
+pyrecslot detect-crop video.mp4 --method interval --start 60 --end 120
 ```
 
 ## 解析の方式
@@ -81,7 +81,7 @@ recslot detect-crop video.mp4 --method interval --start 60 --end 120
 結果を採用しなかった理由を、目で確かめられます。
 
 ```sh
-recslot detect-crop video.mp4 --save-masks
+pyrecslot detect-crop video.mp4 --save-masks
 ```
 
 次の画像は、上の例と同じ動画のものです。

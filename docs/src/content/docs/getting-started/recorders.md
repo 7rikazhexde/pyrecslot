@@ -3,22 +3,22 @@ title: Choose the recorder
 ---
 
 - **On Windows**: choose NVIDIA App or ffmpeg. NVIDIA App is used unless you choose ffmpeg.
-- **On macOS**: recslot records with ScreenCaptureKit, a part of macOS. There is nothing to choose.
-- **On Linux**: recslot records with ffmpeg. There is nothing to choose.
+- **On macOS**: pyrecslot records with ScreenCaptureKit, a part of macOS. There is nothing to choose.
+- **On Linux**: pyrecslot records with ffmpeg. There is nothing to choose.
 
 | | Windows: NVIDIA App | Windows: ffmpeg | macOS: ScreenCaptureKit | Linux: ffmpeg |
 | --- | --- | --- | --- | --- |
 | What is recorded | As set in NVIDIA App | A whole display, or [up to 4 windows](/pyrecslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/pyrecslot/gui/several-recordings/) | A whole display, or [up to 4 windows](/pyrecslot/gui/several-recordings/) |
 | Sound | As set in NVIDIA App | The whole PC for a display, that program only for a window | The whole Mac for a display, that app only for a window | The whole PC for a display, that program only for a window |
-| Start and stop | Sends the recording hotkey | recslot does it itself | recslot does it itself | recslot does it itself |
-| Saved to at first | NVIDIA App's gallery location | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/Videos/recslot` (the name of `Videos` follows the language of Ubuntu) |
+| Start and stop | Sends the recording hotkey | pyrecslot does it itself | pyrecslot does it itself | pyrecslot does it itself |
+| Saved to at first | NVIDIA App's gallery location | `%USERPROFILE%\Videos\pyrecslot` | `$HOME/Movies/pyrecslot` | `$HOME/Videos/pyrecslot` (the name of `Videos` follows the language of Ubuntu) |
 | Needs | NVIDIA App and an NVIDIA GPU | ffmpeg 8.1 or later with `gfxcapture`, and an NVIDIA GPU | [Permission to record the screen](/pyrecslot/getting-started/installation/#permission-to-record-the-screen) | [ffmpeg](/pyrecslot/getting-started/installation/#ffmpeg), and [GStreamer](/pyrecslot/getting-started/installation/#gstreamer) on Wayland |
 
 Crop and resize work on recordings from any of them.
 
-Recording with ffmpeg needs Windows 10 version 1903 or later. Microsoft promises the way recslot records
+Recording with ffmpeg needs Windows 10 version 1903 or later. Microsoft promises the way pyrecslot records
 the sound only from build 20348, which means Windows 11 on a PC. If Windows does not give the sound,
-recslot records without it and notifies you.
+pyrecslot records without it and notifies you.
 
 The rest of this page is about ffmpeg on Windows, macOS and Linux. For NVIDIA App, see
 [Recording folder](/pyrecslot/settings/recording-folder/) and [Important notes](/pyrecslot/reference/notes/).
@@ -51,7 +51,7 @@ like this:
 
 ### On Linux with Wayland
 
-On Wayland, a program cannot read the list of the other windows. So the form of recslot has no list, and you choose
+On Wayland, a program cannot read the list of the other windows. So the form of pyrecslot has no list, and you choose
 in a dialog of Ubuntu after you make the reservation.
 
 ![The form on Ubuntu with Window chosen under What to record, and firefox as the sound of the window.](../../../assets/screenshots/linux-window-en.png)
@@ -60,9 +60,9 @@ in a dialog of Ubuntu after you make the reservation.
 2. For a window, choose the app that plays its sound under **Sound of the window**.
 3. Set the times and press **Start reservation**.
 4. Choose the screen or the window to record in the dialog.
-5. Press **Share**. The dialog closes, and recslot waits for the start time.
+5. Press **Share**. The dialog closes, and pyrecslot waits for the start time.
 
-![The Share Screen dialog of Ubuntu. The window "recslot sample" is chosen in the list.](../../../assets/screenshots/linux-choose-window-en.png)
+![The Share Screen dialog of Ubuntu. The window "pyrecslot sample" is chosen in the list.](../../../assets/screenshots/linux-choose-window-en.png)
 
 | | Screen | Window |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ in a dialog of Ubuntu after you make the reservation.
 - **The list "Sound of the window"** has the apps that play sound. If yours is missing, start playing in it. If you
   leave it at **The whole PC**, the video has everything that the PC plays.
 - **Choose within 3 minutes**: if you do not, the reservation ends without a recording.
-- **The mark in the top bar**: while recslot waits and records, an orange button at the top right shows that the
+- **The mark in the top bar**: while pyrecslot waits and records, an orange button at the top right shows that the
   screen is shared. Pressing it stops the sharing. During a recording, the recording then ends, and what was recorded
   is saved.
 
@@ -81,25 +81,25 @@ in a dialog of Ubuntu after you make the reservation.
 This lists the windows and displays that can be recorded.
 
 ```sh
-recslot windows
+pyrecslot windows
 ```
 
 This records a window with "VLC" in its title for 30 minutes, with the sound of that program.
 
 ```sh
-recslot run --now --duration 30m --window "VLC"
+pyrecslot run --now --duration 30m --window "VLC"
 ```
 
 Without a title, you choose the window from a list.
 
 ```sh
-recslot run --now --duration 30m --window
+pyrecslot run --now --duration 30m --window
 ```
 
 This records display 2 for 30 minutes without sound.
 
 ```sh
-recslot run --now --duration 30m --display 2 --no-sound
+pyrecslot run --now --duration 30m --display 2 --no-sound
 ```
 
 To record the whole main display from 21:00 to 22:30:
@@ -107,13 +107,13 @@ To record the whole main display from 21:00 to 22:30:
 - **On Windows**: add `--recorder ffmpeg`. Without it, NVIDIA App records.
 
   ```powershell
-  recslot run --start 21:00 --end 22:30 --recorder ffmpeg
+  pyrecslot run --start 21:00 --end 22:30 --recorder ffmpeg
   ```
 
 - **On macOS and Linux**: the whole main display is recorded unless you choose something else.
 
   ```sh
-  recslot run --start 21:00 --end 22:30
+  pyrecslot run --start 21:00 --end 22:30
   ```
 
 ### On Linux with Wayland (CLI)
@@ -125,21 +125,21 @@ This records a window for 30 minutes, with the sound of Firefox. Without `--soun
 whole PC.
 
 ```sh
-recslot run --now --duration 30m --window --sound-app firefox
+pyrecslot run --now --duration 30m --window --sound-app firefox
 ```
 
-`recslot windows` lists the names for `--sound-app` while the apps play.
+`pyrecslot windows` lists the names for `--sound-app` while the apps play.
 
 This records a whole screen for 30 minutes. From the second time on, it records the remembered screen.
 
 ```sh
-recslot run --now --duration 30m
+pyrecslot run --now --duration 30m
 ```
 
 This asks for the screen again instead of using the remembered one.
 
 ```sh
-recslot run --now --duration 30m --choose-screen
+pyrecslot run --now --duration 30m --choose-screen
 ```
 
 ### In the configuration file
@@ -150,10 +150,10 @@ To use the same choice every time, set it in the [configuration file](/pyrecslot
 
 - **On Windows and Linux**: not available.
 - **On macOS**: tick **Mute the Mac while recording** in the GUI, or add `--mute`. The speakers are silent,
-  but the recording has the sound. It comes back when the recording ends, also if recslot is ended by force.
+  but the recording has the sound. It comes back when the recording ends, also if pyrecslot is ended by force.
 
   ```sh
-  recslot run --now --duration 30m --mute
+  pyrecslot run --now --duration 30m --mute
   ```
 
 ## The volume of an app and the recording (ffmpeg on Windows, Linux)
@@ -167,7 +167,7 @@ sound of a recording is too quiet or missing, raise the volume of the app.
 
 ## When it cannot record
 
-About 10 seconds before the start (at once with **Now**), recslot looks at the picture. In these cases
+About 10 seconds before the start (at once with **Now**), pyrecslot looks at the picture. In these cases
 it does not record and leaves no file. The GUI and the log show why, and so does Discord if it is
 set up.
 
@@ -182,16 +182,16 @@ On macOS, [the file of the recording can also be empty](/pyrecslot/reference/tro
 
 :::caution[Only a warning when just a part of the picture is black]
 A protected video inside a browser is black, but the buttons and text around it are visible. The recording
-starts, and recslot warns in the GUI, in the log and, if it is set up, on Discord.
+starts, and pyrecslot warns in the GUI, in the log and, if it is set up, on Discord.
 
 - **What counts**: a black rectangle of at least 10% of the picture that stays black. Black bars around a
   film do not count.
-- **On Windows**: recslot also looks about every 30 seconds while it records, and warns after about a
+- **On Windows**: pyrecslot also looks about every 30 seconds while it records, and warns after about a
   minute. It warns once per recording.
 - **On Linux with X11**: the same as on Windows.
 - **On macOS, and on Linux with Wayland**: it looks only before the start.
 - **It can be wrong**: a dark scene or a black background looks the same. The recording goes on in any case.
-- **With a crop preset** chosen for after the recording, recslot looks at that area only.
+- **With a crop preset** chosen for after the recording, pyrecslot looks at that area only.
 
 :::
 
@@ -240,8 +240,8 @@ On Linux, these are different:
 
 ## Files during a recording
 
-- **ffmpeg on Windows and Linux**: while recording, the folder holds a `.recslot-video` file (the picture) and a
-  `.recslot-sound` file (the sound). When the recording stops, recslot joins them into one MP4 and deletes
-  them. If recslot is ended by force during a recording, both stay in the folder.
-- **macOS**: the recording is written straight into one MP4. If recslot is ended by force during a
+- **ffmpeg on Windows and Linux**: while recording, the folder holds a `.pyrecslot-video` file (the picture) and a
+  `.pyrecslot-sound` file (the sound). When the recording stops, pyrecslot joins them into one MP4 and deletes
+  them. If pyrecslot is ended by force during a recording, both stay in the folder.
+- **macOS**: the recording is written straight into one MP4. If pyrecslot is ended by force during a
   recording, that MP4 may not play.

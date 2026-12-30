@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.config import Config, parse_config
-from recslot.console.prompt import Answer
-from recslot.gui.session import (
+from pyrecslot.config import Config, parse_config
+from pyrecslot.console.prompt import Answer
+from pyrecslot.gui.session import (
     ConfirmRequest,
     FormError,
     FormValues,
@@ -35,13 +35,13 @@ from recslot.gui.session import (
     split_link,
     typed_path,
 )
-from recslot.i18n import t
-from recslot.reservation.detect import Detection
-from recslot.reservation.hotkey import Hotkey
-from recslot.reservation.runner import Outcome
-from recslot.reservation.sender import DryRunSender, HotkeyBlockedError
-from recslot.reservation.watch import Watched
-from recslot.state import RunState, StateStore, Status
+from pyrecslot.i18n import t
+from pyrecslot.reservation.detect import Detection
+from pyrecslot.reservation.hotkey import Hotkey
+from pyrecslot.reservation.runner import Outcome
+from pyrecslot.reservation.sender import DryRunSender, HotkeyBlockedError
+from pyrecslot.reservation.watch import Watched
+from pyrecslot.state import RunState, StateStore, Status
 from tests.conftest import T0, TEST_HOME, FakeClock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -85,11 +85,11 @@ class TestLogLinks:
     @pytest.mark.parametrize(
         ("before", "path", "after"),
         [
-            ("SAVED ", "$HOME/Movies/recslot 18.02.06.mp4", " (266.9 KB)"),
+            ("SAVED ", "$HOME/Movies/pyrecslot 18.02.06.mp4", " (266.9 KB)"),
             ("ERROR it ended (X -5822: 失敗). It may be in ", "$HOME/m/a 18.02.51.mp4", ""),
             ("エラー: 終了しました（X）。それまでの録画は ", "$HOME/m/a 1.mp4", " に残っています"),
             ("エラー: 再生できないかもしれません: ", "/Volumes/v/a.mp4", ""),
-            ("ERROR The picture is still in ", "/srv/v/a.recslot-video", ""),
+            ("ERROR The picture is still in ", "/srv/v/a.pyrecslot-video", ""),
             ("WARN crop failed for ", "C:\\v\\a b.mkv", ": ffmpeg failed"),
             ("WARN not moved (still being written or locked): ", "\\\\nas\\v\\a.mp4", ""),
             ("VIDEO failed: ", "%USERPROFILE%\\v\\a.mov", ": no /dev/x.mp4 found"),
@@ -101,9 +101,9 @@ class TestLogLinks:
             ("WARN no new recording found in ", "$HOME/Movies", "; nothing moved"),
             ("CONFIG recorder nvidia, ffmpeg saves to ", "D:\\rec (1)", ""),
             ("CONFIG watch_dir ", "D:\\rec", ""),
-            ("CONFIG file ", "$HOME/.config/recslot/config.toml", ""),
+            ("CONFIG file ", "$HOME/.config/pyrecslot/config.toml", ""),
             ("CONFIG file ", "/etc/my settings", " (not found: defaults are used)"),
-            ("設定を保存しました: ", "$HOME/.config/recslot/config.toml", ""),
+            ("設定を保存しました: ", "$HOME/.config/pyrecslot/config.toml", ""),
         ],
     )
     def test_every_path_is_a_link(self, before: str, path: str, after: str) -> None:
@@ -270,7 +270,7 @@ class TestLogLevels:
 
 
 class TestFormValues:
-    """The form as arguments of ``recslot run``."""
+    """The form as arguments of ``pyrecslot run``."""
 
     def test_minimal_now_and_duration(self) -> None:
         """Checks: a form with only a duration.
@@ -536,11 +536,11 @@ class TestRunSession:
 
     def test_refuses_when_another_run_is_active(self, tmp_path: Path) -> None:
         """Checks: starting while another live run owns the state file.
-        Expected: FormError saying another recslot is running.
+        Expected: FormError saying another pyrecslot is running.
         """
         session, _ = self.make(tmp_path)
         StateStore(tmp_path / "state").write(_state(pid=_alive_pid()))
-        with pytest.raises(FormError, match="別の recslot"):
+        with pytest.raises(FormError, match="別の pyrecslot"):
             session.start(FormValues(duration="1m", dry_run=True))
 
     def test_progress_counts_down_to_start_then_stop(self, tmp_path: Path) -> None:
@@ -592,11 +592,14 @@ def _state(pid: int) -> RunState:
 
 
 def test_cli_does_not_import_the_gui_package() -> None:
-    """Checks: importing recslot.cli.app in a new process.
-    Expected: neither flet nor recslot.gui is loaded.
+    """Checks: importing pyrecslot.cli.app in a new process.
+    Expected: neither flet nor pyrecslot.gui is loaded.
     Notes: the CLI must work without the GUI's packages.
     """
-    code = "import sys, recslot.cli.app; print('flet' in sys.modules, 'recslot.gui' in sys.modules)"
+    code = (
+        "import sys, pyrecslot.cli.app; "
+        "print('flet' in sys.modules, 'pyrecslot.gui' in sys.modules)"
+    )
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, cwd=PROJECT_ROOT
     )
@@ -604,18 +607,18 @@ def test_cli_does_not_import_the_gui_package() -> None:
 
 
 def test_gui_command_reports_missing_dependency(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
-    """Checks: recslot gui when flet cannot be imported.
+    """Checks: pyrecslot gui when flet cannot be imported.
     Expected: exit code 1, and the error says to install pyrecslot[gui].
     """
     import builtins
 
-    from recslot import gui
+    from pyrecslot import gui
 
     real_import = builtins.__import__
 
     def fake_import(name: str, *args, **kwargs):  # type: ignore[no-untyped-def]
         """Import as if Flet were not installed."""
-        if name == "recslot.gui.app":
+        if name == "pyrecslot.gui.app":
             raise ModuleNotFoundError("No module named 'flet'", name="flet")
         return real_import(name, *args, **kwargs)
 
@@ -679,11 +682,11 @@ class TestRecordingFile:
         video = tmp_path / self.NAME
         # No key is sent in this test: the "recorder" makes the file.
         monkeypatch.setattr(
-            "recslot.reservation.sender.SendInputSender.send",
+            "pyrecslot.reservation.sender.SendInputSender.send",
             lambda self, hotkey: video.write_bytes(b"x"),
         )
         monkeypatch.setattr(
-            "recslot.cli.app.detect_recording", lambda *a, **k: Detection.NOT_DETECTED
+            "pyrecslot.cli.app.detect_recording", lambda *a, **k: Detection.NOT_DETECTED
         )
         session, _ = TestRunSession().make(tmp_path, watch_dir=tmp_path)
         session.start(FormValues(duration="1h"))
@@ -710,11 +713,11 @@ class TestRecordingFile:
             sent.append(hotkey.text)
             (tmp_path / TestRecordingFile.NAME).write_bytes(b"x")  # and closed at once
 
-        monkeypatch.setattr("recslot.reservation.sender.SendInputSender.send", send)
+        monkeypatch.setattr("pyrecslot.reservation.sender.SendInputSender.send", send)
         monkeypatch.setattr(
-            "recslot.cli.app.detect_recording", lambda *a, **k: Detection.NOT_DETECTED
+            "pyrecslot.cli.app.detect_recording", lambda *a, **k: Detection.NOT_DETECTED
         )
-        monkeypatch.setattr("recslot.reservation.watch.file_holders", lambda path: [])
+        monkeypatch.setattr("pyrecslot.reservation.watch.file_holders", lambda path: [])
         session, finished = TestRunSession().make(tmp_path, watch_dir=tmp_path)
         session.start(FormValues(duration="2s"))
         session.wait(60)
@@ -736,15 +739,15 @@ class TestRecordingFile:
         watch.mkdir()
         video = watch / self.NAME
         monkeypatch.setattr(
-            "recslot.reservation.sender.SendInputSender.send",
+            "pyrecslot.reservation.sender.SendInputSender.send",
             lambda self, hotkey: video.write_bytes(b"x"),
         )
         monkeypatch.setattr(
-            "recslot.cli.app.detect_recording", lambda *a, **k: Detection.NOT_DETECTED
+            "pyrecslot.cli.app.detect_recording", lambda *a, **k: Detection.NOT_DETECTED
         )
         # Nothing has the "recording" open, which would look like one that stopped by itself.
         monkeypatch.setattr(
-            "recslot.reservation.watch.RecordingWatch.check", lambda self: Watched.ONGOING
+            "pyrecslot.reservation.watch.RecordingWatch.check", lambda self: Watched.ONGOING
         )
         session, _ = TestRunSession().make(tmp_path, watch_dir=watch)
         session.start(FormValues(duration="1h", output_dir=str(output)))
@@ -797,7 +800,7 @@ def test_typed_path_knows_home_on_a_mac(monkeypatch: pytest.MonkeyPatch, tmp_pat
     Expected: the folder in the home folder, which the window shows that way; empty stays empty.
     """
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setattr("recslot.config.on_mac", lambda: True)
+    monkeypatch.setattr("pyrecslot.config.on_mac", lambda: True)
     assert Path(typed_path(" $HOME/Movies ")) == tmp_path / "Movies"
     assert typed_path("") == ""
 

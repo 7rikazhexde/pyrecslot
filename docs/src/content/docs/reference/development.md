@@ -36,8 +36,8 @@ uv run prek install
 
 | | Command |
 | --- | --- |
-| Open the GUI | `uv run --extra gui recslot gui` |
-| Run the CLI | `uv run recslot --help` |
+| Open the GUI | `uv run --extra gui pyrecslot gui` |
+| Run the CLI | `uv run pyrecslot --help` |
 | Test | `uv run pytest` |
 | Test only what changed | `uv run pytest --testmon` |
 | Lint | `uv run ruff check` |
@@ -85,14 +85,14 @@ Add the updated files and commit again. The code and the diagrams belong in the 
 CI fails if they do not match the code.
 
 For a new file, add its purpose to `scripts/architecture.toml`. A file without a description stops the commit.
-For a new folder in `src/recslot`, also add its position in the diagram and its description at the top of the script.
+For a new folder in `src/pyrecslot`, also add its position in the diagram and its description at the top of the script.
 
 ## Tests on macOS in CI
 
 :::note[Temporary use of Intel runners]
 GitHub Actions has had a shortage of macOS runners with Apple silicon since November 2026, and tests were
 cancelled while they waited for a runner. The macOS tests therefore run on an Intel runner.
-recslot does not support Intel Macs.
+pyrecslot does not support Intel Macs.
 :::
 
 - CI runs the macOS tests on an Intel Mac (`macos-26-intel`). They use a simulated recorder and do not

@@ -1,4 +1,4 @@
-"""Tests for ``recslot show``, which opens the folder of the last finished video.
+"""Tests for ``pyrecslot show``, which opens the folder of the last finished video.
 
 They also cover what is remembered as that video.
 """
@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from recslot.cli import app as cli
-from recslot.config import Config
-from recslot.gui import session
-from recslot.state import StateStore
+from pyrecslot.cli import app as cli
+from pyrecslot.config import Config
+from pyrecslot.gui import session
+from pyrecslot.state import StateStore
 from tests.conftest import Harness
 from tests.cropping.test_crop_after_recording import PLAN, FakeQueue, record_on_start, schedule
 from tests.reservation.test_runner_direct import Direct
@@ -61,8 +61,8 @@ def test_no_new_recording(harness: Harness, tmp_path: Path) -> None:
     assert harness.store.last_video() == tmp_path / "before.mp4"
 
 
-def test_a_recording_of_recslot(harness: Harness, tmp_path: Path) -> None:
-    """Checks: a recording that recslot makes itself.
+def test_a_recording_of_pyrecslot(harness: Harness, tmp_path: Path) -> None:
+    """Checks: a recording that pyrecslot makes itself.
     Expected: its file is remembered.
     """
     runner = Direct(harness, tmp_path).runner()
@@ -98,7 +98,7 @@ def test_resize_and_show(tmp_path: Path, opened: list[Any]) -> None:
 def test_explorer_selects_by_itself(
     tmp_path: Path, opened: list[Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Checks: show on Windows, where recslot asks Explorer to select the video.
+    """Checks: show on Windows, where pyrecslot asks Explorer to select the video.
     Expected: the video is asked for, and nothing else is started.
     """
     asked: list[str] = []

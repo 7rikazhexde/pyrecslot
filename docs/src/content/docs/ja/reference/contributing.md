@@ -2,7 +2,7 @@
 title: 開発の規則
 ---
 
-recslot のすべての変更に適用する規則です。
+pyrecslot のすべての変更に適用する規則です。
 体裁は、コミットフックと CI で検査します。
 開発環境の準備は[開発](/pyrecslot/ja/reference/development/)を参照してください。
 

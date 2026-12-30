@@ -1,15 +1,15 @@
 ---
-title: 最後の動画の表示（recslot show）
+title: 最後の動画の表示（pyrecslot show）
 ---
 
-`recslot show` は、最後にできた動画を選んだ状態で、その動画のフォルダを開きます。
+`pyrecslot show` は、最後にできた動画を選んだ状態で、その動画のフォルダを開きます。
 動画そのものは開きません。
 
 ```sh
-recslot show
+pyrecslot show
 ```
 
-最後にできた動画とは、`recslot run`、`recslot crop`、`recslot resize` で最後に作った動画です。
+最後にできた動画とは、`pyrecslot run`、`pyrecslot crop`、`pyrecslot resize` で最後に作った動画です。
 録画のあとに移動や処理をした場合は、移動先の動画や処理後の動画を選びます。
 
 - **Windows の場合**：エクスプローラーを開き、動画を選んだ状態にします。

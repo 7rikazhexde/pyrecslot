@@ -7,17 +7,17 @@ came from.
 
 | | Windows: NVIDIA App | Windows: ffmpeg | macOS | Linux |
 | --- | --- | --- | --- | --- |
-| Set in | NVIDIA App | recslot | recslot | recslot |
-| At first | The gallery location | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/Videos/recslot` (the name of `Videos` follows the language of Ubuntu) |
+| Set in | NVIDIA App | pyrecslot | pyrecslot | pyrecslot |
+| At first | The gallery location | `%USERPROFILE%\Videos\pyrecslot` | `$HOME/Movies/pyrecslot` | `$HOME/Videos/pyrecslot` (the name of `Videos` follows the language of Ubuntu) |
 
 ## Change the folder
 
 ### NVIDIA App on Windows
 
-recslot cannot change where NVIDIA App saves. To save somewhere else, change the gallery location
+pyrecslot cannot change where NVIDIA App saves. To save somewhere else, change the gallery location
 in NVIDIA App (open it with Alt+Z), or move each recording with `--output`.
 
-recslot looks for NVIDIA App's folder in this order:
+pyrecslot looks for NVIDIA App's folder in this order:
 
 1. `--watch-dir` (CLI only)
 2. The NVIDIA App gallery location (Settings > Files and disk space > Gallery location),
@@ -57,20 +57,20 @@ Each recording is moved and processed once.
 
 ## How NVIDIA App's folder is watched (Windows)
 
-With NVIDIA App, recslot watches the recording folder. It uses it to detect a recording that is
+With NVIDIA App, pyrecslot watches the recording folder. It uses it to detect a recording that is
 already in progress, to check that recording really stopped, and as the source for `--output`.
-With ffmpeg on Windows, and on macOS and Linux, recslot records by itself and does not watch the folder.
+With ffmpeg on Windows, and on macOS and Linux, pyrecslot records by itself and does not watch the folder.
 
 The NVIDIA App writes a recording into a subfolder of the gallery location (for example
 `Desktop`) while it is being recorded, so a running recording can be detected there. See
 [Important notes](/pyrecslot/reference/notes/#estimating-whether-a-recording-is-in-progress)
 for what counts as a recording.
 
-After the stop hotkey, recslot checks the folder again. If a video file is still growing, it warns
+After the stop hotkey, pyrecslot checks the folder again. If a video file is still growing, it warns
 that the recorder may be out of sync (for example, a recording that was already running was
 toggled off by the start hotkey and the stop hotkey started a new one). In that case, make sure a
 recording is running, then send the stop hotkey once:
 
 ```powershell
-recslot stop --force
+pyrecslot stop --force
 ```

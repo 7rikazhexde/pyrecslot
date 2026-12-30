@@ -1,4 +1,4 @@
-"""Tests for processing recordings after recslot run, and videos chosen in the GUI.
+"""Tests for processing recordings after pyrecslot run, and videos chosen in the GUI.
 
 They cover how the runner hands the new recording to a queue, the CLI options, the GUI form, the
 crop settings, and "process videos". The queue is faked so that no ffmpeg runs.
@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli.app import build_parser, build_runner, cmd_run, resolve_crop_plan
-from recslot.config import ConfigError, parse_config
-from recslot.cropping.crop import (
+from pyrecslot.cli.app import build_parser, build_runner, cmd_run, resolve_crop_plan
+from pyrecslot.config import ConfigError, parse_config
+from pyrecslot.cropping.crop import (
     CropJob,
     Cropper,
     CropPlan,
@@ -21,20 +21,20 @@ from recslot.cropping.crop import (
     CropResult,
     DetectedCrop,
 )
-from recslot.discord.notify import Notification
-from recslot.gui.reservations import Reservations
-from recslot.gui.session import (
+from pyrecslot.discord.notify import Notification
+from pyrecslot.gui.reservations import Reservations
+from pyrecslot.gui.session import (
     FormError,
     FormValues,
     checked_crop_preset,
     checked_resize_width,
     plan_video_jobs,
 )
-from recslot.reservation.hotkey import Hotkey
-from recslot.reservation.runner import Outcome
-from recslot.reservation.schedule import Schedule
-from recslot.settings import SettingsForm, apply_form, form_from_raw
-from recslot.state import StateStore
+from pyrecslot.reservation.hotkey import Hotkey
+from pyrecslot.reservation.runner import Outcome
+from pyrecslot.reservation.schedule import Schedule
+from pyrecslot.settings import SettingsForm, apply_form, form_from_raw
+from pyrecslot.state import StateStore
 from tests.conftest import T0, FakeClock, Harness
 
 PLAN = CropPlan("ip", CropRect(912, 509, 44, 314), 640)
@@ -498,7 +498,7 @@ class TestCliCrop:
                 waited.append(True)
                 return True
 
-        monkeypatch.setattr("recslot.cli.app.CropQueue", Pending)
+        monkeypatch.setattr("pyrecslot.cli.app.CropQueue", Pending)
         out = io.StringIO()
         args = build_parser().parse_args(
             ["run", "--now", "--duration", "1s", "--crop", "ip", "--dry-run"]

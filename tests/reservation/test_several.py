@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from recslot.reservation.several import SharedSpace, SharedStore
-from recslot.state import AlreadyRunningError, RunState, StateStore, Status
+from pyrecslot.reservation.several import SharedSpace, SharedStore
+from pyrecslot.state import AlreadyRunningError, RunState, StateStore, Status
 from tests.conftest import T0
 
 

@@ -4,10 +4,10 @@ title: Configuration file
 
 The configuration file is optional. It is here:
 
-- **On Windows**: `%APPDATA%\recslot\config.toml`
-- **On macOS and Linux**: `$HOME/.config/recslot/config.toml`
+- **On Windows**: `%APPDATA%\pyrecslot\config.toml`
+- **On macOS and Linux**: `$HOME/.config/pyrecslot/config.toml`
 
-CLI options take precedence. Installing recslot does not
+CLI options take precedence. Installing pyrecslot does not
 create it: the first **Save** in the GUI settings does.
 
 ## Common settings
@@ -36,7 +36,7 @@ Supported hotkeys: modifiers `ctrl`, `alt`, `shift`, `win` combined with `f1`-`f
 
 ## How folders are written and shown
 
-A folder may contain environment variables. Everything recslot prints (the console, `--log-file`, the GUI log
+A folder may contain environment variables. Everything pyrecslot prints (the console, `--log-file`, the GUI log
 and Discord notifications) shows the home folder as a variable too, so a pasted log does not reveal your user
 name. In the GUI, "Recording folder", "Move to" and "Videos to process" show what you choose with a button
 in this form too, and you can type a path in this form.
@@ -49,16 +49,16 @@ in this form too, and you can type a path in this form.
 ## Display language
 
 The GUI, the Discord notifications and the CLI messages are shown in Japanese (`ja`)
-or English (`en`). Both languages are installed; the language is chosen each time recslot
+or English (`en`). Both languages are installed; the language is chosen each time pyrecslot
 starts, in this order:
 
-1. `--lang ja` or `--lang en` as a CLI option (`recslot --lang en gui`,
-   `recslot-gui --lang en`)
-2. The `RECSLOT_LANG` environment variable
+1. `--lang ja` or `--lang en` as a CLI option (`pyrecslot --lang en gui`,
+   `pyrecslot-gui --lang en`)
+2. The `PYRECSLOT_LANG` environment variable
 3. `language` in `config.toml` (also in the GUI settings screen)
 4. The language of the system
    - **On Windows**: `ja` if the display language is Japanese, otherwise `en`
-   - **On macOS**: the first of the preferred languages in "Language & Region" that recslot has
+   - **On macOS**: the first of the preferred languages in "Language & Region" that pyrecslot has
    - **On Linux**: `ja` if the language of the system is Japanese, otherwise `en`
 
 A language changed in the GUI settings applies when the GUI is opened again.
@@ -126,7 +126,7 @@ keychain on macOS. On Linux there is no field for it: write it in the
 - **New webhook URL** (Windows, macOS): fill it in only to change the URL. What you type is hidden.
 - **Delete the saved webhook URL** (Windows, macOS): tick it and press **Save** to delete the saved URL and stop the
   notifications. It is shown only when a URL is saved.
-- **Display name**: the name shown in Discord (`username`). Empty means `recslot notify bot`.
+- **Display name**: the name shown in Discord (`username`). Empty means `pyrecslot notify bot`.
 - **Mention (optional)**: a mention put at the start of each notification (`mention`), such as
   `<@user ID>`.
 - **Events to notify**: the events that send a notification (`events`). See
@@ -143,7 +143,7 @@ Up to version 0.12.0, this section is named "/status on Discord".
 - **State**: whether the bot is connected to Discord.
 - **Bot token** (Windows, macOS): fill it in only to change the token. A saved one shows as `XXXX`. Saving writes it to the
   Credential Manager on Windows, and to the keychain on macOS. On Linux, set it
-  in the environment variable `RECSLOT_DISCORD_BOT_TOKEN`.
+  in the environment variable `PYRECSLOT_DISCORD_BOT_TOKEN`.
 - **Discord user ID**: the ID of your own Discord account, which sends the `/status` command (`user_id` in
   `[discord_bot]`). Fill it in only to change it. It always shows as `XXXX`.
 - **Delete the saved bot token and user ID**: tick it and press **Save** to delete both and turn the bot
@@ -171,7 +171,7 @@ The `[recorder]` table sets the recorder to use. In the GUI, these are the value
 | Key | What it sets | On Windows | On macOS | On Linux |
 | --- | --- | --- | --- | --- |
 | `name` | The recorder | `"nvidia"` (default) or `"ffmpeg"` | Only `"screencapturekit"`; can be left out | Only `"ffmpeg"`; can be left out |
-| `folder` | Where recslot saves what it records | Default `%USERPROFILE%\Videos\recslot`. Not used with NVIDIA App | Default `$HOME/Movies/recslot` | Default `$HOME/Videos/recslot` (the name of `Videos` follows the language of Ubuntu) |
+| `folder` | Where pyrecslot saves what it records | Default `%USERPROFILE%\Videos\pyrecslot`. Not used with NVIDIA App | Default `$HOME/Movies/pyrecslot` | Default `$HOME/Videos/pyrecslot` (the name of `Videos` follows the language of Ubuntu) |
 | `sound` | Whether the sound is recorded | Default `true`. Not used with NVIDIA App | Default `true` | Default `true` |
 | `mute` | Whether the speakers are silent while recording | No effect | Default `false` | No effect |
 
@@ -211,7 +211,7 @@ sound = false
 
 This is only for recorders used with a hotkey, such as NVIDIA App on Windows. It is not used on macOS and Linux.
 
-When recslot estimates whether a recording is in progress before the start, it counts only NVIDIA
+When pyrecslot estimates whether a recording is in progress before the start, it counts only NVIDIA
 App recordings by default (see [Important notes](/pyrecslot/reference/notes/)). For another recorder,
 change this in the `[detect]` table.
 
@@ -231,32 +231,32 @@ The example above is for OBS Studio (`obs64.exe`), whose file names differ from 
 OBS Studio is not officially supported. With another recorder, also set the hotkey (`hotkey`) and
 the recording folder (`watch_dir`) to match it.
 
-## Files recslot makes
+## Files pyrecslot makes
 
-The files recslot makes, grouped by whether you can delete them:
+The files pyrecslot makes, grouped by whether you can delete them:
 
 ### Delete at any time
 
 - **`config.toml.bak`**, beside the configuration file: a backup of the settings before the GUI last saved them
 - **Processed videos**: `name_crop.mp4` and the like (the originals are kept)
-- **Preview images**: `name_detect.png` and the like, from `recslot detect-crop`
+- **Preview images**: `name_detect.png` and the like, from `pyrecslot detect-crop`
 - **`last-video.txt`**, in the same folder as `state.json` below: where the last finished video is, for
-  `recslot show`
+  `pyrecslot show`
 - **The `links` folder** (Windows and macOS): files that the links in the output, such as that of
-  `recslot run`, use to select a video. The newest 50 are kept. Links made before stop working without them
-  - **On Windows**: `%LOCALAPPDATA%\recslot\links`
-  - **On macOS**: `$HOME/Library/Caches/recslot/links`
+  `pyrecslot run`, use to select a video. The newest 50 are kept. Links made before stop working without them
+  - **On Windows**: `%LOCALAPPDATA%\pyrecslot\links`
+  - **On macOS**: `$HOME/Library/Caches/pyrecslot/links`
 
 ### Delete when no scheduled recording is running
 
 - **Log file**: the file given with `--log-file`
-- **`state.json`** and **`stop.request`**: the state of a reservation. `recslot run` normally removes
+- **`state.json`** and **`stop.request`**: the state of a reservation. `pyrecslot run` normally removes
   them itself
-  - **On Windows**: `%LOCALAPPDATA%\recslot`
-  - **On macOS and Linux**: `$HOME/.local/state/recslot`
-- **`$HOME/.local/state/recslot/screen-token`** (Linux with Wayland): the key to the screen you chose. Without it,
+  - **On Windows**: `%LOCALAPPDATA%\pyrecslot`
+  - **On macOS and Linux**: `$HOME/.local/state/pyrecslot`
+- **`$HOME/.local/state/pyrecslot/screen-token`** (Linux with Wayland): the key to the screen you chose. Without it,
   the system asks again which screen to record
-- **`$HOME/Library/Caches/recslot`** (macOS): the app of the GUI's window. Close the GUI before deleting it.
+- **`$HOME/Library/Caches/pyrecslot`** (macOS): the app of the GUI's window. Close the GUI before deleting it.
   It is made again when needed
 
 ### Deleting it resets the settings

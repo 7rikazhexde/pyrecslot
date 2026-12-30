@@ -7,23 +7,23 @@ title: 録画の保存先
 
 | | Windows：NVIDIA App | Windows：ffmpeg | macOS | Linux |
 | --- | --- | --- | --- | --- |
-| 保存する場所を決めるもの | NVIDIA App の設定 | recslot の設定 | recslot の設定 | recslot の設定 |
-| 最初の保存先 | ギャラリーの場所 | `%USERPROFILE%\Videos\recslot` | `$HOME/Movies/recslot` | `$HOME/ビデオ/recslot`（英語の環境では `$HOME/Videos/recslot`） |
+| 保存する場所を決めるもの | NVIDIA App の設定 | pyrecslot の設定 | pyrecslot の設定 | pyrecslot の設定 |
+| 最初の保存先 | ギャラリーの場所 | `%USERPROFILE%\Videos\pyrecslot` | `$HOME/Movies/pyrecslot` | `$HOME/ビデオ/pyrecslot`（英語の環境では `$HOME/Videos/pyrecslot`） |
 
 ## 保存先を変える
 
 ### Windows の NVIDIA App の場合
 
-recslot から NVIDIA App の保存先は変えられません。
+pyrecslot から NVIDIA App の保存先は変えられません。
 別の場所に保存するには、NVIDIA App（Alt+Z で開く）でギャラリーの場所を変えるか、`--output` で録画を移動します。
 
-recslot は、次の順で NVIDIA App の保存先を調べます。
+pyrecslot は、次の順で NVIDIA App の保存先を調べます。
 
 1. `--watch-dir` の指定（CLI のみ）
 2. NVIDIA App のギャラリーの場所（設定 > ファイルと空きディスク領域 > ギャラリーの場所）。レジストリから自動で読み取る
 3. 設定ファイルの `watch_dir`（NVIDIA App の設定を読めない場合）
 
-`--watch-dir` は、録画ソフトの保存先を recslot に教えるだけです。
+`--watch-dir` は、録画ソフトの保存先を pyrecslot に教えるだけです。
 NVIDIA App のギャラリーの場所を含まないフォルダを指定すると、録画が見つからない旨の警告をログに出します。
 
 ### Windows の ffmpeg、macOS、Linux の場合
@@ -57,19 +57,19 @@ GUI では保存先をリンクで表示し、クリックすると Windows で�
 
 ## NVIDIA App の保存先の監視（Windows の場合）
 
-NVIDIA App で録画する場合、recslot は保存先のフォルダを監視します。
+NVIDIA App で録画する場合、pyrecslot は保存先のフォルダを監視します。
 目的は、すでに録画中かどうかの推定、停止キーのあとに録画が止まったかの確認、`--output` で移動するファイルの特定の3つです。
-Windows の ffmpeg、macOS、Linux では recslot が直接録画するため、監視しません。
+Windows の ffmpeg、macOS、Linux では pyrecslot が直接録画するため、監視しません。
 
 NVIDIA App は、録画中のファイルをギャラリーの場所のサブフォルダ（たとえば `Desktop`）に直接書き込みます。
 そのため、そこを見れば録画中かどうかを推定できます。
 推定の条件は、[注意事項](/pyrecslot/ja/reference/notes/#録画中かどうかの推定)を参照してください。
 
-停止キーを送ったあと、recslot は保存先をもう一度調べます。
+停止キーを送ったあと、pyrecslot は保存先をもう一度調べます。
 動画ファイルがまだ大きくなり続けていれば、録画ソフトの状態と食い違っている可能性があると警告します。
 たとえば、すでに動いていた録画を開始キーで止めてしまい、停止キーで新しい録画が始まった場合です。
 その場合は、録画中であることを確かめてから、次のコマンドで停止キーを 1 回送ってください。
 
 ```powershell
-recslot stop --force
+pyrecslot stop --force
 ```

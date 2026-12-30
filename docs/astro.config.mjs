@@ -29,7 +29,7 @@ export default defineConfig({
       },
       description:
         "Schedule screen recordings on Windows, macOS and Linux, then crop and resize them.",
-      logo: { src: "./src/assets/recslot.png" },
+      logo: { src: "./src/assets/pyrecslot.png" },
       favicon: "/favicon.ico",
       customCss: [
         "./src/styles/tables.css",

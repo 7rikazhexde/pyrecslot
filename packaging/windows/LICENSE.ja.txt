@@ -1,4 +1,4 @@
-﻿recslot は、MIT ライセンスに基づいて公開されています。
+﻿pyrecslot は、MIT ライセンスに基づいて公開されています。
 
 Copyright (c) 2026 7rikazhexde
 

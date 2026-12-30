@@ -66,7 +66,7 @@ GUI では、「crop処理・resize処理」の欄で何をするかを指定し
 ![自動解析のあとの画面。デスクトップの中の映像の部分だけが赤枠で囲まれ、下に「自動解析の結果（interval）を入れました」と出ている。](../../../../assets/screenshots/linux-crop-auto-ja.png)
 
 次の動画は、「自動解析」を押してから、枠が入るまでです。
-操作はボタンを押すだけで、枠は recslot が入れます。
+操作はボタンを押すだけで、枠は pyrecslot が入れます。
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-auto-detect-ja.jpg" width="1240" height="982" src="/pyrecslot/videos/linux-auto-detect-ja.mp4"></video>
 
@@ -143,7 +143,7 @@ Retina ディスプレイでは、動画の幅と高さは、ウインドウの�
 #### 四隅が黒くなる理由
 
 ウインドウの録画では、四隅が黒くなります。
-これは macOS の仕様で、recslot の不具合ではありません。
+これは macOS の仕様で、pyrecslot の不具合ではありません。
 
 - 録画した動画は、四角い映像です。
 - macOS のウインドウは、角が丸くなっています。

@@ -1,0 +1,1033 @@
+# Japanese messages. Keys must match en.toml (tests/test_i18n.py checks this).
+# "{name}" is filled in by pyrecslot.i18n.t(); write "{{" and "}}" for literal braces.
+
+[crop]
+auto_label = "自動解析"
+
+[crop.action]
+crop = "クロップ"
+resize = "リサイズ"
+crop_resize = "クロップとリサイズ"
+process = "処理"
+
+[gui]
+subtitle = "録画予約"
+theme_tooltip = "ライト/ダークを切り替え"
+pick_folder = "フォルダを選ぶ"
+pick_video = "動画ファイルを選ぶ"
+clear_path = "パスを消す"
+empty = "（空欄）"
+not_set = "未設定"
+
+[gui.source]
+nvidia = "NVIDIA App から自動"
+config = "config.toml"
+
+[gui.status]
+until_start = "開始まで"
+until_stop = "停止まで"
+range = "{start} → {stop}"
+whole_screen = "全画面"
+programs_separator = "、"
+row = "予約 {number}・{programs}"
+row_saving = "保存中"
+stop_one = "この録画を停止"
+cancel_one = "この予約を取り消す"
+idle = "待機していません"
+waiting = "開始まで"
+recording = "停止まで"
+stopping = "保存中"
+saving_file = "録画ファイルの保存を待っています"
+times = "{start} 開始 → {stop} 停止"
+next_day = "翌日 {time}"
+last = "{time} {result}"
+
+[gui.outcome]
+partial = "一部のウインドウは録画できませんでした"
+completed = "録画が終わりました"
+dry_run = "録画せずに試しました"
+stopped = "停止しました"
+cancelled = "取り消しました"
+interrupted = "中断しました"
+ended_early = "録画が途中で止まりました"
+failed = "キーを送れなかったため止めました"
+
+[gui.form]
+dry_run_ffmpeg = "録画せずに試す（--dry-run）"
+start = "開始"
+stop = "停止"
+start_now = "今すぐ"
+start_at_time = "時刻を指定"
+start_time = "開始時刻"
+duration = "録画時間"
+end_time = "終了時刻"
+mark_next_day = "{name}（翌日）"
+mark_past = "{name}（過去）"
+mark_error = "{name}（入力エラー）"
+error_in = "{name}：{reason}"
+next_day_info = "翌日の時刻が入力されています"
+short = "録画時間が短いため、正確に記録できない場合があります"
+margin = "マージン（秒）"
+hotkey = "ホットキー"
+stop_hotkey = "停止キー"
+stop_hotkey_hint = "開始と同じ"
+recording_folder = "録画の保存先"
+recording_folder_empty = "空欄のため、{path} に保存します"
+output_dir = "移動先（--output、任意）"
+output_dir_hint = "空欄なら移動しない"
+assume_yes = "録画中でも確認せずに開始する（--yes）"
+dry_run = "キーを送らずに試す（--dry-run）"
+
+[gui.watch_dir]
+unknown = "分かりません（手動録画の検出と --output は使えません）。設定の「録画の保存先」で指定できます"
+change_hint = "録画の保存先を変更する場合は、Alt+Z で NVIDIA App を起動して変更してください。クリックでフォルダを開きます"
+
+[gui.crop]
+section = "crop処理・resize処理（録画後と「動画処理を開始」で使います）"
+crop = "crop処理"
+preset = "プリセット"
+width = "幅（px）"
+resize = "resize処理"
+select = "範囲を選ぶ"
+video_target = "処理する動画（ファイルまたはフォルダ）"
+video_target_hint = "録画済みの mp4 / mov"
+video_target_tooltip = "フォルダなら、直下の動画をまとめて処理します（cropped / resized に出力）"
+process = "動画処理を開始"
+process_tooltip = "選んだ動画に、チェックした crop処理・resize処理を実行します（予約とは別に動きます）"
+cancel = "処理を取り消す"
+cancel_tooltip = "実行中と順番待ちの crop処理・resize処理をすべて取り消します（途中のファイルは削除します）"
+crop_hint = "選んだプリセットの範囲を裏でクロップします（name_crop.mp4、resize処理と一緒なら name_crop_resize.mp4）。プリセットは設定の「crop処理・resize処理」で登録します"
+auto_hint = "動画ごとに、映像が動いている範囲を解析してクロップします。画面に動画のウィンドウが 1 つだけの録画が前提です。思った範囲にならないときは、プリセットを使ってください"
+select_hint = "動画のフレームを見ながら、ドラッグで範囲を選んでプリセットに保存します（下の「処理する動画」のファイルを使います。空ならファイルを選びます）"
+resize_hint = '縦横比を保ってこの幅に縮小します（crop処理と一緒なら 1 回で処理、単独なら resized\name_resize.mp4）'
+
+[gui.notify]
+checkbox = "Discord に通知"
+not_set = "Discord に通知（未設定）"
+test = "テスト送信"
+test_hint = "右クリックでテスト送信できます"
+hint = "設定画面の Webhook URL か、環境変数 PYRECSLOT_DISCORD_WEBHOOK_URL で設定します"
+
+[gui.button]
+add = "予約を追加"
+stop_all = "すべて停止"
+start = "予約を開始"
+stop = "停止"
+cancel = "キャンセル"
+save = "保存"
+close = "閉じる"
+yes = "はい"
+no = "いいえ"
+
+[gui.log]
+mixed_sound = "{program} は、同じ時間のほかの予約でも録画します。映像は分かれますが、重なっている間は、どちらの動画にも両方の音が入ります"
+secrets_left = "{names} が Windows のユーザー環境変数に残っていて、起動したほかのプログラムにも渡ります。設定画面の「環境変数に残っている値」で移すか消してください"
+show = "ログを表示"
+hide = "ログを隠す"
+source_tooltip = "録画と動画処理のどちらの行を表示するか（警告とエラーは、どれを選んでも表示します）"
+copy = "すべてコピー"
+copy_tooltip = "ログ全体をクリップボードにコピーします"
+clear = "クリア"
+clear_tooltip = "ログの表示を消します（録画には影響しません）"
+filter_tooltip = "ログに表示する内容（隠した行も残っていて、切り替えると表示されます）"
+copied = "ログを {count} 行コピーしました"
+config_unreadable = "config.toml を読めませんでした: {error}"
+settings_saved = "設定を保存しました: {path}"
+language_restart = "表示言語の変更は、GUI を開き直すと反映されます"
+preset_saved = "プリセット「{name}」を保存しました: {path}"
+test_failed = "テスト通知を送れませんでした: {error}"
+test_sent = "テスト通知を送りました（{url}）"
+videos_queued = "動画処理を {count} 本受け付けました（順番に処理します）"
+folder_missing = "フォルダが見つかりません: {path}"
+explorer_failed = "エクスプローラーを開けませんでした: {error}"
+no_file_manager = "xdg-open がありません。Ubuntu では sudo apt install xdg-utils で入ります"
+no_file_manager_wsl = "Windows のエクスプローラーを起動できません。/etc/wsl.conf の [interop] で enabled が false なら true にして、PowerShell で wsl --shutdown を実行してから開き直してください"
+error = "エラー: {error}"
+closing_stop = "ウィンドウを閉じるため停止します"
+close_after = "crop処理・resize処理が終わったら閉じます"
+cancelled = "crop処理・resize処理を {count} 本取り消しました"
+cancelled_one = "{name} の処理を取り消しました"
+
+[gui.log_level]
+warn = "警告とエラーだけ"
+info = "通常"
+debug = "詳細（GUI の操作も）"
+
+[gui.queue]
+title = "録画・動画処理"
+title_active = "録画・動画処理（処理中 {running}、待機 {waiting}）"
+empty = "録画中・処理中の動画はありません"
+recording = "録画中（{size}）"
+saving = "保存中（{size}）"
+recorded = "録画済み（{size}）"
+stopped = "停止/録画済み（{size}）"
+not_stopped = "停止できていません（{size}）"
+waiting = "待機中"
+running = "処理中"
+progress = "{percent} %・残り約 {left}"
+done = "完了（{size}）"
+failed = "失敗"
+cancelled = "取り消し"
+show_file = "エクスプローラーで表示: {name}"
+file_gone = "動画は削除または移動済みです。ファイル名で検索してください。"
+copy_name = "ファイル名をコピーできます"
+copied = "ファイル名をコピーしました: {name}"
+cancel = "この動画の処理だけを取り消します（途中のファイルは削除します）"
+clear = "完了分を消す"
+clear_tooltip = "終わった動画を一覧から消します（ファイルは消しません）"
+
+[gui.notice]
+dismiss = "この警告を閉じる（ログには残ります）"
+close = "閉じる"
+more = "{text}（ほか {count} 件はログにあります）"
+
+[gui.log_source]
+all = "すべて"
+recording = "録画"
+processing = "動画処理"
+
+[gui.event]
+start = "開始"
+complete = "完了"
+warn = "警告"
+error = "エラー"
+
+[gui.settings]
+title = "設定"
+file = "保存先: "
+file_not_yet = "（まだありません。「保存」を押すと作成します）"
+blank_default = "空欄の項目は既定値を使います。"
+display = "表示"
+language = "表示言語"
+language_auto = "自動（Windows の表示言語）"
+language_hint = "GUI を開き直すと反映されます。--lang と環境変数 PYRECSLOT_LANG のほうが優先です"
+recording = "録画"
+hotkey = "開始キー"
+stop_hotkey_hint = "開始キーと同じ"
+watch_dir_hint = "NVIDIA App から読み取れないときだけ使います"
+lead = "秒読み（秒）"
+margin = "マージン"
+discord = "Discord 通知"
+username = "表示名"
+mention = "メンション（任意）"
+mention_hint = "<@ユーザー ID>"
+new_url = "新しい Webhook URL"
+new_url_hint = "変更するときだけ入力"
+remove_url = "保存済みの Webhook URL を削除する（「保存」を押すと削除）"
+url_by_hand = "Webhook URL は、環境変数 PYRECSLOT_DISCORD_WEBHOOK_URL で設定します。"
+token_by_hand = "bot トークンは、環境変数 PYRECSLOT_DISCORD_BOT_TOKEN で設定します。"
+remove_bot = "保存済みの bot トークンとユーザー ID を削除する（「保存」を押すと削除）"
+url_env = "資格情報マネージャー: {url}"
+url_file = "config.toml: {url}（資格情報マネージャーが優先）"
+left = "環境変数に残っている値"
+left_help = "{names} が Windows のユーザー環境変数に残っています。環境変数の値は、起動したほかのプログラムにも渡ります。"
+left_keep = "そのままにする"
+left_move = "資格情報マネージャーに移す"
+left_delete = "環境変数から消すだけ"
+events = "通知するイベント"
+crop = "crop処理・resize処理"
+crop_help = "crop処理の範囲をプリセットとして登録します。範囲は元の動画の座標で、幅:高さ:左上X:左上Y です。幅は resize処理の初期値です。"
+resize_width = "resize処理の幅（px）"
+resize_width_hint = "空欄なら縮小しない"
+preset_name = "名前"
+preset_rect = "範囲 W:H:X:Y"
+delete = "削除"
+add_preset = "プリセットを追加"
+unreadable = "今の設定ファイルを読めないため、保存できません: {error}"
+bot = "状態確認（/status コマンド）"
+bot_help = "Discord で /status コマンドを送ると、録画と動画処理の状態を確認できます。pyrecslot を開いている間だけ使えます。録画の開始や停止はできません。"
+bot_state = "状態: "
+bot_off = "未設定"
+bot_wrong = "状態確認（/status コマンド）の欄に、正しくない値があります。赤い欄を確かめてください。"
+bot_connecting = "接続しています"
+bot_connected = "接続済み"
+bot_failed = "接続できません（トークンを確かめてください）"
+new_token = "bot トークン"
+bot_user_id = "Discord ユーザー ID"
+
+[gui.update]
+available = "更新あり"
+tooltip = "バージョン {version} のリリースページを開く"
+
+[gui.about]
+title = "pyrecslot について"
+version = "バージョン {version}"
+description = "NVIDIA App の録画を予約し、録画のあとに crop処理と resize処理をするツールです。"
+license = "ライセンス：{name}"
+docs = "ドキュメント"
+releases = "リリース"
+close = "閉じる"
+
+[gui.versions]
+title = "バージョン情報"
+copy = "コピー"
+copied = "コピーしました"
+missing = "見つかりません"
+
+[gui.test]
+title = "テスト通知"
+confirm = "{url} に送信します。\n送信しますか？"
+
+[gui.dialog]
+missing = "ファイルやフォルダを選ぶ画面を開けません。Ubuntu では sudo apt install xdg-desktop-portal-gtk で入ります。欄にパスを直接入力することもできます。"
+save_folder = "録画の保存先フォルダ"
+output = "移動先"
+video = "処理する動画"
+video_folder = "処理する動画のフォルダ"
+select_video = "crop処理の範囲を選ぶために、動画を 1 つ選んでください（mp4、mov）"
+no_video = "動画を選ばなかったため、範囲を選ぶ画面は開いていません"
+
+[gui.confirm]
+title = "すでに録画中かもしれません"
+body = "このまま開始キーを送ると、今の録画が止まる可能性があります。\n続けますか？（{seconds} 秒で自動的に取り消します）"
+cancel = "取り消す"
+go = "続ける"
+
+[gui.close]
+title = "crop処理・resize処理の実行中です"
+body = "処理が {count} 本残っています。\n今すぐ閉じると、処理を取り消して閉じます。残りは処理されず、完了の通知も送られません。処理中のファイルは削除します。"
+now = "今すぐ閉じる"
+after = "終わってから閉じる"
+
+[select]
+title = "crop範囲を選ぶ"
+help = "画像の上をドラッグして枠を描きます。枠の辺か角をドラッグすると調整、枠の内側をドラッグすると移動できます。矢印キーは、最後にクリックした部分を 1 px ずつ動かします。{key} を押している間のドラッグは、調整だけを行います。数値も直接書き換えられます（元の動画の座標です）。右の拡大表示では、その付近を 4 倍で確かめられます。"
+corners = "四隅が黒いのは不具合ではなく macOS の仕様です。録画は四角く、ウインドウは角が丸いため、すき間が黒く写ります。\n映像が端まであると、そのままでは crop処理後も黒い角が残ります。枠を少し内側に取ってプリセットに保存し、crop処理をしてください。"
+preset_name = "プリセット名"
+detect_tooltip = "映像が動いている範囲を解析して、選択に入れます"
+save = "プリセットに保存"
+back_5s = "5 秒戻る"
+back_frame = "1 フレーム戻る"
+next_frame = "1 フレーム進む"
+forward_5s = "5 秒進む"
+loading_video = "動画を読み込んでいます…"
+loading_frame = "フレームを読み込んでいます…"
+video_facts = "動画 {width}x{height}, {seconds} 秒"
+cursor = "カーソル X {x}, Y {y}"
+bad_numbers = "範囲は 0 以上の整数で入力してください（幅と高さは 1 以上）"
+outside = "範囲が動画の外にあります"
+detecting = "範囲を解析しています…"
+not_found = "範囲が見つかりませんでした。ドラッグで選んでください"
+detected = "自動解析の結果（{method}）を入れました"
+no_rect = "先に範囲を選んでください"
+bad_name = "プリセット名は英数字、- と _ で入力してください（auto は使えません）"
+exists = "プリセット「{name}」はすでにあります（{rect}）。もう一度押すと上書きします"
+save_failed = "保存できませんでした: {error}"
+
+[select.field]
+w = "幅 W"
+h = "高さ H"
+x = "左上 X"
+y = "左上 Y"
+
+[form.error]
+too_many_windows = "同時に録画できるウインドウは {count} つまでです"
+windows_at_once = "{time} に、録画するウインドウが {count} つになります。同時に録画できるのは {most} つまでです。時刻をずらすか、ウインドウを減らしてください"
+whole_screen = "全画面の録画は、ほかの予約と同じ時間にはできません（予約 {number} と重なっています）"
+window_taken = "{window} は、予約 {number} が同じ時間に録画します。別のウインドウを選ぶか、時刻をずらしてください"
+window_taken_of_several = "{window} は、予約 {number} が同じ時間に録画します。ウインドウの欄の右の × で外すか、時刻をずらしてください"
+same_window = "同じウインドウを 2 回選んでいます。片方を外すか、別のウインドウを選んでください"
+no_window = "録画するウインドウを選んでください"
+add_window = "「ウインドウを追加」を押して、次の予約で録画するウインドウを選んでください"
+required = "{name}を入力してください"
+no_target = "処理する動画ファイルかフォルダを選んでください"
+no_action = "crop処理か resize処理を選んでください"
+no_presets = "crop処理のプリセットが登録されていません"
+no_preset = "crop処理のプリセットを選んでください"
+no_width = "resize処理の幅（px）を入力してください"
+running = "予約はすでに動いています"
+other_running = "別の pyrecslot が動いています（pid {pid}、{status}）"
+invalid = "入力値が正しくありません"
+
+[settings]
+env_set = "資格情報マネージャーに {name} を保存しました（{url}）"
+env_removed = "保存済みの {name} を削除しました"
+left_moved = "{name} を環境変数から資格情報マネージャーに移しました"
+left_deleted = "環境変数 {name} を削除しました"
+
+[settings.error]
+resize_width = "resize処理の幅は整数（px）で入力してください"
+preset_incomplete = "プリセットは名前と範囲（W:H:X:Y）の両方を入力してください"
+preset_duplicate = "プリセット名「{name}」が重複しています"
+lead = "秒読みは 0 以上の整数（秒）で入力してください"
+
+[notify]
+reservation = "{name}：{title}"
+seconds = "{seconds} 秒"
+count = "{count} 本"
+processing = "{count} 本を処理中"
+until = "{time} まで"
+locked = "書き込み中かロックされています: {name}"
+not_started = "録画が始まっていなかった可能性があります。"
+
+[notify.field]
+windows = "録画したウインドウ"
+start = "開始"
+stop = "停止"
+stop_at = "停止予定"
+length = "録画時間"
+margin = "マージン"
+result = "結果"
+moved = "移動したファイル"
+source = "元のファイル"
+output = "出力"
+preset = "プリセット"
+range = "範囲"
+time = "処理時間"
+target = "対象"
+count = "本数"
+error = "エラー"
+sender = "送信元"
+destination = "送信先"
+events = "通知するイベント"
+
+[notify.recording]
+started = "録画を開始しました"
+completed = "録画が完了しました"
+stopped = "録画を停止しました"
+
+[notify.outcome]
+partial = "一部のウインドウは予定どおりに録画できず"
+completed = "予定どおり終了"
+stopped = "途中で停止（pyrecslot stop）"
+interrupted = "中断（Ctrl+C）"
+ended_early = "予定より前に停止"
+failed = "キーを送れなかったため止めました"
+
+[notify.crop]
+started = "{action}を開始しました"
+done = "{action}が完了しました"
+failed = "{action}できませんでした"
+pending = "録画ファイルを{action}できませんでした"
+none = "{action}する録画ファイルが見つかりませんでした"
+
+[notify.move]
+pending = "録画ファイルを移動できませんでした"
+none = "移動する録画ファイルが見つかりませんでした"
+
+[notify.already]
+cancelled = "予約を取り消しました"
+not_confirmed = "確認できないため予約を取り消しました"
+body = "すでに録画中の可能性があり、開始キーを送ると今の録画が止まるため、キーを送りませんでした。"
+
+[notify.end_passed]
+body = "録画を始める前に終了時刻 {time} を過ぎたため、キーを送りませんでした。"
+
+[notify.error]
+title = "pyrecslot でエラーが発生しました"
+
+[notify.blocked]
+start_title = "録画を開始できませんでした"
+start_body = "開始キーを送れなかったため、予約を取り消しました。録画はしていません。"
+start_partly = "開始キーの一部は送られています。録画ソフトが録画を始めていないか確かめ、始めていたら手動で止めてください。"
+stop_title = "録画を停止できませんでした"
+stop_body = "停止キーを送れなかったため、録画は続いています。録画ソフトで止めてください。録画ファイルの移動と処理はしません。"
+stop_partly = "停止キーの一部は送られています。録画ソフトが止まったか確かめてください。録画ファイルの移動と処理はしません。"
+reason = "理由"
+summary = "{title}：{reason}。{body}"
+
+[notify.still_recording]
+title = "停止キーのあとも録画が続いているようです"
+body = "録画ソフトの状態と食い違っている可能性があります。確認して、必要なら手動で止めてください。"
+
+[notify.ended_early]
+direct = "{time} に録画が途中で終わりました。ウインドウが閉じられたか、ffmpeg が止まりました。そこまでの録画は保存しました"
+direct_body = "ウインドウが閉じられたか、ffmpeg が止まりました。そこまでの録画は保存しました。"
+title = "録画が途中で止まりました"
+body = "pyrecslot が止める前に、録画ソフトが録画を止めました。停止キーを送ると新しい録画が始まるため、送っていません。続きを録画するときは、予約し直してください。"
+summary = "録画が {time} に途中で止まりました。停止キーを送ると新しい録画が始まるため、送っていません。続きを録画するときは、予約し直してください。"
+
+[notify.no_recording]
+title = "録画ファイルが見つかりません"
+body = "開始キーを送りましたが、録画の保存先に新しいファイルがありません。録画ソフトが録画しているか確かめてください。"
+
+[notify.test]
+title = "pyrecslot のテスト通知です"
+body = "この通知が届いていれば、Discord への通知は正しく設定されています。"
+
+[cli]
+description = "NVIDIA App の録画機能を使って、画面の録画を予約します。指定した時刻に、録画の開始と停止のホットキーを送ります。"
+no_run = "実行中の pyrecslot はありません。"
+warning = "警告: {error}"
+crop_waiting = "録画 {count} 本を裏で処理しています。待たずに終えるときは Ctrl+C を押してください。"
+finished = "完了: 成功 {done} 本、失敗 {failed} 本"
+saved = "保存しました: {path}"
+
+[cli.error]
+sound_app = "--sound-app は、Wayland の Linux デスクトップで --window と一緒に使います。指定できる数は、--window の数までです"
+sound_app_silent = "--sound-app と --no-sound は一緒に使えません"
+most_windows = "同時に録画できるウインドウは {count} つまでです"
+same_window = "--window の 2 つが、同じウインドウを指しています"
+needs_ffmpeg = "--window と --display は、--recorder ffmpeg のときだけ使えます"
+mute = "--mute は Mac だけで使えます"
+display = "--display は 1 以上の番号にしてください"
+prefix = "エラー: {error}"
+lead = "--lead に負の値は指定できません"
+output_needs_watch_dir = "--output には録画の保存先が必要です。NVIDIA App から読めなかったので、config.toml の watch_dir か --watch-dir で指定してください"
+crop_needs_watch_dir = "--crop と --resize-width には録画の保存先が必要です。NVIDIA App から読めなかったので、config.toml の watch_dir か --watch-dir で指定してください"
+resize_width = "--resize-width は 2 以上にしてください"
+unknown_preset = "crop のプリセット {preset} はありません（プリセット: {known}）"
+no_webhook = "エラー: Discord の Webhook URL がありません。GUI の設定画面か、環境変数 PYRECSLOT_DISCORD_WEBHOOK_URL で設定してください"
+no_width = "幅を -w で指定してください（または config.toml の [resize] に width を設定してください）"
+not_a_file = "ファイルではありません: {path}"
+no_rect = "エラー: crop の範囲が見つかりませんでした。プリセットを使うか、手で選んでください"
+not_processed = "エラー: 処理できませんでした: {path}"
+wayland = "このデスクトップ（Wayland）では、録画するウインドウや画面をシステムのダイアログで選びます。--window は題名なしで使い、--display は使わないでください"
+choose_screen = "--choose-screen は Wayland の Linux デスクトップでだけ使えます"
+
+[cli.stop]
+stopped_ffmpeg = "停止しました（録画を保存しました）"
+use_force = "それでも停止キーを送るときは --force を付けてください。"
+sent = "停止キーを送りました（{hotkey}）。"
+requested = "停止を要求しました（PID {pid}、状態 {status}）。終わるのを待っています…"
+cancelled = "録画の前に予約を取り消しました。キーは送っていません。"
+stopped = "録画を止めて、予約を終えました（停止キー: {hotkey}）。"
+timeout = "pyrecslot（PID {pid}）が {seconds} 秒以内に終わりませんでした。まだ処理中かもしれないので、`pyrecslot status` で確かめてください。"
+blocked = "停止キーを送れませんでした：{reason}。"
+blocked_hint = "録画を止めるには、録画ソフトで止めるか、管理者権限のウィンドウを前面から外してから、もう一度 pyrecslot stop --force を実行してください。"
+partly_sent = "キーの一部は送られています。録画ソフトが止まったかを確かめてください。"
+
+[cli.status]
+stale = "（PID {pid} の古い状態ファイルがあります。次の実行で削除されます）"
+recording = "録画（{path} から推定、{source}）: {state}"
+not_recording = "            予約は録画中ですが、増えているファイルがありません。録画が止まっている可能性があります。"
+notifications = "通知: {value}"
+notify_off = "オフ（GUI の設定画面か、環境変数 PYRECSLOT_DISCORD_WEBHOOK_URL で設定します）"
+
+[cli.state]
+others = "ほかの予約: {count} 件"
+windows = "録画中:     {count} つのうち {left} つ"
+status = "状態:       {value}"
+recorder = "録画ソフト: {value}"
+pid = "PID:        {value}"
+start_at = "開始予定:   {value}"
+started = "開始:       {value}"
+stop_at = "停止予定:   {value}"
+remaining = "残り:       {value}"
+hotkey = "ホットキー: {value}（停止: {stop}）"
+starts_in = "開始まで {time}"
+stops_in = "停止まで {time}"
+
+[cli.notify]
+sent = "テスト通知を送りました（{url}）"
+
+[cli.crop]
+plan = "クロップ: {rect}{resize}"
+auto = "auto（動画ごとに解析）"
+and_resize = "、幅 {width} にリサイズ"
+
+[cli.resize]
+plan = "リサイズ: 幅 {width}"
+
+[cli.detect]
+input = "解析: {path}"
+video = "動画:   {width}x{height}, {seconds} 秒"
+result = "結果: {rect}（方法: {method}）"
+preview = "プレビュー: {path}"
+preview_failed = "警告: プレビューを書き込めませんでした: {path}"
+saved = "プリセット {name} を保存しました: {path}"
+
+[cli.help]
+help = "この説明を表示します"
+recorder = "録画ソフト（既定: config.toml の [recorder] name、なければ nvidia）"
+window = "録画するウインドウ。題名の一部を書く。題名なし、または複数が一致したときは一覧から選ぶ（Windows では ffmpeg で録画）。繰り返すと、4 つまで同時に録画する"
+display = "ffmpeg で録画するディスプレイの番号（既定: メイン）"
+sound = "ffmpeg で音を録るかどうか（既定: 録る）"
+windows = "録画できるウインドウとディスプレイの一覧"
+show = "最後にできた動画を選んだ状態で、フォルダを開きます（Linux ではフォルダのみ）"
+config = '設定ファイル（既定: %%APPDATA%%\pyrecslot\config.toml）'
+lang = "表示言語（既定: 環境変数 PYRECSLOT_LANG、config.toml の language、Windows の表示言語の順）"
+run = "NVIDIA App の録画を予約して、終わるまで待ちます"
+start = "開始時刻（ローカル時刻）"
+now = "すぐに録画を始めます"
+end = "停止時刻（開始より後でなければ翌日とみなします）"
+duration = "録画時間: 90m、1h30m、45s"
+hotkey = "開始と停止のホットキー（既定: {default}）"
+stop_hotkey = "停止のホットキー（既定: --hotkey と同じ）"
+watch_dir = "録画ソフトの保存先フォルダ（既定: NVIDIA App のギャラリーの場所、次に config.toml の watch_dir）"
+output = "録画が終わったら、録画ソフトのフォルダから DIR へ移動します"
+yes = "すでに録画中でも確認せずに続けます"
+dry_run = "ホットキーを送らずにログだけ出します"
+lead = "カウントダウンの長さ（既定: {default}）"
+margin = "開始キーをこの分だけ早く、停止キーをこの分だけ遅く送ります（2 や 1.5 のような秒数か、2s のような時間。既定 0）"
+log_file = "ログをファイルにも追記します"
+no_notify = "この実行では Discord に通知しません"
+run_crop = "録画後に、config.toml の [crop.presets] のこのプリセットで新しい録画をクロップします（裏で実行。プリセットが 1 つもなければクロップしません）。auto なら録画ごとに範囲を解析します（detect-crop を参照）"
+run_resize_width = "録画後に、縦横比を保って新しい録画をこの幅にリサイズします（単独でも、--crop と一緒に 1 回でも処理できます）"
+stop = "録画の開始前なら予約を取り消し、録画中なら録画を停止します"
+force = "実行中の pyrecslot run がなければ、停止キーを直接送ります"
+gui = "GUI を開きます（オプションの gui 依存パッケージが必要です）"
+notify = "Discord への通知を試します"
+notify_test = "設定した Webhook にテスト通知を送ります"
+crop = "指定した動画を ffmpeg でクロップします"
+crop_description = "指定した動画を ffmpeg でクロップします。NVIDIA GPU が必要です。既定ではデコード、クロップ、エンコードをすべて GPU（NVDEC/NVENC）で行い、できないときは従来の方法（CPU でクロップ）を使います。-w を付けると同じ処理でリサイズもします。"
+input = "動画、またはフォルダ（直下の mp4/mov。サブフォルダは対象外）"
+crop_rect = "912:509:44:314（または crop=W:H:X:Y）のような範囲、config.toml の [crop.presets] のプリセット名、または動画ごとに解析する auto（detect-crop を参照）"
+crop_resize_width = "同じ処理で、縦横比を保ってこの幅にリサイズもします"
+resize = "指定した動画を ffmpeg でリサイズします"
+resize_description = "指定した動画を、縦横比を保って ffmpeg でリサイズします。NVIDIA GPU が必要です。GPU（NVDEC/NVENC）で処理し、できないときは従来の方法（CPU で縮小）を使います。"
+resize_width = "リサイズ後の幅（既定: config.toml の [resize] の width）"
+detect = "指定した動画の crop範囲（変化する領域）を探します"
+detect_description = "画面の変化する領域を探します。止まった画面に動画のウィンドウが 1 つだけある録画が前提です。方法は frames（離れた 3 フレーム）、interval（区間内の近いフレーム）、motion（動きベクトル）の順に試します。思った範囲にならないことがあるので、プレビュー画像で確かめてください。"
+detect_input = "動画"
+detect_method = "この方法だけを使います（複数なら繰り返し指定。既定: すべてを順に）"
+detect_start = "区間の開始"
+detect_end = "区間の終了"
+preview = "範囲を描いたフレームを書き出します（既定: 動画の隣の NAME_detect.png）"
+no_preview = "プレビューを書き出しません"
+save_masks = "各方法が変化とみなした部分（白）も NAME_mask_METHOD.png として書き出します"
+save_preset = "結果を config.toml に crop のプリセットとして保存します"
+status = "実行中の予約を表示します"
+status_watch_dir = "調べる録画の保存先フォルダ"
+encode_output = "出力ファイル（入力がファイルのとき）またはフォルダ（入力がフォルダのとき。既定 <folder>/{folder}）"
+crf = "NVENC の画質（既定: {default}）"
+nvenc_preset = "NVENC のプリセット（既定: {default}）"
+encode_method = "auto: GPU、だめなら legacy（既定）。gpu: GPU だけ。legacy: CPU でクロップとリサイズ、NVENC で書き出し"
+overwrite = "既存の出力ファイルを上書きします"
+choose_screen = "前回選んだ画面を使わず、録画する画面を選び直す（Wayland）"
+
+[cli.help_mac]
+app = "pyrecslot を「アプリケーション」に登録、または登録を解除"
+app_install = "GUI を開くアプリを「アプリケーション」に登録"
+app_uninstall = "「アプリケーション」への登録を解除"
+crop_description = "指定した動画を ffmpeg でクロップします。読み込みと書き出しは Mac の動画処理機能（VideoToolbox）で行い、できないときは CPU だけで処理します。-w を付けると同じ処理でリサイズもします。"
+resize_description = "指定した動画を、縦横比を保って ffmpeg でリサイズします。読み込みと書き出しは Mac の動画処理機能（VideoToolbox）で行い、できないときは CPU だけで処理します。"
+crf = "画質。小さいほど高画質（既定: {default}）"
+encode_method = "auto: VideoToolbox、だめなら legacy（既定）。gpu: VideoToolbox だけ。legacy: CPU だけ"
+description = "画面の録画を予約します。指定した時刻に、macOS の ScreenCaptureKit で録画します。"
+run = "録画を予約して、終わるまで待ちます"
+recorder = "録画ソフト（Mac ではこれだけです）"
+window = "録画するウインドウ。題名の一部を書く。題名なし、または複数が一致したときは一覧から選ぶ。繰り返すと、4 つまで同時に録画する"
+display = "録画するディスプレイの番号（既定: メイン）"
+sound = "音を録るかどうか（既定: 録る）"
+mute = "録画中は Mac のスピーカーを消音し、終わったら戻します。録画には音が入ります（既定: しない）"
+config = "設定ファイル（既定: {path}）"
+lang = "表示言語（既定: 環境変数 PYRECSLOT_LANG、config.toml の language、macOS の言語の順）"
+watch_dir = "保存先フォルダ（既定: config.toml の [recorder] folder、なければ {path}）"
+output = "録画が終わったら DIR へ移動します"
+dry_run = "録画せずにログだけ出します"
+margin = "この分だけ早く始めて、この分だけ遅く止めます（2 や 1.5 のような秒数か、2s のような時間。既定 0）"
+
+[cli.help_linux]
+crop_description = "指定した動画を ffmpeg でクロップします。NVIDIA GPU があれば GPU で、なければ CPU だけで処理します。-w を付けると同じ処理でリサイズもします。"
+resize_description = "指定した動画を、縦横比を保って ffmpeg でリサイズします。NVIDIA GPU があれば GPU で、なければ CPU だけで処理します。"
+crf = "画質。小さいほど高画質（既定: {default}）"
+encode_method = "auto: NVIDIA GPU、だめなら legacy（既定）。gpu: NVIDIA GPU だけ。legacy: CPU だけ"
+description = "画面の録画を予約します。指定した時刻に ffmpeg で録画します。"
+run = "録画を予約して、終わるまで待ちます"
+recorder = "録画ソフト（Linux ではこれだけです）"
+window = "録画するウインドウ。題名の一部を書く。題名なし、または複数が一致したときは一覧から選ぶ。Wayland では題名を付けず、システムのダイアログで選ぶ。繰り返すと、4 つまで同時に録画する"
+display = "録画するディスプレイの番号（既定: メイン。Wayland ではシステムのダイアログで選ぶ）"
+sound = "音を録るかどうか。ウインドウではそのアプリの音、画面では PC 全体の音（既定: 録る）"
+sound_app = "音を録るアプリの名前（Wayland でウインドウを録画する場合。既定: PC 全体の音）。繰り返すと、--window と同じ順に対応する"
+config = "設定ファイル（既定: {path}）"
+lang = "表示言語（既定: 環境変数 PYRECSLOT_LANG、config.toml の language、システムの言語の順）"
+watch_dir = "保存先フォルダ（既定: config.toml の [recorder] folder、なければ {path}）"
+output = "録画が終わったら DIR へ移動します"
+dry_run = "録画せずにログだけ出します"
+margin = "この分だけ早く始めて、この分だけ遅く止めます（2 や 1.5 のような秒数か、2s のような時間。既定 0）"
+
+[error]
+ffmpeg_missing = "ffmpeg が見つかりません。PATH に追加してください"
+ffprobe_missing = "ffprobe が見つかりません。PATH に追加してください"
+video_unreadable = "{path} を読めません: {reason}"
+
+[error.config]
+env_windows_only = "ここから {name} を保存できるのは Windows だけです。pyrecslot を起動する前に、環境変数を自分で設定してください"
+recorder_name = "{source}: [recorder] の name は {choices} のどれかにしてください"
+recorder_sound = "{source}: [recorder] の sound は true か false にしてください"
+recorder_mute = "{source}: [recorder] の mute は true か false にしてください"
+not_found = "設定ファイルが見つかりません: {path}"
+unreadable = "設定ファイル {path} を読めません: {error}"
+unknown_keys = "{source}: 不明なキーがあります: {keys}"
+unknown_keys_in = "{source}: {table} に不明なキーがあります: {keys}"
+not_string = "{source}: {key} は文字列で指定してください"
+not_table = "{source}: {table} はテーブルで指定してください"
+lead = "{source}: lead は 0 以上の整数で指定してください"
+preset_not_string = "{source}: [crop.presets] {name} は \"W:H:X:Y\" の形の文字列で指定してください"
+resize_width = "{source}: {table} の width は 2 以上の整数で指定してください"
+margin = "{source}: margin は \"1s\" のような時間か、秒数で指定してください"
+events_not_list = "{source}: events は文字列のリストで指定してください"
+unknown_events = "{source}: 不明なイベントがあります: {events}（{choices} から選んでください）"
+detect_pattern = "{source}: [detect] の name_pattern が正規表現として正しくありません: {error}"
+detect_processes = "{source}: [detect] の processes は \"nvcontainer.exe\" のようなプログラム名のリストで指定してください"
+
+[error.crop]
+format = "crop は 912:509:44:314 のように W:H:X:Y で指定してください（指定: {value}）"
+not_integers = "crop の値は整数で指定してください（指定: {value}）"
+not_positive = "crop の大きさは 1 以上、位置は 0 以上で指定してください（指定: {value}）"
+preset_name = "プリセット名 {name}: 英数字と「-」「_」だけを使ってください"
+reserved = "{name} は自動解析用の名前なので使えません"
+unknown_preset = "crop のプリセット {name} がありません（プリセット: {known}）"
+no_presets = "未設定"
+not_found = "auto crop: クロップ範囲が見つかりませんでした。プリセットを使うか、手動で選んでください"
+outside = "{rect} は {width}x{height} の動画からはみ出します（クロップ済みの動画か、別の動画用のプリセットではありませんか？）"
+input_missing = "入力が見つかりません: {path}"
+no_videos = "{path} に mp4/mov ファイルがありません"
+output_exists = "{path} はすでにあります。上書きするには -y を付けてください"
+
+[error.detect]
+empty_interval = "区間 {begin}-{end} 秒が空です"
+unknown_method = "方式 {method} はありません。{choices} から選んでください"
+frame_unreadable = "{seconds} 秒のフレームを読めません: {reason}"
+
+[error.hotkey]
+supported = "修飾キーは ctrl、alt、shift、win、キーは f1-f24、a-z、0-9 です（大文字と小文字は区別せず、「+」でつなぎます。例：alt+f9）"
+invalid = "ホットキー {text} は正しくありません。{supported}"
+modifier = "{text} の修飾キー {name} は使えません。{supported}"
+duplicate = "{text} で修飾キー {name} が重複しています"
+no_key = "ホットキー {text} に修飾キー以外のキーがありません"
+key = "{text} のキー {name} は使えません。{supported}"
+
+[error.notify]
+webhook_url = "Discord の Webhook URL ではありません（{url}）。https://discord.com/api/webhooks/<id>/<token> の形で指定してください"
+
+[error.schedule]
+time = "時刻 {text} は正しくありません。HH:MM か HH:MM:SS で指定してください"
+time_range = "時刻 {text} は範囲外です"
+duration = "時間 {text} は正しくありません。90m、1h30m、45s、2h のように指定してください"
+margin = "margin {text} は正しくありません。2 や 1.5 のような秒数か、2s のような時間で指定してください"
+duration_zero = "録画時間は 0 より長くしてください"
+duration_long = "録画時間は 24 時間以内にしてください"
+margin_negative = "margin は 0 以上にしてください"
+margin_long = "margin は 10 分以内にしてください"
+start_or_now = "--start と --now のどちらか一方だけを指定してください"
+end_or_duration = "--end と --duration のどちらか一方だけを指定してください"
+past = "開始時刻 {start} は過ぎています（現在 {now}）"
+
+[error.sender]
+windows_only = "ホットキーの送信は Windows でだけ使えます（ほかの環境では --dry-run を使ってください）"
+elevated = "前面のウィンドウ（{program}）が管理者権限で動いているため、Windows はキー入力を届けません"
+refused = "Windows がキー入力を受け付けませんでした（{error}）"
+
+[error.state]
+malformed = "状態ファイルが壊れています: {error}"
+not_object = "状態ファイルが壊れています: JSON のオブジェクトではありません"
+unreadable = "{path} を読めません: {error}"
+
+[error.bot]
+token = "bot トークンの形式が違います。Discord の開発者ポータルの「Bot」で発行したトークンを入力してください"
+user_id = "Discord ユーザー ID は 15 ～ 20 桁の数字で入力してください"
+no_user_id = "Discord ユーザー ID が設定されていません"
+no_token = "bot トークンが設定されていません"
+refused = "Discord が接続を拒否しました。bot トークンを確かめてください"
+
+[bot]
+connected = "Discord の /status コマンドに答えられるようになりました"
+back = "Discord に再接続しました"
+lost = "Discord に接続できません。録画には影響しません。接続を試し続けます: {error}"
+stopped = "Discord の /status コマンドを使えません。録画には影響しません: {error}"
+error = "Discord の /status コマンドに答えられませんでした: {error}"
+denied = "この bot は、設定したユーザーにだけ答えます。"
+failed = "状態を確認できませんでした。"
+
+[recorder]
+ffmpeg = "ffmpeg（{source}、{sound}）"
+screencapturekit = "ScreenCaptureKit（{source}、{sound}）"
+
+[recorder.source]
+windows = "ウインドウ {count} つ"
+window = "ウインドウ"
+display = "全画面"
+
+[recorder.sound]
+window = "アプリの音"
+display = "PC 全体の音"
+none = "音なし"
+
+[reservation]
+name = "予約 {number}"
+count = "予約 {count} 件（録画中 {recording}、待機 {waiting}）"
+
+[report.several]
+waiting = "開始待ち（開始まで {left}）"
+recording = "録画中（残り {left}）"
+times = "{start} → {stop}"
+windows = "ウインドウ"
+
+[gui.stop_all]
+title = "すべての予約を停止しますか？"
+body = "録画中の {recording} 件は、ここまでの録画を保存します。\n待機中の {waiting} 件は、録画せずに取り消します。"
+go = "すべて停止"
+
+[report]
+windows = "録画中のウインドウ"
+idle = "予約はありません"
+waiting = "録画の開始待ち"
+recording = "録画中"
+stopping = "録画を保存中"
+recorder = "録画ソフト"
+start = "開始"
+stop = "停止予定"
+until_start = "開始まで"
+left = "残り時間"
+last = "前回の結果"
+processing = "動画処理"
+jobs = "処理中 {running}、待機 {waiting}"
+free = "空き容量"
+
+[report.file]
+name = "録画ファイル"
+size = "{text}（{size}）"
+recording_likely = "書き込み中"
+not_detected = "書き込みが止まっています。録画が止まった可能性があります"
+unknown = "確認できません"
+
+[error.capture]
+same_window = "同じウインドウを 2 回選んでいます"
+window_ambiguous = "この題名のウインドウが {count} 個あります。題名をもっと詳しく書くか、--window だけを指定して一覧から選んでください"
+no_ffmpeg = "ffmpeg が見つかりません。ffmpeg 8.1 以降をインストールしてください"
+no_gfxcapture = "この ffmpeg では画面を録画できません。gfxcapture を含む ffmpeg 8.1 以降が必要です"
+no_nvenc = "ffmpeg から NVIDIA の GPU を使えません。GPU ドライバーを確認してください"
+no_folder = "保存先のフォルダーを作れません（{folder}）"
+ffmpeg_failed = "ffmpeg がエラーになりました（{error}）"
+window_missing = "録画するウインドウが見つかりません"
+window_minimized = "録画するウインドウが最小化されています"
+display_missing = "ディスプレイ {number} が見つかりません"
+black = "画面が真っ黒で、録画できません。録画を禁止している動画やアプリの可能性があります"
+no_picture = "画面を取り込めません"
+old_macos = "録画には macOS {version} 以降が必要です"
+no_permission = "macOS で画面の録画が許可されていません。「システム設定」の「プライバシーとセキュリティ」にある画面収録の項目で、pyrecslot を起動したアプリ（ターミナルなど）を許可し、そのアプリを終了して開き直してください"
+window_hidden = "録画するウインドウの映像を取り込めません。最小化されているか、別のデスクトップにある可能性があります"
+no_answer = "macOS（ScreenCaptureKit）から応答がありません。画面を録画するほかのアプリや、開いている pyrecslot を閉じて、もう一度試してください"
+sck_failed = "ScreenCaptureKit がエラーになりました（{error}）"
+sck_ended = "ScreenCaptureKit が録画を終了しました（{error}）。それまでの録画は {file} に残っている可能性があります"
+sck_empty = "ScreenCaptureKit がエラーになりました（{error}）。何も録画されていません。{file} は空です"
+not_finished = "macOS が録画の保存を完了できませんでした。再生できない可能性があります: {file}"
+not_joined = "録画を MP4 にまとめられませんでした。映像は {file} に残っています"
+no_x11grab = "この ffmpeg では画面を録画できません（x11grab がありません）。ディストリビューションの ffmpeg をインストールしてください"
+no_encoder = "この ffmpeg では H.264 の動画を作れません（NVENC も libx264 も使えません）"
+no_gstreamer = "このデスクトップ（Wayland）の録画に必要な GStreamer が見つかりません。Ubuntu では sudo apt install gstreamer1.0-tools gstreamer1.0-pipewire gstreamer1.0-plugins-base gstreamer1.0-plugins-good で入ります"
+no_gst_element = "GStreamer の部品（{name}）が見つかりません。Ubuntu では sudo apt install gstreamer1.0-pipewire gstreamer1.0-plugins-base gstreamer1.0-plugins-good で入ります"
+no_portal = "デスクトップから画面の録画を許可してもらえません。xdg-desktop-portal が応答しません（{error}）"
+not_chosen = "録画する対象が、システムのダイアログで選ばれませんでした"
+cast_ended = "デスクトップが画面の共有を終了しました"
+cast_kind = "このデスクトップでは、この種類の録画ができません。ウインドウの代わりに全画面、またはその逆を試してください"
+
+[notify.partial]
+title = "一部のウインドウは予定どおりに録画できませんでした"
+body = "予定どおりに録画できたウインドウ: {count}。理由はログで確認できます。"
+
+[notify.part]
+lost = "ウインドウ {number} を録画できません"
+lost_body = "ほかのウインドウの録画は続けます。理由はログで確認できます。"
+ended = "ウインドウ {number} の録画が途中で終わりました"
+ended_body = "ウインドウが閉じられたか、ffmpeg が止まりました。そこまでの録画を保存します。"
+silent = "ウインドウ {number} は音なしで録画しています"
+silent_body = "映像は録画しています。音が入らない理由はログで確認できます。"
+not_saved = "ウインドウ {number} の録画を保存できませんでした"
+not_saved_body = "理由はログで確認できます。"
+hidden = "ウインドウ {number} が最小化されました"
+hidden_body = "元に戻すまで、映像が止まることがあります。音は録画されます。"
+empty = "ウインドウ {number} は何も録画されていません"
+empty_body = "録画を始めましたが、ファイルが空のままです。保護された動画が原因の可能性があります。このあと書き込まれる可能性があるため録画は続けますが、このウインドウの録画は残らないことがあります。"
+black = "ウインドウ {number} の一部が黒くなっています"
+black_body = "約 {percent}% が、ひとかたまりで黒くなっています。保護された動画は録画できず、黒く映ります。暗い場面や黒い背景のこともあります。録画は続けます。"
+
+[notify.not_recorded]
+title = "録画できませんでした"
+summary = "{title}：{reason}"
+
+[notify.not_saved]
+title = "録画を保存できませんでした"
+
+[notify.space]
+before_title = "録画の空き容量が足りない可能性があります"
+before_body = "録画の保存先の空きは {free} です。{length} の録画には、およそ {need} が必要です。予約は続けます。"
+title = "録画が終わる前に空き容量がなくなりそうです"
+body = "録画の保存先の空きは {free} です。停止予定までに、約 {need} が必要です。空きを増やすか、早めに停止してください。録画は続けます。"
+
+[notify.no_sound]
+title = "音なしで録画しています"
+
+[notify.hidden]
+title = "録画中のウインドウが画面に表示されていません"
+body = "最小化中か、別のデスクトップにあります。表示し直すまで、映像が止まることがあります。音は録画されます。"
+
+[notify.empty]
+title = "何も録画されていません"
+body = "録画を始めましたが、ファイルが空のままです。保護された動画が原因の可能性があります。このあと書き込まれる可能性があるため録画は続けますが、何も残らないことがあります。"
+
+[notify.black_part]
+title = "画面の一部が黒くなっています"
+body = "画面の約 {percent}% が、ひとかたまりで黒くなっています。保護された動画は録画できず、黒く映ります。暗い場面や黒い背景のこともあります。録画は続けます。"
+
+[notify.minimized]
+title = "録画中のウインドウが最小化されています"
+body = "元に戻すまで、映像は止まったままになります。音は録っています。"
+
+[cli.choose]
+keys_several = "↑↓ 移動   スペース 複数選択   Enter 決定   Esc 取り消し"
+tabs = "ブラウザーの題名は表示中のタブのものです。録画されるのも、そのタブだけです"
+title = "録画するウインドウを選択"
+by_number = "録画するウインドウを番号で選んでください（何も入力せず Enter で取り消し）:"
+keys = "↑↓ 移動   Enter 決定   Esc 取り消し"
+number = "番号: "
+wrong = "1 から {count} までの番号を入力してください"
+cancelled = "ウインドウを選ばなかったので、録画しません"
+
+[cli.show]
+none = "表示できる動画がまだありません。run、crop、resize で動画を作ると表示できます。"
+no_folder = "最後にできた動画のフォルダが見つかりません: {path}"
+gone = "動画が見つからないため、フォルダのみ開きました: {path}"
+
+[cli.app]
+installed = "「アプリケーション」に pyrecslot を登録しました: {path}"
+already = "「アプリケーション」には、すでに pyrecslot が登録されています: {path}"
+permission = "最初に開いたときに、pyrecslot に画面の録画を許可してください。ターミナルへの許可とは別に必要です。"
+uninstalled = "「アプリケーション」から pyrecslot の登録を解除しました: {path}"
+none = "「アプリケーション」に pyrecslot は登録されていません。"
+running = "pyrecslot が開いています。ウインドウを閉じ、数秒待ってからもう一度実行してください"
+other = "同じ名前の別のアプリがあるため、登録できません。そのアプリは変更していません: {path}"
+no_gui = "GUI がインストールされていません。次のコマンドでインストールしてください: uv tool install \"pyrecslot[gui]\""
+failed = "アプリを作成できませんでした（{tool} の失敗）"
+program_missing = "pyrecslot-gui が見つかりません。pyrecslot をインストールし直してから、ターミナルで pyrecslot app install を実行してください。"
+
+[cli.windows]
+hidden = "最小化中、または別のデスクトップ"
+displays = "ディスプレイ:"
+display = "{number}: {width}x{height}"
+main_display = "{number}: {width}x{height}（メイン）"
+windows = "ウインドウ:"
+size = "{width}x{height}"
+minimized = "最小化中"
+wayland = "このデスクトップ（Wayland）では、開いているウインドウの一覧を取得できません。pyrecslot run を始めたときに、システムのダイアログで録画する対象を選びます。"
+playing = "音を出しているアプリ（--sound-app で指定できます）:"
+
+[gui.recorder]
+most_windows = "同時に録画できるウインドウは {count} つまでです"
+window_number = "ウインドウ {number}"
+add_window = "ウインドウを追加"
+reserved_waiting = "予約 {number} で待機中"
+reserved_recording = "予約 {number} で録画中"
+reserved_hint = "予約が終わるまで変更できません。次の予約には含まれません"
+remove_window = "このウインドウを外す"
+sound_programs = "各アプリの音"
+sound_chosen = "個別に選ぶ"
+window_sound = "ウインドウの音"
+window_sound_number = "ウインドウ {number} の音"
+window_sound_hint = "音を出しているアプリが並びます。\n一覧にない場合は、アプリで再生を始めてください"
+mixed_two = "{program} のウインドウを 2 つ選んでいます。\n映像は分かれますが、どちらの動画にも両方の音が入ります。"
+mixed_more = "{program} のウインドウを {count} つ選んでいます。\n映像は分かれますが、どの動画にもすべての音が入ります。"
+recorder = "録画ソフト"
+source = "録画する範囲"
+whole_screen = "全画面"
+window = "ウインドウ"
+window_hint = "開いているウインドウの一覧です。開く、閉じるに合わせて更新します。\nブラウザーは、表示中のタブだけが録画されます"
+window_size = "{name}（{width}×{height}）"
+minimized = "{name}（最小化中）"
+hidden = "{name}（最小化中、または別のデスクトップ）"
+show_it = "最小化中か、別のデスクトップにあるウインドウです。録画が始まるときには画面に表示しておいてください"
+closed = "選んだウインドウが閉じています。開き直した場合も、一覧から選び直してください"
+display = "ディスプレイ"
+display_size = "ディスプレイ {number}（{width}×{height}）"
+main_display = "ディスプレイ {number}（{width}×{height}、メイン）"
+sound = "音声"
+sound_program = "このアプリの音"
+sound_pc = "PC 全体の音"
+sound_all_hint = "複数の音源が流れている場合は全て録音されます"
+sound_hint = "同じアプリのウインドウやタブの音は、分けて録れません。\n録画しないほうは、ミュートするか別のアプリで開いてください"
+no_sound = "なし"
+mute = "録画中は Mac の音を消す"
+mute_hint = "スピーカーやイヤホンの音だけを消します。録画には音が入ります。録画が終わると元に戻します"
+dialog_screen = "予約すると、録画する画面を選ぶダイアログが開きます。"
+dialog_same_screen = "前回選んだ画面を録画します。"
+dialog_window = "予約すると、録画するウインドウを選ぶダイアログが開きます。"
+dialog_windows = "予約すると、ウインドウを選ぶダイアログが 1 つずつ開きます。上から順に選んでください。"
+choose_again = "画面を選び直す"
+
+# The words for a Mac: used there in place of the message with the same key.
+[mac.gui.about]
+description = "ScreenCaptureKit で画面の録画を予約し、録画のあとに crop処理と resize処理をするツールです。"
+
+[mac.gui.log]
+explorer_failed = "Finder を開けませんでした: {error}"
+
+[mac.gui.queue]
+show_file = "Finder で表示: {name}"
+
+[mac.gui.recorder]
+sound_pc = "Mac 全体の音"
+
+[mac.gui.settings]
+language_auto = "自動（macOS の言語）"
+url_env = "キーチェーン: {url}"
+url_file = "config.toml: {url}（キーチェーンが優先）"
+
+[mac.recorder.sound]
+display = "Mac 全体の音"
+
+[mac.cli.stop]
+cancelled = "録画の前に予約を取り消しました。"
+
+[mac.notify.ended_early]
+direct = "{time} に録画が途中で終わりました。ウインドウが閉じられたか、macOS が録画を止めました。そこまでの録画は保存しました"
+direct_body = "ウインドウが閉じられたか、macOS が録画を止めました。そこまでの録画は保存しました。"
+
+[mac.notify.part]
+ended_body = "ウインドウが閉じられたか、macOS が録画を止めました。そこまでの録画を保存します。"
+hidden = "ウインドウ {number} が画面に表示されていません"
+hidden_body = "最小化中か、別のデスクトップにあります。表示し直すまで、映像が止まることがあります。音は録画されます。"
+
+[mac.settings]
+env_set = "キーチェーンに {name} を保存しました（{url}）"
+env_removed = "キーチェーンから {name} を削除しました"
+
+[error.credentials]
+save = "資格情報マネージャーに {name} を保存できませんでした（Windows のエラー {code}）"
+remove = "資格情報マネージャーから {name} を削除できませんでした（Windows のエラー {code}）"
+
+[error.keychain]
+save = "キーチェーンに {name} を保存できませんでした（security のコード {code}）"
+remove = "キーチェーンから {name} を削除できませんでした（security のコード {code}）"
+no_answer = "キーチェーンが応答しませんでした（{error}）"
+
+[mac.error]
+ffmpeg_missing = "ffmpeg が見つかりません。Homebrew なら brew install ffmpeg で入ります"
+
+# The words for Linux, in the same way.
+[linux.gui.about]
+description = "ffmpeg で画面の録画を予約し、録画のあとに crop処理と resize処理をするツールです。"
+
+[linux.gui.log]
+explorer_failed = "ファイルマネージャーを開けませんでした: {error}"
+
+[linux.gui.crop]
+video_target = "処理する動画かフォルダ"
+
+[linux.gui.queue]
+show_file = "フォルダを開く: {name}"
+
+[linux.gui.settings]
+url_env = "環境変数: {url}"
+url_file = "config.toml: {url}（環境変数が優先）"
+remove_bot = "保存済みの Discord ユーザー ID を削除する（「保存」を押すと削除）"
+language_auto = "自動（システムの言語）"
+
+[linux.recorder.sound]
+window = "音あり"
+
+[linux.cli.stop]
+cancelled = "録画の前に予約を取り消しました。"
+
+[linux.notify.ended_early]
+direct = "{time} に録画が途中で終わりました。ウインドウが閉じられたか（X11 では最小化や縮小も含む）、画面の共有が止められたか、ffmpeg が止まりました。そこまでの録画は保存しました"
+direct_body = "ウインドウが閉じられたか（X11 では最小化や縮小も含む）、画面の共有が止められたか、ffmpeg が止まりました。そこまでの録画は保存しました。"
+
+[linux.error]
+ffmpeg_missing = "ffmpeg が見つかりません。Ubuntu では sudo apt install ffmpeg で入ります"
+
+[linux.error.capture]
+no_ffmpeg = "ffmpeg が見つかりません。Ubuntu では sudo apt install ffmpeg で入ります"
+
+[linux.error.config]
+env_windows_only = "Linux では、ここから {name} を保存できません。pyrecslot を起動する前に、環境変数を自分で設定してください"
+
+[linux.gui.notify]
+hint = "環境変数 PYRECSLOT_DISCORD_WEBHOOK_URL か config.toml の [notify.discord] で設定します"
+
+[linux.cli.error]
+no_webhook = "エラー: Discord の Webhook URL がありません。PYRECSLOT_DISCORD_WEBHOOK_URL か、config.toml の [notify.discord] の webhook_url で設定してください"
+
+[linux.cli.status]
+notify_off = "オフ（PYRECSLOT_DISCORD_WEBHOOK_URL か config.toml の [notify.discord] で設定します）"

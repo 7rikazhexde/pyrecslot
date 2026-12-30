@@ -1,4 +1,4 @@
-"""Tests for finding which programs started recslot.
+"""Tests for finding which programs started pyrecslot.
 
 Only the last test looks at real processes.
 """
@@ -7,7 +7,7 @@ import os
 import subprocess
 import sys
 
-from recslot.processes import ancestors
+from pyrecslot.processes import ancestors
 
 
 def test_up_to_the_first_process() -> None:
@@ -28,7 +28,7 @@ def test_this_system() -> None:
     """Checks: the launchers seen from a program that this test started.
     Expected: this test is among them, and the first process of the system is not.
     """
-    code = "from recslot.processes import launchers; print(*launchers())"
+    code = "from pyrecslot.processes import launchers; print(*launchers())"
     result = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=60
     )

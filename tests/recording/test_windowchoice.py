@@ -12,20 +12,20 @@ from pathlib import Path
 
 import pytest
 
-from recslot.cli import app as cli
-from recslot.cli.app import UsageError, build_parser, choose_window, cmd_run, resolve_recorder
-from recslot.config import Config
-from recslot.i18n import current_language, set_language
-from recslot.recording.captureerror import CaptureError
-from recslot.recording.ffrecord import CaptureOptions
-from recslot.recording.screens import Window, WindowTarget
-from recslot.recording.windowchoice import matching, renew, table
+from pyrecslot.cli import app as cli
+from pyrecslot.cli.app import UsageError, build_parser, choose_window, cmd_run, resolve_recorder
+from pyrecslot.config import Config
+from pyrecslot.i18n import current_language, set_language
+from pyrecslot.recording.captureerror import CaptureError
+from pyrecslot.recording.ffrecord import CaptureOptions
+from pyrecslot.recording.screens import Window, WindowTarget
+from pyrecslot.recording.windowchoice import matching, renew, table
 from tests.recording.test_sckrecord import FakeScreen, make
 
 VIDEO = Window(1, "demo - video", "Safari", 100, 1470, 858)
 MUSIC = Window(2, "demo - music", "Music", 200, 980, 600)
 AWAY = Window(3, "demo - away", "Browser", 300, 800, 600, True)
-TERMINAL = Window(4, "recslot run --window demo", "Terminal", 400, 860, 500)
+TERMINAL = Window(4, "pyrecslot run --window demo", "Terminal", 400, 860, 500)
 
 
 RUN = ("run", "--now", "--duration", "10s")
@@ -274,7 +274,7 @@ class TestCommands:
     def test_the_list(
         self, mac: None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        """Checks: `recslot windows` on a Mac, with and without the permission.
+        """Checks: `pyrecslot windows` on a Mac, with and without the permission.
         Expected: the displays and numbered windows; an error that names the permission.
         """
         screen = FakeScreen()
@@ -289,7 +289,7 @@ class TestCommands:
     def test_the_list_of_windows(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
-        """Checks: `recslot windows` on Windows, with a minimized window.
+        """Checks: `pyrecslot windows` on Windows, with a minimized window.
         Expected: the same numbered list; a minimized window has no size there.
         """
         monkeypatch.setattr(cli, "list_windows", lambda: [AWAY, VIDEO])

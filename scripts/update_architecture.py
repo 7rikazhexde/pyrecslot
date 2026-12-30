@@ -38,9 +38,9 @@ BACK_WORDS = {"en": "Back to the picture", "ja": "図に戻る"}
 BACK_INK = {"light": "#59636e", "dark": "#9198a1"}
 # The id of the picture. See anchor() for its start.
 PICTURE_ID = "user-content-folders"
-PACKAGE = "src/recslot"
+PACKAGE = "src/pyrecslot"
 LANGUAGES = ("en", "ja")
-# The two ways to start recslot. They stand above the other folders.
+# The two ways to start pyrecslot. They stand above the other folders.
 ENTRIES = ("gui", "cli")
 # Messages only, no code.
 NO_CODE = ("locales",)
@@ -55,10 +55,10 @@ FOLDERS = {
     "recording": ("picture and sound", "映像と音の録画"),
     "reservation": ("a reservation, start to end", "予約と録画の進行"),
 }
-# The title above the tree of its files. "" is src/recslot itself.
+# The title above the tree of its files. "" is src/pyrecslot itself.
 HEADINGS = {
-    "gui": ("the window of recslot", "recslot の画面"),
-    "cli": ("the recslot command", "recslot コマンド"),
+    "gui": ("the window of pyrecslot", "pyrecslot の画面"),
+    "cli": ("the pyrecslot command", "pyrecslot コマンド"),
     "reservation": (
         "a reservation: waiting, starting, stopping, moving the file",
         "予約の待機、録画の開始と停止、ファイルの移動",
@@ -145,11 +145,11 @@ SIZE = (860, 424)
 # What the picture shows, for those who cannot see it.
 PICTURE_WORDS = {
     "en": (
-        "The folders of recslot. gui and cli stand above and use the five others; "
+        "The folders of pyrecslot. gui and cli stand above and use the five others; "
         "reservation is in the middle of them."
     ),
     "ja": (
-        "recslot のフォルダの関係図。gui と cli が上にあり、下の 5 つのフォルダを使う。"
+        "pyrecslot のフォルダの関係図。gui と cli が上にあり、下の 5 つのフォルダを使う。"
         "その中心に reservation がある。"
     ),
 }
@@ -429,10 +429,10 @@ def folder_uses(sources: Mapping[str, str]) -> dict[str, set[str]]:
         if not slash or folder not in uses:
             continue
         is_package = path.endswith("__init__.py")
-        module = "recslot." + path.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
+        module = "pyrecslot." + path.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
         for name in imported(source, module, is_package):
             parts = name.split(".")
-            if parts[0] == "recslot" and len(parts) > 1 and parts[1] in uses:
+            if parts[0] == "pyrecslot" and len(parts) > 1 and parts[1] in uses:
                 uses[folder].add(parts[1])
         uses[folder].discard(folder)
     return uses
@@ -588,7 +588,9 @@ def picture(uses: Mapping[str, set[str]], language: str, theme: str) -> str:
             raise ValueError(f"the picture has no place for: {name} uses {', '.join(up)}")
     width, height = SIZE
     ink, frame = INK[theme], FRAME[theme]
-    title = "recslot のフォルダの関係" if language == "ja" else "How recslot's folders are related"
+    title = (
+        "pyrecslot のフォルダの関係" if language == "ja" else "How pyrecslot's folders are related"
+    )
     font = "system-ui, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif"
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}"'

@@ -4,8 +4,8 @@ title: 設定ファイル
 
 設定ファイルは次の場所に置きます（なくても動きます）。
 
-- **Windows の場合**：`%APPDATA%\recslot\config.toml`
-- **macOS、Linux の場合**：`$HOME/.config/recslot/config.toml`
+- **Windows の場合**：`%APPDATA%\pyrecslot\config.toml`
+- **macOS、Linux の場合**：`$HOME/.config/pyrecslot/config.toml`
 
 インストールしただけでは作られず、GUI の設定画面で初めて「保存」を押したときに作られます。
 CLI のオプションが設定ファイルより優先されます。
@@ -35,7 +35,7 @@ watch_dir = "%USERPROFILE%\\Videos"
 ## フォルダの書き方と表示
 
 フォルダには環境変数を書けます。
-recslot が出力するもの（コンソール、`--log-file`、GUI のログ、Discord の通知）でも、ホームフォルダを変数で表示します。
+pyrecslot が出力するもの（コンソール、`--log-file`、GUI のログ、Discord の通知）でも、ホームフォルダを変数で表示します。
 ログを貼り付けても、OS のユーザー名は出ません。
 GUI の「録画の保存先」「移動先」「処理する動画」の欄も、ボタンで選ぶとこの形で表示します。この形で入力することもできます。
 
@@ -47,14 +47,14 @@ GUI の「録画の保存先」「移動先」「処理する動画」の欄も�
 ## 表示言語
 
 GUI、Discord の通知、CLI のメッセージは、日本語（`ja`）か英語（`en`）で表示します。
-両方の言語がインストールされ、recslot を起動するたびに次の順で言語を決めます。
+両方の言語がインストールされ、pyrecslot を起動するたびに次の順で言語を決めます。
 
-1. **CLI のオプション**：`--lang ja` か `--lang en`（例：`recslot --lang en gui`、`recslot-gui --lang en`）
-2. **環境変数**：`RECSLOT_LANG`
+1. **CLI のオプション**：`--lang ja` か `--lang en`（例：`pyrecslot --lang en gui`、`pyrecslot-gui --lang en`）
+2. **環境変数**：`PYRECSLOT_LANG`
 3. **設定ファイル**：`config.toml` の `language`（GUI の設定画面でも変えられます）
 4. **OS の言語**：
    - **Windows の場合**：表示言語が日本語なら `ja`、それ以外なら `en`
-   - **macOS の場合**：「言語と地域」の優先する言語のうち、recslot が対応する最初の言語
+   - **macOS の場合**：「言語と地域」の優先する言語のうち、pyrecslot が対応する最初の言語
    - **Linux の場合**：システムの言語が日本語なら `ja`、それ以外は `en`
 
 GUI の設定画面で変えた言語は、GUI を開き直すと反映されます。
@@ -126,7 +126,7 @@ Linux の場合は入力する欄がありません。[環境変数のファイ�
 - **保存済みの Webhook URL を削除する**（Windows、macOS）：チェックを入れて「保存」を押すと、保存した URL を削除し、通知を送らない状態に戻ります。
   保存した URL があるときだけ表示します。
 - **表示名**：Discord に表示する名前です（`username`）。
-  空欄なら `recslot notify bot` です。
+  空欄なら `pyrecslot notify bot` です。
 - **メンション（任意）**：通知の先頭に付けるメンションです（`mention`）。
   `<@ユーザー ID>` のように書きます。
 - **通知するイベント**：通知を送るイベントです（`events`）。
@@ -144,7 +144,7 @@ Webhook URL そのものは、この画面のどこにも表示しません。
 - **bot トークン**（Windows、macOS）：トークンを変えるときだけ入力します。
   設定済みなら `XXXX` のように表示します。
   保存すると、Windows の場合は資格情報マネージャー、macOS の場合はキーチェーンに書き込みます。
-  Linux の場合は、環境変数 `RECSLOT_DISCORD_BOT_TOKEN` で設定します。
+  Linux の場合は、環境変数 `PYRECSLOT_DISCORD_BOT_TOKEN` で設定します。
 - **Discord ユーザー ID**：`/status` コマンドを送る自分の Discord アカウントの ID です（`[discord_bot]` の `user_id`）。
   変えるときだけ入力します。
   入力した ID も、設定済みの ID も、`XXXX` のように表示します。
@@ -173,7 +173,7 @@ GUI では、フォームに最初に表示する値になります。
 | 項目 | 内容 | Windows の場合 | macOS の場合 | Linux の場合 |
 | --- | --- | --- | --- | --- |
 | `name` | 録画ソフト | `"nvidia"`（省略時）か `"ffmpeg"` | `"screencapturekit"`（省略可） | `"ffmpeg"`（省略可） |
-| `folder` | recslot が録画する動画の保存先 | 省略時は `%USERPROFILE%\Videos\recslot`。NVIDIA App では使わない | 省略時は `$HOME/Movies/recslot` | 省略時は `$HOME/ビデオ/recslot`（英語の環境では `$HOME/Videos/recslot`） |
+| `folder` | pyrecslot が録画する動画の保存先 | 省略時は `%USERPROFILE%\Videos\pyrecslot`。NVIDIA App では使わない | 省略時は `$HOME/Movies/pyrecslot` | 省略時は `$HOME/ビデオ/pyrecslot`（英語の環境では `$HOME/Videos/pyrecslot`） |
 | `sound` | 音を録るかどうか | 省略時は録る。NVIDIA App では使わない | 省略時は録る | 省略時は録る |
 | `mute` | 録画中にスピーカーの音を消すかどうか | 効かない | 省略時は消さない | 効かない |
 
@@ -214,7 +214,7 @@ sound = false
 この設定は、Windows の NVIDIA App など、ホットキーで録画する場合だけに使います。
 macOS と Linux の場合は使いません。
 
-開始の前に録画中かどうかを推定するとき、recslot は既定で NVIDIA App の録画だけを数えます（[注意事項](/pyrecslot/ja/reference/notes/)を参照）。
+開始の前に録画中かどうかを推定するとき、pyrecslot は既定で NVIDIA App の録画だけを数えます（[注意事項](/pyrecslot/ja/reference/notes/)を参照）。
 ほかの録画ソフトを使う場合は、`[detect]` の表で対象を変えます。
 
 ```toml
@@ -235,28 +235,28 @@ processes = ["obs64.exe"]
 OBS Studio には正式に対応していません。
 ほかの録画ソフトを使う場合は、ホットキー（`hotkey`）と録画の保存先（`watch_dir`）も、その録画ソフトに合わせてください。
 
-## recslot が作るファイル
+## pyrecslot が作るファイル
 
-recslot が作るファイルを、消してよいかどうかで分けると次のとおりです。
+pyrecslot が作るファイルを、消してよいかどうかで分けると次のとおりです。
 
 ### いつ消してもよいもの
 
 - **`config.toml.bak`**（設定ファイルと同じ場所）：GUI で保存する直前の設定のバックアップ
 - **処理した動画**：`名前_crop.mp4` など（元の動画は残っています）
-- **確認用の画像**：`recslot detect-crop` が書き出す `名前_detect.png` など
-- **`last-video.txt`**（下の `state.json` と同じ場所）：最後にできた動画の場所です。`recslot show` で使います
-- **`links` フォルダ**（Windows、macOS の場合）：`recslot run` などの出力のリンクから、動画を選んだ状態で開くためのファイルです。新しいものから 50 個まで残します。消すと、それまでのリンクは使えなくなります
-  - **Windows の場合**：`%LOCALAPPDATA%\recslot\links`
-  - **macOS の場合**：`$HOME/Library/Caches/recslot/links`
+- **確認用の画像**：`pyrecslot detect-crop` が書き出す `名前_detect.png` など
+- **`last-video.txt`**（下の `state.json` と同じ場所）：最後にできた動画の場所です。`pyrecslot show` で使います
+- **`links` フォルダ**（Windows、macOS の場合）：`pyrecslot run` などの出力のリンクから、動画を選んだ状態で開くためのファイルです。新しいものから 50 個まで残します。消すと、それまでのリンクは使えなくなります
+  - **Windows の場合**：`%LOCALAPPDATA%\pyrecslot\links`
+  - **macOS の場合**：`$HOME/Library/Caches/pyrecslot/links`
 
 ### 予約録画の実行中でなければ消してよいもの
 
 - **ログファイル**：`--log-file` で指定したファイル
-- **`state.json`** と **`stop.request`**：予約の状態です。ふだんは `recslot run` が自分で消します
-  - **Windows の場合**：`%LOCALAPPDATA%\recslot`
-  - **macOS、Linux の場合**：`$HOME/.local/state/recslot`
-- **`$HOME/.local/state/recslot/screen-token`**（Linux の Wayland の場合）：選んだ画面を使うための鍵です。消すと、録画する画面をもう一度尋ねます
-- **`$HOME/Library/Caches/recslot`**（macOS の場合）：GUI のウインドウ用のアプリです。GUI を閉じてから消してください。必要になると作り直します
+- **`state.json`** と **`stop.request`**：予約の状態です。ふだんは `pyrecslot run` が自分で消します
+  - **Windows の場合**：`%LOCALAPPDATA%\pyrecslot`
+  - **macOS、Linux の場合**：`$HOME/.local/state/pyrecslot`
+- **`$HOME/.local/state/pyrecslot/screen-token`**（Linux の Wayland の場合）：選んだ画面を使うための鍵です。消すと、録画する画面をもう一度尋ねます
+- **`$HOME/Library/Caches/pyrecslot`**（macOS の場合）：GUI のウインドウ用のアプリです。GUI を閉じてから消してください。必要になると作り直します
 
 ### 消すと設定が既定値に戻るもの
 

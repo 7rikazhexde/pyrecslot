@@ -29,7 +29,7 @@ Find the crop rectangle.
 
 ## Changes
 
-- Add `recslot detect-crop`
+- Add `pyrecslot detect-crop`
 """
 
 

@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from recslot import i18n
-from recslot.cli.app import main
-from recslot.config import ConfigError, parse_config
-from recslot.cropping.crop import CropPlan, CropRect, preset_label
-from recslot.gui import main as gui_main
-from recslot.i18n import (
+from pyrecslot import i18n
+from pyrecslot.cli.app import main
+from pyrecslot.config import ConfigError, parse_config
+from pyrecslot.cropping.crop import CropPlan, CropRect, preset_label
+from pyrecslot.gui import main as gui_main
+from pyrecslot.i18n import (
     LANGUAGES,
     LanguageError,
     catalog,
@@ -25,9 +25,9 @@ from recslot.i18n import (
     system_language,
     t,
 )
-from recslot.settings import SettingsForm, apply_form, form_from_raw
+from pyrecslot.settings import SettingsForm, apply_form, form_from_raw
 
-SRC = Path(__file__).resolve().parents[1] / "src" / "recslot"
+SRC = Path(__file__).resolve().parents[1] / "src" / "pyrecslot"
 # t("key") and t(f"prefix.{name}") in the sources.
 _KEY = re.compile(r'\bt\(\s*(f?)"([a-z0-9_.{}]+)"')
 
@@ -74,7 +74,7 @@ def test_a_mac_uses_its_own_words(mac: None) -> None:
 
 
 def test_every_key_in_the_sources_exists() -> None:
-    """Checks: every t("key") and t(f"prefix...") in src/recslot.
+    """Checks: every t("key") and t(f"prefix...") in src/pyrecslot.
     Expected: each key, or each f-string prefix, is in the catalog.
     """
     keys = catalog("en")
@@ -119,24 +119,24 @@ def test_missing_translation_falls_back_to_english(monkeypatch: pytest.MonkeyPat
 
 
 def test_language_priority() -> None:
-    """Checks: choose_language with the option, RECSLOT_LANG, config.toml and the system language in
-        different combinations.
-    Expected: the option first, then RECSLOT_LANG, then config.toml, then the system; a blank
+    """Checks: choose_language with the option, PYRECSLOT_LANG, config.toml and the system language
+        in different combinations.
+    Expected: the option first, then PYRECSLOT_LANG, then config.toml, then the system; a blank
         variable is skipped.
     """
-    env = {"RECSLOT_LANG": "ja"}
+    env = {"PYRECSLOT_LANG": "ja"}
     assert choose_language("en", env, "ja", system="ja") == "en"
     assert choose_language(None, env, "en", system="en") == "ja"
     assert choose_language(None, {}, "en", system="ja") == "en"
-    assert choose_language(None, {"RECSLOT_LANG": " "}, None, system="ja") == "ja"
+    assert choose_language(None, {"PYRECSLOT_LANG": " "}, None, system="ja") == "ja"
 
 
 def test_bad_language_is_reported() -> None:
-    """Checks: RECSLOT_LANG=fr, and check_language with spaces and capitals.
+    """Checks: PYRECSLOT_LANG=fr, and check_language with spaces and capitals.
     Expected: LanguageError naming ja and en; " JA " is read as "ja".
     """
-    with pytest.raises(LanguageError, match="RECSLOT_LANG must be one of ja, en"):
-        choose_language(None, {"RECSLOT_LANG": "fr"}, None, system="en")
+    with pytest.raises(LanguageError, match="PYRECSLOT_LANG must be one of ja, en"):
+        choose_language(None, {"PYRECSLOT_LANG": "fr"}, None, system="en")
     assert check_language(" JA ") == "ja"
     assert set(LANGUAGES) == {"ja", "en"}
 
@@ -165,11 +165,11 @@ def test_language_of_a_mac(
     languages: list[str], expected: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Checks: preferred languages of macOS, with a Japanese locale.
-    Expected: the first one that recslot has, or English; the locale only if macOS names none.
+    Expected: the first one that pyrecslot has, or English; the locale only if macOS names none.
     """
-    monkeypatch.setattr("recslot.i18n.sys.platform", "darwin")
-    monkeypatch.setattr("recslot.i18n._mac_languages", lambda: languages)
-    monkeypatch.setattr("recslot.i18n.locale.getlocale", lambda: ("ja_JP", "UTF-8"))
+    monkeypatch.setattr("pyrecslot.i18n.sys.platform", "darwin")
+    monkeypatch.setattr("pyrecslot.i18n._mac_languages", lambda: languages)
+    monkeypatch.setattr("pyrecslot.i18n.locale.getlocale", lambda: ("ja_JP", "UTF-8"))
     assert system_language() == expected
 
 
@@ -180,13 +180,13 @@ def test_language_of_a_mac(
 def test_the_gui_command_takes_a_language(
     argv: list[str], given: str | None, expected: str | None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Checks: recslot-gui with --lang, without it, and called with a language by recslot gui.
+    """Checks: pyrecslot-gui with --lang, without it, and called with a language by pyrecslot gui.
     Expected: the window gets the language of the command line; the one given wins.
     """
     pytest.importorskip("flet")
     opened: list[str | None] = []
-    monkeypatch.setattr("recslot.gui.app.main", lambda path, language: opened.append(language))
-    monkeypatch.setattr("sys.argv", ["recslot-gui", *argv])
+    monkeypatch.setattr("pyrecslot.gui.app.main", lambda path, language: opened.append(language))
+    monkeypatch.setattr("sys.argv", ["pyrecslot-gui", *argv])
     assert gui_main(None, given) == 0
     assert opened == [expected]
 
@@ -239,14 +239,14 @@ def test_cli_lang_option_wins(tmp_path: Path, capsys: pytest.CaptureFixture[str]
 def test_cli_bad_environment_language(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Checks: RECSLOT_LANG=fr with the CLI.
+    """Checks: PYRECSLOT_LANG=fr with the CLI.
     Expected: exit code 1 and an error naming ja and en.
     """
-    monkeypatch.setenv("RECSLOT_LANG", "fr")
+    monkeypatch.setenv("PYRECSLOT_LANG", "fr")
     config = tmp_path / "config.toml"
     config.write_text("", encoding="utf-8")
     assert main(["--config", str(config), "resize", str(tmp_path)]) == 1
-    assert "RECSLOT_LANG must be one of ja, en" in capsys.readouterr().err
+    assert "PYRECSLOT_LANG must be one of ja, en" in capsys.readouterr().err
 
 
 def test_value_check_errors_follow_the_language() -> None:
@@ -255,10 +255,10 @@ def test_value_check_errors_follow_the_language() -> None:
     Notes: issue 12.
     """
     # Issue #12: the errors of config.toml, times, hotkeys and crop values.
-    from recslot.config import ConfigError, parse_config
-    from recslot.cropping.crop import CropError, parse_crop
-    from recslot.reservation.hotkey import HotkeyError, parse_hotkey
-    from recslot.reservation.schedule import ScheduleError, parse_duration
+    from pyrecslot.config import ConfigError, parse_config
+    from pyrecslot.cropping.crop import CropError, parse_crop
+    from pyrecslot.reservation.hotkey import HotkeyError, parse_hotkey
+    from pyrecslot.reservation.schedule import ScheduleError, parse_duration
 
     with pytest.raises(ConfigError, match="不明なキーがあります: colour"):
         parse_config({"colour": "red"}, "config.toml")
@@ -275,7 +275,7 @@ def test_value_check_errors_in_english() -> None:
     """Checks: a duration error in English.
     Expected: the English message with the forms that are accepted.
     """
-    from recslot.reservation.schedule import ScheduleError, parse_duration
+    from pyrecslot.reservation.schedule import ScheduleError, parse_duration
 
     with pytest.raises(ScheduleError, match="expected forms like 90m"):
         parse_duration("soon")

@@ -39,11 +39,9 @@ A Python tool for Windows, macOS and Linux that schedules screen recordings, the
 
 ## 📦 Installation
 
-The package is named `pyrecslot`. The commands are `recslot` and `recslot-gui`.
-
 ### GUI
 
-On Windows, run `recslot-Setup-X.Y.Z.exe` from the
+On Windows, run `pyrecslot-Setup-X.Y.Z.exe` from the
 [latest release](https://github.com/7rikazhexde/pyrecslot/releases/latest) (recommended).
 
 On macOS and Linux, or instead of the installer, use [uv](https://docs.astral.sh/uv/). This installs both the GUI and the CLI.
@@ -84,11 +82,11 @@ See [Installation](https://7rikazhexde.github.io/pyrecslot/getting-started/insta
 ### With the GUI
 
 1. Open the GUI.
-   - **On Windows**: from the Start menu (`recslot-gui` if you installed it with uv).
-   - **On macOS**: run `recslot-gui` in Terminal. The first time,
+   - **On Windows**: from the Start menu (`pyrecslot-gui` if you installed it with uv).
+   - **On macOS**: run `pyrecslot-gui` in Terminal. The first time,
      [allow the recording](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#permission-to-record-the-screen).
    - **On Linux**: install [what pyrecslot needs](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#on-linux)
-     first, then run `recslot-gui` in a terminal.
+     first, then run `pyrecslot-gui` in a terminal.
 2. Set the start, and the end time or the duration.
 3. Press **Start reservation**. The recording starts and stops at the times you set.
 
@@ -101,32 +99,32 @@ Try it first. This starts a 10-second reservation now, but only logs when the re
 stop, and records nothing.
 
 ```sh
-recslot run --now --duration 10s --dry-run
+pyrecslot run --now --duration 10s --dry-run
 ```
 
 This records from 21:00 to 22:30. Keep the terminal open until the recording ends.
 
 ```sh
-recslot run --start 21:00 --end 22:30
+pyrecslot run --start 21:00 --end 22:30
 ```
 
 This stops a reservation or a recording early. Run it in another terminal.
 
 ```sh
-recslot stop
+pyrecslot stop
 ```
 
 This records a window with "VLC" in its title for 30 minutes (on Windows with ffmpeg). If several
 windows have it, or with `--window` alone, choose the window from a list.
 
 ```sh
-recslot run --now --duration 30m --window "VLC"
+pyrecslot run --now --duration 30m --window "VLC"
 ```
 
 This makes a copy of `video.mp4` with a width of 640 pixels, `resized/video_resize.mp4`.
 
 ```sh
-recslot resize video.mp4 -w 640
+pyrecslot resize video.mp4 -w 640
 ```
 
 See [Schedule a recording](https://7rikazhexde.github.io/pyrecslot/cli/run/) and [Crop and resize videos](https://7rikazhexde.github.io/pyrecslot/cli/crop-and-resize/) for details.

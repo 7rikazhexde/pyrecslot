@@ -11,8 +11,8 @@ import time
 
 import pytest
 
-from recslot.recording import macmute
-from recslot.recording.macmute import Mute, guard
+from pyrecslot.recording import macmute
+from pyrecslot.recording.macmute import Mute, guard
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="waits for a pipe as a Mac does")
 
@@ -75,7 +75,7 @@ def quick(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_the_sound_comes_back() -> None:
-    """Checks: the pipe closes, as it does when recslot stops or is killed.
+    """Checks: the pipe closes, as it does when pyrecslot stops or is killed.
     Expected: muted once, although it looked many times, then restored.
     """
     speakers = FakeSpeakers()
