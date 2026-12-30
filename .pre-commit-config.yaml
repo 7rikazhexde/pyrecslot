@@ -32,6 +32,21 @@ repos:
         language: system
         stages: [commit-msg]
 
+  # One format for commit messages and issues. See .issues/README.md.
+  - repo: local
+    hooks:
+      - id: check-issues
+        name: format of the issues
+        entry: uv run --no-sync python scripts/check_writing.py
+        language: system
+        files: ^(\.issues/.*|scripts/check_writing\.py)$
+        pass_filenames: false
+      - id: check-commit-message
+        name: format of the commit message
+        entry: uv run --no-sync python scripts/check_writing.py --message
+        language: system
+        stages: [commit-msg]
+
   # Every test says what it checks and what it expects. See scripts/check_test_docstrings.py.
   - repo: local
     hooks:

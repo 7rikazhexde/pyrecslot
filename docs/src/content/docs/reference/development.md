@@ -100,6 +100,20 @@ CI also runs the tests on Ubuntu. They use a fake desktop, so no real recording 
 the Linux parts, make a short recording of a screen and of a window on an Ubuntu desktop, with Wayland and with
 X11, before a release.
 
+## Commit messages and issues
+
+Every change refers to an issue in the folder `.issues`. The issue describes the change, and the commit
+message contains only a subject and the reference.
+
+```text
+✨ Add a window picker
+
+Refs: .issues/0065
+```
+
+`scripts/check_writing.py` checks the format, the classification and the wording in the commit hooks and in
+CI. The rules are in [the README of the issues](https://github.com/7rikazhexde/pyrecslot/blob/main/.issues/README.md).
+
 ## Checks for secrets and personal data
 
 `scripts/check_secrets.py` reads the files, the message and the author of every commit, and CI reads
@@ -205,12 +219,28 @@ Do not use them in the sections above, so that each emoji has one meaning.
 | 🌟 | The changes that matter to users | - |
 | 💥 | Breaking changes | X.0.0 |
 | ✨ | New features | 0.X.0 |
-| 🐛 | Bug fixes | 0.0.X |
-| 🔒 | Fixes for security or privacy | 0.0.X |
-| ⬆️ | Upgraded dependencies | 0.0.X |
-| 📝 | Documentation | - |
+| 🐛 | Fixes of incorrect behavior | 0.0.X |
+| 🔒 | Security and privacy of the application and its dependencies | 0.0.X |
+| ⚡ | Performance | 0.0.X |
+| 💄 | Appearance and layout of the GUI and the documentation site | - |
+| 💬 | Labels, help and messages of the application | - |
+| 🌐 | Translation and language selection | 0.0.X |
+| ♻️ | Code changes without a change in behavior | 0.0.X |
+| 🔥 | Removed code or files | 0.0.X |
+| 📝 | Text and diagrams of the documentation, the README and the issues | - |
+| 💡 | Docstrings and comments | - |
+| 🍱 | Screenshots, videos, icons and banners | - |
+| 📈 | Usage analytics of the documentation site | - |
 | ✅ | Tests | - |
-| 👷 | CI | - |
+| 🚨 | Fixes of linter and type checker warnings | - |
+| 🔧 | Configuration files | 0.0.X |
+| 🔨 | Development scripts | - |
+| 👷 | CI, release and dependency automation | - |
+| ⬆️ | Upgraded dependencies | 0.0.X |
+| ⬇️ | Downgraded dependencies | 0.0.X |
+| 📌 | Pinned dependencies | 0.0.X |
+| ➕ | Added dependencies | - |
+| ➖ | Removed dependencies | - |
 | 🚚 | Moved or renamed files | - |
 
 The highest change decides the version; "-" alone makes no new version. `.releaserc.cjs` has the rules for every emoji, and

@@ -29,14 +29,6 @@
 {{/each}}
 
 {{/if}}
-{{#if ambulance}}
-## 🚑 Critical Hotfixes
-
-{{#each ambulance}}
-- 🚑 {{> commitTemplate}}
-{{/each}}
-
-{{/if}}
 {{#if lock}}
 ## 🔒 Security and Privacy
 
@@ -61,6 +53,14 @@
 {{/each}}
 
 {{/if}}
+{{#if (gitmoji "💬")}}
+## 💬 Texts
+
+{{#each (gitmoji "💬")}}
+- 💬 {{> commitTemplate}}
+{{/each}}
+
+{{/if}}
 {{#if globe_with_meridians}}
 ## 🌐 Internationalization
 
@@ -74,14 +74,6 @@
 
 {{#each recycle}}
 - ♻️ {{> commitTemplate}}
-{{/each}}
-
-{{/if}}
-{{#if art}}
-## 🎨 Code Structure and Format
-
-{{#each art}}
-- 🎨 {{> commitTemplate}}
 {{/each}}
 
 {{/if}}
@@ -101,11 +93,11 @@
 {{/each}}
 
 {{/if}}
-{{#if movie_camera}}
-## 🎥 Videos
+{{#if (gitmoji "💡")}}
+## 💡 Source Comments
 
-{{#each movie_camera}}
-- 🎥 {{> commitTemplate}}
+{{#each (gitmoji "💡")}}
+- 💡 {{> commitTemplate}}
 {{/each}}
 
 {{/if}}
@@ -117,11 +109,27 @@
 {{/each}}
 
 {{/if}}
+{{#if (gitmoji "📈")}}
+## 📈 Analytics
+
+{{#each (gitmoji "📈")}}
+- 📈 {{> commitTemplate}}
+{{/each}}
+
+{{/if}}
 {{#if white_check_mark}}
 ## ✅ Tests
 
 {{#each white_check_mark}}
 - ✅ {{> commitTemplate}}
+{{/each}}
+
+{{/if}}
+{{#if (gitmoji "🚨")}}
+## 🚨 Linter Warnings
+
+{{#each (gitmoji "🚨")}}
+- 🚨 {{> commitTemplate}}
 {{/each}}
 
 {{/if}}
@@ -146,22 +154,6 @@
 
 {{#each (gitmoji "👷")}}
 - 👷 {{> commitTemplate}}
-{{/each}}
-
-{{/if}}
-{{#if green_heart}}
-## 💚 CI Fixes
-
-{{#each green_heart}}
-- 💚 {{> commitTemplate}}
-{{/each}}
-
-{{/if}}
-{{#if rocket}}
-## 🚀 Deployment
-
-{{#each rocket}}
-- 🚀 {{> commitTemplate}}
 {{/each}}
 
 {{/if}}
@@ -205,35 +197,11 @@
 {{/each}}
 
 {{/if}}
-{{#if pencil2}}
-## ✏️ Typo Fixes
-
-{{#each pencil2}}
-- ✏️ {{> commitTemplate}}
-{{/each}}
-
-{{/if}}
-{{#if alien}}
-## 👽 External API Changes
-
-{{#each alien}}
-- 👽 {{> commitTemplate}}
-{{/each}}
-
-{{/if}}
 {{#if truck}}
 ## 🚚 Moves and Renames
 
 {{#each truck}}
 - 🚚 {{> commitTemplate}}
-{{/each}}
-
-{{/if}}
-{{#if see_no_evil}}
-## 🙈 Ignore Files
-
-{{#each see_no_evil}}
-- 🙈 {{> commitTemplate}}
 {{/each}}
 
 {{/if}}

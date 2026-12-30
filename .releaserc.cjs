@@ -7,8 +7,7 @@
 //
 // The release notes come from .github/release-notes-template.hbs, which has a
 // section for each gitmoji this repository uses; every item repeats its gitmoji.
-// Commits that start with an emoji outside gitmoji (such as 🎥) are grouped by
-// the emoji's name too, so the template can give them a section.
+// scripts/check_writing.py has the same list of emoji.
 // CommonJS, so the template can be read from that file at load time.
 
 const fs = require("fs");
@@ -31,19 +30,15 @@ module.exports = {
           minor: [":sparkles:"],
           patch: [
             ":bug:",
-            ":ambulance:",
             ":lock:",
             ":zap:",
-            ":rocket:",
             ":wrench:",
             ":recycle:",
             ":fire:",
             ":arrow_up:",
             ":arrow_down:",
             ":pushpin:",
-            ":pencil2:",
             ":globe_with_meridians:",
-            ":alien:",
           ],
         },
         releaseNotes: {

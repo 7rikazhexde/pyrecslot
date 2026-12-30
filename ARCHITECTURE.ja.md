@@ -330,6 +330,7 @@
 ├── <a href="tests/project/__init__.py">__init__.py</a>                    # フォルダを Python のパッケージにする
 ├── <a href="tests/project/test_check_secrets.py">test_check_secrets.py</a>          # 秘密情報のコミットを止める検査
 ├── <a href="tests/project/test_check_test_docstrings.py">test_check_test_docstrings.py</a>  # テストの説明の書き忘れを止める検査
+├── <a href="tests/project/test_check_writing.py">test_check_writing.py</a>          # コミットメッセージと issue の体裁の検査
 ├── <a href="tests/project/test_packaging.py">test_packaging.py</a>              # インストーラーのライセンス表示と、名前で起動するモジュール
 └── <a href="tests/project/test_update_architecture.py">test_update_architecture.py</a>    # このページを更新するスクリプト</pre>
 

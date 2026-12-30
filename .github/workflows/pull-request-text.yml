@@ -31,3 +31,6 @@ jobs:
       # The script reads the text from the event file, so no text of others enters a command.
       - name: Check the title, the description and the commits
         run: python3 scripts/check_secrets.py --pull-request "$GITHUB_EVENT_PATH"
+      - name: Check the format of the title and the commits
+        if: always()
+        run: python3 scripts/check_writing.py --pull-request "$GITHUB_EVENT_PATH"
