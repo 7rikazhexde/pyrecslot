@@ -67,9 +67,9 @@ recslot は両方に対応しています。録画する画面の選び方が違
 
 | | Windows の場合 | macOS、Linux の場合 |
 | --- | --- | --- |
-| GUI の配布 | [インストーラー](https://github.com/7rikazhexde/pyrecslot/releases/latest)（exe）、[PyPI](https://pypi.org/project/recslot/) のパッケージ | [PyPI](https://pypi.org/project/recslot/) のパッケージ |
+| GUI の配布 | [インストーラー](https://github.com/7rikazhexde/pyrecslot/releases/latest)（exe）、[PyPI](https://pypi.org/project/pyrecslot/) のパッケージ | [PyPI](https://pypi.org/project/pyrecslot/) のパッケージ |
 | GUI の起動 | スタートメニュー、または `recslot-gui` コマンド | `recslot-gui` コマンド |
-| CLI の配布 | [PyPI](https://pypi.org/project/recslot/) のパッケージ | [PyPI](https://pypi.org/project/recslot/) のパッケージ |
+| CLI の配布 | [PyPI](https://pypi.org/project/pyrecslot/) のパッケージ | [PyPI](https://pypi.org/project/pyrecslot/) のパッケージ |
 | CLI の起動 | `recslot` コマンド | `recslot` コマンド |
 
 GUI と CLI の設定は共通です。

@@ -15,7 +15,7 @@ git clone https://github.com/7rikazhexde/pyrecslot.git
 Move to its folder.
 
 ```sh
-cd recslot
+cd pyrecslot
 ```
 
 Create the development environment, with the packages for the GUI.

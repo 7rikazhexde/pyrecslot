@@ -31,7 +31,7 @@ To update recslot, see [Update](#update).
 No installer is provided. Use [uv](https://docs.astral.sh/uv/) instead. This installs both the GUI and the CLI.
 
 ```sh
-uv tool install "recslot[gui]"
+uv tool install "pyrecslot[gui]"
 ```
 
 To update recslot, see [Update](#with-uv-or-pip).
@@ -96,7 +96,7 @@ install only `ffmpeg` in step 1, and go on with step 3.
 3. Install recslot. This installs both the GUI and the CLI.
 
    ```sh
-   uv tool install "recslot[gui]"
+   uv tool install "pyrecslot[gui]"
    ```
 
    To update recslot, see [Update](#with-uv-or-pip).
@@ -153,16 +153,16 @@ Windows.
 
 This is the same on Windows, macOS and Linux. If you installed the GUI with uv, you already have the CLI.
 
-This installs the [PyPI package](https://pypi.org/project/recslot/) with [uv](https://docs.astral.sh/uv/) (recommended).
+This installs the [PyPI package](https://pypi.org/project/pyrecslot/) with [uv](https://docs.astral.sh/uv/) (recommended).
 
 ```sh
-uv tool install recslot
+uv tool install pyrecslot
 ```
 
 This installs the same package with pip instead.
 
 ```sh
-pip install recslot
+pip install pyrecslot
 ```
 
 To update recslot, see [Update](#with-uv-or-pip).
@@ -325,7 +325,7 @@ This is the same on Windows, macOS, Linux and WSL2. If a recording is reserved, 
 This updates a recslot installed with uv to the latest version, both the GUI and the CLI.
 
 ```sh
-uv tool upgrade recslot
+uv tool upgrade pyrecslot
 ```
 
 :::note
@@ -337,7 +337,7 @@ If you added recslot to Applications on macOS, there is no need to add it again.
 This updates a recslot installed with pip to the latest version.
 
 ```sh
-pip install -U recslot
+pip install -U pyrecslot
 ```
 
 ## Uninstall
@@ -357,13 +357,13 @@ recslot app uninstall
 This removes a recslot installed with uv.
 
 ```sh
-uv tool uninstall recslot
+uv tool uninstall pyrecslot
 ```
 
 This removes a recslot installed with pip.
 
 ```sh
-pip uninstall recslot
+pip uninstall pyrecslot
 ```
 
 The configuration file and other files stay (see

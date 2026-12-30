@@ -605,7 +605,7 @@ def test_cli_does_not_import_the_gui_package() -> None:
 
 def test_gui_command_reports_missing_dependency(monkeypatch: pytest.MonkeyPatch, capsys) -> None:
     """Checks: recslot gui when flet cannot be imported.
-    Expected: exit code 1, and the error says to install recslot[gui].
+    Expected: exit code 1, and the error says to install pyrecslot[gui].
     """
     import builtins
 
@@ -621,7 +621,7 @@ def test_gui_command_reports_missing_dependency(monkeypatch: pytest.MonkeyPatch,
 
     monkeypatch.setattr(builtins, "__import__", fake_import)
     assert gui.main() == 1
-    assert "recslot[gui]" in capsys.readouterr().err
+    assert "pyrecslot[gui]" in capsys.readouterr().err
 
 
 def test_confirm_dialog_does_not_repeat_the_console_prompt() -> None:

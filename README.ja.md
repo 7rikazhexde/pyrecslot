@@ -10,7 +10,7 @@
 
 <p align="center">
 <a href="https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
-<a href="https://pypi.org/project/recslot/"><img src="https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white" alt="Python 3.12+"/></a>
+<a href="https://pypi.org/project/pyrecslot/"><img src="https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white" alt="Python 3.12+"/></a>
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6" alt="Platform: Windows, macOS and Linux"/>
 <a href="https://flet.dev"><img src="https://img.shields.io/badge/GUI-Flet-5c6bc0" alt="GUI: Flet"/></a>
 <img src="https://img.shields.io/badge/i18n-ja%20%7C%20en-informational" alt="i18n: ja | en"/>
@@ -39,6 +39,8 @@
 
 ## 📦 インストール
 
+パッケージの名前は `pyrecslot`、コマンドの名前は `recslot` と `recslot-gui` です。
+
 ### GUI
 
 Windows では、[最新のリリース](https://github.com/7rikazhexde/pyrecslot/releases/latest)の `recslot-Setup-X.Y.Z.exe` を実行します（推奨）。
@@ -47,21 +49,21 @@ macOS、Linux の場合や、インストーラーを使用しない場合は、
 次のコマンドは、GUI と CLI の両方をインストールします。
 
 ```sh
-uv tool install "recslot[gui]"
+uv tool install "pyrecslot[gui]"
 ```
 
 ### CLI
 
-uv で、CLI の [PyPI のパッケージ](https://pypi.org/project/recslot/)をインストールします（推奨）。
+uv で、CLI の [PyPI のパッケージ](https://pypi.org/project/pyrecslot/)をインストールします（推奨）。
 
 ```sh
-uv tool install recslot
+uv tool install pyrecslot
 ```
 
 pip を使用する場合は、次のコマンドで同じパッケージをインストールします。
 
 ```sh
-pip install recslot
+pip install pyrecslot
 ```
 
 更新する場合は、[こちら](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#更新)を参照してください。

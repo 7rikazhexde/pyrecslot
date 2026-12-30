@@ -33,7 +33,7 @@ uv でもインストールできます。
 次のコマンドは、GUI と CLI の両方をインストールします。
 
 ```sh
-uv tool install "recslot[gui]"
+uv tool install "pyrecslot[gui]"
 ```
 
 更新する場合は、[こちら](#uv-か-pip-を使用する場合)を参照してください。
@@ -100,7 +100,7 @@ uv は、Ubuntu のパッケージにある [pipx](https://pipx.pypa.io/latest/h
    GUI と CLI の両方が入ります。
 
    ```sh
-   uv tool install "recslot[gui]"
+   uv tool install "pyrecslot[gui]"
    ```
 
    更新する場合は、[こちら](#uv-か-pip-を使用する場合)を参照してください。
@@ -158,16 +158,16 @@ GUI は、Windows のウインドウと並んで開きます。
 Windows、macOS、Linux で同じです。
 GUI を uv でインストールした場合は、CLI も入っています。
 
-[uv](https://docs.astral.sh/uv/) で、[PyPI のパッケージ](https://pypi.org/project/recslot/)をインストールします（推奨）。
+[uv](https://docs.astral.sh/uv/) で、[PyPI のパッケージ](https://pypi.org/project/pyrecslot/)をインストールします（推奨）。
 
 ```sh
-uv tool install recslot
+uv tool install pyrecslot
 ```
 
 pip を使用する場合は、次のコマンドで同じパッケージをインストールします。
 
 ```sh
-pip install recslot
+pip install pyrecslot
 ```
 
 更新する場合は、[こちら](#uv-か-pip-を使用する場合)を参照してください。
@@ -338,7 +338,7 @@ uv でインストールした recslot を、最新の版に更新します。
 GUI も CLI も、このコマンドで更新されます。
 
 ```sh
-uv tool upgrade recslot
+uv tool upgrade pyrecslot
 ```
 
 :::note[注記]
@@ -351,7 +351,7 @@ macOS で「アプリケーション」に登録した場合も、登録し直�
 pip でインストールした recslot を、最新の版に更新します。
 
 ```sh
-pip install -U recslot
+pip install -U pyrecslot
 ```
 
 ## アンインストール
@@ -371,13 +371,13 @@ recslot app uninstall
 uv でインストールした recslot を削除します。
 
 ```sh
-uv tool uninstall recslot
+uv tool uninstall pyrecslot
 ```
 
 pip でインストールした recslot を削除します。
 
 ```sh
-pip uninstall recslot
+pip uninstall pyrecslot
 ```
 
 設定ファイルなどは残ります（[recslot が作るファイル](/pyrecslot/ja/settings/config-file/#recslot-が作るファイル)を参照）。

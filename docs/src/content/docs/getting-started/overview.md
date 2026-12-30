@@ -68,9 +68,9 @@ a different way (see
 
 | | On Windows | On macOS and Linux |
 | --- | --- | --- |
-| GUI package | [Installer](https://github.com/7rikazhexde/pyrecslot/releases/latest) (exe), or [PyPI](https://pypi.org/project/recslot/) package | [PyPI](https://pypi.org/project/recslot/) package |
+| GUI package | [Installer](https://github.com/7rikazhexde/pyrecslot/releases/latest) (exe), or [PyPI](https://pypi.org/project/pyrecslot/) package | [PyPI](https://pypi.org/project/pyrecslot/) package |
 | Open the GUI | Start menu, or the `recslot-gui` command | `recslot-gui` command |
-| CLI package | [PyPI](https://pypi.org/project/recslot/) package | [PyPI](https://pypi.org/project/recslot/) package |
+| CLI package | [PyPI](https://pypi.org/project/pyrecslot/) package | [PyPI](https://pypi.org/project/pyrecslot/) package |
 | Run the CLI | `recslot` command | `recslot` command |
 
 The GUI and the CLI share their settings.

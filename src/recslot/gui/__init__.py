@@ -1,4 +1,4 @@
-"""The optional GUI (``pip install recslot[gui]``).
+"""The optional GUI (``pip install pyrecslot[gui]``).
 
 Flet is imported only when the GUI starts.
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from recslot.i18n import peek_language
 
-INSTALL_HINT = "the GUI needs the optional 'gui' dependencies: pip install \"recslot[gui]\""
+INSTALL_HINT = "the GUI needs the optional 'gui' dependencies: pip install \"pyrecslot[gui]\""
 
 
 def main(config_path: Path | None = None, language: str | None = None) -> int:

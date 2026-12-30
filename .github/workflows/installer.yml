@@ -134,8 +134,8 @@ jobs:
         with:
           subject-path: |
             recslot-Setup-*.exe
-            recslot-*.whl
-            recslot-*.tar.gz
+            pyrecslot-*.whl
+            pyrecslot-*.tar.gz
 
       - name: Attach the files and publish the release
         env:
@@ -143,7 +143,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
         run: |
-          gh release upload "${TAG}" recslot-Setup-* recslot-*.whl recslot-*.tar.gz --clobber
+          gh release upload "${TAG}" recslot-Setup-* pyrecslot-*.whl pyrecslot-*.tar.gz --clobber
           gh release edit "${TAG}" --draft=false
 
   # Unlike other events, workflow_dispatch does start a workflow with GITHUB_TOKEN.

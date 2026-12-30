@@ -10,7 +10,7 @@
 
 <p align="center">
 <a href="https://github.com/7rikazhexde/pyrecslot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"/></a>
-<a href="https://pypi.org/project/recslot/"><img src="https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white" alt="Python 3.12+"/></a>
+<a href="https://pypi.org/project/pyrecslot/"><img src="https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white" alt="Python 3.12+"/></a>
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6" alt="Platform: Windows, macOS and Linux"/>
 <a href="https://flet.dev"><img src="https://img.shields.io/badge/GUI-Flet-5c6bc0" alt="GUI: Flet"/></a>
 <img src="https://img.shields.io/badge/i18n-ja%20%7C%20en-informational" alt="i18n: ja | en"/>
@@ -39,6 +39,8 @@ A Python tool for Windows, macOS and Linux that schedules screen recordings, the
 
 ## 📦 Installation
 
+The package is named `pyrecslot`. The commands are `recslot` and `recslot-gui`.
+
 ### GUI
 
 On Windows, run `recslot-Setup-X.Y.Z.exe` from the
@@ -47,21 +49,21 @@ On Windows, run `recslot-Setup-X.Y.Z.exe` from the
 On macOS and Linux, or instead of the installer, use [uv](https://docs.astral.sh/uv/). This installs both the GUI and the CLI.
 
 ```sh
-uv tool install "recslot[gui]"
+uv tool install "pyrecslot[gui]"
 ```
 
 ### CLI
 
-This installs the CLI from its [PyPI package](https://pypi.org/project/recslot/) with uv (recommended).
+This installs the CLI from its [PyPI package](https://pypi.org/project/pyrecslot/) with uv (recommended).
 
 ```sh
-uv tool install recslot
+uv tool install pyrecslot
 ```
 
 This installs the same package with pip instead.
 
 ```sh
-pip install recslot
+pip install pyrecslot
 ```
 
 To update recslot, see [how to update](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#update).

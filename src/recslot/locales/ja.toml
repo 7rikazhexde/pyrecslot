@@ -879,7 +879,7 @@ uninstalled = "「アプリケーション」から recslot の登録を解除�
 none = "「アプリケーション」に recslot は登録されていません。"
 running = "recslot が開いています。ウインドウを閉じ、数秒待ってからもう一度実行してください"
 other = "同じ名前の別のアプリがあるため、登録できません。そのアプリは変更していません: {path}"
-no_gui = "GUI がインストールされていません。次のコマンドでインストールしてください: uv tool install \"recslot[gui]\""
+no_gui = "GUI がインストールされていません。次のコマンドでインストールしてください: uv tool install \"pyrecslot[gui]\""
 failed = "アプリを作成できませんでした（{tool} の失敗）"
 program_missing = "recslot-gui が見つかりません。recslot をインストールし直してから、ターミナルで recslot app install を実行してください。"
 

@@ -15,7 +15,7 @@ git clone https://github.com/7rikazhexde/pyrecslot.git
 ダウンロードしたフォルダに移動します。
 
 ```sh
-cd recslot
+cd pyrecslot
 ```
 
 GUI のパッケージも含めて、開発用の環境を作ります。

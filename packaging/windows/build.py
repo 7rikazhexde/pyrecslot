@@ -108,7 +108,7 @@ def assemble() -> None:
     if wheels.exists():
         shutil.rmtree(wheels)
     run("uv", "build", "--quiet", "--wheel", "--out-dir", wheels)
-    run(*install, next(wheels.glob("recslot-*.whl")))
+    run(*install, next(wheels.glob("pyrecslot-*.whl")))
     # Console launchers point at the Python that installed them, so they would not work here.
     shutil.rmtree(site / "bin", ignore_errors=True)
     shutil.rmtree(site / "Scripts", ignore_errors=True)
