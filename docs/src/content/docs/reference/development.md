@@ -4,6 +4,8 @@ title: Development
 
 The version and the packages of this project are managed with [uv](https://docs.astral.sh/uv/).
 
+The rules for branches, commit messages, issues and pull requests are in the [contribution rules](/pyrecslot/reference/contributing/).
+
 ## Set up
 
 Download the source code.
@@ -51,13 +53,13 @@ uv run prek install
 
 ## Tests
 
-Each test file opens with a docstring that says what it tests. Each test has a docstring in this form:
+Each test file starts with a docstring that describes its subject. Each test has a docstring in this form:
 
 ```python
 def test_stop_request_while_waiting(self, harness: Harness) -> None:
     """Checks: a stop request 20 seconds before the start.
     Expected: cancelled, with no key sent.
-    Notes: anything else worth knowing (optional).
+    Notes: additional information (optional).
     """
 ```
 
@@ -65,54 +67,44 @@ def test_stop_request_while_waiting(self, harness: Harness) -> None:
 - **Expected**: what the test asserts
 - **Notes**: optional; an issue number, a reason, or a limit of the test
 
-A commit hook and CI run `scripts/check_test_docstrings.py`, which stops a file or a test without
-them.
+`scripts/check_test_docstrings.py` checks the docstrings in a commit hook and in CI.
+
+## Checks of commit messages and issues
+
+`scripts/check_writing.py` checks the format and the classification in the commit hooks and in CI.
+CI checks the titles of pull requests in the same way. The error message names the rule.
 
 ## Diagrams of the code
 
 [ARCHITECTURE.md](https://github.com/7rikazhexde/pyrecslot/blob/main/ARCHITECTURE.md) shows the folders,
-which one uses which, and what each file is for.
-A commit hook runs `scripts/update_architecture.py`, which makes the picture and the file trees from the code.
+the dependencies between them, and the purpose of each file.
+A commit hook runs `scripts/update_architecture.py`, which generates the diagram and the file trees from the code.
 
 If they change, the hook updates the files and stops the commit.
-Add these files and commit again, so that the code and the diagrams are in the same pull request.
+Add the updated files and commit again. The code and the diagrams belong in the same pull request.
 CI fails if they do not match the code.
 
-For a new file, write what it is for in `scripts/architecture.toml`. A file without a description stops the commit.
-For a new folder in `src/recslot`, also add its place in the picture and its description at the top of the script.
+For a new file, add its purpose to `scripts/architecture.toml`. A file without a description stops the commit.
+For a new folder in `src/recslot`, also add its position in the diagram and its description at the top of the script.
 
 ## Tests on macOS in CI
 
-:::note[A temporary measure, as GitHub is short of Macs]
-GitHub Actions has been short of Macs with Apple silicon since November 2026. Tests were
-cancelled while they waited for one, and CI failed again and again. They run on an Intel Mac
-instead, which is easier to get. This does not mean that recslot supports Intel Macs.
+:::note[Temporary use of Intel runners]
+GitHub Actions has had a shortage of macOS runners with Apple silicon since November 2026, and tests were
+cancelled while they waited for a runner. The macOS tests therefore run on an Intel runner.
+recslot does not support Intel Macs.
 :::
 
-- CI runs the macOS tests on an Intel Mac (`macos-26-intel`). They use a fake recorder, so no real
-  recording is checked.
-- Apple silicon is checked on a real Mac. After a change to the macOS parts, run `uv run pytest`
+- CI runs the macOS tests on an Intel Mac (`macos-26-intel`). They use a simulated recorder and do not
+  cover real recordings.
+- Apple silicon requires a test on a Mac. After a change to the macOS parts, run `uv run pytest`
   and make a short recording on a Mac with Apple silicon before a release.
 
 ## Tests on Linux
 
-CI also runs the tests on Ubuntu. They use a fake desktop, so no real recording is checked. After a change to
+CI also runs the tests on Ubuntu. They use a simulated desktop and do not cover real recordings. After a change to
 the Linux parts, make a short recording of a screen and of a window on an Ubuntu desktop, with Wayland and with
 X11, before a release.
-
-## Commit messages and issues
-
-Every change refers to an issue in the folder `.issues`. The issue describes the change, and the commit
-message contains only a subject and the reference.
-
-```text
-✨ Add a window picker
-
-Refs: .issues/0065
-```
-
-`scripts/check_writing.py` checks the format, the classification and the wording in the commit hooks and in
-CI. The rules are in [the README of the issues](https://github.com/7rikazhexde/pyrecslot/blob/main/.issues/README.md).
 
 ## Checks for secrets and personal data
 
@@ -120,15 +112,14 @@ CI. The rules are in [the README of the issues](https://github.com/7rikazhexde/p
 every file. A finding names the file, the line and the kind, never the value, as CI logs are public.
 
 - **Stopped**: Discord bot tokens, webhook URLs and numbers that look like user IDs, PyPI and GitHub
-  tokens, private keys, user names in paths (Windows, Mac, Linux), mail addresses, and links to a
-  Claude session or project. Addresses that hide the person, such as those of `users.noreply.github.com`,
-  pass
-- **Stopped files**: `config.toml`, `config.toml.bak`, `state.json`, `.env`, logs and work notes
-- **Words of this PC**: the name of the PC and of its user, and the words in `.git/info/private-words`, one per line, are stopped too. That file
-  is never committed
-- **Pictures and videos**: a check cannot read them, so only those looked at and recorded pass
+  tokens, private keys, user names in paths (Windows, macOS, Linux), email addresses, and internal
+  links. Addresses that hide the person, such as those of `users.noreply.github.com`, are allowed
+- **Stopped files**: `config.toml`, `config.toml.bak`, `state.json`, `.env`, logs and work records
+- **Local words**: the names of the computer and its user, and the words in `.git/info/private-words`, one per line.
+  This file is not committed
+- **Pictures and videos**: the check cannot read their content and accepts only files that are recorded as reviewed
 
-After adding or retaking a picture or a video, look at all of it, then record it:
+After adding or replacing a picture or a video, review all of it and record it:
 
 ```sh
 uv run python scripts/check_secrets.py --reviewed docs/src/assets/screenshots/gui-en.png
@@ -142,7 +133,7 @@ uv run python scripts/check_secrets.py --message PR_BODY.md
 ```
 
 The `Pull request text` workflow checks the title, the description and the commits again, also after an
-edit. By then they are public, so a finding there means: remove it, and treat it as published.
+edit. The text is already public at this point. Remove a finding, and treat it as published.
 
 ## Release
 
@@ -152,15 +143,15 @@ edit. By then they are public, so a finding there means: remove it, and treat it
    gh workflow run semantic-release.yml -f dry_run=true
    ```
 
-2. Release. The version comes from the gitmoji of the commits, and the installer and the Python
+2. Release. The emoji of the commits decide the version, and the installer and the Python
    packages are attached before the release is published.
 
    ```sh
    gh workflow run semantic-release.yml
    ```
 
-3. Approve the upload to PyPI. The "Publish to PyPI" run starts by itself after the release is
-   published and waits: open it on the [Actions page](https://github.com/7rikazhexde/pyrecslot/actions/workflows/pypi.yml),
+3. Approve the upload to PyPI. The "Publish to PyPI" run starts automatically after the release is
+   published and waits for the approval. Open it on the [Actions page](https://github.com/7rikazhexde/pyrecslot/actions/workflows/pypi.yml),
    select **Review deployments**, then approve `pypi`.
 
 4. Pull the release commit.
@@ -169,14 +160,14 @@ edit. By then they are public, so a finding there means: remove it, and treat it
    git pull --ff-only
    ```
 
-If a build failed, the release is still a draft. Build and attach the files again, and publish the release.
+If a build fails, the release remains a draft. The following command builds and attaches the files and publishes the release.
 The upload to PyPI then starts as above.
 
 ```sh
 gh workflow run installer.yml -f tag=vX.Y.Z
 ```
 
-If only the upload to PyPI failed, run it again.
+If only the upload to PyPI fails, run it again.
 
 ```sh
 gh workflow run pypi.yml -f tag=vX.Y.Z
@@ -189,8 +180,8 @@ The files of a published release cannot be replaced. Release a new version inste
 
 ### Release notes
 
-The list of commits is made by the workflow. After the release, write above it what users need to know,
-on the page of the release and in `CHANGELOG.md`, with the same text:
+The workflow generates the list of commits. After the release, add the information for users above the list.
+The release page and `CHANGELOG.md` contain the same text.
 
 ```markdown
 # [vX.Y.Z](…) (YYYY-MM-DD)
@@ -209,39 +200,13 @@ What users must do.
 Call the first section "After the update" if users must do it later, and name the system in brackets if it
 concerns only one. Leave the section out if there is nothing to do.
 
-From the first heading of the list on, leave the text as the workflow made it. ⚠️ and 🌟 mark only the two
-sections above. The other emoji mark the kind of a commit, as [gitmoji](https://gitmoji.dev) defines them.
-Do not use them in the sections above, so that each emoji has one meaning.
+Do not change the generated list. ⚠️ and 🌟 mark only the two
+sections above. The other emoji mark the kind of a commit. Their meanings are in the [contribution rules](/pyrecslot/reference/contributing/#gitmoji).
 
 | Emoji | Meaning | Next version |
 | --- | --- | --- |
 | ⚠️ | What users must do when they update | - |
 | 🌟 | The changes that matter to users | - |
-| 💥 | Breaking changes | X.0.0 |
-| ✨ | New features | 0.X.0 |
-| 🐛 | Fixes of incorrect behavior | 0.0.X |
-| 🔒 | Security and privacy of the application and its dependencies | 0.0.X |
-| ⚡ | Performance | 0.0.X |
-| 💄 | Appearance and layout of the GUI and the documentation site | - |
-| 💬 | Labels, help and messages of the application | - |
-| 🌐 | Translation and language selection | 0.0.X |
-| ♻️ | Code changes without a change in behavior | 0.0.X |
-| 🔥 | Removed code or files | 0.0.X |
-| 📝 | Text and diagrams of the documentation, the README and the issues | - |
-| 💡 | Docstrings and comments | - |
-| 🍱 | Screenshots, videos, icons and banners | - |
-| 📈 | Usage analytics of the documentation site | - |
-| ✅ | Tests | - |
-| 🚨 | Fixes of linter and type checker warnings | - |
-| 🔧 | Configuration files | 0.0.X |
-| 🔨 | Development scripts | - |
-| 👷 | CI, release and dependency automation | - |
-| ⬆️ | Upgraded dependencies | 0.0.X |
-| ⬇️ | Downgraded dependencies | 0.0.X |
-| 📌 | Pinned dependencies | 0.0.X |
-| ➕ | Added dependencies | - |
-| ➖ | Removed dependencies | - |
-| 🚚 | Moved or renamed files | - |
 
-The highest change decides the version; "-" alone makes no new version. `.releaserc.cjs` has the rules for every emoji, and
-`.github/release-notes-template.hbs` the headings of the list.
+`.releaserc.cjs` defines the next version for each emoji, and `.github/release-notes-template.hbs` defines the headings
+of the list.

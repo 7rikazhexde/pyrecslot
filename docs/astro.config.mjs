@@ -94,6 +94,7 @@ export default defineConfig({
             { slug: "reference/troubleshooting" },
             { slug: "reference/bug-report" },
             { slug: "reference/development" },
+            { slug: "reference/contributing" },
             { slug: "reference/privacy-policy" },
           ],
         },
