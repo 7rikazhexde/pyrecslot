@@ -5,6 +5,9 @@ and IDs are made up.
 """
 
 import json
+import platform as system_info
+import socket
+import sys
 import threading
 from collections.abc import Callable, Mapping
 from types import SimpleNamespace
@@ -23,6 +26,7 @@ from pyrecslot.discord.discord_bot import (
     BotSettings,
     BotState,
     DiscordBot,
+    describe_computer,
     resolve_bot_settings,
 )
 from pyrecslot.discord.report import Report
@@ -184,9 +188,67 @@ class TestAnswer:
         )
         (embed,) = answer[2]["embeds"]
         assert embed["title"] == "録画中"
-        assert embed["fields"] == [{"name": "残り時間", "value": "1:00:00", "inline": True}]
+        assert embed["fields"] == [
+            {"name": "PC", "value": describe_computer(), "inline": True},
+            {"name": "残り時間", "value": "1:00:00", "inline": True},
+        ]
         assert answer[2]["allowed_mentions"] == {"parse": []}
         assert all("Authorization" not in request[3] for request in bot.requests)
+
+    @pytest.mark.parametrize(
+        ("platform", "name", "shown"),
+        [
+            ("win32", "", "Windows"),
+            ("darwin", "", "macOS"),
+            ("linux", "", "Linux"),
+            ("darwin", "録画用", "録画用（macOS）"),
+        ],
+    )
+    def test_the_computer(
+        self, monkeypatch: pytest.MonkeyPatch, platform: str, name: str, shown: str
+    ) -> None:
+        """Checks: the computer in the answer on each system, without and with a name.
+        Expected: the kind of system, after the name if there is one; the host name is not read.
+        """
+
+        def no_host_name() -> str:
+            """Fail if something asks for the host name."""
+            raise AssertionError("the host name was read")
+
+        for module, function in (
+            (socket, "gethostname"),
+            (socket, "getfqdn"),
+            (system_info, "node"),
+            (system_info, "uname"),
+        ):
+            monkeypatch.setattr(module, function, no_host_name)
+        monkeypatch.setattr(sys, "platform", platform)
+        assert describe_computer(name) == shown
+
+    def test_the_name_of_the_settings_is_sent(self) -> None:
+        """Checks: /status with a name for the computer, once with a report that fails.
+        Expected: both answers contain the name.
+        """
+
+        def broken() -> Report:
+            """Fail."""
+            raise OSError("no drive")
+
+        for report in (lambda: Report("start", "録画中"), broken):
+            bot = Bot([HELLO, interaction(), END], report=report)
+            bot.bot.settings = BotSettings(TOKEN, OWNER, "録画用")
+            answer = bot.run().requests[1][2]
+            assert "録画用" in json.dumps(answer, ensure_ascii=False)
+
+    def test_a_stranger_does_not_see_the_name(self) -> None:
+        """Checks: /status from another user with a name for the computer set.
+        Expected: the refusal contains neither the name nor the system.
+        """
+        bot = Bot([HELLO, interaction("999999999999999999"), END])
+        bot.bot.settings = BotSettings(TOKEN, OWNER, "録画用")
+        ((_, _, answer, _),) = bot.run().requests
+        text = json.dumps(answer, ensure_ascii=False)
+        assert "録画用" not in text and describe_computer() not in text
 
     def test_the_promise_comes_before_the_check(self) -> None:
         """Checks: the order of the deferred answer and the report.
@@ -247,7 +309,9 @@ class TestAnswer:
             raise OSError("disk gone")
 
         bot = Bot([HELLO, interaction(), END], report=report).run()
-        assert bot.requests[-1][2]["content"] == "状態を確認できませんでした。"
+        assert bot.requests[-1][2]["content"] == (
+            f"状態を確認できませんでした。\nPC: {describe_computer()}"
+        )
         assert "disk gone" in bot.warnings()[0]
 
     def test_ids_cannot_lead_to_another_address(self) -> None:
@@ -486,12 +550,28 @@ class TestSettings:
         config = parse_config({"discord_bot": {"user_id": value, "token": TOKEN}})
         assert config.bot == BotConfig(TOKEN, OWNER)
 
+    def test_the_name_for_the_computer(self) -> None:
+        """Checks: a name with spaces around it in [discord_bot], and the settings of the bot.
+        Expected: both hold the name without the spaces.
+        """
+        config = parse_config({"discord_bot": {"user_id": OWNER, "token": TOKEN, "name": " a "}})
+        assert config.bot == BotConfig(TOKEN, OWNER, "a")
+        assert resolve_bot_settings(config.bot, {}) == BotSettings(TOKEN, OWNER, "a")
+
     @pytest.mark.parametrize(
-        "table", [{"user_id": "me"}, {"user_id": True}, {"token": "x"}, {"other": 1}, []]
+        "table",
+        [
+            {"user_id": "me"},
+            {"user_id": True},
+            {"token": "x"},
+            {"name": "a" * 51},
+            {"other": 1},
+            [],
+        ],
     )
     def test_bad_values(self, table: object) -> None:
-        """Checks: a user ID that is not a number, a boolean, a token alone with a bad form, an
-            unknown key, and a list.
+        """Checks: a user ID that is not a number, a boolean, a token alone with a bad form, a
+            name that is too long, an unknown key, and a list.
         Expected: ConfigError naming discord_bot.
         """
         with pytest.raises(ConfigError, match="discord_bot"):

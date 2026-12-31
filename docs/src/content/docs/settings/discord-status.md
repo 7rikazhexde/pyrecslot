@@ -14,6 +14,7 @@ for example from a phone during a long recording.
 
 | Item | Content |
 | --- | --- |
+| Computer | Windows, macOS or Linux, and the name for this computer if you set one. The computer's own name is not included |
 | Reservation | None, waiting to record, recording, or saving the recording |
 | Recorder | NVIDIA App or ffmpeg on Windows, ScreenCaptureKit on macOS, ffmpeg on Linux. Except with NVIDIA App, also whether a window or the whole screen is recorded, and the sound. The title of the window is not included |
 | Times | Start, planned stop, time left |
@@ -71,6 +72,21 @@ The token and the user ID always show as `XXXX` and are never logged. The user I
 user_id = "123456789012345678"
 ```
 
+### Name the computer (optional)
+
+The answer always shows the operating system, such as "Windows". To tell computers with the same operating system apart, enter
+a name such as "Recording" in "Name for this computer (optional)" and press "Save". The answer then shows
+"Recording (Windows)". The name can have up to 50 characters.
+
+The computer's own name can contain the name of a person, so pyrecslot does not read it. The name you enter is sent
+to Discord with each answer and saved in `config.toml`:
+
+```toml
+[discord_bot]
+user_id = "123456789012345678"
+name = "Recording"
+```
+
 ## Use it
 
 Send this command in the server with the bot, or in a direct message to it:
@@ -82,7 +98,7 @@ Send this command in the server with the bot, or in a direct message to it:
 ## Use it on two or more computers
 
 When two computers use the same bot at the same time, only one of them answers `/status`. Make a bot for each
-computer, for example for a Windows PC and a Mac.
+computer, for example for a Windows PC and a Mac. Each answer shows which computer it comes from.
 
 ## When it does not work
 

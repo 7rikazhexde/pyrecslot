@@ -14,6 +14,7 @@ import json
 import logging
 import random
 import re
+import sys
 import threading
 import time
 import urllib.error
@@ -48,6 +49,7 @@ LASTING = 300.0
 # Failures in a row before they are reported: Discord itself drops a connection now and then.
 REPORT_AFTER = 3
 MAX_ANSWERS = 3
+MAX_NAME = 50
 EPHEMERAL = 64
 
 _TOKEN = re.compile(r"[\w-]+\.[\w-]+\.[\w-]+")
@@ -93,12 +95,42 @@ def check_user_id(user_id: str) -> None:
         raise ValueError(t("error.bot.user_id"))
 
 
+def check_computer_name(name: str) -> None:
+    """Check the name for this computer.
+
+    Raises:
+        ValueError: It is too long for one line of the answer.
+    """
+    if len(name) > MAX_NAME:
+        raise ValueError(t("error.bot.name", max=MAX_NAME))
+
+
+def describe_computer(name: str = "") -> str:
+    """The computer as the answer shows it.
+
+    Args:
+        name: The name of the settings. The host name is never read: it may contain the name
+            of a person.
+
+    Returns:
+        The kind of system, after the name if there is one.
+    """
+    if sys.platform == "win32":
+        system = "Windows"
+    elif sys.platform == "darwin":
+        system = "macOS"
+    else:
+        system = "Linux"
+    return t("report.computer.named", name=name, system=system) if name else system
+
+
 @dataclass(frozen=True)
 class BotConfig:
     """The ``[discord_bot]`` table; the token may come from the environment instead."""
 
     token: str | None = None
     user_id: str | None = None
+    name: str = ""
 
     def __repr__(self) -> str:  # keep the secret out of tracebacks and debug output
         """Show whether a token is set, but no secret."""
@@ -111,9 +143,10 @@ class BotSettings:
 
     token: str
     user_id: str
+    name: str = ""
 
     def __repr__(self) -> str:
-        """Hide both values."""
+        """Hide all values."""
         return "BotSettings(token='****', user_id='****')"
 
 
@@ -138,7 +171,7 @@ def resolve_bot_settings(configured: BotConfig, environ: Mapping[str, str]) -> B
         raise BotError(str(exc)) from None
     if not configured.user_id:
         raise BotError(t("error.bot.no_user_id"))
-    return BotSettings(token, configured.user_id)
+    return BotSettings(token, configured.user_id, configured.name)
 
 
 # (method, url, body, headers, timeout) -> (status, response body)
@@ -219,7 +252,7 @@ class DiscordBot:
         """Set up the bot. It connects with ``start``.
 
         Args:
-            settings: The token and the user who gets answers.
+            settings: The token, the user who gets answers, and the name for this computer.
             report: Called for each ``/status``, on a thread of its own; it may take seconds.
             on_event: Gets a message and a level of the GUI's log.
             connect: Opens the connection; None for the one to Discord.
@@ -416,11 +449,12 @@ class DiscordBot:
             return
         # The check takes longer than Discord waits: promise an answer, then fill it in.
         self._call("POST", callback, {"type": 5, "data": {"flags": EPHEMERAL}})
+        computer = (t("report.computer.label"), describe_computer(self.settings.name))
         try:
-            answer = _message({"embeds": [_embed(self._report())]})
+            answer = _message({"embeds": [_embed(self._report(), computer)]})
         except Exception as exc:
             self._event(t("bot.error", error=self._clean(f"{type(exc).__name__}: {exc}")), "warn")
-            answer = _message({"content": t("bot.failed")})
+            answer = _message({"content": f"{t('bot.failed')}\n{': '.join(computer)}"})
         application = _safe(interaction["application_id"])
         self._call("PATCH", f"/webhooks/{application}/{token}/messages/@original", answer)
 
@@ -495,14 +529,14 @@ def _message(content: dict[str, object]) -> dict[str, object]:
     return {**content, "allowed_mentions": {"parse": []}}
 
 
-def _embed(report: Report) -> dict[str, object]:
-    """The report as Discord shows it."""
+def _embed(report: Report, computer: tuple[str, str]) -> dict[str, object]:
+    """The report as Discord shows it, below the computer that sends it."""
     return {
         "title": report.title,
         "color": COLORS[report.kind],
         "fields": [
             {"name": name, "value": hide_home(value) or "-", "inline": len(value) <= 24}
-            for name, value in report.fields
+            for name, value in (computer, *report.fields)
         ],
         "footer": {"text": f"pyrecslot {__version__}"},
     }

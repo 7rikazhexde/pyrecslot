@@ -2034,6 +2034,21 @@ class TestBot:
         assert app.app.environment.read(ENV_BOT_TOKEN) == BOT_TOKEN
         assert app.app.config.bot.user_id == BOT_USER and len(FakeBot.made) == 1
 
+    def test_the_name_for_the_computer(self, app: App) -> None:
+        """Checks: a name typed in the settings, and the settings saved again after it.
+        Expected: the bot gets the name, the field shows it again, and an emptied field
+            removes it from the file.
+        """
+        self.save(app, BOT_TOKEN, BOT_USER)
+        for name in ("録画用", ""):
+            app.app._open_settings(None)  # type: ignore[arg-type]
+            labelled(app.page.dialogs[-1], t("gui.settings.bot_name")).value = name
+            app.dialog_button(t("gui.button.save"))()
+            assert FakeBot.made[-1].settings == BotSettings(BOT_TOKEN, BOT_USER, name)
+            app.app._open_settings(None)  # type: ignore[arg-type]
+            assert labelled(app.page.dialogs[-1], t("gui.settings.bot_name")).value == name
+        assert "録画用" not in app.app.config_path.read_text(encoding="utf-8")
+
     def test_deleting_removes_the_user_id_too(self, app: App) -> None:
         """Checks: deleting the bot.
         Expected: the token and the user ID are both removed.

@@ -1244,6 +1244,10 @@ class PyrecslotApp:
             saved=bool(values.bot_user_id),
         )
 
+        bot_name = field(
+            t("gui.settings.bot_name"), values.bot_name, t("gui.settings.bot_name_hint"), "name"
+        )
+
         def remove_bot_changed(e: ft.Event[ft.Checkbox]) -> None:
             """Take no new token and user ID while the saved ones are to be removed."""
             for secret in (new_token, bot_user_id):
@@ -1341,6 +1345,7 @@ class PyrecslotApp:
                 crop_presets=[(n.value or "", r.value or "") for n, r in preset_rows],
                 language=language.value or "",
                 bot_user_id=chosen_user_id(),
+                bot_name=bot_name.value or "",
             )
             # The fields for the bot are checked one by one, so that the wrong one is marked.
             wrong_bot = False
@@ -1444,6 +1449,7 @@ class PyrecslotApp:
                         # Tops in line, when the reason under one of them makes it taller.
                         vertical_alignment=ft.CrossAxisAlignment.START,
                     ),
+                    ft.Row([bot_name]),
                     remove_bot,
                 ),
             ),

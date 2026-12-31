@@ -244,6 +244,8 @@ bot_connected = "接続済み"
 bot_failed = "接続できません（トークンを確かめてください）"
 new_token = "bot トークン"
 bot_user_id = "Discord ユーザー ID"
+bot_name = "この PC の呼び名（任意）"
+bot_name_hint = "例：録画用（/status コマンドの返事に表示）"
 
 [gui.update]
 available = "更新あり"
@@ -716,6 +718,7 @@ user_id = "Discord ユーザー ID は 15 ～ 20 桁の数字で入力してく�
 no_user_id = "Discord ユーザー ID が設定されていません"
 no_token = "bot トークンが設定されていません"
 refused = "Discord が接続を拒否しました。bot トークンを確かめてください"
+name = "この PC の呼び名は {max} 文字以内で入力してください"
 
 [bot]
 connected = "Discord の /status コマンドに答えられるようになりました"
@@ -770,6 +773,10 @@ last = "前回の結果"
 processing = "動画処理"
 jobs = "処理中 {running}、待機 {waiting}"
 free = "空き容量"
+
+[report.computer]
+label = "PC"
+named = "{name}（{system}）"
 
 [report.file]
 name = "録画ファイル"
