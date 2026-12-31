@@ -14,7 +14,7 @@ from typing import TextIO
 
 from pyrecslot import __version__
 from pyrecslot.cli import picker
-from pyrecslot.cli.helptext import Parser
+from pyrecslot.cli.helptext import GuiParser, Parser
 from pyrecslot.clock import Clock, SystemClock
 from pyrecslot.config import (
     DEFAULT_HOTKEY,
@@ -195,13 +195,39 @@ class _WindowAction(argparse.Action):
             namespace.more_windows = [*namespace.more_windows, values]
 
 
+def _add_common_options(parser: argparse.ArgumentParser) -> None:
+    """Add the options that ``pyrecslot`` and ``pyrecslot-gui`` share."""
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument("--config", type=Path, help=_help("config"))
+    parser.add_argument("--lang", choices=LANGUAGES, help=_help("lang"))
+
+
+def parse_gui_options(argv: list[str]) -> argparse.Namespace:
+    """Read the options of ``pyrecslot-gui``.
+
+    Args:
+        argv: The command line without the name of the program.
+
+    Returns:
+        The options, with ``config`` and ``lang``.
+
+    Raises:
+        SystemExit: The version or the help was shown, or there is a mistake in the options.
+    """
+    set_language(_startup_language(argv))
+    parser = GuiParser(prog="pyrecslot-gui", description=t("cli.gui.description"))
+    _add_common_options(parser)
+    options, unknown = parser.parse_known_args(argv)
+    if unknown:
+        parser.error(t("cli.gui.unknown", arguments=" ".join(unknown)))
+    return options
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the parser with the commands and their options."""
     description = t("cli.description") if _with_hotkey() else _help("description")
     parser = Parser(prog="pyrecslot", description=description)
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    parser.add_argument("--config", type=Path, help=_help("config"))
-    parser.add_argument("--lang", choices=LANGUAGES, help=_help("lang"))
+    _add_common_options(parser)
     sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
     run = sub.add_parser("run", help=_help("run"))
@@ -1335,9 +1361,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "app":
             return cmd_app(args)
         if args.command == "gui":
-            from pyrecslot.gui import main as gui_main
+            from pyrecslot.gui import open_gui
 
-            return gui_main(args.config, args.lang)
+            return open_gui(args.config, args.lang)
         return cmd_status(args, config)
     except USER_ERRORS as exc:
         _print_err(t("cli.error.prefix", error=exc))

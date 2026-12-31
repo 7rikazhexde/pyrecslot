@@ -201,6 +201,7 @@ Click a file name on the right to go to its line in the source file structure.
 <pre>tests/gui/
 ├── <a href="tests/gui/__init__.py">__init__.py</a>                  # Makes the folder a Python package
 ├── <a href="tests/gui/test_reservations_ffmpeg.py">test_reservations_ffmpeg.py</a>  # Several reservations at overlapping times with ffmpeg on Windows
+├── <a href="tests/gui/test_options.py">test_options.py</a>              # The options of pyrecslot-gui and the warning about a mistake
 ├── <a href="tests/gui/test_app.py">test_app.py</a>                  # Tests <a href="#user-content-source-gui-app.py">app.py</a>
 ├── <a href="tests/gui/test_cropselect_view.py">test_cropselect_view.py</a>      # Tests <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a>
 ├── <a href="tests/gui/test_macapp.py">test_macapp.py</a>               # Tests <a href="#user-content-source-gui-macapp.py">macapp.py</a>

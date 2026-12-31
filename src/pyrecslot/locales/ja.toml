@@ -475,6 +475,11 @@ not_processed = "エラー: 処理できませんでした: {path}"
 wayland = "このデスクトップ（Wayland）では、録画するウインドウや画面をシステムのダイアログで選びます。--window は題名なしで使い、--display は使わないでください"
 choose_screen = "--choose-screen は Wayland の Linux デスクトップでだけ使えます"
 
+[cli.gui]
+description = "pyrecslot の画面を開きます。"
+unknown = "使えないオプションかコマンドです: {arguments}"
+hint = "使えるオプションは、次のコマンドで確認できます: {command}"
+
 [cli.stop]
 stopped_ffmpeg = "停止しました（録画を保存しました）"
 use_force = "それでも停止キーを送るときは --force を付けてください。"

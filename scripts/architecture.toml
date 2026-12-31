@@ -114,6 +114,7 @@
 "recording/test_recorder_choice.py" = { ja = "録画方式と、録画する画面の選択", en = "Choosing the recorder and what to record" }
 
 "gui/test_reservations_ffmpeg.py" = { ja = "時間の重なる複数の予約（Windows の ffmpeg）", en = "Several reservations at overlapping times with ffmpeg on Windows" }
+"gui/test_options.py" = { ja = "pyrecslot-gui のオプションと、間違えたときの警告", en = "The options of pyrecslot-gui and the warning about a mistake" }
 "reservation/test_runner_direct.py" = { ja = "NVIDIA App を使わず、pyrecslot 自身が録画する予約", en = "A reservation that pyrecslot records itself, without NVIDIA App" }
 "reservation/test_runner_several.py" = { ja = "ほかの予約と並行して動く予約", en = "A reservation that runs next to others" }
 

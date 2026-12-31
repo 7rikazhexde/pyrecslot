@@ -623,7 +623,7 @@ def test_gui_command_reports_missing_dependency(monkeypatch: pytest.MonkeyPatch,
         return real_import(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", fake_import)
-    assert gui.main() == 1
+    assert gui.open_gui() == 1
     assert "pyrecslot[gui]" in capsys.readouterr().err
 
 
