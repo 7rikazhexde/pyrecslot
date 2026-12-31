@@ -9,6 +9,8 @@ from pyrecslot import __version__
 from pyrecslot.tls import tls_context
 
 RELEASES_URL = "https://github.com/7rikazhexde/pyrecslot/releases"
+# GitHub redirects this page to the release that is the latest when it is opened.
+LATEST_RELEASE_URL = f"{RELEASES_URL}/latest"
 CHECK_TIMEOUT = 5.0
 _VERSION = re.compile(r"\d+\.\d+\.\d+")
 
@@ -20,7 +22,7 @@ def latest_release_url() -> str:
     about the user or the installed version.
     """
     request = urllib.request.Request(
-        f"{RELEASES_URL}/latest", method="HEAD", headers={"User-Agent": "pyrecslot"}
+        LATEST_RELEASE_URL, method="HEAD", headers={"User-Agent": "pyrecslot"}
     )
     with urllib.request.urlopen(request, timeout=CHECK_TIMEOUT, context=tls_context()) as response:
         return str(response.url)
@@ -41,11 +43,6 @@ def newer_version(
     if not _VERSION.fullmatch(latest) or not _VERSION.fullmatch(current):
         return None
     return latest if _numbers(latest) > _numbers(current) else None
-
-
-def release_url(version: str) -> str:
-    """The page of a release."""
-    return f"{RELEASES_URL}/tag/v{version}"
 
 
 def _numbers(version: str) -> tuple[int, ...]:

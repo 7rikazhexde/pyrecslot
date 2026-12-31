@@ -4,7 +4,7 @@ import http.client
 
 import pytest
 
-from pyrecslot.gui.update import RELEASES_URL, newer_version, release_url
+from pyrecslot.gui.update import RELEASES_URL, newer_version
 
 
 @pytest.mark.parametrize(
@@ -23,7 +23,7 @@ def test_only_a_newer_release_counts(latest: str, newer: str | None) -> None:
     Expected: only a higher version is returned; the rest give None.
     Notes: versions are compared as numbers (0.10.0 is newer than 0.3.0), not as text.
     """
-    assert newer_version(lambda: release_url(latest), "0.3.0") == newer
+    assert newer_version(lambda: f"{RELEASES_URL}/tag/v{latest}", "0.3.0") == newer
 
 
 @pytest.mark.parametrize(

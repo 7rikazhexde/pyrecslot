@@ -129,7 +129,7 @@ window opens it follows the system again.
 ## Updates
 
 When the window opens, pyrecslot asks GitHub whether there is a newer version. Only then,
-**Update available** appears at the top right. It opens the release page of that version in the
+**Update available** appears at the top right. It opens the page of the latest release in the
 browser.
 
 ![The Update available link, left of the buttons at the top right.](../../../assets/screenshots/update-en.png)
