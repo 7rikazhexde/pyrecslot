@@ -84,7 +84,7 @@ from pyrecslot.gui.session import (
     typed_path,
 )
 from pyrecslot.gui.timecheck import Check, Mark, check_duration, check_end, check_start
-from pyrecslot.gui.update import newer_version, release_url
+from pyrecslot.gui.update import LATEST_RELEASE_URL, newer_version
 from pyrecslot.gui.versions import as_text, ffmpeg_version, tool_versions
 from pyrecslot.home import hide_home
 from pyrecslot.i18n import (
@@ -754,7 +754,12 @@ class PyrecslotApp:
             expand=True,
         )
 
-        self.update_link = ft.TextButton(t("gui.update.available"), visible=False)
+        self.update_link = ft.TextButton(
+            t("gui.update.available"),
+            url=LATEST_RELEASE_URL,
+            tooltip=t("gui.update.tooltip"),
+            visible=False,
+        )
         header = ft.Row(
             [
                 ft.Icon(ft.Icons.VIDEOCAM, color=ft.Colors.PRIMARY),
@@ -2160,12 +2165,6 @@ class PyrecslotApp:
         thread.start()
         return thread
 
-    def _show_update(self, version: str) -> None:
-        """Show the link to a newer release."""
-        self.update_link.url = release_url(version)
-        self.update_link.tooltip = t("gui.update.tooltip", version=version)
-        self.update_link.visible = True
-
     def _time_checks(self) -> list[tuple[ft.TextField, str, Check]]:
         """Judge the times in use: each field, the key of its name, and the result."""
         now = datetime.now().astimezone()
@@ -2238,7 +2237,8 @@ class PyrecslotApp:
         if not self.session.running or self.session.can_add:
             self.recorder_panel.refresh()
         while not self.updates.empty():
-            self._show_update(self.updates.get_nowait())
+            self.updates.get_nowait()
+            self.update_link.visible = True
         while not self.bot_events.empty():
             self._log_bot(*self.bot_events.get_nowait())
         connected = self.bot is not None and self.bot.state is BotState.CONNECTED

@@ -247,7 +247,7 @@ bot_user_id = "Discord ユーザー ID"
 
 [gui.update]
 available = "更新あり"
-tooltip = "バージョン {version} のリリースページを開く"
+tooltip = "最新版のリリースページを開く"
 
 [gui.about]
 title = "pyrecslot について"

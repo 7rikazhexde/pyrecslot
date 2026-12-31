@@ -628,9 +628,10 @@ class TestClearPath:
 class TestUpdateLink:
     """The link to a newer release."""
 
-    def test_a_newer_release_shows_a_link_to_its_page(self, app: App) -> None:
+    def test_a_newer_release_shows_a_link_to_the_latest_release(self, app: App) -> None:
         """Checks: the update check finding 9.8.7.
-        Expected: a link to the release page of v9.8.7, with the version in its tip.
+        Expected: a link to the page that GitHub redirects to the latest release, without the
+        version found, because a newer one can be released while the window is open.
         """
         link = app.app.update_link
         assert not link.visible
@@ -640,8 +641,9 @@ class TestUpdateLink:
 
         assert link.visible
         assert link.content == t("gui.update.available")
-        assert link.url == "https://github.com/7rikazhexde/pyrecslot/releases/tag/v9.8.7"
-        assert "9.8.7" in str(link.tooltip)
+        assert link.url == "https://github.com/7rikazhexde/pyrecslot/releases/latest"
+        assert link.tooltip == t("gui.update.tooltip")
+        assert "9.8.7" not in str(link.tooltip)
 
     def test_nothing_is_shown_without_one(self, app: App) -> None:
         """Checks: the update check finding nothing newer.
