@@ -6,7 +6,9 @@ lines then run over the edge and go on at the very left, outside their column.
 
 import argparse
 import re
+import sys
 import textwrap
+from typing import IO, NoReturn
 
 from pyrecslot.i18n import t
 from pyrecslot.recording.windowchoice import width_of
@@ -54,3 +56,37 @@ class Parser(argparse.ArgumentParser):
         kwargs.setdefault("formatter_class", HelpFormatter)
         super().__init__(**{**kwargs, "add_help": False})  # type: ignore[arg-type]
         self.add_argument("-h", "--help", action="help", help=t("cli.help.help"))
+
+
+def show_message(text: str, error: bool) -> None:
+    """Show ``text`` in a message box of Windows, and wait until it is closed."""
+    if sys.platform == "win32":
+        import ctypes
+
+        icon = 0x30 if error else 0x40  # MB_ICONWARNING, MB_ICONINFORMATION
+        foreground = 0x10000  # MB_SETFOREGROUND
+        ctypes.windll.user32.MessageBoxW(None, text, "pyrecslot", icon | foreground)
+
+
+class GuiParser(Parser):
+    """The parser of ``pyrecslot-gui``.
+
+    On Windows a GUI program has no connection to the terminal it was started from: Python sets
+    ``sys.stdout`` and ``sys.stderr`` to None, and what argparse prints is lost. A message box
+    shows it then.
+    """
+
+    _failed = False
+
+    def _print_message(self, message: str, file: IO[str] | None = None) -> None:
+        """Print a text of argparse, or show it in a message box."""
+        if message and file is None and sys.stderr is None:
+            show_message(message.strip(), self._failed)
+        else:
+            super()._print_message(message, file)
+
+    def error(self, message: str) -> NoReturn:
+        """End with a warning that names the mistake and how to get the help."""
+        self._failed = True
+        hint = t("cli.gui.hint", command=f"{self.prog} --help")
+        self.exit(2, f"{t('cli.error.prefix', error=message)}\n{hint}\n")

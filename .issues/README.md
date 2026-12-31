@@ -143,6 +143,7 @@ After a change to the front matter, update the table with
 | [0066](0066-support-macos-gui.md) | Support macOS in the GUI | feature | done |
 | [0072](0072-exit-process-after-gui-closes.md) | Exit the process after the GUI closes | bug | done |
 | [0074](0074-use-config-option-gui.md) | Use the --config option in pyrecslot-gui | bug | done |
+| [0076](0076-answer-options-pyrecslot-gui.md) | Handle --version, --help and unknown options in pyrecslot-gui | bug | done |
 
 ### CLI
 

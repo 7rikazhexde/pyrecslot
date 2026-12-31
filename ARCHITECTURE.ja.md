@@ -201,6 +201,7 @@
 <pre>tests/gui/
 ├── <a href="tests/gui/__init__.py">__init__.py</a>                  # フォルダを Python のパッケージにする
 ├── <a href="tests/gui/test_reservations_ffmpeg.py">test_reservations_ffmpeg.py</a>  # 時間の重なる複数の予約（Windows の ffmpeg）
+├── <a href="tests/gui/test_options.py">test_options.py</a>              # pyrecslot-gui のオプションと、間違えたときの警告
 ├── <a href="tests/gui/test_app.py">test_app.py</a>                  # <a href="#user-content-source-gui-app.py">app.py</a> のテスト
 ├── <a href="tests/gui/test_cropselect_view.py">test_cropselect_view.py</a>      # <a href="#user-content-source-gui-cropselect_view.py">cropselect_view.py</a> のテスト
 ├── <a href="tests/gui/test_macapp.py">test_macapp.py</a>               # <a href="#user-content-source-gui-macapp.py">macapp.py</a> のテスト

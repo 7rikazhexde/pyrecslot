@@ -476,6 +476,11 @@ not_processed = "error: could not process {path}"
 wayland = "on this desktop (Wayland) the window or screen is chosen in a dialog of the system: use --window without a title, and no --display"
 choose_screen = "--choose-screen works on a Linux desktop with Wayland only"
 
+[cli.gui]
+description = "Open the window of pyrecslot."
+unknown = "unknown option or command: {arguments}"
+hint = "For the options, run: {command}"
+
 [cli.stop]
 stopped_ffmpeg = "Stopped (the recording is saved)"
 use_force = "Use --force to send the stop hotkey anyway."

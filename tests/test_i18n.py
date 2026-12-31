@@ -13,7 +13,6 @@ from pyrecslot import i18n
 from pyrecslot.cli.app import main
 from pyrecslot.config import ConfigError, parse_config
 from pyrecslot.cropping.crop import CropPlan, CropRect, preset_label
-from pyrecslot.gui import main as gui_main
 from pyrecslot.i18n import (
     LANGUAGES,
     LanguageError,
@@ -171,47 +170,6 @@ def test_language_of_a_mac(
     monkeypatch.setattr("pyrecslot.i18n._mac_languages", lambda: languages)
     monkeypatch.setattr("pyrecslot.i18n.locale.getlocale", lambda: ("ja_JP", "UTF-8"))
     assert system_language() == expected
-
-
-@pytest.mark.parametrize(
-    ("argv", "given", "expected"),
-    [(["--lang", "en"], None, "en"), ([], None, None), (["--lang", "en"], "ja", "ja")],
-)
-def test_the_gui_command_takes_a_language(
-    argv: list[str], given: str | None, expected: str | None, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Checks: pyrecslot-gui with --lang, without it, and called with a language by pyrecslot gui.
-    Expected: the window gets the language of the command line; the one given wins.
-    """
-    pytest.importorskip("flet")
-    opened: list[str | None] = []
-    monkeypatch.setattr("pyrecslot.gui.app.main", lambda path, language: opened.append(language))
-    monkeypatch.setattr("sys.argv", ["pyrecslot-gui", *argv])
-    assert gui_main(None, given) == 0
-    assert opened == [expected]
-
-
-@pytest.mark.parametrize(
-    ("argv", "given", "expected"),
-    [
-        (["--config", "a.toml"], None, Path("a.toml")),
-        (["--config=a.toml"], None, Path("a.toml")),
-        ([], None, None),
-        (["--config", "a.toml"], Path("b.toml"), Path("b.toml")),
-    ],
-)
-def test_the_gui_command_takes_a_config(
-    argv: list[str], given: Path | None, expected: Path | None, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Checks: pyrecslot-gui with --config, without it, and called with a file by pyrecslot gui.
-    Expected: the window uses the file of the command line; the one given wins.
-    """
-    pytest.importorskip("flet")
-    opened: list[Path | None] = []
-    monkeypatch.setattr("pyrecslot.gui.app.main", lambda path, language: opened.append(path))
-    monkeypatch.setattr("sys.argv", ["pyrecslot-gui", *argv])
-    assert gui_main(given) == 0
-    assert opened == [expected]
 
 
 def test_config_language() -> None:
