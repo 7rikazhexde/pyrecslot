@@ -170,6 +170,7 @@ After a change to the front matter, update the table with
 | [0025](0025-provide-recording-status-on-discord.md) | Provide the recording status on Discord | feature | done |
 | [0027](0027-retry-failed-discord-notifications.md) | Retry failed Discord notifications | bug | done |
 | [0039](0039-store-discord-secrets-credential-store.md) | Store the Discord secrets in the credential store | security | done |
+| [0078](0078-show-computer-status-answer.md) | Show the computer in the answer to /status | feature | done |
 
 ### Distribution
 

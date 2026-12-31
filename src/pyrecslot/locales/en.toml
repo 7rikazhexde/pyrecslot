@@ -245,6 +245,8 @@ bot_connected = "connected"
 bot_failed = "cannot connect (check the token)"
 new_token = "Bot token"
 bot_user_id = "Discord user ID"
+bot_name = "Name for this computer (optional)"
+bot_name_hint = "such as: Recording (shown in the answer to /status)"
 
 [gui.update]
 available = "Update available"
@@ -717,6 +719,7 @@ user_id = "the Discord user ID must be a number of 15 to 20 digits"
 no_user_id = "the Discord user ID is not set"
 no_token = "the bot token is not set"
 refused = "Discord refused the connection. Check the bot token"
+name = "the name for this computer can have at most {max} characters"
 
 [bot]
 connected = "Ready to answer the /status command on Discord"
@@ -771,6 +774,10 @@ last = "Last result"
 processing = "Video processing"
 jobs = "{running} running, {waiting} waiting"
 free = "Free space"
+
+[report.computer]
+label = "Computer"
+named = "{name} ({system})"
 
 [report.file]
 name = "Recording file"

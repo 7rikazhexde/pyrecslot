@@ -144,6 +144,8 @@ as it is.
   in the environment variable `PYRECSLOT_DISCORD_BOT_TOKEN`.
 - **Discord user ID**: the ID of your own Discord account, which sends the `/status` command (`user_id` in
   `[discord_bot]`). Fill it in only to change it. It always shows as `XXXX`.
+- **Name for this computer (optional)**: a name shown in the answers to `/status`, next to the operating system (`name`
+  in `[discord_bot]`). It can have up to 50 characters.
 - **Delete the saved bot token and user ID**: tick it and press **Save** to delete both and turn the bot
   off. It is shown only when one of them is saved.
 

@@ -9,7 +9,12 @@ from datetime import timedelta
 from pathlib import Path
 
 from pyrecslot.cropping.crop import CropError, CropRect, check_preset_name, parse_crop
-from pyrecslot.discord.discord_bot import BotConfig, check_bot_token, check_user_id
+from pyrecslot.discord.discord_bot import (
+    BotConfig,
+    check_bot_token,
+    check_computer_name,
+    check_user_id,
+)
 from pyrecslot.discord.notify import (
     DEFAULT_USERNAME,
     EVENT_KINDS,
@@ -415,11 +420,15 @@ def _parse_bot(value: object, source: str) -> BotConfig:
     if not isinstance(value, dict):
         raise ConfigError(t("error.config.not_table", source=source, table=table))
     where = f"{source}: {table}"
-    unknown = sorted(set(value) - {"token", "user_id"})
+    unknown = sorted(set(value) - {"token", "user_id", "name"})
     if unknown:
         raise ConfigError(t("error.config.unknown_keys", source=where, keys=", ".join(unknown)))
     texts: dict[str, str | None] = {}
-    for key, check in (("token", check_bot_token), ("user_id", check_user_id)):
+    for key, check in (
+        ("token", check_bot_token),
+        ("user_id", check_user_id),
+        ("name", check_computer_name),
+    ):
         item = value.get(key)
         if key == "user_id" and isinstance(item, int) and not isinstance(item, bool):
             item = str(item)  # an ID written without quotation marks
@@ -431,7 +440,7 @@ def _parse_bot(value: object, source: str) -> BotConfig:
                 check(text)
             except ValueError as exc:
                 raise ConfigError(f"{where}: {key}: {exc}") from None
-    return BotConfig(texts["token"], texts["user_id"])
+    return BotConfig(texts["token"], texts["user_id"], texts["name"] or "")
 
 
 def _parse_notify(value: object, source: str) -> DiscordConfig | None:

@@ -46,6 +46,7 @@ class SettingsForm:
     # "ja", "en", or "" for the Windows display language.
     language: str = ""
     bot_user_id: str = ""
+    bot_name: str = ""
 
 
 def read_raw(path: Path) -> dict[str, object]:
@@ -178,6 +179,7 @@ def form_from_raw(raw: Mapping[str, object]) -> SettingsForm:
         discord_mention=text(discord.get("mention")),
         language=text(raw.get("language")),
         bot_user_id=text(_bot_table(raw).get("user_id")),
+        bot_name=text(_bot_table(raw).get("name")),
     )
 
 
@@ -226,9 +228,13 @@ def apply_form(raw: Mapping[str, object], form: SettingsForm) -> dict[str, objec
     if notify:
         data["notify"] = notify
     bot = dict(_bot_table(raw))  # keeps a token written there by hand
-    bot.pop("user_id", None)
-    if form.bot_user_id.strip():
-        bot["user_id"] = form.bot_user_id.strip()
+    for key, value in (
+        ("user_id", form.bot_user_id.strip()),
+        ("name", form.bot_name.strip()),
+    ):
+        bot.pop(key, None)
+        if value:
+            bot[key] = value
     for key, table in (
         ("crop", _apply_crop(raw, form)),
         ("resize", _apply_resize(raw, form)),
