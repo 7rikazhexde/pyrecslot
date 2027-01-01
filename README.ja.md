@@ -70,7 +70,26 @@ pip install pyrecslot
 
 クロップとリサイズ、ffmpeg での録画には、`PATH` の通った `ffmpeg` と `ffprobe` が必要です（[設定方法](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/#ffmpeg)）。
 
-更新とアンインストールの方法は、[インストール](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/installation/)を参照してください。
+### アンインストール
+
+Windows のインストーラーを使用した場合は、Windows の設定の「インストールされているアプリ」から削除します。
+設定ファイルとログも削除するかは、途中の画面で選びます。
+
+macOS で「アプリケーション」に登録した場合は、pyrecslot を閉じ、先に `pyrecslot app uninstall` で登録を解除します。
+
+uv でインストールした場合は、次のコマンドで削除します。GUI と CLI の両方が削除されます。
+
+```sh
+uv tool uninstall pyrecslot
+```
+
+pip でインストールした場合は、次のコマンドで削除します。
+
+```sh
+pip uninstall pyrecslot
+```
+
+uv と pip では、[設定ファイルなど](https://7rikazhexde.github.io/pyrecslot/ja/settings/config-file/#pyrecslot-が作るファイル)は残ります。
 
 ## 🚀 クイックスタート
 

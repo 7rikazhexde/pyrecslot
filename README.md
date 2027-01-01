@@ -71,7 +71,26 @@ To update pyrecslot, see [how to update](https://7rikazhexde.github.io/pyrecslot
 To crop and resize, or to record with ffmpeg, `ffmpeg` and `ffprobe` must be on `PATH`
 ([how to set up](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/#ffmpeg)).
 
-See [Installation](https://7rikazhexde.github.io/pyrecslot/getting-started/installation/) for updating and uninstalling.
+### Uninstall
+
+If you used the installer on Windows, remove pyrecslot from **Installed apps** in the Windows settings. It asks whether
+to delete the settings file and the logs too.
+
+If you added pyrecslot to Applications on macOS, close pyrecslot and run `pyrecslot app uninstall` first.
+
+This removes a pyrecslot installed with uv, both the GUI and the CLI.
+
+```sh
+uv tool uninstall pyrecslot
+```
+
+This removes a pyrecslot installed with pip.
+
+```sh
+pip uninstall pyrecslot
+```
+
+With uv and pip, the [configuration file and other files](https://7rikazhexde.github.io/pyrecslot/settings/config-file/#files-pyrecslot-makes) stay.
 
 ## 🚀 Quick start
 
