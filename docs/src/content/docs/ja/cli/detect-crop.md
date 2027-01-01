@@ -27,8 +27,8 @@ pyrecslot detect-crop video.mp4
 ```text
 解析: video.mp4
 動画:   1920x1080, 15.0 秒
-  [--] frames   crop=552:720:1003:187: only 24% of the 19% area changed (a part of the video?)
-  [ok] interval crop=1280:720:360:187: 44% of the frame, 85% of the area changed
+  [--] frames   crop=586:385:1054:328: only 33% of the 11% area changed (a part of the video?)
+  [ok] interval crop=1280:720:360:187: 44% of the frame, 98% of the area changed
 結果: crop=1280:720:360:187（方法: interval）
 プレビュー: video_detect.png
 ```
@@ -92,7 +92,7 @@ pyrecslot detect-crop video.mp4 --save-masks
 
 **`interval`**（`video_mask_interval.png`）：帯が映像の中を動いたため、映像のほとんどが白くなります。それを囲む範囲を採用します。中央の変化していない部分は、結果に影響しません。
 
-![interval の画像。中央の丸い部分を除いて、映像の部分全体が白い。](../../../../assets/screenshots/detect-mask-interval-ja.png)
+![interval の画像。中央の文字の部分を除いて、映像の部分のほぼ全体が白い。](../../../../assets/screenshots/detect-mask-interval-ja.png)
 
 `motion` は、ffmpeg が範囲を直接求めるため、画像を書き出しません。
 
