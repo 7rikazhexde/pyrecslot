@@ -203,6 +203,8 @@ After a change to the front matter, update the table with
 | [0079](0079-replace-documentation-screenshots-videos.md) | Replace the documentation screenshots and videos | docs | done |
 | [0080](0080-describe-uninstallation-readme.md) | Describe the uninstallation in the README | docs | done |
 | [0081](0081-link-architecture-readme.md) | Link the architecture in the README | docs | done |
+| [0082](0082-update-format-readme-video.md) | Update the format of the README video | docs | done |
+| [0083](0083-replace-documentation-videos.md) | Replace the documentation videos to remove stutter | docs | done |
 
 ### Development
 
