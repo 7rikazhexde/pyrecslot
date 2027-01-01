@@ -27,15 +27,24 @@
 
 A Python tool for Windows, macOS and Linux that schedules screen recordings, then crops and resizes them with ffmpeg.
 
-<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/">
-<img alt="pyrecslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-en.webp" width="960">
-</a>
-
 - **Features**: scheduled recording, crop, resize, Discord notifications (GUI / CLI), status check (`/status` command on Discord, GUI)
 - **Workflow**: record with NVIDIA App or ffmpeg (Windows), ScreenCaptureKit (macOS), or ffmpeg (Linux) → crop and resize with ffmpeg
 - **Requirements (Windows)**: Windows 10 / 11, an NVIDIA GPU, ffmpeg, NVIDIA App (not needed to record with ffmpeg 8.1 or later; see [Choose the recorder](https://7rikazhexde.github.io/pyrecslot/getting-started/recorders/))
 - **Requirements (macOS)**: Apple silicon, macOS 15 or later, ffmpeg to crop and resize (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-macos))
 - **Requirements (Linux)**: Ubuntu 24.04 or later, ffmpeg, GStreamer on Wayland (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-linux))
+
+## 🎥 Demo
+
+<!-- begin: github -->
+
+<https://github.com/user-attachments/assets/3560f22c-d5ae-4162-ae99-b0880c255447>
+
+<!-- end: github -->
+<!-- begin: pypi
+<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-macos">
+<img alt="Play the video: pyrecslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-en.webp" width="960">
+</a>
+end: pypi -->
 
 ## 📦 Installation
 

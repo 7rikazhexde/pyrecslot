@@ -122,4 +122,5 @@
 "project/test_check_test_docstrings.py" = { ja = "テストの説明の書き忘れを止める検査", en = "The check that every test says what it tests" }
 "project/test_check_writing.py" = { ja = "コミットメッセージと issue の体裁の検査", en = "The check of the format of commit messages and issues" }
 "project/test_packaging.py" = { ja = "インストーラーのライセンス表示と、名前で起動するモジュール", en = "The license pages of the installer, and the modules started by name" }
+"project/test_pypi_readme.py" = { ja = "README を PyPI のページ用に変えるスクリプト", en = "The script that turns the README into the project page of PyPI" }
 "project/test_update_architecture.py" = { ja = "このページを更新するスクリプト", en = "The script that updates this page" }

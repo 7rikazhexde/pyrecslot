@@ -18,6 +18,7 @@ on:
       - main
     paths:
       - "packaging/**"
+      - "scripts/pypi_readme.py"
       - "uv.lock"
       - ".github/workflows/installer.yml"
   workflow_call:
@@ -94,6 +95,10 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
+
+      # PyPI cannot play the video of README.md and gets a picture instead.
+      - name: Prepare the README for PyPI
+        run: python3 scripts/pypi_readme.py
 
       - name: Build the Python packages
         run: uv build

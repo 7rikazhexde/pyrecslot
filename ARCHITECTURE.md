@@ -333,6 +333,7 @@ Click a file name on the right to go to its line in the source file structure.
 ├── <a href="tests/project/test_check_test_docstrings.py">test_check_test_docstrings.py</a>  # The check that every test says what it tests
 ├── <a href="tests/project/test_check_writing.py">test_check_writing.py</a>          # The check of the format of commit messages and issues
 ├── <a href="tests/project/test_packaging.py">test_packaging.py</a>              # The license pages of the installer, and the modules started by name
+├── <a href="tests/project/test_pypi_readme.py">test_pypi_readme.py</a>            # The script that turns the README into the project page of PyPI
 └── <a href="tests/project/test_update_architecture.py">test_update_architecture.py</a>    # The script that updates this page</pre>
 
 </details>
