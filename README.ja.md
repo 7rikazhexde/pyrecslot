@@ -33,9 +33,11 @@
 - **動作環境（macOS）**：Apple シリコン、macOS 15 以降、ffmpeg（クロップとリサイズ）（[概要](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/overview/#macos-の場合)）
 - **動作環境（Linux）**：Ubuntu 24.04 以降、ffmpeg、Wayland では GStreamer も（[概要](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/overview/#linux-の場合)）
 
-## 🎥 デモ
+## 🎥 デモ（Windows）
 
-<https://github.com/user-attachments/assets/c78afcd5-63a0-4058-bcc9-9d3219817045>
+参照（Docs）：[Windows](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#windows-の場合), [macOS](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#macos-の場合), [Linux](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#linux-の場合)
+
+<https://github.com/user-attachments/assets/e2e62a9c-b1c5-4799-bfd8-972f94a78535>
 
 ## 📦 インストール
 

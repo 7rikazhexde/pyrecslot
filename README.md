@@ -33,15 +33,17 @@ A Python tool for Windows, macOS and Linux that schedules screen recordings, the
 - **Requirements (macOS)**: Apple silicon, macOS 15 or later, ffmpeg to crop and resize (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-macos))
 - **Requirements (Linux)**: Ubuntu 24.04 or later, ffmpeg, GStreamer on Wayland (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-linux))
 
-## 🎥 Demo
+## 🎥 Demo (Windows)
+
+See also (Docs): [Windows](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-windows), [macOS](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-macos), [Linux](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-linux)
 
 <!-- begin: github -->
 
-<https://github.com/user-attachments/assets/3560f22c-d5ae-4162-ae99-b0880c255447>
+<https://github.com/user-attachments/assets/09c2602b-d383-4b83-a474-5a5fb20156cd>
 
 <!-- end: github -->
 <!-- begin: pypi
-<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-macos">
+<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-windows">
 <img alt="Play the video: pyrecslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-en.webp" width="960">
 </a>
 end: pypi -->
