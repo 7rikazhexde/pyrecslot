@@ -1,5 +1,11 @@
 # [v0.15.0](https://github.com/7rikazhexde/pyrecslot/compare/v0.14.1...v0.15.0) (2027-01-01)
 
+## 🌟 Highlights
+
+- **See which computer answers `/status`:** the answer on Discord now shows the operating system: Windows, macOS or Linux. To tell computers apart, enter a name under "Name for this computer (optional)" in the settings. The host name is never read or shown. Each computer requires its own bot. See [The config file](https://7rikazhexde.github.io/pyrecslot/settings/config-file/).
+- **The update link opens the latest release:** "Update available" now always opens the page of the latest release, even if a newer one was published while the window was open.
+- **Options of `pyrecslot-gui`:** `--version` and `--help` now show their text without opening the window. An unknown option shows a warning instead of being ignored.
+
 ## ✨ New Features
 
 - ✨ [`866af11`](https://github.com/7rikazhexde/pyrecslot/commit/866af11f8f4daeab450d1c378c5119599caefb6bc74b4144384c1bd6534cf60b) Show the computer in the answer to /status

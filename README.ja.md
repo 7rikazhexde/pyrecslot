@@ -156,6 +156,7 @@ pyrecslot resize video.mp4 -w 640
 - [GUI](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/) / [CLI](https://7rikazhexde.github.io/pyrecslot/ja/cli/run/)
 - [注意事項](https://7rikazhexde.github.io/pyrecslot/ja/reference/notes/)：最初の録画の前に読んでください
 - [不具合の報告](https://7rikazhexde.github.io/pyrecslot/ja/reference/bug-report/) / [開発](https://7rikazhexde.github.io/pyrecslot/ja/reference/development/)
+- [アーキテクチャ](https://github.com/7rikazhexde/pyrecslot/blob/main/ARCHITECTURE.ja.md)：ソースコードのフォルダの関係と、各ファイルの役割
 - [プライバシーポリシー](https://7rikazhexde.github.io/pyrecslot/ja/reference/privacy-policy/)：pyrecslotの接続先（外部）とPC内で閉じた処理（内部）について
 
 ## 💬 免責事項
