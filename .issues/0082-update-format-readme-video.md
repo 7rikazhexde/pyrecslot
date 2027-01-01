@@ -11,7 +11,7 @@ The README showed an animated image with few frames per second and without contr
 
 ## Changes
 
-- Show the video of a reserved recording in `README.md` and `README.ja.md` with the player of GitHub
+- Show the video of a reserved recording in the new section Demo of `README.md` and `README.ja.md`, with the player of GitHub
 - Show a still image with a play button on PyPI, which links to the video in the documentation
 - Add `scripts/pypi_readme.py`, which `installer.yml` runs before it builds the Python packages
 

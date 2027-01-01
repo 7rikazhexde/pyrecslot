@@ -27,13 +27,15 @@
 
 画面の録画を予約し、録画した動画を ffmpeg でクロップ、リサイズする、Windows、macOS、Linux 用の Python ツールです。
 
-<https://github.com/user-attachments/assets/ad4c9367-5d8f-4992-977d-a4dd00bb9050>
-
 - **機能**：予約録画、クロップ、リサイズ、Discord 通知（GUI / CLI）、状態確認（Discord の `/status` コマンド、GUI）
 - **処理の流れ**：NVIDIA App か ffmpeg（Windows）、ScreenCaptureKit（macOS）、ffmpeg（Linux）で録画 → ffmpeg でクロップ、リサイズ
 - **動作環境（Windows）**：Windows 10 / 11、NVIDIA GPU、ffmpeg、NVIDIA App（8.1 以降の ffmpeg で録画するなら不要。[録画ソフトの選び方](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/recorders/)）
 - **動作環境（macOS）**：Apple シリコン、macOS 15 以降、ffmpeg（クロップとリサイズ）（[概要](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/overview/#macos-の場合)）
 - **動作環境（Linux）**：Ubuntu 24.04 以降、ffmpeg、Wayland では GStreamer も（[概要](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/overview/#linux-の場合)）
+
+## 🎥 デモ
+
+<https://github.com/user-attachments/assets/c78afcd5-63a0-4058-bcc9-9d3219817045>
 
 ## 📦 インストール
 
