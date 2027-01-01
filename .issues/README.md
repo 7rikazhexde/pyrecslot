@@ -202,6 +202,7 @@ After a change to the front matter, update the table with
 | [0075](0075-remove-notes-earlier-versions.md) | Remove the notes on earlier versions | docs | done |
 | [0079](0079-replace-documentation-screenshots-videos.md) | Replace the documentation screenshots and videos | docs | done |
 | [0080](0080-describe-uninstallation-readme.md) | Describe the uninstallation in the README | docs | done |
+| [0081](0081-link-architecture-readme.md) | Link the architecture in the README | docs | done |
 
 ### Development
 

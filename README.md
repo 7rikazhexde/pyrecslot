@@ -156,6 +156,7 @@ See [Schedule a recording](https://7rikazhexde.github.io/pyrecslot/cli/run/) and
 - [GUI](https://7rikazhexde.github.io/pyrecslot/gui/overview/) / [CLI](https://7rikazhexde.github.io/pyrecslot/cli/run/)
 - [Important notes](https://7rikazhexde.github.io/pyrecslot/reference/notes/): read them before the first recording
 - [Reporting a bug](https://7rikazhexde.github.io/pyrecslot/reference/bug-report/) / [Development](https://7rikazhexde.github.io/pyrecslot/reference/development/)
+- [Architecture](https://github.com/7rikazhexde/pyrecslot/blob/main/ARCHITECTURE.md): how the folders of the source code relate, and what each file is for
 - [Privacy Policy](https://7rikazhexde.github.io/pyrecslot/reference/privacy-policy/): where pyrecslot connects (outside), and what it does within the PC (inside)
 
 ## 💬 Disclaimer
