@@ -28,8 +28,8 @@ recording of a whole Ubuntu screen.
 ```text
 Detect: video.mp4
 Video:  1920x1080, 15.0 s
-  [--] frames   crop=558:720:1080:187: only 45% of the 19% area changed (a part of the video?)
-  [ok] interval crop=1280:720:360:187: 44% of the frame, 85% of the area changed
+  [--] frames   crop=595:378:1045:257: only 33% of the 11% area changed (a part of the video?)
+  [ok] interval crop=1280:720:360:187: 44% of the frame, 98% of the area changed
 Result: crop=1280:720:360:187 (method: interval)
 Preview: video_detect.png
 ```
@@ -92,7 +92,7 @@ area changed, so the result is rejected.
 **`interval`** (`video_mask_interval.png`): the stripes moved across the video, so most of it is white. The rectangle
 around it is the result. The part in the middle that did not change makes no difference.
 
-![The mask of interval. The whole video is white, but for a round part in the middle.](../../../assets/screenshots/detect-mask-interval-en.png)
+![The mask of interval. Almost the whole video is white, but for the text in the middle.](../../../assets/screenshots/detect-mask-interval-en.png)
 
 `motion` writes no picture, as ffmpeg finds the rectangle itself.
 
