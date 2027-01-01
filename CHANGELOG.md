@@ -1,3 +1,22 @@
+# [v0.15.0](https://github.com/7rikazhexde/pyrecslot/compare/v0.14.1...v0.15.0) (2027-01-01)
+
+## ✨ New Features
+
+- ✨ [`866af11`](https://github.com/7rikazhexde/pyrecslot/commit/866af11f8f4daeab450d1c378c5119599caefb6bc74b4144384c1bd6534cf60b) Show the computer in the answer to /status
+
+## 🐛 Bug Fixes
+
+- 🐛 [`ad4579e`](https://github.com/7rikazhexde/pyrecslot/commit/ad4579eafe66308f2890b47836b64fa6ca853b879d36f45b781b971eb75e8206) Handle --version, --help and unknown options in pyrecslot-gui
+- 🐛 [`13070bf`](https://github.com/7rikazhexde/pyrecslot/commit/13070bffb2cbaa94bae86e971e6ce617bb767d90a8ee07e1c46036af04e93cb7) Point the update link to the latest release
+
+## 📝 Documentation
+
+- 📝 [`2cc89ee`](https://github.com/7rikazhexde/pyrecslot/commit/2cc89eec3292c0fb2740d0d6d43438ee0d7ddeebcb16723754aa38dc4a980e47) Describe the uninstallation in the README
+
+## 🍱 Assets
+
+- 🍱 [`63493c8`](https://github.com/7rikazhexde/pyrecslot/commit/63493c824c8371e556d2c6f75675076f4db5c527ae905d4e26a3cef716963691) Replace the documentation screenshots and videos
+
 # [v0.14.1](https://github.com/7rikazhexde/pyrecslot/compare/v0.14.0...v0.14.1) (2026-12-30)
 
 ## 🐛 Bug Fixes
