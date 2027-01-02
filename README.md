@@ -35,7 +35,7 @@ A Python tool for Windows, macOS and Linux that schedules screen recordings, the
 
 ## 🎥 Demo (Windows)
 
-See also (Docs): [Windows](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-windows), [macOS](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-macos), [Linux](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-linux)
+See also (Docs): Windows ([NVIDIA App](https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-nvidia-app), [ffmpeg](https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-ffmpeg)), [macOS](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-macos), [Linux](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-linux)
 
 <!-- begin: github -->
 
@@ -43,7 +43,7 @@ See also (Docs): [Windows](https://7rikazhexde.github.io/pyrecslot/gui/overview/
 
 <!-- end: github -->
 <!-- begin: pypi
-<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-windows">
+<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-ffmpeg">
 <img alt="Play the video: pyrecslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-en.webp" width="960">
 </a>
 end: pypi -->

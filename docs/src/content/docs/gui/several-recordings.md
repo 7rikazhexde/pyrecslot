@@ -60,15 +60,21 @@ In these videos, pyrecslot really records two windows that play sample videos, w
 
 **On Windows**:
 
+**Recorder**: ffmpeg
+
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/win-several-flow-en.jpg" width="1280" height="676" src="/pyrecslot/videos/win-several-flow-en.mp4"></video>
 
 **On macOS**:
+
+**Recorder**: ScreenCaptureKit
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-several-flow-en.jpg" width="1280" height="660" src="/pyrecslot/videos/mac-several-flow-en.mp4"></video>
 
 **On Linux**:
 
 This example is on Wayland. After **Start reservation**, the windows are chosen one by one in the dialog of Ubuntu.
+
+**Recorder**: ffmpeg and GStreamer (Wayland)
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-several-flow-en.jpg" width="1280" height="660" src="/pyrecslot/videos/linux-several-flow-en.mp4"></video>
 

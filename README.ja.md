@@ -35,7 +35,7 @@
 
 ## 🎥 デモ（Windows）
 
-参照（Docs）：[Windows](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#windows-の場合), [macOS](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#macos-の場合), [Linux](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#linux-の場合)
+参照（Docs）：Windows（[NVIDIA App](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#nvidia-app-の場合), [ffmpeg](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#ffmpeg-の場合)）, [macOS](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#macos-の場合), [Linux](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#linux-の場合)
 
 <https://github.com/user-attachments/assets/e2e62a9c-b1c5-4799-bfd8-972f94a78535>
 
