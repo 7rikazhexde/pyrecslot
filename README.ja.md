@@ -33,11 +33,18 @@
 - **動作環境（macOS）**：Apple シリコン、macOS 15 以降、ffmpeg（クロップとリサイズ）（[概要](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/overview/#macos-の場合)）
 - **動作環境（Linux）**：Ubuntu 24.04 以降、ffmpeg、Wayland では GStreamer も（[概要](https://7rikazhexde.github.io/pyrecslot/ja/getting-started/overview/#linux-の場合)）
 
-## 🎥 デモ（Windows）
+## 🎥 デモ：Windows（NVIDIA App）
 
-参照（Docs）：Windows（[NVIDIA App](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#nvidia-app-の場合), [ffmpeg](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#ffmpeg-の場合)）, [macOS](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#macos-の場合), [Linux](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#linux-の場合)
+<a href="https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#nvidia-app-の場合">
+<img alt="デモ：予約の残り時間が減って録画が始まり、止まったあとにクロップとリサイズをする" src="docs/assets/img/demo-motion-ja.webp" width="940">
+</a>
 
-<https://github.com/user-attachments/assets/e2e62a9c-b1c5-4799-bfd8-972f94a78535>
+### 参照（Docs）
+
+- Windows（[NVIDIA App](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#nvidia-app-の場合)）
+- Windows（[ffmpeg](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#ffmpeg-の場合)）
+- macOS（[ScreenCaptureKit](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#macos-の場合)）
+- Linux（[ffmpeg](https://7rikazhexde.github.io/pyrecslot/ja/gui/overview/#linux-の場合)）
 
 ## 📦 インストール
 

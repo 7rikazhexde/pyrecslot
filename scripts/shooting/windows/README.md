@@ -272,6 +272,7 @@ pyrecslot のウインドウだけです。1 つの言語で 11 枚できます�
 | `queue` | GUI での crop処理と resize処理 > ページの先頭<br>[`ja/gui/crop-and-resize.md`](../../../docs/src/content/docs/ja/gui/crop-and-resize.md) |
 | `detect-preview`、`detect-mask-frames`、`detect-mask-interval`（Ubuntu の画面） | クロップ範囲の解析（pyrecslot detect-crop）<br>[`ja/cli/detect-crop.md`](../../../docs/src/content/docs/ja/cli/detect-crop.md) |
 | `demo-en.webp` | リポジトリの [`README.md`](../../../README.md)（PyPI 用のデモ） |
+| `demo-motion-ja.webp`、`demo-motion-en.webp` | リポジトリの [`README.ja.md`](../../../README.ja.md) と [`README.md`](../../../README.md)（GitHub 用のデモ） |
 
 ### 撮影方法
 
