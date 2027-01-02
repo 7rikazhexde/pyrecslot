@@ -93,6 +93,14 @@ Each emoji has one meaning, based on [gitmoji](https://gitmoji.dev). It decides 
 - Pin GitHub Actions to a commit hash and grant each job only the permissions it needs.
 - Consult the current official documentation before a change that affects security.
 
+### Screenshots and videos
+
+- Follow the guide for the operating system in [scripts/shooting](scripts/shooting/README.md) for every screenshot and video of the documentation.
+- Select the numbers for the required screenshots and videos in the first table of the guide, and run only their steps.
+- Complete the section "確認（必須）" of the guide: smoothness of the videos, search for names, and review of `review.html` by the maintainer.
+- Do not commit a screenshot or video, or send it to another computer or service, before the approval of the maintainer.
+- Update the guide in the same commit as a change in the tools or the procedure.
+
 ### Verification
 
 - Run the tests and all checks before a commit.

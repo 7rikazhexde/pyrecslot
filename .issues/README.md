@@ -219,5 +219,6 @@ After a change to the front matter, update the table with
 | [0060](0060-eliminate-timing-dependencies-tests.md) | Eliminate timing dependencies in the tests | test | done |
 | [0068](0068-run-macos-tests-ci.md) | Run the macOS tests in CI | ci | done |
 | [0069](0069-enforce-format-commit-messages-issues.md) | Enforce the format of commit messages and issues | ci | done |
+| [0085](0085-add-shooting-guides.md) | Add shooting guides and tools | docs | done |
 
 <!-- issues:end -->
