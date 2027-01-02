@@ -207,6 +207,7 @@ After a change to the front matter, update the table with
 | [0083](0083-replace-documentation-videos.md) | Replace the documentation videos to remove stutter | docs | done |
 | [0084](0084-replace-readme-demo-windows-video.md) | Replace the README demo with the Windows video | docs | done |
 | [0086](0086-add-nvidia-app-video-recorder-names.md) | Add the NVIDIA App videos and name the recorder of each video | docs | done |
+| [0087](0087-animate-readme-demo.md) | Show the README demo as an animated image | docs | done |
 
 ### Development
 

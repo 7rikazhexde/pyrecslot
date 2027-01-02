@@ -33,20 +33,27 @@ A Python tool for Windows, macOS and Linux that schedules screen recordings, the
 - **Requirements (macOS)**: Apple silicon, macOS 15 or later, ffmpeg to crop and resize (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-macos))
 - **Requirements (Linux)**: Ubuntu 24.04 or later, ffmpeg, GStreamer on Wayland (see [Overview](https://7rikazhexde.github.io/pyrecslot/getting-started/overview/#on-linux))
 
-## 🎥 Demo (Windows)
-
-See also (Docs): Windows ([NVIDIA App](https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-nvidia-app), [ffmpeg](https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-ffmpeg)), [macOS](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-macos), [Linux](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-linux)
+## 🎥 Demo: Windows (NVIDIA App)
 
 <!-- begin: github -->
 
-<https://github.com/user-attachments/assets/09c2602b-d383-4b83-a474-5a5fb20156cd>
+<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-nvidia-app">
+<img alt="Demo: pyrecslot counts down to a reserved recording, records, then crops and resizes the video" src="docs/assets/img/demo-motion-en.webp" width="940">
+</a>
 
 <!-- end: github -->
 <!-- begin: pypi
-<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-ffmpeg">
+<a href="https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-nvidia-app">
 <img alt="Play the video: pyrecslot counts down to a reserved recording, records, then crops and resizes the video" src="https://raw.githubusercontent.com/7rikazhexde/pyrecslot/main/docs/assets/img/demo-en.webp" width="960">
 </a>
 end: pypi -->
+
+### See also (Docs)
+
+- Windows ([NVIDIA App](https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-nvidia-app))
+- Windows ([ffmpeg](https://7rikazhexde.github.io/pyrecslot/gui/overview/#with-ffmpeg))
+- macOS ([ScreenCaptureKit](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-macos))
+- Linux ([ffmpeg](https://7rikazhexde.github.io/pyrecslot/gui/overview/#on-linux))
 
 ## 📦 Installation
 
