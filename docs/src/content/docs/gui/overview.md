@@ -165,7 +165,28 @@ the system. **Copy** copies all of them as text, to paste into a
 
 ### On Windows
 
-In this video, ffmpeg really records a window that plays a sample video.
+#### With NVIDIA App
+
+In this video, pyrecslot really records the whole desktop (1920×1080), where a sample video plays.
+
+- **Reservation**: set a start time and a duration of 10 seconds. Then press **Start reservation**. What is recorded
+  depends on the settings of NVIDIA App.
+- **Processing**: crop with the preset "player" (`704:396:30:282`, the sample video on the desktop), then resize to a
+  width of 640.
+- **What happens**: the countdown runs out and the recording starts, then stops at its time. The recording is cropped
+  and resized, and the list says "done".
+
+NVIDIA App shows a notification when the recording starts and when it stops. The second one has a small picture of the
+recorded screen, which is painted black in this video. The notifications follow the language of NVIDIA
+App, which is Japanese here.
+
+**Recorder**: NVIDIA App
+
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/reserve-flow-nvidia-en.jpg" width="1280" height="720" src="/pyrecslot/videos/reserve-flow-nvidia-en.mp4"></video>
+
+#### With ffmpeg
+
+In this video, pyrecslot really records a window that plays a sample video.
 
 - **Reservation**: choose the window of the sample video as what to record, a start time, and a duration of 10 seconds.
   Then press **Start reservation**.
@@ -176,11 +197,13 @@ In this video, ffmpeg really records a window that plays a sample video.
 
 The video shows only the windows of the sample video and of pyrecslot, placed side by side.
 
+**Recorder**: ffmpeg
+
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/reserve-flow-en.jpg" width="1280" height="652" src="/pyrecslot/videos/reserve-flow-en.mp4"></video>
 
 ### On macOS
 
-In this video, ScreenCaptureKit really records a window that plays a sample video.
+In this video, pyrecslot really records a window that plays a sample video.
 
 - **Reservation**: choose the window of the sample video as what to record, a start time, and a duration of 10
   seconds. Press **Start reservation**.
@@ -191,6 +214,8 @@ In this video, ScreenCaptureKit really records a window that plays a sample vide
 
 While a window is recorded, macOS shows a button for screen sharing at its top left. The video shows only
 the windows of the sample video and of pyrecslot, placed side by side.
+
+**Recorder**: ScreenCaptureKit
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-reserve-flow-en.jpg" width="1280" height="660" src="/pyrecslot/videos/mac-reserve-flow-en.mp4"></video>
 
@@ -204,5 +229,7 @@ In this video, pyrecslot really records a window that plays a sample video, on U
   width of 640.
 - **What happens**: the countdown runs out and the recording starts, then stops at its time. The recording is cropped
   and resized, and the list says "done".
+
+**Recorder**: ffmpeg and GStreamer (Wayland)
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-reserve-flow-en.jpg" width="1280" height="660" src="/pyrecslot/videos/linux-reserve-flow-en.mp4"></video>

@@ -60,15 +60,21 @@ Wayland では、アプリからほかのウインドウの一覧を読み取れ
 
 **Windows の場合**：
 
+**録画ソフト**：ffmpeg
+
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/win-several-flow-ja.jpg" width="1280" height="676" src="/pyrecslot/videos/win-several-flow-ja.mp4"></video>
 
 **macOS の場合**：
+
+**録画ソフト**：ScreenCaptureKit
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-several-flow-ja.jpg" width="1280" height="660" src="/pyrecslot/videos/mac-several-flow-ja.mp4"></video>
 
 **Linux の場合**：
 
 Wayland の例です。「予約を開始」を押したあとに、Ubuntu のダイアログでウインドウを 1 つずつ選びます。
+
+**録画ソフト**：ffmpeg と GStreamer（Wayland）
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-several-flow-ja.jpg" width="1280" height="660" src="/pyrecslot/videos/linux-several-flow-ja.mp4"></video>
 

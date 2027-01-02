@@ -140,7 +140,24 @@ pyrecslot のバージョンとライセンスを表示し、ドキュメント�
 
 ### Windows の場合
 
-次の動画では、サンプル動画を再生しているウインドウを、ffmpeg で実際に録画しています。
+#### NVIDIA App の場合
+
+次の動画では、サンプル動画を再生しているデスクトップ全体（1920×1080）を実際に録画しています。
+
+- **予約**：開始時刻と、10 秒の録画時間を設定し、「予約を開始」を押します。録画する範囲は、NVIDIA App の設定によります。
+- **処理**：プリセット「player」（`704:396:30:282`）で crop処理をし、幅 640 に resize処理をします。プリセットの範囲は、デスクトップの中の映像の部分です。
+- **流れ**：残り時間が減って録画が始まり、終了時刻に止まります。そのあと crop処理と resize処理をし、一覧に「完了」と表示します。
+
+録画の開始時と終了時に、NVIDIA App が通知を表示します。
+終了時の通知には、録画した画面の縮小画像が入ります。この動画では黒く塗っています。
+
+**録画ソフト**：NVIDIA App
+
+<video controls muted playsinline preload="none" poster="/pyrecslot/videos/reserve-flow-nvidia-ja.jpg" width="1280" height="720" src="/pyrecslot/videos/reserve-flow-nvidia-ja.mp4"></video>
+
+#### ffmpeg の場合
+
+次の動画では、サンプル動画を再生しているウインドウを実際に録画しています。
 
 - **予約**：録画する範囲に、サンプル動画のウインドウを選びます。開始時刻と、10 秒の録画時間を設定し、「予約を開始」を押します。
 - **処理**：プリセット「player」（`704:396:0:37`）で crop処理をし、幅 640 に resize処理をします。プリセットの範囲は、上下の黒い帯を除いた映像の部分です。
@@ -148,11 +165,13 @@ pyrecslot のバージョンとライセンスを表示し、ドキュメント�
 
 動画は、サンプル動画と pyrecslot のウインドウだけを写して並べたものです。
 
+**録画ソフト**：ffmpeg
+
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/reserve-flow-ja.jpg" width="1280" height="652" src="/pyrecslot/videos/reserve-flow-ja.mp4"></video>
 
 ### macOS の場合
 
-次の動画では、サンプル動画を再生しているウインドウを、ScreenCaptureKit で実際に録画しています。
+次の動画では、サンプル動画を再生しているウインドウを実際に録画しています。
 
 - **予約**：録画する範囲に、サンプル動画のウインドウを選びます。開始時刻と、録画時間の 10 秒を指定して「予約を開始」を押します。
 - **処理**：プリセット「player」（`1248:702:16:64`）で crop処理をし、幅 640 に resize処理をします。プリセットの範囲は、タイトルバーとウインドウの黒い角を除いた映像の部分です。
@@ -160,6 +179,8 @@ pyrecslot のバージョンとライセンスを表示し、ドキュメント�
 
 録画中は、録画しているウインドウの左上に、macOS が画面共有のボタンを出します。
 動画は、サンプル動画と pyrecslot のウインドウだけを写して並べたものです。
+
+**録画ソフト**：ScreenCaptureKit
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/mac-reserve-flow-ja.jpg" width="1280" height="660" src="/pyrecslot/videos/mac-reserve-flow-ja.mp4"></video>
 
@@ -170,5 +191,7 @@ pyrecslot のバージョンとライセンスを表示し、ドキュメント�
 - **予約**：録画する範囲を「ウインドウ」にします。開始時刻と、録画時間の 10 秒を指定して「予約を開始」を押し、Ubuntu のダイアログでサンプル動画のウインドウを選んで「共有」を押します。
 - **処理**：プリセット「player」（`1280:720:0:74`）で crop処理をし、幅 640 に resize処理をします。プリセットの範囲は、タイトルバーを除いた映像の部分です。
 - **流れ**：残り時間が減って録画が始まり、終了時刻に止まります。そのあと、crop処理と resize処理をし、一覧に「完了」と表示します。
+
+**録画ソフト**：ffmpeg と GStreamer（Wayland）
 
 <video controls muted playsinline preload="none" poster="/pyrecslot/videos/linux-reserve-flow-ja.jpg" width="1280" height="660" src="/pyrecslot/videos/linux-reserve-flow-ja.mp4"></video>

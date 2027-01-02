@@ -206,6 +206,7 @@ After a change to the front matter, update the table with
 | [0082](0082-update-format-readme-video.md) | Update the format of the README video | docs | done |
 | [0083](0083-replace-documentation-videos.md) | Replace the documentation videos to remove stutter | docs | done |
 | [0084](0084-replace-readme-demo-windows-video.md) | Replace the README demo with the Windows video | docs | done |
+| [0086](0086-add-nvidia-app-video-recorder-names.md) | Add the NVIDIA App videos and name the recorder of each video | docs | done |
 
 ### Development
 
